@@ -1638,3 +1638,42 @@ body {
   .poster-art { padding: 15px; font-size: 20px; }
   .membership-banner { margin: 0 5% 55px; }
 }
+
+
+/* Navigation mobile façon application */
+.mobile-bottom-nav { display:none; }
+@media (max-width:700px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav {
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+    min-height:calc(68px + env(safe-area-inset-bottom));
+    padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(10,14,23,.96);
+    border-top:1px solid rgba(190,215,255,.13);
+    backdrop-filter:blur(22px) saturate(150%);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 -12px 35px rgba(0,0,0,.28);
+  }
+  .nav-mobile-item {
+    min-width:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:4px; padding:3px 0;
+    border:0; background:transparent; color:#8995a8;
+    font-size:9px; font-weight:700; letter-spacing:-.1px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mobile-nav-icon { font-size:21px; line-height:1.1; color:inherit; }
+  .nav-mobile-item.active, .nav-mobile-item.selected { color:#c7dcff; }
+  .nav-mobile-item.active .mobile-nav-icon,
+  .nav-mobile-item.selected .mobile-nav-icon {
+    color:#dce9ff; text-shadow:0 0 15px rgba(160,194,245,.5);
+  }
+  .nav-mobile-item:active { transform:scale(.94); }
+  .content-section { scroll-margin-top:72px; }
+  .filter-chips { display:none; }
+  footer { margin-bottom:4px; }
+}
+@media (max-width:360px) {
+  .nav-mobile-item { font-size:8px; }
+  .mobile-nav-icon { font-size:19px; }
+}
