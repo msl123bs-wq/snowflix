@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Snowflix - Films, séries et animes à découvrir.">
+  <title>Snowflix — Le cinéma à votre rythme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">S</span>
+      <span>snowflix<span class="brand-dot">.</span></span>
+    </a>
+
+    <nav class="main-nav">
+      <button class="nav-link active" data-view="home">Accueil</button>
+      <button class="nav-link" data-filter="film">Films</button>
+      <button class="nav-link" data-filter="serie">Séries</button>
+      <button class="nav-link" data-filter="anime">Animes</button>
+      <button class="nav-link" data-view="favorites">Ma liste</button>
+    </nav>
+
+    <div class="top-actions">
+      <label class="search-box">
+        <span>⌕</span>
+        <input id="searchInput" type="search" placeholder="Rechercher...">
+      </label>
+      <button id="accountButton" class="account-button">
+        <span class="avatar">S</span>
+        <span id="accountLabel">Connexion</span>
+      </button>
+      <button class="mobile-menu" id="mobileMenu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-image"></div>
+      <div class="hero-shade"></div>
+
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          L'EXPÉRIENCE SNOWFLIX
+        </div>
+
+        <p class="hero-kicker">À LA UNE <span>✦</span> SÉLECTION ORIGINALE</p>
+
+        <h1>Des histoires<br><em>qui restent.</em></h1>
+
+        <p class="hero-description">
+          Découvrez votre prochain coup de cœur parmi une sélection de films, séries et animes.
+        </p>
+
+        <div class="hero-buttons">
+          <button class="button button-primary" id="heroExplore">
+            ▶ <span>Explorer le catalogue</span>
+          </button>
+          <button class="button button-glass" id="heroInfo">
+            ＋ <span>En savoir plus</span>
+          </button>
+        </div>
+
+        <div class="hero-meta">
+          <span class="meta-dot"></span>
+          VOTRE PROCHAINE HISTOIRE COMMENCE ICI
+        </div>
+      </div>
+
+      <div class="hero-index"><span>01</span><i></i> 04</div>
+    </section>
+
+    <section class="content-section" id="catalogue">
+      <div class="section-heading">
+        <div>
+          <p class="section-overline">À VOUS DE CHOISIR</p>
+          <h2 id="sectionTitle">À découvrir <span>pour vous</span></h2>
+        </div>
+        <div class="section-controls">
+          <span id="resultCount" class="result-count"></span>
+          <button class="round-arrow" id="clearFilter">↗</button>
+        </div>
+      </div>
+
+      <div class="filter-chips" id="filterChips">
+        <button class="chip selected" data-filter="all">Tout</button>
+        <button class="chip" data-filter="film">Films</button>
+        <button class="chip" data-filter="serie">Séries</button>
+        <button class="chip" data-filter="anime">Animes</button>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid">
+        <div class="loading-state">Préparation de votre sélection…</div>
+      </div>
+    </section>
+
+    <section class="membership-banner">
+      <div class="banner-orb"></div>
+      <div>
+        <p class="section-overline">VOTRE ESPACE, VOTRE UNIVERS</p>
+        <h2>Tout commence avec <span>vous.</span></h2>
+        <p>Créez votre compte pour retrouver vos favoris et personnaliser votre expérience.</p>
+      </div>
+      <button class="button button-primary" id="bannerAccount">
+        Créer mon compte <span>↗</span>
+      </button>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark">S</span>
+      <span>snowflix<span class="brand-dot">.</span></span>
+    </a>
+    <span>© <span id="yearNow"></span> Snowflix. Tous droits réservés.</span>
+    <span class="footer-note">Une nouvelle histoire vous attend.</span>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
