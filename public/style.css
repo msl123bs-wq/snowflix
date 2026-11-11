@@ -1375,3 +1375,14 @@ footer {
   .top-actions { gap: 9px; }
   .profile-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Final polish */
+.hero-image:before { display: none; }
+.hero-image { background-position: center 48%; }
+@media (hover: hover) and (pointer: fine) {
+  .profile-tile:hover .profile-avatar {
+    border-color: rgba(205,225,255,.55);
+    box-shadow: 0 12px 32px rgba(98,139,205,.22);
+  }
+}
