@@ -64,6 +64,14 @@ app.use(session({
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
+const PROFILE_AVATARS = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+async function getProfiles(userId) {
+  const result = await pool.query(
+    "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
+    [userId]
+  );
+  return result.rows;
+}
 
 async function initDb() {
   await pool.query(`
@@ -95,6 +103,40 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY(user_id, title_id)
     );
+    CREATE TABLE IF NOT EXISTS profiles (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name VARCHAR(24) NOT NULL,
+      avatar VARCHAR(12) NOT NULL DEFAULT '❄️',
+      is_kids BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS profiles_user_id_idx ON profiles(user_id);
+    CREATE TABLE IF NOT EXISTS profile_favorites (
+      profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(profile_id, title_id)
+    );
+  `);
+
+  // Migration douce : chaque ancien compte reçoit un profil principal.
+  await pool.query(`
+    INSERT INTO profiles(user_id, name, avatar)
+    SELECT u.id, LEFT(u.name, 24), '❄️'
+    FROM users u
+    WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = u.id)
+  `);
+  // Les favoris historiques sont copiés dans le profil principal sans les supprimer.
+  await pool.query(`
+    INSERT INTO profile_favorites(profile_id, title_id, created_at)
+    SELECT p.id, f.title_id, f.created_at
+    FROM favorites f
+    JOIN profiles p ON p.user_id = f.user_id
+    WHERE p.id = (
+      SELECT MIN(p2.id) FROM profiles p2 WHERE p2.user_id = f.user_id
+    )
+    ON CONFLICT DO NOTHING
   `);
 
   const count = await pool.query("SELECT COUNT(*)::int AS count FROM titles");
@@ -160,7 +202,12 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
       [name, email, hash]
     );
     req.session.user = publicUser(result.rows[0]);
-    res.status(201).json({ user: req.session.user });
+    const profile = await pool.query(
+      "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,'❄️') RETURNING id",
+      [result.rows[0].id, name.slice(0,24)]
+    );
+    req.session.activeProfileId = profile.rows[0].id;
+    res.status(201).json({ user: req.session.user, profiles: await getProfiles(result.rows[0].id) });
   } catch (err) {
     if (err.code === "23505") return res.status(409).json({ error: "Cette adresse e-mail possède déjà un compte." });
     console.error(err); res.status(500).json({ error: "Impossible de créer le compte pour le moment." });
@@ -179,7 +226,9 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
     req.session.regenerate((err) => {
       if (err) return res.status(500).json({ error: "Erreur de session." });
       req.session.user = publicUser(user);
-      res.json({ user: req.session.user });
+      const profiles = await getProfiles(user.id);
+      req.session.activeProfileId = profiles[0]?.id || null;
+      res.json({ user: req.session.user, profiles });
     });
   } catch (err) { console.error(err); res.status(500).json({ error: "Erreur de connexion." }); }
 });
@@ -190,7 +239,61 @@ app.post("/api/auth/logout", (req, res) => {
     res.json({ ok: true });
   });
 });
-app.get("/api/auth/me", (req, res) => res.json({ user: req.session.user || null }));
+app.get("/api/auth/me", async (req, res) => {
+  if (!req.session.user) return res.json({ user: null, profiles: [] });
+  const profiles = await getProfiles(req.session.user.id);
+  res.json({ user: req.session.user, profiles, activeProfileId: req.session.activeProfileId || null });
+});
+
+// Profils : chaque profil appartient exclusivement au compte connecté.
+app.get("/api/profiles", requireAuth, async (req, res) => {
+  res.json({ profiles: await getProfiles(req.session.user.id), activeProfileId: req.session.activeProfileId || null });
+});
+app.post("/api/profiles", requireAuth, async (req, res) => {
+  const name = safeText(req.body.name, 24);
+  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "❄️";
+  const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
+  if (count.rows[0].count >= 5) return res.status(400).json({ error: "Un compte peut avoir jusqu'à 5 profils." });
+  if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
+  const result = await pool.query(
+    "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,$3) RETURNING id,name,avatar,is_kids AS \"isKids\"",
+    [req.session.user.id, name, avatar]
+  );
+  res.status(201).json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
+});
+app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const name = safeText(req.body.name, 24);
+  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "❄️";
+  if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
+  const result = await pool.query(
+    "UPDATE profiles SET name=$1,avatar=$2 WHERE id=$3 AND user_id=$4 RETURNING id,name,avatar,is_kids AS \"isKids\"",
+    [name, avatar, id, req.session.user.id]
+  );
+  if (!result.rowCount) return res.status(404).json({ error: "Profil introuvable." });
+  res.json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
+});
+app.delete("/api/profiles/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const owned = await pool.query("SELECT id FROM profiles WHERE id=$1 AND user_id=$2", [id, req.session.user.id]);
+  if (!owned.rowCount) return res.status(404).json({ error: "Profil introuvable." });
+  const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
+  if (count.rows[0].count <= 1) return res.status(400).json({ error: "Garde au moins un profil sur ton compte." });
+  await pool.query("DELETE FROM profiles WHERE id=$1", [id]);
+  if (Number(req.session.activeProfileId) === id) req.session.activeProfileId = null;
+  res.json({ profiles: await getProfiles(req.session.user.id) });
+});
+app.post("/api/profiles/:id/select", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const owned = await pool.query("SELECT id FROM profiles WHERE id=$1 AND user_id=$2", [id, req.session.user.id]);
+  if (!owned.rowCount) return res.status(404).json({ error: "Profil introuvable." });
+  req.session.activeProfileId = id;
+  res.json({ ok: true, activeProfileId: id });
+});
+function requireProfile(req, res, next) {
+  if (!req.session.activeProfileId) return res.status(409).json({ error: "Choisis un profil pour continuer." });
+  next();
+}
 
 app.get("/api/titles", async (req, res) => {
   try {
@@ -227,23 +330,23 @@ app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
   res.json({ videoUrl: url });
 });
 
-app.get("/api/favorites", requireAuth, async (req, res) => {
+app.get("/api/favorites", requireAuth, requireProfile, async (req, res) => {
   const result = await pool.query(
     `SELECT t.id,t.name,t.type,t.year,t.rating,t.description,t.genre,t.poster,t.featured
-     FROM favorites f JOIN titles t ON t.id=f.title_id WHERE f.user_id=$1 ORDER BY f.created_at DESC`,
-    [req.session.user.id]
+     FROM profile_favorites f JOIN titles t ON t.id=f.title_id WHERE f.profile_id=$1 ORDER BY f.created_at DESC`,
+    [req.session.activeProfileId]
   );
   res.json({ titles: result.rows });
 });
-app.post("/api/favorites/:id", requireAuth, async (req, res) => {
+app.post("/api/favorites/:id", requireAuth, requireProfile, async (req, res) => {
   const id = Number(req.params.id);
   const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [id]);
   if (!exists.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
-  await pool.query("INSERT INTO favorites(user_id,title_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [req.session.user.id, id]);
+  await pool.query("INSERT INTO profile_favorites(profile_id,title_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [req.session.activeProfileId, id]);
   res.json({ ok: true });
 });
-app.delete("/api/favorites/:id", requireAuth, async (req, res) => {
-  await pool.query("DELETE FROM favorites WHERE user_id=$1 AND title_id=$2", [req.session.user.id, Number(req.params.id)]);
+app.delete("/api/favorites/:id", requireAuth, requireProfile, async (req, res) => {
+  await pool.query("DELETE FROM profile_favorites WHERE profile_id=$1 AND title_id=$2", [req.session.activeProfileId, Number(req.params.id)]);
   res.json({ ok: true });
 });
 
