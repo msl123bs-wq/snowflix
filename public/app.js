@@ -3,6 +3,8 @@ const $ = (selector) => document.querySelector(selector);
 
 const state = {
   user: null,
+  profiles: [],
+  activeProfile: null,
   titles: [],
   favorites: [],
   filter: "all",
@@ -226,6 +228,154 @@ function showModal(html) {
   document.body.style.overflow = "hidden";
 }
 
+function profileTile(profile, action = "select") {
+  return `
+    <button class="profile-tile" type="button" data-profile-action="${action}" data-profile-id="${profile.id}">
+      <span class="profile-avatar">${escapeHtml(profile.avatar || "❄️")}</span>
+      <span class="profile-name">${escapeHtml(profile.name)}</span>
+      <span class="profile-action-hint">${action === "select" ? "Entrer" : "Modifier"}</span>
+    </button>
+  `;
+}
+
+function showProfileChooser() {
+  showModal(`
+    <div class="profile-screen">
+      <p class="section-overline">VOTRE ESPACE PERSONNEL</p>
+      <h2>Qui regarde <span>Snowflix</span> ?</h2>
+      <p class="modal-lead">Choisissez votre profil pour retrouver vos favoris et votre univers.</p>
+      <div class="profile-grid">${state.profiles.map(p => profileTile(p)).join("")}</div>
+      <button class="button button-glass profile-add" id="newProfileButton" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
+    </div>
+  `);
+  modalContent.querySelectorAll("[data-profile-action='select']").forEach(button => {
+    button.onclick = () => selectProfile(button.dataset.profileId);
+  });
+  $("#newProfileButton").onclick = openCreateProfile;
+}
+
+async function selectProfile(id) {
+  try {
+    await api(`/api/profiles/${encodeURIComponent(id)}/select`, { method: "POST" });
+    state.activeProfile = state.profiles.find(p => String(p.id) === String(id)) || null;
+    closeModal();
+    await refreshFavorites();
+    updateAccount();
+    render();
+    toast(`Bienvenue, ${state.activeProfile?.name || "sur Snowflix"} !`);
+  } catch (e) { toast(e.message); }
+}
+
+function openCreateProfile() {
+  const avatars = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+  showModal(`
+    <div class="profile-screen">
+      <p class="section-overline">NOUVEAU PROFIL</p>
+      <h2>Créer un <span>profil</span></h2>
+      <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
+      <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
+      <span class="profile-avatar-label">Choisis un avatar</span>
+      <div class="avatar-picker">${avatars.map((a,i) => `<button type="button" class="avatar-choice ${i===0?"selected":""}" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
+      <p class="form-error" id="profileError"></p>
+      <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
+      <button class="text-button profile-cancel" id="cancelProfile">Retour</button>
+    </div>
+  `);
+  let selectedAvatar = avatars[0];
+  modalContent.querySelectorAll("[data-avatar]").forEach(button => {
+    button.onclick = () => {
+      selectedAvatar = button.dataset.avatar;
+      modalContent.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b === button));
+    };
+  });
+  $("#cancelProfile").onclick = showProfileChooser;
+  $("#createProfileSubmit").onclick = async () => {
+    const name = $("#profileNameInput").value.trim();
+    const error = $("#profileError");
+    if (name.length < 2) { error.textContent = "Choisis un nom de 2 caractères minimum."; return; }
+    const submit = $("#createProfileSubmit");
+    submit.disabled = true;
+    try {
+      const data = await api("/api/profiles", { method: "POST", body: JSON.stringify({ name, avatar: selectedAvatar }) });
+      state.profiles = data.profiles || [...state.profiles, data.profile];
+      showProfileChooser();
+    } catch (e) {
+      error.textContent = e.message;
+      submit.disabled = false;
+    }
+  };
+}
+
+function openProfiles() {
+  showModal(`
+    <div class="profile-screen">
+      <p class="section-overline">GESTION DU COMPTE</p>
+      <h2>Mes <span>profils</span></h2>
+      <p class="modal-lead">Chaque profil conserve sa propre liste de favoris.</p>
+      <div class="profile-grid profile-grid-manage">${state.profiles.map(p => profileTile(p, "edit")).join("")}</div>
+      <button class="button button-glass profile-add" id="manageAddProfile" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
+      <button class="text-button profile-cancel" id="backToActiveProfile">Retour à Snowflix</button>
+    </div>
+  `);
+  modalContent.querySelectorAll("[data-profile-action='edit']").forEach(button => {
+    button.onclick = () => editProfile(button.dataset.profileId);
+  });
+  $("#manageAddProfile").onclick = openCreateProfile;
+  $("#backToActiveProfile").onclick = closeModal;
+}
+
+function editProfile(id) {
+  const profile = state.profiles.find(p => String(p.id) === String(id));
+  if (!profile) return;
+  const avatars = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+  showModal(`
+    <div class="profile-screen">
+      <p class="section-overline">PERSONNALISATION</p>
+      <h2>Modifier le <span>profil</span></h2>
+      <label class="form-field"><span>Nom</span><input id="editProfileName" maxlength="24" value="${escapeHtml(profile.name)}"></label>
+      <span class="profile-avatar-label">Avatar</span>
+      <div class="avatar-picker">${avatars.map(a => `<button type="button" class="avatar-choice ${a===profile.avatar?"selected":""}" data-avatar="${a}">${a}</button>`).join("")}</div>
+      <p class="form-error" id="profileError"></p>
+      <button class="button button-primary form-submit" id="saveProfile">Enregistrer</button>
+      <button class="text-button profile-cancel" id="deleteProfile">Supprimer ce profil</button>
+      <button class="text-button profile-cancel" id="cancelEditProfile">Annuler</button>
+    </div>
+  `);
+  let selectedAvatar = profile.avatar || avatars[0];
+  modalContent.querySelectorAll("[data-avatar]").forEach(button => {
+    button.onclick = () => {
+      selectedAvatar = button.dataset.avatar;
+      modalContent.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b === button));
+    };
+  });
+  $("#cancelEditProfile").onclick = openProfiles;
+  $("#saveProfile").onclick = async () => {
+    try {
+      const data = await api(`/api/profiles/${id}`, { method: "PATCH", body: JSON.stringify({ name: $("#editProfileName").value.trim(), avatar: selectedAvatar }) });
+      state.profiles = data.profiles;
+      if (String(state.activeProfile?.id) === String(id)) {
+        state.activeProfile = state.profiles.find(p => String(p.id) === String(id));
+        updateAccount();
+      }
+      openProfiles();
+      toast("Profil mis à jour.");
+    } catch (e) { $("#profileError").textContent = e.message; }
+  };
+  $("#deleteProfile").onclick = async () => {
+    if (!confirm("Supprimer ce profil et ses favoris ? Cette action est définitive.")) return;
+    try {
+      const data = await api(`/api/profiles/${id}`, { method: "DELETE" });
+      state.profiles = data.profiles;
+      if (String(state.activeProfile?.id) === String(id)) {
+        state.activeProfile = null;
+        showProfileChooser();
+      } else openProfiles();
+      toast("Profil supprimé.");
+    } catch (e) { $("#profileError").textContent = e.message; }
+  };
+}
+
+
 function closeModal() {
   backdrop.classList.add("hidden");
   document.body.style.overflow = "";
@@ -347,14 +497,11 @@ function openAuth(mode = "login") {
       );
 
       state.user = data.user;
-
-      await refreshFavorites();
-
+      state.profiles = data.profiles || [];
+      state.activeProfile = null;
       updateAccount();
-      closeModal();
-      render();
-
-      toast("Bienvenue sur Snowflix !");
+      showProfileChooser();
+      toast("Compte connecté.");
 
     } catch (err) {
       error.textContent = err.message;
@@ -508,17 +655,8 @@ function updateAccount() {
   const avatar = $(".avatar");
   const banner = $("#bannerAccount");
 
-  if (label) {
-    label.textContent = state.user
-      ? state.user.name
-      : "Connexion";
-  }
-
-  if (avatar) {
-    avatar.textContent = state.user?.name
-      ? state.user.name.slice(0, 1).toUpperCase()
-      : "S";
-  }
+  if (label) label.textContent = state.user ? (state.activeProfile?.name || "Profils") : "Connexion";
+  if (avatar) avatar.textContent = state.activeProfile?.avatar || (state.user?.name ? state.user.name.slice(0, 1).toUpperCase() : "S");
 
   if (banner) {
     banner.innerHTML = state.user
@@ -584,24 +722,8 @@ $("#catalogGrid").addEventListener("click", e => {
 // Compte utilisateur
 
 $("#accountButton").onclick = () => {
-  if (!state.user) {
-    return openAuth("login");
-  }
-
-  showModal(`
-    <h2>Mon compte</h2>
-
-    <p class="modal-lead">
-      ${escapeHtml(state.user.email)}
-    </p>
-
-    <button
-      class="button button-primary form-submit"
-      id="logoutButton"
-    >
-      Se déconnecter
-    </button>
-  `);
+  if (!state.user) return openAuth("login");
+  openProfiles();
 };
 
 $("#bannerAccount").onclick = () => {
@@ -672,6 +794,8 @@ modalContent.addEventListener("click", async e => {
     });
 
     state.user = null;
+    state.profiles = [];
+    state.activeProfile = null;
     state.favorites = [];
     state.view = "home";
 
@@ -696,16 +820,19 @@ async function init() {
   try {
     const data = await api("/api/auth/me");
     state.user = data.user || null;
+    state.profiles = data.profiles || [];
+    state.activeProfile = state.profiles.find(p => String(p.id) === String(data.activeProfileId)) || null;
   } catch {
     state.user = null;
+    state.profiles = [];
+    state.activeProfile = null;
   }
 
   updateAccount();
-
   if (state.user) {
-    await refreshFavorites();
+    if (state.activeProfile) await refreshFavorites();
+    else showProfileChooser();
   }
-
   await loadTitles();
 }
 
