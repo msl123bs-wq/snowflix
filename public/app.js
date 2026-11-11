@@ -162,6 +162,9 @@ function render() {
     );
   });
 
+  document.body.classList.toggle("mobile-catalogue", state.view === "catalogue" || state.view === "favorites");
+  document.body.classList.toggle("mobile-home", state.view === "home");
+
   document.querySelectorAll("[data-view]").forEach(button => {
     button.classList.toggle(
       "active",
@@ -674,7 +677,7 @@ function updateAccount() {
 document.querySelectorAll("[data-filter]").forEach(button => {
   button.addEventListener("click", () => {
     state.filter = button.dataset.filter;
-    state.view = "home";
+    state.view = "catalogue";
 
     render();
 
@@ -690,15 +693,18 @@ document.querySelectorAll("[data-view]").forEach(button => {
   button.addEventListener("click", () => {
     if (button.dataset.view === "favorites") {
       loadFavorites();
+    } else if (button.dataset.view === "catalogue") {
+      state.view = "catalogue";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       state.view = "home";
       state.filter = "all";
+      state.search = "";
+      $("#searchInput").value = "";
+      $("#catalogueSearchInput").value = "";
       render();
-
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     $(".main-nav").classList.remove("open");
@@ -709,9 +715,19 @@ document.querySelectorAll("[data-view]").forEach(button => {
 
 $("#searchInput").addEventListener("input", e => {
   state.search = e.target.value.trim().toLowerCase();
-  state.view = "home";
+  state.view = "catalogue";
+  $("#catalogueSearchInput").value = e.target.value;
   render();
 });
+
+$("#catalogueSearchInput").addEventListener("input", e => {
+  state.search = e.target.value.trim().toLowerCase();
+  $("#searchInput").value = e.target.value;
+  state.view = "catalogue";
+  render();
+});
+
+$("#mobileFavoritesButton").onclick = () => loadFavorites();
 
 // Ouverture des fiches
 
@@ -741,9 +757,9 @@ $("#bannerAccount").onclick = () => {
 // Boutons de la page d'accueil
 
 $("#heroExplore").onclick = () => {
-  $("#catalogue").scrollIntoView({
-    behavior: "smooth"
-  });
+  state.view = "catalogue";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
 $("#heroInfo").onclick = () => {
@@ -757,6 +773,7 @@ $("#clearFilter").onclick = () => {
   state.search = "";
 
   $("#searchInput").value = "";
+  $("#catalogueSearchInput").value = "";
 
   render();
 };
