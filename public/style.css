@@ -1454,7 +1454,7 @@ body {
   background:
     linear-gradient(90deg,#080b12 0%,rgba(8,11,18,.86) 26%,rgba(8,11,18,.25) 72%,rgba(8,11,18,.12)),
     linear-gradient(0deg,#080b12 0%,transparent 45%),
-    url("https://images.unsplash.com/photo-1489599849927-2ee91조?auto=format&fit=crop&w=2200&q=88") center/cover no-repeat;
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=2200&q=88") center/cover no-repeat;
   transform: none;
 }
 .hero-shade {
@@ -1629,7 +1629,7 @@ body {
     background:
       linear-gradient(90deg,rgba(8,11,18,.83),rgba(8,11,18,.28)),
       linear-gradient(0deg,#080b12 0%,transparent 50%),
-      url("https://images.unsplash.com/photo-1489599849927-2ee91조?auto=format&fit=crop&w=1200&q=85") 57% center/cover no-repeat;
+      url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85") 57% center/cover no-repeat;
   }
   .hero-content { padding: 90px 7% 0; }
   .hero h1 { font-size: clamp(48px,12vw,68px); }
