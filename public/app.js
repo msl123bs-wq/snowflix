@@ -777,6 +777,9 @@ document.addEventListener("keydown", e => {
   }
 });
 
+// Profil depuis la barre mobile
+$("#mobileProfileButton").onclick = () => $("#accountButton").click();
+
 // Menu mobile
 
 $("#mobileMenu").onclick = () => {
