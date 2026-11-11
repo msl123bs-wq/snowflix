@@ -207,6 +207,9 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
       [result.rows[0].id, name.slice(0,24)]
     );
     req.session.activeProfileId = profile.rows[0].id;
+    await new Promise((resolve, reject) => {
+      req.session.save((saveErr) => saveErr ? reject(saveErr) : resolve());
+    });
     res.status(201).json({ user: req.session.user, profiles: await getProfiles(result.rows[0].id) });
   } catch (err) {
     if (err.code === "23505") return res.status(409).json({ error: "Cette adresse e-mail possède déjà un compte." });
