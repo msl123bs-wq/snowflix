@@ -314,6 +314,9 @@ function openProfiles() {
       <p class="modal-lead">Chaque profil conserve sa propre liste de favoris.</p>
       <div class="profile-grid profile-grid-manage">${state.profiles.map(p => profileTile(p, "edit")).join("")}</div>
       <button class="button button-glass profile-add" id="manageAddProfile" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
+      <button class="text-button profile-cancel" id="switchProfileButton">Changer de profil</button>
+      <p class="profile-account-email">${escapeHtml(state.user?.email || "")}</p>
+      <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
       <button class="text-button profile-cancel" id="backToActiveProfile">Retour à Snowflix</button>
     </div>
   `);
@@ -321,6 +324,7 @@ function openProfiles() {
     button.onclick = () => editProfile(button.dataset.profileId);
   });
   $("#manageAddProfile").onclick = openCreateProfile;
+  $("#switchProfileButton").onclick = showProfileChooser;
   $("#backToActiveProfile").onclick = closeModal;
 }
 
