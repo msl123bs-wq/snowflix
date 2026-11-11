@@ -223,12 +223,20 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: "Adresse e-mail ou mot de passe incorrect." });
     }
-    req.session.regenerate((err) => {
+    req.session.regenerate(async (err) => {
       if (err) return res.status(500).json({ error: "Erreur de session." });
-      req.session.user = publicUser(user);
-      const profiles = await getProfiles(user.id);
-      req.session.activeProfileId = profiles[0]?.id || null;
-      res.json({ user: req.session.user, profiles });
+      try {
+        req.session.user = publicUser(user);
+        const profiles = await getProfiles(user.id);
+        req.session.activeProfileId = profiles[0]?.id || null;
+        req.session.save((saveErr) => {
+          if (saveErr) return res.status(500).json({ error: "Impossible d'enregistrer la session." });
+          res.json({ user: req.session.user, profiles });
+        });
+      } catch (sessionErr) {
+        console.error(sessionErr);
+        res.status(500).json({ error: "Erreur pendant le chargement du profil." });
+      }
     });
   } catch (err) { console.error(err); res.status(500).json({ error: "Erreur de connexion." }); }
 });
