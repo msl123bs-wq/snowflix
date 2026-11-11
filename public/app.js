@@ -153,7 +153,9 @@ function render() {
       ? "Ma <span>liste</span>"
       : state.search
         ? "Résultats <span>de recherche</span>"
-        : "À découvrir <span>pour vous</span>";
+        : state.view === "catalogue"
+          ? "Le <span>catalogue</span>"
+          : "À découvrir <span>pour vous</span>";
 
   document.querySelectorAll("[data-filter]").forEach(button => {
     button.classList.toggle(
