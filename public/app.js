@@ -363,7 +363,7 @@ function showProfileChooser() {
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">VOTRE ESPACE PERSONNEL</p>
-      <h2>Qui regarde <span>Snowflix</span> ?</h2>
+      <h2>Qui regarde <span>PopCiné</span> ?</h2>
       <p class="modal-lead">Choisissez votre profil pour retrouver vos favoris et votre univers.</p>
       <div class="profile-grid">${state.profiles.map(p => profileTile(p)).join("")}</div>
       <button class="button button-glass profile-add" id="newProfileButton" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
@@ -383,7 +383,7 @@ async function selectProfile(id) {
     await refreshFavorites();
     updateAccount();
     render();
-    toast(`Bienvenue, ${state.activeProfile?.name || "sur Snowflix"} !`);
+    toast(`Bienvenue, ${state.activeProfile?.name || "sur PopCiné"} !`);
   } catch (e) { toast(e.message); }
 }
 
@@ -442,7 +442,7 @@ async function openAdminPanel() {
     const titles = Array.isArray(data.titles) ? data.titles : [];
     showModal(
       '<div class="profile-screen admin-screen">' +
-      '<p class="section-overline">SNOWFLIX STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
+      '<p class="section-overline">POPCINÉ STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
       '<p class="modal-lead">Gère les contenus, les affiches et les informations du catalogue.</p>' +
       '<button class="button button-primary form-submit" id="adminAddTitle">＋ Ajouter un contenu</button>' +
       '<div class="admin-title-list">' + (titles.length ? titles.map(t =>
@@ -475,7 +475,7 @@ async function openAdminPanel() {
 }
 
 function openAdminEditor(title) {
-  if (state.user?.role !== "admin") return toast("Accès réservé au créateur Snowflix.");
+  if (state.user?.role !== "admin") return toast("Accès réservé au créateur PopCiné.");
   const editing = Boolean(title);
   showModal(
     '<div class="profile-screen admin-screen"><p class="section-overline">' + (editing ? 'MODIFICATION DU CATALOGUE' : 'NOUVEAU CONTENU') + '</p>' +
@@ -519,14 +519,14 @@ function openMySpace() {
   const p = state.activeProfile || {};
   showModal(
     '<div class="profile-screen space-screen">' +
-      '<p class="section-overline">VOTRE UNIVERS SNOWFLIX</p><h2>Mon <span>espace</span></h2>' +
+      '<p class="section-overline">VOTRE UNIVERS POPCINÉ</p><h2>Mon <span>espace</span></h2>' +
       '<p class="modal-lead">Ton profil, tes favoris et les réglages de ton compte.</p>' +
       '<div class="space-account"><span class="space-account-avatar" id="spaceAvatar"></span><div><strong>' + escapeHtml(p.name || state.user.name || "Mon compte") + '</strong><small>' + escapeHtml(state.user.email || "") + '</small></div></div>' +
       '<div class="space-actions">' +
       '<button class="space-action" id="spaceProfiles"><span class="space-action-icon">♙</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>' +
       '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button>' +
-      (state.user.role === "admin" ? '<button class="space-action admin-entry" id="spaceAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue Snowflix</small></span><b>›</b></button>' : '') + '</div>' +
-      '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button></div>'
+      (state.user.role === "admin" ? '<button class="space-action admin-entry" id="spaceAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue PopCiné</small></span><b>›</b></button>' : '') + '</div>' +
+      '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à PopCiné</button></div>'
   );
   const avatar = $("#spaceAvatar");
   if (p.photoUrl) avatar.style.backgroundImage = "url('" + p.photoUrl + "')";
@@ -549,7 +549,7 @@ function openProfilePersonalization() {
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
     '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button>' +
-    (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue Snowflix</small></span><b>›</b></button>' : '') +
+    (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue PopCiné</small></span><b>›</b></button>' : '') +
     '<button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
   );
   let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "🥷";
@@ -591,7 +591,7 @@ function openProfilePersonalization() {
 }
 
 function openAccountSettings() {
-  showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ ET CONFIDENTIALITÉ</p><h2>Paramètres du <span>compte</span></h2><p class="modal-lead">Gère la sécurité de ton compte Snowflix.</p>' +
+  showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ ET CONFIDENTIALITÉ</p><h2>Paramètres du <span>compte</span></h2><p class="modal-lead">Gère la sécurité de ton compte PopCiné.</p>' +
     '<div class="space-actions"><button class="space-action" id="settingsPassword"><span class="space-action-icon">⌑</span><span><strong>Changer le mot de passe</strong><small>Choisir un nouveau mot de passe</small></span><b>›</b></button>' +
     '<button class="space-action danger-action" id="settingsDelete"><span class="space-action-icon">⌫</span><span><strong>Supprimer mon compte</strong><small>Effacer définitivement le compte et ses données</small></span><b>›</b></button></div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button></div>');
   $("#settingsPassword").onclick=openChangePassword;
@@ -619,7 +619,7 @@ function openDeleteAccount() {
     '<form id="deleteAccountForm"><label class="form-field"><span>Confirme avec ton mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" id="deleteAccountError"></p><button class="button button-danger form-submit">Supprimer définitivement mon compte</button></form><button class="text-button profile-cancel" id="deleteAccountBack">Annuler</button></div>');
   $("#deleteAccountBack").onclick=openAccountSettings;
   $("#deleteAccountForm").onsubmit=async e=>{
-    e.preventDefault(); if(!confirm("Dernière confirmation : supprimer définitivement ton compte Snowflix et toutes ses données ?"))return;
+    e.preventDefault(); if(!confirm("Dernière confirmation : supprimer définitivement ton compte PopCiné et toutes ses données ?"))return;
     try{await api("/api/auth/account",{method:"DELETE",body:JSON.stringify({password:new FormData(e.currentTarget).get("password")})});state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";closeModal();updateAccount();render();toast("Compte supprimé.");}
     catch(err){$("#deleteAccountError").textContent=err.message;}
   };
@@ -636,7 +636,7 @@ function openProfiles() {
       <button class="text-button profile-cancel" id="switchProfileButton">Changer de profil</button>
       <p class="profile-account-email">${escapeHtml(state.user?.email || "")}</p>
       <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
-      <button class="text-button profile-cancel" id="backToActiveProfile">Retour à Snowflix</button>
+      <button class="text-button profile-cancel" id="backToActiveProfile">Retour à PopCiné</button>
     </div>
   `);
   modalContent.querySelectorAll("[data-profile-action='edit']").forEach(button => {
@@ -728,7 +728,7 @@ function openAuth(mode = "login") {
   showModal(`
     <h2>
       ${register
-        ? "Rejoignez Snowflix."
+        ? "Rejoignez PopCiné."
         : "Ravi de vous revoir."}
     </h2>
 
@@ -1067,9 +1067,9 @@ $("#heroExplore").onclick = () => {
 $("#heroInfo").onclick = () => {
   showModal(
     '<div class="profile-screen snowflix-about">' +
-      '<p class="section-overline">L’EXPÉRIENCE SNOWFLIX</p>' +
+      '<p class="section-overline">L’EXPÉRIENCE POPCINÉ</p>' +
       '<h2>Le prochain coup de cœur <span>est ici.</span></h2>' +
-      '<p class="modal-lead">Snowflix rassemble tes films, séries et animes dans un espace simple à explorer.</p>' +
+      '<p class="modal-lead">PopCiné rassemble tes films, séries et animes dans un espace simple à explorer.</p>' +
       '<p class="modal-lead tmdb-credit">Données et affiches fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Ce produit utilise l’API TMDB sans être approuvé ni certifié par TMDB.</p>' +
       '<div class="space-actions">' +
         '<div class="space-action"><span class="space-action-icon">⌕</span><span><strong>Explore à ton rythme</strong><small>Parcours le catalogue et retrouve tes prochaines découvertes.</small></span></div>' +
