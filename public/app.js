@@ -904,12 +904,6 @@ document.addEventListener("keydown", e => {
 // Accès à l'espace depuis la barre mobile
 $("#mobileSpaceButton").onclick = openMySpace;
 
-// Menu mobile
-
-$("#mobileMenu").onclick = () => {
-  $(".main-nav").classList.toggle("open");
-};
-
 // Déconnexion
 
 modalContent.addEventListener("click", async e => {
