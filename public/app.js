@@ -130,6 +130,68 @@ function visibleTitles() {
   return list;
 }
 
+const WATCH_HISTORY_PREFIX = "snowflix.watchHistory.";
+function watchHistoryKey() {
+  return WATCH_HISTORY_PREFIX + (state.activeProfile?.id || "guest");
+}
+function readWatchHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(watchHistoryKey()) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
+function writeWatchHistory(items) {
+  try { localStorage.setItem(watchHistoryKey(), JSON.stringify(items.slice(0, 20))); }
+  catch (e) { console.warn("Historique de lecture indisponible :", e); }
+}
+function renderContinueWatching() {
+  const section = $("#continueSection"), grid = $("#continueGrid");
+  if (!section || !grid) return;
+  const items = readWatchHistory().filter(item => item && item.id && item.duration > 0 && item.currentTime > 5 && item.currentTime / item.duration < 0.95);
+  section.hidden = state.view !== "home" || !state.user || !state.activeProfile || !items.length;
+  grid.innerHTML = items.slice(0, 10).map(item => {
+    const progress = Math.max(0, Math.min(100, item.currentTime / item.duration * 100));
+    const poster = item.poster && /^https:\/\//i.test(item.poster)
+      ? ' style="background-image:url(&quot;' + escapeHtml(item.poster) + '&quot;)"'
+      : "";
+    return '<button class="continue-card" type="button" data-resume-id="' + escapeHtml(item.id) + '">' +
+      '<span class="continue-poster"' + poster + '><span class="continue-play">▶</span></span>' +
+      '<span class="continue-card-info"><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(typeLabel(item.type)) + (item.year ? ' · ' + escapeHtml(item.year) : '') + '</small>' +
+      '<span class="continue-progress"><i style="width:' + progress.toFixed(1) + '%"></i></span>' +
+      '<small>' + Math.floor(progress) + ' % regardé</small></span></button>';
+  }).join("");
+}
+async function launchPlayback(title, resumeAt = 0) {
+  if (!state.user) return openAuth("login");
+  if (!state.activeProfile) return showProfileChooser();
+  try {
+    const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
+    const videoUrl = new URL(playback.videoUrl, window.location.origin);
+    if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
+    showModal('<h2>' + escapeHtml(title.name) + '</h2><video id="snowflixPlayer" controls autoplay playsinline style="width:100%;max-height:55vh;background:#000" src="' + escapeHtml(videoUrl.href) + '"></video>');
+    const video = $("#snowflixPlayer");
+    let lastSaved = 0;
+    const saveProgress = force => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0 || !Number.isFinite(video.currentTime)) return;
+      if (!force && video.currentTime - lastSaved < 5) return;
+      lastSaved = video.currentTime;
+      const history = readWatchHistory().filter(item => String(item.id) !== String(title.id));
+      history.unshift({ id: title.id, name: title.name, type: title.type, year: title.year, poster: title.poster, currentTime: video.currentTime, duration: video.duration, updatedAt: Date.now() });
+      writeWatchHistory(history);
+    };
+    video.addEventListener("loadedmetadata", () => {
+      if (resumeAt > 0 && resumeAt < video.duration - 5) video.currentTime = resumeAt;
+    }, { once: true });
+    video.addEventListener("timeupdate", () => saveProgress(false));
+    video.addEventListener("pause", () => saveProgress(true));
+    video.addEventListener("ended", () => {
+      writeWatchHistory(readWatchHistory().filter(item => String(item.id) !== String(title.id)));
+      renderContinueWatching();
+    });
+    video.addEventListener("error", () => toast("Impossible de lire cette source vidéo."));
+  } catch (e) { toast(e.message); }
+}
+
 function render() {
   const grid = $("#catalogGrid");
   if (!grid) return;
@@ -156,7 +218,16 @@ function render() {
           ? "Le <span>catalogue</span>"
           : "À découvrir <span>pour vous</span>";
 
-  document.querySelectorAll("[data-filter]").forEach(button => {
+  $("#continueGrid").addEventListener("click", e => {
+  const button = e.target.closest("[data-resume-id]");
+  if (!button) return;
+  const item = readWatchHistory().find(entry => String(entry.id) === String(button.dataset.resumeId));
+  const title = state.titles.find(entry => String(entry.id) === String(button.dataset.resumeId));
+  if (!item || !title) return toast("Ce titre n'est plus disponible dans le catalogue.");
+  launchPlayback(title, Number(item.currentTime) || 0);
+});
+
+document.querySelectorAll("[data-filter]").forEach(button => {
     button.classList.toggle(
       "selected",
       button.dataset.filter === state.filter
@@ -173,6 +244,7 @@ function render() {
       button.dataset.view === state.view
     );
   });
+  renderContinueWatching();
 }
 
 async function loadTitles() {
@@ -681,43 +753,7 @@ async function openTitle(id) {
       </div>
     `);
 
-    $("#playTitle").onclick = async () => {
-      if (!state.user) {
-        return openAuth("login");
-      }
-
-      try {
-        const playback = await api(
-          `/api/titles/${encodeURIComponent(id)}/play`
-        );
-
-        const videoUrl = new URL(
-          playback.videoUrl,
-          window.location.origin
-        );
-
-        if (
-          !["http:", "https:"].includes(videoUrl.protocol)
-        ) {
-          throw new Error("Adresse vidéo invalide.");
-        }
-
-        showModal(`
-          <h2>${escapeHtml(title.name)}</h2>
-
-          <video
-            controls
-            autoplay
-            playsinline
-            style="width:100%;max-height:55vh;background:#000"
-            src="${escapeHtml(videoUrl.href)}"
-          ></video>
-        `);
-
-      } catch (e) {
-        toast(e.message);
-      }
-    };
+    $("#playTitle").onclick = () => launchPlayback(title);
 
     $("#favoriteTitle").onclick = async () => {
       if (!state.user) {
