@@ -252,6 +252,9 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("mobile-catalogue", state.view === "catalogue" || state.view === "favorites");
   document.body.classList.toggle("mobile-favorites", state.view === "favorites");
   document.body.classList.toggle("mobile-home", state.view === "home");
+  document.body.classList.toggle("view-home", state.view === "home");
+  document.body.classList.toggle("view-catalogue", state.view === "catalogue");
+  document.body.classList.toggle("view-favorites", state.view === "favorites");
 
   document.querySelectorAll("[data-view]").forEach(button => {
     button.classList.toggle(
@@ -334,9 +337,7 @@ async function loadFavorites() {
 
     render();
 
-    $("#catalogue").scrollIntoView({
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
   } catch (e) {
     toast(e.message);
@@ -1002,7 +1003,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
       $("#searchInput").value = "";
       $("#catalogueSearchInput").value = "";
       render();
-      $("#catalogue").scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       state.view = "home";
       state.filter = "all";
