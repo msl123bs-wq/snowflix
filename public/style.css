@@ -2231,6 +2231,12 @@ body {
   .desktop-catalog-search { display: none; }
 }
 
+/* Masquer aussi le grand titre du catalogue dans Ma liste */
+body.view-favorites .desktop-catalog-head,
+body.view-favorites .mobile-catalog-head {
+  display: none !important;
+}
+
 /* Pas de barre de recherche sur la page Ma liste */
 body.view-favorites .desktop-catalog-search,
 body.view-favorites .mobile-catalog-search {
