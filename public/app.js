@@ -92,7 +92,8 @@ function typeLabel(type) {
   return ({
     film: "Film",
     serie: "Série",
-    anime: "Anime"
+    anime: "Anime",
+    dessin: "Dessin animé"
   })[type] || "Autre";
 }
 
@@ -521,7 +522,7 @@ function openAdminEditor(title) {
     '<h2>' + (editing ? 'Modifier le <span>contenu</span>' : 'Ajouter un <span>contenu</span>') + '</h2>' +
     '<form id="adminTitleForm">' +
     '<label class="form-field"><span>Titre</span><input name="name" maxlength="180" required value="' + escapeHtml(title?.name || '') + '" placeholder="Ex. Lupin"></label>' +
-    '<label class="form-field"><span>Catégorie</span><select name="type"><option value="film" ' + (title?.type === 'film' ? 'selected' : '') + '>Film</option><option value="serie" ' + (title?.type === 'serie' ? 'selected' : '') + '>Série</option><option value="anime" ' + (title?.type === 'anime' ? 'selected' : '') + '>Anime</option></select></label>' +
+    '<label class="form-field"><span>Catégorie</span><select name="type"><option value="film" ' + (title?.type === 'film' ? 'selected' : '') + '>Film</option><option value="serie" ' + (title?.type === 'serie' ? 'selected' : '') + '>Série</option><option value="anime" ' + (title?.type === 'anime' ? 'selected' : '') + '>Anime</option><option value="dessin" ' + (title?.type === 'dessin' ? 'selected' : '') + '>Dessin animé</option></select></label>' +
     '<label class="form-field"><span>Année</span><input name="year" type="number" min="1888" max="2100" value="' + escapeHtml(title?.year || '') + '" placeholder="2026"></label>' +
     '<label class="form-field"><span>Note (facultatif)</span><input name="rating" maxlength="12" value="' + escapeHtml(title?.rating || '') + '" placeholder="8.5/10"></label>' +
     '<label class="form-field"><span>Genre</span><input name="genre" maxlength="100" value="' + escapeHtml(title?.genre || '') + '" placeholder="Action, Policier..."></label>' +
@@ -1077,7 +1078,7 @@ $("#heroInfo").onclick = () => {
     '<div class="profile-screen snowflix-about">' +
       '<p class="section-overline">L’EXPÉRIENCE POPCINÉ</p>' +
       '<h2>Le prochain coup de cœur <span>est ici.</span></h2>' +
-      '<p class="modal-lead">PopCiné rassemble tes films, séries et animes dans un espace simple à explorer.</p>' +
+      '<p class="modal-lead">PopCiné rassemble tes films, séries, animes et dessins animés dans un espace simple à explorer.</p>' +
       '<p class="modal-lead tmdb-credit">Données et affiches fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Ce produit utilise l’API TMDB sans être approuvé ni certifié par TMDB.</p>' +
       '<div class="space-actions">' +
         '<div class="space-action"><span class="space-action-icon">⌕</span><span><strong>Explore à ton rythme</strong><small>Parcours le catalogue et retrouve tes prochaines découvertes.</small></span></div>' +
