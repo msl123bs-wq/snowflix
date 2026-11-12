@@ -1713,3 +1713,24 @@ body {
   .mobile-home .content-section { padding-top:28px; }
   .mobile-home .mobile-catalog-head { display:none; }
 }
+
+
+/* Mon espace — menu mobile */
+@media (max-width:700px) {
+ .mobile-bottom-nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .nav-mobile-item { font-size:10px; }
+ .space-screen { text-align:left; }
+ .space-screen h2, .space-screen .modal-lead { text-align:center; }
+ .space-account { display:flex; align-items:center; gap:13px; padding:15px; margin:22px 0; border:1px solid rgba(190,215,255,.14); border-radius:13px; background:rgba(255,255,255,.045); }
+ .space-account-avatar { width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(145deg,#30496c,#17253a); font-size:25px; }
+ .space-account div { min-width:0; display:flex; flex-direction:column; gap:4px; }
+ .space-account strong { color:#f4f7fd; font-size:13px; }
+ .space-account small { color:#9ba9be; font-size:11px; overflow-wrap:anywhere; }
+ .space-actions { display:grid; gap:9px; margin:18px 0; }
+ .space-action { width:100%; display:flex; align-items:center; gap:12px; padding:14px 12px; border:1px solid rgba(255,255,255,.09); border-radius:12px; background:rgba(255,255,255,.045); color:#eaf0fa; text-align:left; }
+ .space-action>span:first-child { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:rgba(166,196,243,.12); color:#c7dcff; font-size:19px; }
+ .space-action>span:nth-child(2) { flex:1; display:flex; flex-direction:column; gap:4px; }
+ .space-action strong { font-size:12px; }
+ .space-action small { color:#98a6ba; font-size:10px; }
+ .space-action b { color:#9eacc0; font-size:21px; font-weight:400; }
+}
