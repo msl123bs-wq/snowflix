@@ -1118,6 +1118,7 @@ document.addEventListener("keydown", e => {
 
 // Accès à l'espace depuis la barre mobile
 $("#mobileSpaceButton").onclick = openMySpace;
+$("#desktopSpaceButton").onclick = openMySpace;
 $("#mobileAdminButton").onclick = openAdminPanel;
 $("#footerSpaceButton").onclick = openMySpace;
 
