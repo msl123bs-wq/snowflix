@@ -836,9 +836,14 @@ async function openTitle(id) {
       t => String(t.id) === String(title.id)
     );
 
+    const detailPosterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
+      ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
+      : "";
+
     showModal(`
-      <div class="detail-visual" style="${posterStyle(title)}">
-        <strong>${escapeHtml(title.name)}</strong>
+      <div class="detail-visual" style="${posterStyle(title)};position:relative;overflow:hidden">
+        ${detailPosterImage}
+        <strong style="position:relative;z-index:1">${escapeHtml(title.name)}</strong>
       </div>
 
       <h2>${escapeHtml(title.name)}</h2>
