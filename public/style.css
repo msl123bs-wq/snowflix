@@ -2326,3 +2326,10 @@ body.view-favorites .mobile-catalog-search {
   .profile-screen .space-action b { margin-left:auto; font-size:22px; font-weight:400; color:#b49ec0; }
   .profile-screen .profile-cancel { margin-top:10px; }
 }
+
+
+/* Navigation ordinateur : remonter le trait de l'onglet actif */
+@media (min-width:701px) {
+  .main-nav { align-items:center; }
+  .main-nav .nav-link { height:64px; align-self:center; }
+}
