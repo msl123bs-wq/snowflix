@@ -411,10 +411,17 @@ async function selectProfile(id) {
   try {
     await api(`/api/profiles/${encodeURIComponent(id)}/select`, { method: "POST" });
     state.activeProfile = state.profiles.find(p => String(p.id) === String(id)) || null;
-    closeModal();
+    const returnToSpace = window.location.pathname === ROUTES.space;
+    if (returnToSpace) {
+      backdrop.classList.add("hidden");
+      document.body.style.overflow = "";
+    } else {
+      closeModal();
+    }
     await refreshFavorites();
     updateAccount();
     render();
+    if (returnToSpace) openMySpace(false);
     toast(`Bienvenue, ${state.activeProfile?.name || "sur PopCiné"} !`);
   } catch (e) { toast(e.message); }
 }
