@@ -239,7 +239,7 @@ function showModal(html) {
 
 function profileTile(profile, action = "select") {
   const photoStyle = profile.photoUrl ? ' style="background-image:url(&quot;' + escapeHtml(profile.photoUrl) + '&quot;)"' : "";
-  const initial = profile.photoUrl ? "" : escapeHtml((profile.name || "S").trim().charAt(0).toUpperCase());
+  const initial = profile.photoUrl ? "" : escapeHtml(profile.avatar || (profile.name || "S").trim().charAt(0).toUpperCase());
   return '<button class="profile-tile" type="button" data-profile-action="' + action + '" data-profile-id="' + profile.id + '">' +
     '<span class="profile-avatar"' + photoStyle + '>' + initial + '</span>' +
     '<span class="profile-name">' + escapeHtml(profile.name) + '</span>' +
@@ -275,14 +275,14 @@ async function selectProfile(id) {
 }
 
 function openCreateProfile() {
-  const avatars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const avatars = ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">NOUVEAU PROFIL</p>
       <h2>Créer un <span>profil</span></h2>
       <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
       <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
-      <span class="profile-avatar-label">Choisis une initiale</span>
+      <span class="profile-avatar-label">Choisis ton personnage</span>
       <div class="avatar-picker">${avatars.map((a,i) => `<button type="button" class="avatar-choice ${i===0?"selected":""}" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
@@ -329,7 +329,7 @@ function openMySpace() {
   );
   const avatar = $("#spaceAvatar");
   if (p.photoUrl) avatar.style.backgroundImage = "url('" + p.photoUrl + "')";
-  else avatar.textContent = (p.name || "S").charAt(0).toUpperCase();
+  else avatar.textContent = p.avatar || (p.name || "S").charAt(0).toUpperCase();
   $("#spaceProfiles").onclick = openProfiles;
   $("#spaceSettings").onclick = openAccountSettings;
   $("#spaceClose").onclick = closeModal;
@@ -342,15 +342,17 @@ function openProfilePersonalization() {
     '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
     '<div class="profile-banner-preview" id="profileBannerPreview"><span class="profile-photo-preview" id="profilePhotoPreview"></span></div>' +
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
+    '<span class="profile-avatar-label">Choisis ton personnage</span><div class="avatar-picker" id="personalAvatarPicker">' + ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"].map(a => '<button type="button" class="avatar-choice ' + (a === (p.avatar || "") ? "selected" : "") + '" data-personal-avatar="' + a + '" aria-label="Avatar ' + a + '">' + a + '</button>').join("") + '</div>' +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
     '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button><button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
   );
-  let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null;
+  let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "🥷";
+  modalContent.querySelectorAll("[data-personal-avatar]").forEach(button => { button.onclick = () => { selectedAvatar = button.dataset.personalAvatar; modalContent.querySelectorAll("[data-personal-avatar]").forEach(b => b.classList.toggle("selected", b === button)); if (!photoUrl) photoPreview.textContent = selectedAvatar; }; });
   const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview");
   if (photoUrl) photoPreview.style.backgroundImage = "url('" + photoUrl + "')";
-  else photoPreview.textContent = (p.name || "S").charAt(0).toUpperCase();
+  else photoPreview.textContent = selectedAvatar;
   if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
   const readImage = file => new Promise((resolve,reject) => {
     if (!file) return resolve(null);
@@ -370,14 +372,14 @@ function openProfilePersonalization() {
     };
     reader.readAsDataURL(file);
   });
-  $("#profilePhotoFile").onchange = async e => { try { photoUrl=await readImage(e.target.files[0]); photoPreview.style.backgroundImage=photoUrl ? "url('" + photoUrl + "')" : ""; photoPreview.textContent=photoUrl ? "" : (p.name||"S").charAt(0).toUpperCase(); } catch(err) { $("#personalProfileError").textContent=err.message; } };
+  $("#profilePhotoFile").onchange = async e => { try { photoUrl=await readImage(e.target.files[0]); photoPreview.style.backgroundImage=photoUrl ? "url('" + photoUrl + "')" : ""; photoPreview.textContent=photoUrl ? "" : selectedAvatar; } catch(err) { $("#personalProfileError").textContent=err.message; } };
   $("#profileBannerFile").onchange = async e => { try { bannerUrl=await readImage(e.target.files[0]); bannerPreview.style.backgroundImage=bannerUrl ? "url('" + bannerUrl + "')" : ""; } catch(err) { $("#personalProfileError").textContent=err.message; } };
   $("#personalProfileBack").onclick = openMySpace;
   $("#savePersonalProfile").onclick = async () => {
     const btn=$("#savePersonalProfile"), error=$("#personalProfileError"); btn.disabled=true; error.textContent="";
     try {
       const name=$("#personalName").value.trim();
-      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:name.charAt(0).toUpperCase(),bio:$("#personalBio").value.trim(),photoUrl,bannerUrl})});
+      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl})});
       state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); openMySpace(); toast("Profil mis à jour.");
     } catch(e) { error.textContent=e.message; btn.disabled=false; }
   };
@@ -443,13 +445,13 @@ function openProfiles() {
 function editProfile(id) {
   const profile = state.profiles.find(p => String(p.id) === String(id));
   if (!profile) return;
-  const avatars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const avatars = ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">PERSONNALISATION</p>
       <h2>Modifier le <span>profil</span></h2>
       <label class="form-field"><span>Nom</span><input id="editProfileName" maxlength="24" value="${escapeHtml(profile.name)}"></label>
-      <span class="profile-avatar-label">Avatar</span>
+      <span class="profile-avatar-label">Choisis ton personnage</span>
       <div class="avatar-picker">${avatars.map(a => `<button type="button" class="avatar-choice ${a===profile.avatar?"selected":""}" data-avatar="${a}">${a}</button>`).join("")}</div>
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="saveProfile">Enregistrer</button>
@@ -457,7 +459,7 @@ function editProfile(id) {
       <button class="text-button profile-cancel" id="cancelEditProfile">Annuler</button>
     </div>
   `);
-  let selectedAvatar = avatars.includes(profile.avatar) ? profile.avatar : (profile.name || "S").trim().charAt(0).toUpperCase();
+  let selectedAvatar = avatars.includes(profile.avatar) ? profile.avatar : avatars[0];
   modalContent.querySelectorAll("[data-avatar]").forEach(button => {
     button.onclick = () => {
       selectedAvatar = button.dataset.avatar;
@@ -775,11 +777,11 @@ function updateAccount() {
   if (label) label.textContent = state.user ? (state.activeProfile?.name || "Profils") : "Connexion";
   if (avatar) {
     if (state.user) {
-      avatar.textContent = state.activeProfile?.photoUrl ? "" : (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase();
+      avatar.textContent = state.activeProfile?.photoUrl ? "" : (state.activeProfile?.avatar || (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase());
       avatar.style.backgroundImage = state.activeProfile?.photoUrl ? "url('" + state.activeProfile.photoUrl + "')" : "";
       avatar.style.backgroundSize = "cover";
       avatar.style.backgroundPosition = "center";
-      avatar.innerHTML = state.activeProfile?.photoUrl ? "" : avatar.textContent;
+      avatar.innerHTML = state.activeProfile?.photoUrl ? "" : escapeHtml(avatar.textContent);
     } else {
       avatar.style.backgroundImage = "";
       avatar.innerHTML = guestIcon;
