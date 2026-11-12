@@ -891,97 +891,80 @@ async function openTitle(id) {
       `/api/titles/${encodeURIComponent(id)}`
     );
 
-    if (!title) {
-      throw new Error("Contenu introuvable.");
-    }
+    if (!title) throw new Error("Contenu introuvable.");
 
     const isFav = state.favorites.some(
       t => String(t.id) === String(title.id)
     );
-
-    const detailPosterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
-      ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
+    const backdropUrl = typeof title.backdrop === "string" && /^https:\/\//i.test(title.backdrop.trim())
+      ? title.backdrop.trim()
+      : (typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim()) ? title.poster.trim() : "");
+    const posterUrl = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
+      ? title.poster.trim()
+      : "";
+    const runtime = Number(title.duration);
+    const durationLabel = Number.isFinite(runtime) && runtime > 0
+      ? (title.type === "film" ? `${runtime} min` : `${runtime} min / épisode`)
+      : "";
+    const trailerKey = typeof title.trailerKey === "string" && /^[a-zA-Z0-9_-]{6,20}$/.test(title.trailerKey)
+      ? title.trailerKey
+      : "";
+    const trailerSection = trailerKey
+      ? `<section class="detail-trailer"><h3>Bande-annonce</h3><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}" title="Bande-annonce de ${escapeHtml(title.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
       : "";
 
     showModal(`
-      <div class="detail-visual" style="${posterStyle(title)};position:relative;overflow:hidden">
-        ${detailPosterImage}
-        <strong style="position:relative;z-index:1">${escapeHtml(title.name)}</strong>
-      </div>
-
-      <h2>${escapeHtml(title.name)}</h2>
-
-      <div class="detail-meta">
-        ${escapeHtml(typeLabel(title.type))}
-        · ${escapeHtml(title.year || "")}
-        · ${escapeHtml(title.genre || "")}
-      </div>
-
-      <p class="detail-description">
-        ${escapeHtml(
-          title.description ||
-          "Aucune description disponible."
-        )}
-      </p>
-
-      <div class="detail-actions">
-        <button class="button button-primary" id="playTitle">
-          ▶ Regarder
-        </button>
-
-        <button class="button button-glass" id="favoriteTitle">
-          ${isFav
-            ? "✓ Dans ma liste"
-            : "＋ Ajouter à ma liste"}
-        </button>
+      <div class="detail-screen">
+        <div class="detail-hero" ${backdropUrl ? `style="--detail-backdrop:url('${escapeHtml(backdropUrl)}')"` : ""}>
+          <div class="detail-hero-shade"></div>
+          ${posterUrl ? `<img class="detail-poster" src="${escapeHtml(posterUrl)}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer">` : ""}
+          <div class="detail-hero-copy">
+            <span class="detail-kicker">À L’AFFICHE SUR POPCINÉ</span>
+            <h2>${escapeHtml(title.name)}</h2>
+            <div class="detail-meta">
+              <span>${escapeHtml(typeLabel(title.type))}</span>
+              ${title.year ? `<span>${escapeHtml(title.year)}</span>` : ""}
+              ${title.rating ? `<span class="detail-rating">★ ${escapeHtml(title.rating)}</span>` : ""}
+              ${durationLabel ? `<span>${escapeHtml(durationLabel)}</span>` : ""}
+            </div>
+            ${title.genre ? `<p class="detail-genres">${escapeHtml(title.genre)}</p>` : ""}
+            <div class="detail-actions">
+              <button class="button button-primary" id="playTitle">▶ Regarder</button>
+              <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ajouter à ma liste"}</button>
+            </div>
+          </div>
+        </div>
+        <div class="detail-body">
+          <section class="detail-about">
+            <h3>Synopsis</h3>
+            <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
+          </section>
+          ${trailerSection}
+        </div>
       </div>
     `);
 
     $("#playTitle").onclick = () => launchPlayback(title);
-
     $("#favoriteTitle").onclick = async () => {
-      if (!state.user) {
-        return openAuth("login");
-      }
-
+      if (!state.user) return openAuth("login");
       const button = $("#favoriteTitle");
       button.disabled = true;
-
       try {
         if (isFav) {
-          await api(
-            `/api/favorites/${encodeURIComponent(id)}`,
-            { method: "DELETE" }
-          );
-
-          state.favorites = state.favorites.filter(
-            t => String(t.id) !== String(id)
-          );
-
+          await api(`/api/favorites/${encodeURIComponent(id)}`, { method: "DELETE" });
+          state.favorites = state.favorites.filter(t => String(t.id) !== String(id));
         } else {
-          await api(
-            `/api/favorites/${encodeURIComponent(id)}`,
-            { method: "POST" }
-          );
-
+          await api(`/api/favorites/${encodeURIComponent(id)}`, { method: "POST" });
           await refreshFavorites();
         }
-
         closeModal();
         render();
-
-        toast(
-          isFav
-            ? "Retiré de ta liste."
-            : "Ajouté à ta liste."
-        );
-
+        toast(isFav ? "Retiré de ta liste." : "Ajouté à ta liste.");
       } catch (e) {
         button.disabled = false;
         toast(e.message);
       }
     };
-
   } catch (e) {
     toast(e.message);
   }
