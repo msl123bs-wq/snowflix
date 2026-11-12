@@ -1875,3 +1875,10 @@ body {
   .footer-bottom { flex-direction:column; gap:8px; line-height:1.6; }
   .footer-brand { font-size:19px; }
 }
+
+
+/* Galerie d'avatars Snowflix */
+.avatar-choice { font-family:var(--font); font-size:25px; font-weight:400; letter-spacing:0; }
+.profile-avatar { font-family:var(--font); font-size:30px; font-weight:500; letter-spacing:0; }
+.profile-photo-preview { font-family:var(--font); font-size:28px; font-weight:500; }
+@media(max-width:520px) { .avatar-picker { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; } .avatar-choice { min-height:52px; font-size:27px; } }
