@@ -147,29 +147,36 @@ function writeWatchHistory(items) {
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
   if (!section || !grid) return;
-  const items = readWatchHistory().filter(item => item && item.id && item.duration > 0 && item.currentTime > 5 && item.currentTime / item.duration < 0.95);
-  const demos = [
-    { name: "L'ultime voyage", type: "film", year: "2026", progress: 68, remaining: "42 min restantes", art: "linear-gradient(145deg,#243b55,#141e30 55%,#b17b58)" },
-    { name: "Les ombres du Nord", type: "serie", year: "Saison 1", progress: 34, remaining: "28 min restantes", art: "linear-gradient(145deg,#183d45,#111b2b 58%,#557c83)" },
-    { name: "Néo Tokyo", type: "anime", year: "Épisode 4", progress: 82, remaining: "8 min restantes", art: "linear-gradient(145deg,#542c52,#17203b 58%,#d18b70)" }
-  ];
-  const showDemo = !items.length;
-  section.hidden = state.view !== "home";
-  section.classList.toggle("continue-demo", showDemo);
-  grid.innerHTML = (showDemo ? demos.map(item => ({...item, demo:true})) : items.slice(0, 10).map(item => ({...item, progress: Math.max(0, Math.min(100, item.currentTime / item.duration * 100))}))).map(item => {
+
+  const items = readWatchHistory().filter(item =>
+    item && item.id && item.duration > 0 &&
+    item.currentTime > 5 && item.currentTime / item.duration < 0.95
+  );
+
+  const canShow = state.view === "home" &&
+    Boolean(state.user) &&
+    Boolean(state.activeProfile) &&
+    items.length > 0;
+
+  section.hidden = !canShow;
+  section.classList.remove("continue-demo");
+
+  if (!canShow) {
+    grid.innerHTML = "";
+    return;
+  }
+
+  grid.innerHTML = items.slice(0, 10).map(item => {
+    const progress = Math.max(0, Math.min(100, item.currentTime / item.duration * 100));
     const poster = item.poster && /^https:\/\//i.test(item.poster)
       ? ' style="background-image:url(&quot;' + escapeHtml(item.poster) + '&quot;)"'
-      : item.art ? ' style="background-image:' + item.art + '"' : "";
-    const detail = item.demo ? item.remaining : Math.floor(item.progress) + " % regardé";
-    return '<button class="continue-card" type="button" ' + (item.demo ? 'data-demo-resume="true"' : 'data-resume-id="' + escapeHtml(item.id) + '"') + '>' +
+      : "";
+    return '<button class="continue-card" type="button" data-resume-id="' + escapeHtml(item.id) + '">' +
       '<span class="continue-poster"' + poster + '><span class="continue-play">▶</span></span>' +
       '<span class="continue-card-info"><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(typeLabel(item.type)) + (item.year ? ' · ' + escapeHtml(item.year) : '') + '</small>' +
-      '<span class="continue-progress"><i style="width:' + item.progress.toFixed(1) + '%"></i></span>' +
-      '<small>' + detail + '</small></span></button>';
+      '<span class="continue-progress"><i style="width:' + progress.toFixed(1) + '%"></i></span>' +
+      '<small>' + Math.floor(progress) + ' % regardé</small></span></button>';
   }).join("");
-  if (showDemo) {
-    grid.insertAdjacentHTML("beforeend", '<p class="continue-demo-note">Aperçu du design — ces titres sont fictifs et ne lancent aucune vidéo.</p>');
-  }
 }
 async function launchPlayback(title, resumeAt = 0) {
   if (!state.user) return openAuth("login");
@@ -228,16 +235,6 @@ function render() {
           ? "Le <span>catalogue</span>"
           : "À découvrir <span>pour vous</span>";
 
-  $("#continueGrid").addEventListener("click", e => {
-  const button = e.target.closest("[data-resume-id], [data-demo-resume]");
-  if (!button) return;
-  if (button.hasAttribute("data-demo-resume")) return toast("Ceci est un aperçu : ajoute une vidéo pour tester la reprise de lecture.");
-  const item = readWatchHistory().find(entry => String(entry.id) === String(button.dataset.resumeId));
-  const title = state.titles.find(entry => String(entry.id) === String(button.dataset.resumeId));
-  if (!item || !title) return toast("Ce titre n'est plus disponible dans le catalogue.");
-  launchPlayback(title, Number(item.currentTime) || 0);
-});
-
 document.querySelectorAll("[data-filter]").forEach(button => {
     button.classList.toggle(
       "selected",
@@ -257,6 +254,15 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   });
   renderContinueWatching();
 }
+
+$("#continueGrid").addEventListener("click", e => {
+  const button = e.target.closest("[data-resume-id]");
+  if (!button) return;
+  const item = readWatchHistory().find(entry => String(entry.id) === String(button.dataset.resumeId));
+  const title = state.titles.find(entry => String(entry.id) === String(button.dataset.resumeId));
+  if (!item || !title) return toast("Ce titre n'est plus disponible dans le catalogue.");
+  launchPlayback(title, Number(item.currentTime) || 0);
+});
 
 async function loadTitles() {
   const grid = $("#catalogGrid");
