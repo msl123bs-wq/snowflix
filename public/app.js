@@ -34,6 +34,7 @@ function goToView(view, options = {}) {
   if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function handleRouteChange() {
+  closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
