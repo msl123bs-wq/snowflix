@@ -98,7 +98,7 @@ async function syncTmdbCatalog() {
       if (!name || !item.id) continue;
       const date = item.release_date || item.first_air_date || '';
       const year = date ? Number(date.slice(0,4)) || null : null;
-      const type = entry.kind === 'film' && item.original_language === 'ja' && (item.genre_ids || []).includes(16) ? 'anime' : entry.kind;
+      const type = item.original_language === 'ja' && (item.genre_ids || []).includes(16) ? 'anime' : entry.kind;
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genre = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3).join(', ');
