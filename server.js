@@ -64,7 +64,7 @@ app.use(session({
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
-const PROFILE_AVATARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
 async function getProfiles(userId) {
   const result = await pool.query(
     "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
@@ -308,7 +308,7 @@ app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const name = safeText(req.body.name, 24);
   const bio = safeText(req.body.bio, 160);
-  const avatar = name.charAt(0).toUpperCase() || "S";
+  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : (name.charAt(0).toUpperCase() || "S");
   const photoUrl = safeImageData(req.body.photoUrl);
   const bannerUrl = safeImageData(req.body.bannerUrl);
   if (photoUrl === undefined || bannerUrl === undefined) return res.status(400).json({ error: "Image invalide ou trop lourde. Choisis une image de moins de 300 Ko." });
