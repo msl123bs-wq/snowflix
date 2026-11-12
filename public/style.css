@@ -2365,3 +2365,144 @@ body.view-favorites .mobile-catalog-search {
     bottom:10px !important;
   }
 }
+
+
+/* Fiche cinéma PopCiné */
+.modal:has(.detail-screen) {
+  width:min(940px,94vw);
+  max-height:92vh;
+  padding:0;
+  overflow-x:hidden;
+  border-color:rgba(210,145,255,.28);
+  background:#110817;
+}
+.modal:has(.detail-screen) .modal-close {
+  z-index:5;
+  top:15px;
+  right:18px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:rgba(12,5,18,.72);
+  color:#fff;
+  backdrop-filter:blur(10px);
+}
+.detail-screen { color:#fff; }
+.detail-hero {
+  min-height:390px;
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  gap:30px;
+  padding:42px;
+  isolation:isolate;
+  background:
+    linear-gradient(90deg,rgba(12,5,18,.97) 0%,rgba(12,5,18,.82) 48%,rgba(12,5,18,.35) 100%),
+    var(--detail-backdrop,linear-gradient(135deg,#51216b,#180c22));
+  background-position:center;
+  background-size:cover;
+}
+.detail-hero-shade {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(0deg,#110817 0%,transparent 52%);
+}
+.detail-poster {
+  width:clamp(135px,21%,190px);
+  aspect-ratio:2/3;
+  flex:0 0 auto;
+  object-fit:cover;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 18px 48px rgba(0,0,0,.55);
+}
+.detail-hero-copy { max-width:590px; padding-bottom:8px; }
+.detail-kicker {
+  display:block;
+  margin-bottom:12px;
+  color:#d69bff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.19em;
+}
+.detail-hero-copy h2 {
+  margin:0 0 15px;
+  font-size:clamp(28px,4vw,44px);
+  line-height:1.05;
+  letter-spacing:-.045em;
+}
+.detail-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px 15px;
+  margin:0 0 12px;
+  color:#e2d3eb;
+  font-size:12px;
+}
+.detail-rating { color:#ffd479; font-weight:800; }
+.detail-genres {
+  margin:0;
+  color:#c7b2d4;
+  font-size:12px;
+}
+.detail-screen .detail-actions { margin-top:22px; }
+.detail-body {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  gap:34px;
+  padding:28px 42px 38px;
+}
+.detail-body h3 {
+  margin:0 0 12px;
+  color:#fff;
+  font-size:16px;
+  font-weight:800;
+}
+.detail-description {
+  margin:0;
+  color:#c9b9d2;
+  font-size:13px;
+  line-height:1.85;
+}
+.detail-trailer-frame {
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  border:1px solid rgba(220,170,255,.18);
+  border-radius:12px;
+  background:#08040b;
+}
+.detail-trailer-frame iframe {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+}
+@media(max-width:700px) {
+  .modal:has(.detail-screen) {
+    width:100%;
+    max-height:94vh;
+    border-radius:16px 16px 0 0;
+  }
+  .detail-hero {
+    min-height:360px;
+    align-items:flex-end;
+    gap:16px;
+    padding:66px 20px 25px;
+    background-position:center;
+  }
+  .detail-poster { width:112px; border-radius:8px; }
+  .detail-hero-copy h2 { font-size:25px; }
+  .detail-kicker { font-size:8px; }
+  .detail-meta { gap:7px 10px; font-size:10px; }
+  .detail-screen .detail-actions { gap:8px; }
+  .detail-screen .detail-actions .button { padding:11px 12px; font-size:10px; }
+  .detail-body {
+    grid-template-columns:1fr;
+    gap:25px;
+    padding:24px 20px 30px;
+  }
+}
