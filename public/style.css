@@ -2053,3 +2053,12 @@ body {
     overflow-y:auto;
   }
 }
+
+
+/* Navigation desktop harmonisée avec les 4 onglets mobiles */
+@media (min-width: 701px) {
+  .topbar { justify-content: space-between; }
+  .main-nav { flex: 1 1 auto; justify-content: center; gap: clamp(18px, 2.4vw, 36px); }
+  .top-actions { flex: 0 0 auto; }
+  .nav-link { white-space: nowrap; }
+}
