@@ -1746,3 +1746,25 @@ body {
 .profile-avatar { font-family:var(--display); font-weight:800; letter-spacing:-.04em; }
 .prompt-icon { font-size:0; }
 .prompt-icon:after { content:""; width:17px; height:20px; border:1.7px solid currentColor; border-radius:3px 3px 5px 5px; background:linear-gradient(90deg,transparent 25%,currentColor 27%,transparent 30%,transparent 65%,currentColor 67%,transparent 70%); }
+
+
+/* Ecrans de personnalisation et paramètres */
+.profile-banner-preview { height:116px; position:relative; margin:20px 0 40px; border:1px solid rgba(255,255,255,.1); border-radius:13px; background:linear-gradient(115deg,#243b56,#151e2e 55%,#57353e); background-size:cover; background-position:center; }
+.profile-photo-preview { position:absolute; left:16px; bottom:-29px; width:70px; height:70px; display:grid; place-items:center; border:4px solid #111824; border-radius:50%; background-color:#30496c; background-size:cover; background-position:center; color:#fff; font:800 24px var(--display); }
+.profile-upload-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.profile-upload { min-width:0; padding:12px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.035); text-align:left; }
+.profile-upload span { display:block; margin-bottom:8px; color:#e9eef8; font-size:12px; font-weight:700; }
+.profile-upload input { width:100%; color:#b9c6d9; font-size:10px; }
+.profile-upload small { display:block; margin-top:7px; color:#8291a7; font-size:9px; }
+.profile-edit-screen .form-field { text-align:left; }
+.profile-edit-screen textarea { width:100%; min-height:78px; resize:vertical; padding:12px; border:1px solid rgba(255,255,255,.12); border-radius:9px; background:rgba(255,255,255,.055); color:#fff; font:inherit; }
+.space-account-avatar { overflow:hidden; background-size:cover; background-position:center; background-repeat:no-repeat; }
+.space-action-icon { font-family:var(--display); font-size:19px; font-weight:500; }
+.danger-action { border-color:rgba(224,76,82,.28)!important; }
+.danger-action strong { color:#ff9b9f!important; }
+.button-danger { background:#a92e38; color:white; border:1px solid #c84a54; }
+@media(max-width:520px) {
+ .profile-upload-grid { grid-template-columns:1fr; }
+ .profile-banner-preview { height:96px; }
+ .profile-edit-screen .form-field input { width:100%; }
+}
