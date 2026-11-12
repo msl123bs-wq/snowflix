@@ -1917,3 +1917,25 @@ body {
 .continue-demo .continue-heading:after { content:"APERÇU"; display:inline-flex; align-items:center; margin-top:12px; padding:5px 9px; border:1px solid rgba(174,204,252,.2); border-radius:5px; color:#b8ccef; background:rgba(155,188,241,.08); font-size:9px; font-weight:800; letter-spacing:1.5px; }
 .continue-demo .continue-card { cursor:default; }
 .continue-demo .continue-card:hover { transform:none; border-color:rgba(255,255,255,.09); background:rgba(255,255,255,.035); }
+
+
+/* Snowflix Creator admin */
+.admin-screen { max-width: 760px; }
+.admin-title-list { display: grid; gap: 10px; margin: 22px 0; max-height: 48vh; overflow: auto; }
+.admin-title-row { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.035); }
+.admin-title-poster { width: 46px; height: 64px; flex: 0 0 46px; border-radius: 7px; background: linear-gradient(145deg,#344653,#121722); background-position: center; background-size: cover; }
+.admin-title-meta { min-width: 0; flex: 1; display: grid; gap: 5px; }
+.admin-title-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-title-meta small { color: var(--muted, #aab3bd); font-size: 12px; }
+.admin-edit, .admin-delete { min-height: 38px; padding: 8px 12px; }
+.admin-delete { min-width: 38px; color: #ff9b9b; font-size: 20px; }
+.admin-screen .form-field select { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; color: inherit; background: #171e29; font: inherit; }
+.admin-featured-check { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--text, #fff); font-size: 14px; }
+.admin-featured-check input { width: 18px; height: 18px; accent-color: #a8d9ed; }
+.admin-entry .space-action-icon { color: #b9e8fa; }
+@media (max-width: 560px) {
+  .admin-title-row { gap: 8px; }
+  .admin-title-poster { width: 38px; height: 54px; flex-basis: 38px; }
+  .admin-edit { padding: 7px 9px; font-size: 12px; }
+  .admin-delete { min-width: 34px; padding: 6px; }
+}
