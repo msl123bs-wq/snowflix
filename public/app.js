@@ -68,9 +68,12 @@ function typeLabel(type) {
 }
 
 function posterStyle(title) {
-  const value = title.poster || "linear-gradient(145deg,#30414c,#121722 60%,#9b7770)";
-  const background = /^https:\/\//i.test(value) ? `url("${escapeHtml(value)}") center / cover no-repeat` : escapeHtml(value);
-  return `--poster:${background}`;
+  const value = typeof title.poster === "string" ? title.poster.trim() : "";
+  if (/^https:\/\//i.test(value)) {
+    // Utilise une propriété inline directe, comme l'aperçu de l'Admin.
+    return `background-image:linear-gradient(0deg,rgba(5,7,10,.58),transparent 60%),url("${escapeHtml(value)}");background-position:center;background-size:cover;background-repeat:no-repeat`;
+  }
+  return "background-image:linear-gradient(145deg,#30414c,#121722 60%,#9b7770)";
 }
 
 function card(title) {
