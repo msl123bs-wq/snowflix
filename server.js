@@ -108,6 +108,9 @@ async function initDb() {
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       name VARCHAR(24) NOT NULL,
       avatar VARCHAR(12) NOT NULL DEFAULT 'S',
+      photo_url TEXT,
+      banner_url TEXT,
+      bio VARCHAR(160) NOT NULL DEFAULT '',
       is_kids BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
@@ -119,6 +122,10 @@ async function initDb() {
       PRIMARY KEY(profile_id, title_id)
     );
   `);
+
+  await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photo_url TEXT");
+  await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS banner_url TEXT");
+  await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(160) NOT NULL DEFAULT ''");
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
   await pool.query(`
@@ -250,6 +257,26 @@ app.post("/api/auth/logout", (req, res) => {
     res.json({ ok: true });
   });
 });
+app.post("/api/auth/change-password", requireAuth, authLimiter, async (req, res) => {
+  const currentPassword = String(req.body.currentPassword || "");
+  const newPassword = String(req.body.newPassword || "");
+  if (newPassword.length < 10 || newPassword.length > 200) return res.status(400).json({ error: "Le nouveau mot de passe doit contenir entre 10 et 200 caractères." });
+  const result = await pool.query("SELECT password_hash FROM users WHERE id=$1", [req.session.user.id]);
+  if (!result.rowCount || !(await bcrypt.compare(currentPassword, result.rows[0].password_hash))) return res.status(400).json({ error: "Le mot de passe actuel est incorrect." });
+  const hash = await bcrypt.hash(newPassword, 12);
+  await pool.query("UPDATE users SET password_hash=$1 WHERE id=$2", [hash, req.session.user.id]);
+  res.json({ ok: true });
+});
+app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
+  const password = String(req.body.password || "");
+  const result = await pool.query("SELECT password_hash FROM users WHERE id=$1", [req.session.user.id]);
+  if (!result.rowCount || !(await bcrypt.compare(password, result.rows[0].password_hash))) return res.status(400).json({ error: "Le mot de passe est incorrect." });
+  await pool.query("DELETE FROM users WHERE id=$1", [req.session.user.id]);
+  req.session.destroy(() => {
+    res.clearCookie("snowflix.sid");
+    res.json({ ok: true });
+  });
+});
 app.get("/api/auth/me", async (req, res) => {
   if (!req.session.user) return res.json({ user: null, profiles: [] });
   const profiles = await getProfiles(req.session.user.id);
@@ -272,14 +299,23 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
   );
   res.status(201).json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
 });
+function safeImageData(value) {
+  if (value === null || value === "") return null;
+  if (typeof value !== "string" || value.length > 420000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return undefined;
+  return value;
+}
 app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const name = safeText(req.body.name, 24);
-  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "S";
+  const bio = safeText(req.body.bio, 160);
+  const avatar = name.charAt(0).toUpperCase() || "S";
+  const photoUrl = safeImageData(req.body.photoUrl);
+  const bannerUrl = safeImageData(req.body.bannerUrl);
+  if (photoUrl === undefined || bannerUrl === undefined) return res.status(400).json({ error: "Image invalide ou trop lourde. Choisis une image de moins de 300 Ko." });
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
   const result = await pool.query(
-    "UPDATE profiles SET name=$1,avatar=$2 WHERE id=$3 AND user_id=$4 RETURNING id,name,avatar,is_kids AS \"isKids\"",
-    [name, avatar, id, req.session.user.id]
+    "UPDATE profiles SET name=$1,avatar=$2,bio=$3,photo_url=$4,banner_url=$5 WHERE id=$6 AND user_id=$7 RETURNING id,name,avatar,photo_url AS \"photoUrl\",banner_url AS \"bannerUrl\",bio,is_kids AS \"isKids\"",
+    [name, avatar, bio, photoUrl, bannerUrl, id, req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Profil introuvable." });
   res.json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
