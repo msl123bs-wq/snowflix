@@ -2218,3 +2218,61 @@ body.view-favorites .desktop-catalog-search,
 body.view-favorites .mobile-catalog-search {
   display: none !important;
 }
+
+
+/* Mon espace : espacement corrige sur ordinateur */
+@media (min-width:701px) {
+  .modal:has(.space-screen) {
+    width:min(720px,100%);
+    padding:42px 48px;
+  }
+  .space-screen .modal-lead {
+    margin:10px auto 28px;
+    line-height:1.7;
+  }
+  .space-screen .space-account {
+    width:min(100%,520px);
+    margin:0 auto 28px;
+    justify-content:flex-start;
+    padding:17px 20px;
+  }
+  .space-screen .space-actions {
+    width:min(100%,520px);
+    gap:14px;
+    margin:0 auto 26px;
+  }
+  .space-screen .space-action {
+    min-height:78px;
+    padding:16px 20px;
+    gap:18px;
+  }
+  .space-screen .space-action > span:first-child {
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+  }
+  .space-screen .space-action > span:nth-child(2) {
+    min-width:0;
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:7px;
+    margin-left:2px;
+    line-height:1.4;
+  }
+  .space-screen .space-action strong,
+  .space-screen .space-action small {
+    display:block;
+    line-height:1.45;
+  }
+  .space-screen .space-action b {
+    flex:0 0 auto;
+    margin-left:12px;
+  }
+  .space-screen .profile-logout,
+  .space-screen .profile-cancel {
+    display:inline-block;
+    margin:8px 10px 0;
+  }
+}
