@@ -392,7 +392,7 @@ function editProfile(id) {
       <button class="text-button profile-cancel" id="cancelEditProfile">Annuler</button>
     </div>
   `);
-  let selectedAvatar = profile.avatar || avatars[0];
+  let selectedAvatar = avatars.includes(profile.avatar) ? profile.avatar : (profile.name || "S").trim().charAt(0).toUpperCase();
   modalContent.querySelectorAll("[data-avatar]").forEach(button => {
     button.onclick = () => {
       selectedAvatar = button.dataset.avatar;
@@ -707,7 +707,7 @@ function updateAccount() {
   const banner = $("#bannerAccount");
 
   if (label) label.textContent = state.user ? (state.activeProfile?.name || "Profils") : "Connexion";
-  if (avatar) avatar.textContent = state.activeProfile?.avatar || (state.user?.name ? state.user.name.slice(0, 1).toUpperCase() : "S");
+  if (avatar) avatar.textContent = (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase();
 
   if (banner) {
     banner.innerHTML = state.user
