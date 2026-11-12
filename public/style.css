@@ -1911,3 +1911,9 @@ body {
   .continue-grid { display: flex; overflow-x: auto; padding: 2px 1px 12px; scroll-snap-type: x mandatory; }
   .continue-card { flex: 0 0 min(82vw, 310px); scroll-snap-align: start; }
 }
+
+/* Aperçu de la section Reprendre la lecture sans vidéo */
+.continue-demo-note { grid-column:1/-1; margin:2px 0 0; color:#8390a4; font-size:11px; }
+.continue-demo .continue-heading:after { content:"APERÇU"; display:inline-flex; align-items:center; margin-top:12px; padding:5px 9px; border:1px solid rgba(174,204,252,.2); border-radius:5px; color:#b8ccef; background:rgba(155,188,241,.08); font-size:9px; font-weight:800; letter-spacing:1.5px; }
+.continue-demo .continue-card { cursor:default; }
+.continue-demo .continue-card:hover { transform:none; border-color:rgba(255,255,255,.09); background:rgba(255,255,255,.035); }
