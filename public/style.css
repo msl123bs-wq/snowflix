@@ -131,7 +131,7 @@ button { cursor: pointer; }
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 .search-box {
@@ -809,7 +809,7 @@ footer {
 
   .hero h1 {
     font-size: 54px;
-    letter-spacing: -2px;
+    letter-spacing: -1.2px;
   }
 
   .hero-description { max-width: 330px; }
@@ -1635,7 +1635,7 @@ body {
   .hero h1 { font-size: clamp(48px,12vw,68px); }
   .content-section { padding: 52px 5% 70px; }
   .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 25px 13px; }
-  .poster-art { padding: 15px; font-size: 20px; }
+  .poster-art { padding: 15px; font-size: 16px; }
   .membership-banner { margin: 0 5% 55px; }
 }
 
@@ -2085,13 +2085,13 @@ body {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    margin: 0 auto 42px;
+    margin: 0 auto 30px;
     text-align: center;
   }
   .desktop-catalog-head h1 {
-    margin: 0 0 48px;
+    margin: 0 0 28px;
     color: #fff;
-    font-size: clamp(38px, 4.5vw, 58px);
+    font-size: clamp(30px, 3.2vw, 40px);
     line-height: 1.12;
     font-weight: 800;
     letter-spacing: -2px;
@@ -2100,10 +2100,10 @@ body {
     display: flex;
     align-items: center;
     gap: 18px;
-    width: min(100%, 1170px);
-    height: 84px;
+    width: min(100%, 820px);
+    height: 62px;
     margin: 0 auto;
-    padding: 0 34px;
+    padding: 0 24px;
     border: 1px solid rgba(255,255,255,.07);
     border-radius: 22px;
     background: rgba(255,255,255,.075);
@@ -2115,7 +2115,7 @@ body {
     background: rgba(255,255,255,.09);
     box-shadow: 0 0 0 3px rgba(194,112,255,.10);
   }
-  .desktop-catalog-search > span { font-size: 32px; line-height: 1; }
+  .desktop-catalog-search > span { font-size: 26px; line-height: 1; }
   .desktop-catalog-search input {
     width: 100%;
     border: 0;
