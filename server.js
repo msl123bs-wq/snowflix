@@ -184,26 +184,11 @@ async function initDb() {
     ON CONFLICT DO NOTHING
   `);
 
-  const count = await pool.query("SELECT COUNT(*)::int AS count FROM titles");
-  if (count.rows[0].count === 0) {
-    const demo = [
-      ["L'Horizon", "film", 2025, "16+", "Dans une ville où la nuit ne s'achève jamais, une jeune photographe découvre un secret enfoui sous les lumières.", "Science-fiction", "linear-gradient(145deg,#183a52,#101827 55%,#e19b68)", true],
-      ["Dernière Escale", "serie", 2024, "13+", "À bord d'un train traversant un continent fracturé, chaque arrêt révèle une nouvelle énigme.", "Thriller", "linear-gradient(145deg,#61433d,#171b28 60%,#c18a64)", true],
-      ["Neon Ronin", "anime", 2025, "13+", "Dans une mégalopole futuriste, un apprenti samouraï cherche à retrouver son clan.", "Action", "linear-gradient(145deg,#5c2d78,#17172d 60%,#ed5c86)", true],
-      ["Les Heures Bleues", "film", 2023, "Tout public", "Deux inconnus se rencontrent chaque matin dans un café au bord de la mer.", "Drame", "linear-gradient(145deg,#3d7185,#192b43 65%,#d4a77c)", false],
-      ["Terre Zéro", "serie", 2025, "16+", "Une équipe scientifique tente de reconstruire un monde après un mystérieux blackout.", "Aventure", "linear-gradient(145deg,#56694d,#202b27 60%,#c7a36c)", false],
-      ["Astro Club", "anime", 2024, "Tout public", "Quatre amis construisent un petit vaisseau pour explorer les confins de leur galaxie.", "Aventure", "linear-gradient(145deg,#344f9b,#151a3b 60%,#e58cbd)", false],
-      ["Minuit à Kyoto", "film", 2022, "13+", "Un musicien revient dans sa ville natale et doit faire face à son passé.", "Romance", "linear-gradient(145deg,#9b4e51,#2b2034 60%,#e5b47c)", false],
-      ["Les Héritiers", "serie", 2023, "16+", "Une famille influente se déchire après la disparition de son fondateur.", "Drame", "linear-gradient(145deg,#675a48,#1e202b 60%,#c49d6a)", false]
-    ];
-    for (const t of demo) {
-      await pool.query(
-        `INSERT INTO titles(name,type,year,rating,description,genre,poster,featured)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
-        t
-      );
-    }
-  }
+  // Supprime les anciens titres fictifs de démonstration, sans toucher aux titres TMDB.
+  await pool.query(
+    "DELETE FROM titles WHERE tmdb_id IS NULL AND name = ANY($1::text[])",
+    [["L'Horizon", "Dernière Escale", "Neon Ronin", "Les Heures Bleues", "Terre Zéro", "Astro Club", "Minuit à Kyoto", "Les Héritiers"]]
+  );
 
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     const email = safeText(process.env.ADMIN_EMAIL, 180).toLowerCase();
