@@ -2078,28 +2078,44 @@ body {
 }
 
  
-/* Recherche dédiée dans la page Catalogue sur ordinateur */
+/* En-tête de recherche centré sur la page Catalogue */
 @media (min-width: 701px) {
+  .desktop-catalog-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin: 0 auto 42px;
+    text-align: center;
+  }
+  .desktop-catalog-head h1 {
+    margin: 0 0 48px;
+    color: #fff;
+    font-size: clamp(38px, 4.5vw, 58px);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -2px;
+  }
   .desktop-catalog-search {
     display: flex;
     align-items: center;
-    gap: 13px;
-    width: min(100%, 560px);
-    height: 52px;
-    margin: 8px 0 28px;
-    padding: 0 18px;
-    border: 1px solid rgba(255,255,255,.10);
-    border-radius: 14px;
-    background: rgba(255,255,255,.055);
+    gap: 18px;
+    width: min(100%, 1170px);
+    height: 84px;
+    margin: 0 auto;
+    padding: 0 34px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 22px;
+    background: rgba(255,255,255,.075);
     color: #d7b5eb;
     transition: border-color .2s, background .2s, box-shadow .2s;
   }
   .desktop-catalog-search:focus-within {
     border-color: rgba(194,112,255,.65);
-    background: rgba(255,255,255,.08);
+    background: rgba(255,255,255,.09);
     box-shadow: 0 0 0 3px rgba(194,112,255,.10);
   }
-  .desktop-catalog-search > span { font-size: 25px; line-height: 1; }
+  .desktop-catalog-search > span { font-size: 32px; line-height: 1; }
   .desktop-catalog-search input {
     width: 100%;
     border: 0;
@@ -2107,14 +2123,14 @@ body {
     background: transparent;
     color: #fff;
     font: inherit;
-    font-size: 14px;
+    font-size: 20px;
   }
   .desktop-catalog-search input::placeholder { color: #a995b2; }
 }
 @media (max-width: 700px) {
+  .desktop-catalog-head { display: none; }
   .desktop-catalog-search { display: none; }
 }
-
 
 /* Pas de barre de recherche sur la page Ma liste */
 body.view-favorites .desktop-catalog-search,
