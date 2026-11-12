@@ -431,6 +431,9 @@ app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
 app.post("/api/admin/titles", requireAdmin, async (req, res) => {
   const { name, type, year, rating, description, genre, poster, backdrop, video_url, featured } = req.body;
   if (!safeText(name,180) || !["film","serie","anime"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
+  for (const value of [poster, backdrop, video_url]) {
+    if (value && !/^https:\/\//i.test(String(value).trim())) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
+  }
   const result = await pool.query(
     `INSERT INTO titles(name,type,year,rating,description,genre,poster,backdrop,video_url,featured,poster_override,backdrop_override)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,TRUE) RETURNING *`,
