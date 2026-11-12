@@ -1736,6 +1736,87 @@ body {
 }
 
 
+/* Mon espace : mise en page des actions sur ordinateur et mobile */
+.space-screen { text-align:center; }
+.space-screen .space-account {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  padding:15px;
+  margin:22px 0;
+  border:1px solid rgba(232, 190, 255,.14);
+  border-radius:13px;
+  background:rgba(255, 255, 255,.045);
+}
+.space-screen .space-account-avatar {
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:linear-gradient(145deg,#57306c,#2e173a);
+  font-size:25px;
+}
+.space-screen .space-account > div {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  text-align:left;
+}
+.space-screen .space-account strong { color:#faf4fd; font-size:13px; }
+.space-screen .space-account small { color:#b29bbe; font-size:11px; overflow-wrap:anywhere; }
+.space-screen .space-actions {
+  display:grid;
+  gap:12px;
+  width:min(100%,520px);
+  margin:22px auto;
+}
+.space-screen .space-action {
+  width:100%;
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px 16px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  background:rgba(255,255,255,.045);
+  color:#f4eafa;
+  text-align:left;
+  cursor:pointer;
+}
+.space-screen .space-action > span:first-child {
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(216,166,243,.12);
+  color:#ecc7ff;
+  font-size:19px;
+}
+.space-screen .space-action > span:nth-child(2) {
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.space-screen .space-action strong { display:block; font-size:14px; }
+.space-screen .space-action small { display:block; color:#ae98ba; font-size:12px; }
+.space-screen .space-action b { color:#b49ec0; font-size:21px; font-weight:400; }
+@media (max-width:700px) {
+  .space-screen { text-align:left; }
+  .space-screen .space-actions { width:100%; gap:9px; margin:18px 0; }
+  .space-screen .space-action { min-height:64px; gap:12px; padding:14px 12px; }
+  .space-screen .space-action strong { font-size:12px; }
+  .space-screen .space-action small { font-size:10px; }
+}
+
 /* Icônes PopCiné : tracés fins, sans emoji */
 .mobile-nav-icon { display:flex; align-items:center; justify-content:center; }
 .mobile-nav-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
