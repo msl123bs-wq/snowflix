@@ -392,11 +392,32 @@ app.get("/api/titles", async (req, res) => {
 
 app.get("/api/titles/:id", async (req, res) => {
   const result = await pool.query(
-    "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE id=$1",
+    "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE id=$1",
     [Number(req.params.id)]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
-  res.json({ title: result.rows[0] });
+
+  const title = result.rows[0];
+  if (title.tmdb_id && process.env.TMDB_API_KEY) {
+    try {
+      const mediaType = title.type === "film" ? "movie" : "tv";
+      const details = await tmdbRequest(`${mediaType}/${title.tmdb_id}?append_to_response=videos`);
+      if (details) {
+        const videos = details.videos?.results || [];
+        const trailer = videos.find(video => video.site === "YouTube" && video.type === "Trailer" && video.official)
+          || videos.find(video => video.site === "YouTube" && video.type === "Trailer")
+          || videos.find(video => video.site === "YouTube" && video.type === "Teaser");
+        title.duration = mediaType === "movie"
+          ? (details.runtime || null)
+          : (details.episode_run_time?.[0] || null);
+        title.trailerKey = trailer?.key || null;
+      }
+    } catch (err) {
+      console.warn("Détails TMDB indisponibles pour le titre", title.id, err.message);
+    }
+  }
+  delete title.tmdb_id;
+  res.json({ title });
 });
 
 app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
