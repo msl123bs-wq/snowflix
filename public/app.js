@@ -997,8 +997,12 @@ document.querySelectorAll("[data-view]").forEach(button => {
       loadFavorites();
     } else if (button.dataset.view === "catalogue") {
       state.view = "catalogue";
+      state.filter = "all";
+      state.search = "";
+      $("#searchInput").value = "";
+      $("#catalogueSearchInput").value = "";
       render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("#catalogue").scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       state.view = "home";
       state.filter = "all";
