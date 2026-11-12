@@ -77,9 +77,13 @@ function posterStyle(title) {
 }
 
 function card(title) {
+  const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
+    ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
+    : "";
   return `
     <article class="title-card" data-title="${escapeHtml(title.id)}">
       <div class="poster" style="${posterStyle(title)}">
+        ${posterImage}
         <div class="poster-art">
           ${escapeHtml(title.name)}
         </div>
