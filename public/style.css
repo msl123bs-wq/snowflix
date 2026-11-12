@@ -1717,7 +1717,7 @@ body {
 
 /* Mon espace — menu mobile */
 @media (max-width:700px) {
- .mobile-bottom-nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .mobile-bottom-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .nav-mobile-item { font-size:10px; }
  .space-screen { text-align:left; }
  .space-screen h2, .space-screen .modal-lead { text-align:center; }
