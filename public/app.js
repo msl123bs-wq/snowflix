@@ -236,7 +236,7 @@ function showModal(html) {
 function profileTile(profile, action = "select") {
   return `
     <button class="profile-tile" type="button" data-profile-action="${action}" data-profile-id="${profile.id}">
-      <span class="profile-avatar">${escapeHtml(profile.avatar || "❄️")}</span>
+      <span class="profile-avatar">${escapeHtml((profile.name || "S").trim().charAt(0).toUpperCase())}</span>
       <span class="profile-name">${escapeHtml(profile.name)}</span>
       <span class="profile-action-hint">${action === "select" ? "Entrer" : "Modifier"}</span>
     </button>
@@ -272,14 +272,14 @@ async function selectProfile(id) {
 }
 
 function openCreateProfile() {
-  const avatars = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+  const avatars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">NOUVEAU PROFIL</p>
       <h2>Créer un <span>profil</span></h2>
       <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
       <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
-      <span class="profile-avatar-label">Choisis un avatar</span>
+      <span class="profile-avatar-label">Choisis une initiale</span>
       <div class="avatar-picker">${avatars.map((a,i) => `<button type="button" class="avatar-choice ${i===0?"selected":""}" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
@@ -319,13 +319,13 @@ function openMySpace() {
       <h2>Mon <span>espace</span></h2>
       <p class="modal-lead">Retrouve tes profils, tes favoris et les informations de ton compte au même endroit.</p>
       <div class="space-account">
-        <span class="space-account-avatar">${escapeHtml(state.activeProfile?.avatar || "❄️")}</span>
+        <span class="space-account-avatar">${escapeHtml((state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase())}</span>
         <div><strong>${escapeHtml(state.activeProfile?.name || state.user?.name || "Mon compte")}</strong><small>${escapeHtml(state.user?.email || "")}</small></div>
       </div>
       <div class="space-actions">
-        <button class="space-action" id="spaceProfiles"><span>👥</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>
-        <button class="space-action" id="spaceFavorites"><span>♡</span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>
-        <button class="space-action" id="spaceAccount"><span>⚙</span><span><strong>Compte</strong><small>Adresse e-mail et session</small></span><b>›</b></button>
+        <button class="space-action" id="spaceProfiles"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5.5 5.5 0 0 1 3.5 5"/></svg></span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>
+        <button class="space-action" id="spaceFavorites"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/></svg></span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>
+        <button class="space-action" id="spaceAccount"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 1.8Z"/></svg></span><span><strong>Compte</strong><small>Adresse e-mail et session</small></span><b>›</b></button>
       </div>
       <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
       <button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button>
@@ -343,7 +343,7 @@ function openMySpace() {
         <p class="section-overline">INFORMATIONS PERSONNELLES</p>
         <h2>Mon <span>compte</span></h2>
         <p class="modal-lead">Compte Snowflix connecté avec cette adresse e-mail.</p>
-        <div class="space-account"><span class="space-account-avatar">✉</span><div><strong>Adresse e-mail</strong><small>${escapeHtml(state.user?.email || "")}</small></div></div>
+        <div class="space-account"><span class="space-account-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><div><strong>Adresse e-mail</strong><small>${escapeHtml(state.user?.email || "")}</small></div></div>
         <p class="profile-account-email">Pour le moment, la modification de l'adresse e-mail et du mot de passe n'est pas disponible sur le site.</p>
         <button class="text-button profile-cancel" id="spaceAccountBack">Retour à mon espace</button>
       </div>
@@ -378,7 +378,7 @@ function openProfiles() {
 function editProfile(id) {
   const profile = state.profiles.find(p => String(p.id) === String(id));
   if (!profile) return;
-  const avatars = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+  const avatars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">PERSONNALISATION</p>
