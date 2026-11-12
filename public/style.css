@@ -1882,3 +1882,9 @@ body {
 .profile-avatar { font-family:var(--font); font-size:30px; font-weight:500; letter-spacing:0; }
 .profile-photo-preview { font-family:var(--font); font-size:28px; font-weight:500; }
 @media(max-width:520px) { .avatar-picker { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; } .avatar-choice { min-height:52px; font-size:27px; } }
+
+
+/* Logo Snowflix : montagne enneigée et lecture */
+.brand-mark { color:#10233d; }
+.brand-mark svg { display:block; width:25px; height:25px; overflow:visible; }
+@media(max-width:700px) { .brand-mark svg { width:25px; height:25px; } }
