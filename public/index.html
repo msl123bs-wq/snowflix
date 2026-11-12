@@ -307,23 +307,45 @@
 
   </main>
 
-  <!-- Footer -->
-  <footer>
+  <!-- Footer Snowflix -->
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-about">
+        <a class="brand footer-brand" href="/" aria-label="Snowflix accueil">
+          <span class="brand-mark">S</span>
+          <span>snowflix<span class="brand-dot">.</span></span>
+        </a>
+        <p>Films, séries et animes : trouve ta prochaine histoire préférée.</p>
+        <span class="footer-tagline">VOTRE UNIVERS. VOTRE CINÉMA.</span>
+      </div>
 
-    <a class="brand footer-brand" href="/">
-      <span class="brand-mark">S</span>
-      <span>snowflix<span class="brand-dot">.</span></span>
-    </a>
+      <div class="footer-column">
+        <h2>Découvrir</h2>
+        <a href="/">Accueil</a>
+        <a href="#catalogue">Catalogue</a>
+        <button type="button" data-filter="film">Films</button>
+        <button type="button" data-filter="serie">Séries</button>
+        <button type="button" data-filter="anime">Animes</button>
+      </div>
 
-    <span>
-      © <span id="yearNow"></span>
-      Snowflix. Tous droits réservés.
-    </span>
+      <div class="footer-column">
+        <h2>Mon Snowflix</h2>
+        <button type="button" data-view="favorites">Ma liste</button>
+        <button type="button" id="footerSpaceButton">Mon espace</button>
+        <a href="#hero">Retour en haut ↑</a>
+      </div>
 
-    <span class="footer-note">
-      Une nouvelle histoire vous attend.
-    </span>
+      <div class="footer-column footer-message">
+        <h2>Une histoire à partager</h2>
+        <p>Installe-toi, explore le catalogue et laisse-toi surprendre.</p>
+        <a class="footer-explore" href="#catalogue">Explorer Snowflix <span>↗</span></a>
+      </div>
+    </div>
 
+    <div class="footer-bottom">
+      <span>© <span id="yearNow"></span> Snowflix. Tous droits réservés.</span>
+      <span>Fait avec passion pour les amoureux du cinéma.</span>
+    </div>
   </footer>
 
   <!-- Fenêtre modale -->
