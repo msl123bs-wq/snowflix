@@ -323,7 +323,6 @@ function openMySpace() {
       '<p class="modal-lead">Ton profil, tes favoris et les réglages de ton compte.</p>' +
       '<div class="space-account"><span class="space-account-avatar" id="spaceAvatar"></span><div><strong>' + escapeHtml(p.name || state.user.name || "Mon compte") + '</strong><small>' + escapeHtml(state.user.email || "") + '</small></div></div>' +
       '<div class="space-actions">' +
-      '<button class="space-action" id="spaceEditProfile"><span class="space-action-icon">✎</span><span><strong>Personnaliser mon profil</strong><small>Photo, bannière, nom et description</small></span><b>›</b></button>' +
       '<button class="space-action" id="spaceProfiles"><span class="space-action-icon">♙</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>' +
       '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button></div>' +
       '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button></div>'
@@ -331,7 +330,6 @@ function openMySpace() {
   const avatar = $("#spaceAvatar");
   if (p.photoUrl) avatar.style.backgroundImage = "url('" + p.photoUrl + "')";
   else avatar.textContent = (p.name || "S").charAt(0).toUpperCase();
-  $("#spaceEditProfile").onclick = openProfilePersonalization;
   $("#spaceProfiles").onclick = openProfiles;
   $("#spaceSettings").onclick = openAccountSettings;
   $("#spaceClose").onclick = closeModal;
@@ -854,7 +852,7 @@ $("#catalogGrid").addEventListener("click", e => {
 
 $("#accountButton").onclick = () => {
   if (!state.user) return openAuth("login");
-  openProfiles();
+  openProfilePersonalization();
 };
 
 $("#bannerAccount").onclick = () => {
