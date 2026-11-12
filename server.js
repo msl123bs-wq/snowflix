@@ -64,7 +64,7 @@ app.use(session({
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
-const PROFILE_AVATARS = ["❄️","🦊","🐼","🐯","🐸","🐙","🦉","🐺","🐻","🐨","🐰","🐲","⭐","🚀","🎬","🌙"];
+const PROFILE_AVATARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 async function getProfiles(userId) {
   const result = await pool.query(
     "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
@@ -107,7 +107,7 @@ async function initDb() {
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       name VARCHAR(24) NOT NULL,
-      avatar VARCHAR(12) NOT NULL DEFAULT '❄️',
+      avatar VARCHAR(12) NOT NULL DEFAULT 'S',
       is_kids BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
@@ -203,7 +203,7 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     );
     req.session.user = publicUser(result.rows[0]);
     const profile = await pool.query(
-      "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,'❄️') RETURNING id",
+      "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,'S') RETURNING id",
       [result.rows[0].id, name.slice(0,24)]
     );
     req.session.activeProfileId = profile.rows[0].id;
@@ -262,7 +262,7 @@ app.get("/api/profiles", requireAuth, async (req, res) => {
 });
 app.post("/api/profiles", requireAuth, async (req, res) => {
   const name = safeText(req.body.name, 24);
-  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "❄️";
+  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "S";
   const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
   if (count.rows[0].count >= 5) return res.status(400).json({ error: "Un compte peut avoir jusqu'à 5 profils." });
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
