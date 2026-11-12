@@ -14,6 +14,34 @@ const state = {
 };
 
 const backdrop = $("#modalBackdrop");
+
+const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", space: "/mon-espace" };
+function setRoute(path, replace = false) {
+  if (window.location.pathname === path) return;
+  window.history[replace ? "replaceState" : "pushState"]({}, "", path);
+}
+function goToView(view, options = {}) {
+  setRoute(ROUTES[view] || "/", Boolean(options.replace));
+  if (view === "favorites") return loadFavorites(false);
+  if (view === "space") return openMySpace(false);
+  state.view = view === "catalogue" ? "catalogue" : "home";
+  state.filter = "all";
+  state.search = "";
+  $("#searchInput").value = "";
+  $("#catalogueSearchInput").value = "";
+  $("#desktopCatalogueSearchInput").value = "";
+  render();
+  if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function handleRouteChange() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
+  if (path === ROUTES.favorites) return loadFavorites(false);
+  if (path === ROUTES.space) return openMySpace(false);
+  closeModal();
+  goToView("home", { replace: true });
+}
+window.addEventListener("popstate", handleRouteChange);
 const modalContent = $("#modalContent");
 
 async function api(url, options = {}) {
@@ -317,7 +345,8 @@ function showGuestFavoritesPrompt() {
   $("#guestFavoritesLater").onclick = closeModal;
 }
 
-async function loadFavorites() {
+async function loadFavorites(updateUrl = true) {
+  if (updateUrl) setRoute(ROUTES.favorites);
   if (!state.user) {
     return showGuestFavoritesPrompt();
   }
@@ -516,7 +545,8 @@ function openAdminEditor(title) {
   };
 }
 
-function openMySpace() {
+function openMySpace(updateUrl = true) {
+  if (updateUrl) setRoute(ROUTES.space);
   if (!state.user) return openAuth("login");
   const p = state.activeProfile || {};
   showModal(
@@ -980,14 +1010,11 @@ function updateAccount() {
 
 document.querySelectorAll("[data-filter]").forEach(button => {
   button.addEventListener("click", () => {
+    setRoute(ROUTES.catalogue);
     state.filter = button.dataset.filter;
     state.view = "catalogue";
-
     render();
-
-    $("#catalogue").scrollIntoView({
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 });
 
@@ -995,28 +1022,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
 
 document.querySelectorAll("[data-view]").forEach(button => {
   button.addEventListener("click", () => {
-    if (button.dataset.view === "favorites") {
-      loadFavorites();
-    } else if (button.dataset.view === "catalogue") {
-      state.view = "catalogue";
-      state.filter = "all";
-      state.search = "";
-      $("#searchInput").value = "";
-      $("#catalogueSearchInput").value = "";
-      $("#desktopCatalogueSearchInput").value = "";
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      state.view = "home";
-      state.filter = "all";
-      state.search = "";
-      $("#searchInput").value = "";
-      $("#catalogueSearchInput").value = "";
-      $("#desktopCatalogueSearchInput").value = "";
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
+    goToView(button.dataset.view);
     $(".main-nav").classList.remove("open");
   });
 });
@@ -1024,6 +1030,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
 // Recherche
 
 function updateCatalogueSearch(value, source) {
+  setRoute(ROUTES.catalogue);
   state.search = value.trim().toLowerCase();
   state.view = "catalogue";
   if (source !== "header") $("#searchInput").value = value;
@@ -1065,11 +1072,7 @@ $("#bannerAccount").onclick = () => {
 
 // Boutons de la page d'accueil
 
-$("#heroExplore").onclick = () => {
-  state.view = "catalogue";
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
+$("#heroExplore").onclick = () => goToView("catalogue");
 
 $("#heroInfo").onclick = () => {
   showModal(
@@ -1088,10 +1091,7 @@ $("#heroInfo").onclick = () => {
   );
   $("#aboutExplore").onclick = () => {
     closeModal();
-    state.view = "catalogue";
-    state.filter = "all";
-    render();
-    $("#catalogue").scrollIntoView({ behavior: "smooth" });
+    goToView("catalogue");
   };
 };
 
@@ -1125,10 +1125,10 @@ document.addEventListener("keydown", e => {
 });
 
 // Accès à l'espace depuis la barre mobile
-$("#mobileSpaceButton").onclick = openMySpace;
-$("#desktopSpaceButton").onclick = openMySpace;
+$("#mobileSpaceButton").onclick = () => goToView("space");
+$("#desktopSpaceButton").onclick = () => goToView("space");
 $("#mobileAdminButton").onclick = openAdminPanel;
-$("#footerSpaceButton").onclick = openMySpace;
+$("#footerSpaceButton").onclick = () => goToView("space");
 
 // Déconnexion
 
@@ -1180,11 +1180,19 @@ async function init() {
   }
 
   updateAccount();
-  if (state.user) {
-    if (state.activeProfile) await refreshFavorites();
-    else showProfileChooser();
-  }
+  if (state.user && state.activeProfile) await refreshFavorites();
   await loadTitles();
+
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
+  else if (path === ROUTES.favorites) await loadFavorites(false);
+  else if (path === ROUTES.space) openMySpace(false);
+  else {
+    setRoute(ROUTES.home, true);
+    state.view = "home";
+    render();
+    if (state.user && !state.activeProfile) showProfileChooser();
+  }
 }
 
 init();
