@@ -1941,7 +1941,10 @@ body {
 }
 
 @media (max-width:700px) {
-  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  /* 4 onglets standards, 5 quand l’onglet Admin est autorisé. */
+  .mobile-bottom-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .nav-mobile-item[hidden] { display:none !important; }
   .admin-mobile-item { color:#b9e8fa; }
   .admin-mobile-item .mobile-nav-icon { color:#b9e8fa; }
 }
