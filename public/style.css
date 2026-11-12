@@ -2062,3 +2062,17 @@ body {
   .top-actions { flex: 0 0 auto; }
   .nav-link { white-space: nowrap; }
 }
+
+ 
+/* Pages distinctes sur ordinateur : Accueil, Catalogue et Ma liste */
+@media (min-width: 701px) {
+  body.view-home #catalogue { display: none; }
+  body.view-catalogue #hero,
+  body.view-catalogue #continueSection,
+  body.view-catalogue .membership-banner { display: none !important; }
+  body.view-favorites #hero,
+  body.view-favorites #continueSection,
+  body.view-favorites .membership-banner { display: none !important; }
+  body.view-catalogue #catalogue,
+  body.view-favorites #catalogue { display: block; min-height: calc(100vh - 110px); padding-top: 54px; }
+}
