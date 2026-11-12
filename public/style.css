@@ -1992,3 +1992,43 @@ body {
     margin-top: 12px;
   }
 }
+
+
+/* Correctif visibilité fiche titre sur petits écrans */
+@media (max-width: 700px) {
+  .modal-backdrop {
+    display: block;
+    overflow-y: auto;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .modal-backdrop .modal {
+    box-sizing: border-box;
+    width: 100%;
+    max-height: none;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 48px 16px 20px;
+    overflow: visible;
+  }
+
+  .modal-backdrop .detail-visual {
+    height: 105px;
+    min-height: 105px;
+    margin-bottom: 10px;
+  }
+
+  .modal-backdrop .detail-description {
+    display: block;
+    max-height: none;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .modal-backdrop .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+}
