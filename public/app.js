@@ -515,7 +515,9 @@ function openProfilePersonalization() {
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
-    '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button><button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
+    '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button>' +
+    (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue Snowflix</small></span><b>›</b></button>' : '') +
+    '<button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
   );
   let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "🥷";
   modalContent.querySelectorAll("[data-personal-avatar]").forEach(button => { button.onclick = () => { selectedAvatar = button.dataset.personalAvatar; modalContent.querySelectorAll("[data-personal-avatar]").forEach(b => b.classList.toggle("selected", b === button)); if (!photoUrl) photoPreview.textContent = selectedAvatar; }; });
@@ -544,6 +546,7 @@ function openProfilePersonalization() {
   $("#profilePhotoFile").onchange = async e => { try { photoUrl=await readImage(e.target.files[0]); photoPreview.style.backgroundImage=photoUrl ? "url('" + photoUrl + "')" : ""; photoPreview.textContent=photoUrl ? "" : selectedAvatar; } catch(err) { $("#personalProfileError").textContent=err.message; } };
   $("#profileBannerFile").onchange = async e => { try { bannerUrl=await readImage(e.target.files[0]); bannerPreview.style.backgroundImage=bannerUrl ? "url('" + bannerUrl + "')" : ""; } catch(err) { $("#personalProfileError").textContent=err.message; } };
   $("#personalProfileBack").onclick = openMySpace;
+  if ($("#personalAdmin")) $("#personalAdmin").onclick = openAdminPanel;
   $("#savePersonalProfile").onclick = async () => {
     const btn=$("#savePersonalProfile"), error=$("#personalProfileError"); btn.disabled=true; error.textContent="";
     try {
