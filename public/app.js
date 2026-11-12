@@ -321,7 +321,6 @@ function openMySpace() {
       '<div class="space-actions">' +
       '<button class="space-action" id="spaceEditProfile"><span class="space-action-icon">✎</span><span><strong>Personnaliser mon profil</strong><small>Photo, bannière, nom et description</small></span><b>›</b></button>' +
       '<button class="space-action" id="spaceProfiles"><span class="space-action-icon">♙</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>' +
-      '<button class="space-action" id="spaceFavorites"><span class="space-action-icon">♡</span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>' +
       '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button></div>' +
       '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button></div>'
   );
@@ -330,7 +329,6 @@ function openMySpace() {
   else avatar.textContent = (p.name || "S").charAt(0).toUpperCase();
   $("#spaceEditProfile").onclick = openProfilePersonalization;
   $("#spaceProfiles").onclick = openProfiles;
-  $("#spaceFavorites").onclick = async () => { closeModal(); await loadFavorites(); $("#catalogue").scrollIntoView({behavior:"smooth"}); };
   $("#spaceSettings").onclick = openAccountSettings;
   $("#spaceClose").onclick = closeModal;
 }
