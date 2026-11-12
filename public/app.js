@@ -296,9 +296,27 @@ async function loadTitles() {
   }
 }
 
+function showGuestFavoritesPrompt() {
+  showModal(`
+    <div class="profile-screen">
+      <p class="section-overline">MA LISTE</p>
+      <h2>Garde tes titres <span>de côté</span></h2>
+      <p class="modal-lead">Crée un compte gratuit pour remplir Ma liste et la retrouver sur tous tes appareils.</p>
+      <div class="space-actions">
+        <button class="button button-primary form-submit" id="guestFavoritesRegister">Créer un compte</button>
+        <button class="button button-glass form-submit" id="guestFavoritesLogin">J’ai déjà un compte</button>
+        <button class="text-button profile-cancel" id="guestFavoritesLater">Plus tard</button>
+      </div>
+    </div>
+  `);
+  $("#guestFavoritesRegister").onclick = () => openAuth("register");
+  $("#guestFavoritesLogin").onclick = () => openAuth("login");
+  $("#guestFavoritesLater").onclick = closeModal;
+}
+
 async function loadFavorites() {
   if (!state.user) {
-    return openAuth("login");
+    return showGuestFavoritesPrompt();
   }
 
   try {
