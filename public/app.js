@@ -734,6 +734,11 @@ function editProfile(id) {
 function closeModal() {
   backdrop.classList.add("hidden");
   document.body.style.overflow = "";
+  if (window.location.pathname === ROUTES.space) {
+    setRoute(ROUTES.home, true);
+    state.view = "home";
+    render();
+  }
 }
 
 async function refreshFavorites() {
