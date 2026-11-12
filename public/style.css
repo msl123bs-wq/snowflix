@@ -94,6 +94,25 @@ button { cursor: pointer; }
   box-shadow: 0 0 25px rgba(183, 101, 245,.25);
 }
 
+.brand-mark-popcorn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.brand-mark-popcorn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(2);
+  transform-origin: center top;
+}
+
 .brand-dot { color: #c77bff; }
 
 .main-nav {
