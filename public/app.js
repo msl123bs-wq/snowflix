@@ -311,6 +311,48 @@ function openCreateProfile() {
   };
 }
 
+function openMySpace() {
+  if (!state.user) return openAuth("login");
+  showModal(`
+    <div class="profile-screen space-screen">
+      <p class="section-overline">VOTRE UNIVERS SNOWFLIX</p>
+      <h2>Mon <span>espace</span></h2>
+      <p class="modal-lead">Retrouve tes profils, tes favoris et les informations de ton compte au même endroit.</p>
+      <div class="space-account">
+        <span class="space-account-avatar">${escapeHtml(state.activeProfile?.avatar || "❄️")}</span>
+        <div><strong>${escapeHtml(state.activeProfile?.name || state.user?.name || "Mon compte")}</strong><small>${escapeHtml(state.user?.email || "")}</small></div>
+      </div>
+      <div class="space-actions">
+        <button class="space-action" id="spaceProfiles"><span>👥</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>
+        <button class="space-action" id="spaceFavorites"><span>♡</span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>
+        <button class="space-action" id="spaceAccount"><span>⚙</span><span><strong>Compte</strong><small>Adresse e-mail et session</small></span><b>›</b></button>
+      </div>
+      <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
+      <button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button>
+    </div>
+  `);
+  $("#spaceProfiles").onclick = openProfiles;
+  $("#spaceFavorites").onclick = async () => {
+    closeModal();
+    await loadFavorites();
+    $("#catalogue").scrollIntoView({behavior:"smooth"});
+  };
+  $("#spaceAccount").onclick = () => {
+    showModal(`
+      <div class="profile-screen">
+        <p class="section-overline">INFORMATIONS PERSONNELLES</p>
+        <h2>Mon <span>compte</span></h2>
+        <p class="modal-lead">Compte Snowflix connecté avec cette adresse e-mail.</p>
+        <div class="space-account"><span class="space-account-avatar">✉</span><div><strong>Adresse e-mail</strong><small>${escapeHtml(state.user?.email || "")}</small></div></div>
+        <p class="profile-account-email">Pour le moment, la modification de l'adresse e-mail et du mot de passe n'est pas disponible sur le site.</p>
+        <button class="text-button profile-cancel" id="spaceAccountBack">Retour à mon espace</button>
+      </div>
+    `);
+    $("#spaceAccountBack").onclick = openMySpace;
+  };
+  $("#spaceClose").onclick = closeModal;
+}
+
 function openProfiles() {
   showModal(`
     <div class="profile-screen">
@@ -796,8 +838,8 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// Profil depuis la barre mobile
-$("#mobileProfileButton").onclick = () => $("#accountButton").click();
+// Accès à l'espace depuis la barre mobile
+$("#mobileSpaceButton").onclick = openMySpace;
 
 // Menu mobile
 
