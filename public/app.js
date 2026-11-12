@@ -68,10 +68,9 @@ function typeLabel(type) {
 }
 
 function posterStyle(title) {
-  const value = title.poster ||
-    "linear-gradient(145deg,#30414c,#121722 60%,#9b7770)";
-
-  return `--poster:${escapeHtml(value)}`;
+  const value = title.poster || "linear-gradient(145deg,#30414c,#121722 60%,#9b7770)";
+  const background = /^https:\/\//i.test(value) ? `url("${escapeHtml(value)}") center / cover no-repeat` : escapeHtml(value);
+  return `--poster:${background}`;
 }
 
 function card(title) {
