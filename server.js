@@ -72,6 +72,43 @@ async function getProfiles(userId) {
   );
   return result.rows;
 }
+let tmdbSyncRunning = false;
+async function tmdbRequest(endpoint) {
+  const token = process.env.TMDB_API_KEY;
+  if (!token) return null;
+  const url = new URL('https://api.themoviedb.org/3/' + endpoint);
+  url.searchParams.set('language', 'fr-FR');
+  const response = await fetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+  if (!response.ok) throw new Error('TMDB HTTP ' + response.status);
+  return response.json();
+}
+async function syncTmdbCatalog() {
+  if (!process.env.TMDB_API_KEY || tmdbSyncRunning) return;
+  tmdbSyncRunning = true;
+  try {
+    const endpoints = [['trending/movie/week','film',true],['trending/tv/week','serie',true],['movie/popular','film',false],['tv/popular','serie',false],['movie/upcoming','film',false],['tv/on_the_air','serie',false]];
+    const groups = await Promise.all([tmdbRequest('genre/movie/list'),tmdbRequest('genre/tv/list')]);
+    const genres = new Map();
+    for (const group of groups) for (const genre of group?.genres || []) genres.set(genre.id,genre.name);
+    const lists = await Promise.all(endpoints.map(async entry => { const data = await tmdbRequest(entry[0]); return (data?.results || []).map(item => ({item,kind:entry[1],featured:entry[2]})); }));
+    let count = 0;
+    for (const entry of lists.flat()) {
+      const item = entry.item;
+      const name = item.title || item.name;
+      if (!name || !item.id) continue;
+      const date = item.release_date || item.first_air_date || '';
+      const year = date ? Number(date.slice(0,4)) || null : null;
+      const type = entry.kind === 'film' && item.original_language === 'ja' && (item.genre_ids || []).includes(16) ? 'anime' : entry.kind;
+      const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
+      const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
+      const genre = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3).join(', ');
+      await pool.query('INSERT INTO titles(tmdb_id,name,type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=EXCLUDED.poster,backdrop=EXCLUDED.backdrop,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
+      count++;
+    }
+    console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
+  } catch (err) { console.error('Synchronisation TMDB impossible :',err.message); }
+  finally { tmdbSyncRunning = false; }
+}
 
 async function initDb() {
   await pool.query(`
@@ -126,6 +163,7 @@ async function initDb() {
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photo_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS banner_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(160) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
   await pool.query(`
@@ -421,6 +459,12 @@ app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.h
 
 initDb().then(() => {
   app.listen(PORT, "0.0.0.0", () => console.log(`Snowflix écoute sur le port ${PORT}`));
+  if (process.env.TMDB_API_KEY) {
+    syncTmdbCatalog();
+    setInterval(syncTmdbCatalog, 12 * 60 * 60 * 1000);
+  } else {
+    console.log("TMDB_API_KEY absente : catalogue automatique désactivé.");
+  }
 }).catch((err) => {
   console.error("Échec initialisation base de données :", err);
   process.exit(1);
