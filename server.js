@@ -167,7 +167,7 @@ async function initDb() {
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
-  await pool.query("UPDATE users SET role = 'admin' WHERE LOWER(email) = $1", [ADMIN_EMAIL]);
+  await pool.query("UPDATE users SET role = CASE WHEN LOWER(email) = $1 THEN 'admin' ELSE 'user' END", [ADMIN_EMAIL]);
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
   await pool.query(`
@@ -194,18 +194,6 @@ async function initDb() {
     [["L'Horizon", "Dernière Escale", "Neon Ronin", "Les Heures Bleues", "Terre Zéro", "Astro Club", "Minuit à Kyoto", "Les Héritiers"]]
   );
 
-  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-    const email = safeText(process.env.ADMIN_EMAIL, 180).toLowerCase();
-    const exists = await pool.query("SELECT id FROM users WHERE email=$1", [email]);
-    if (!exists.rowCount) {
-      const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
-      await pool.query(
-        "INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,'admin')",
-        ["Administrateur", email, hash]
-      );
-      console.log("Compte administrateur initial créé :", email);
-    }
-  }
 }
 
 function requireAuth(req, res, next) {
