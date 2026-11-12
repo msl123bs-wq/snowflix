@@ -1006,9 +1006,11 @@ function updateAccount() {
 
 document.querySelectorAll("[data-filter]").forEach(button => {
   button.addEventListener("click", () => {
-    setRoute(ROUTES.catalogue);
+    const currentView = state.view;
+    setRoute(currentView === "favorites" ? ROUTES.favorites : ROUTES.catalogue);
     state.filter = button.dataset.filter;
-    state.view = "catalogue";
+    // Garde l'utilisateur dans Ma liste si le filtre est choisi depuis ses favoris.
+    state.view = currentView === "favorites" ? "favorites" : "catalogue";
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
