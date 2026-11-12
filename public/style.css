@@ -1939,3 +1939,9 @@ body {
   .admin-edit { padding: 7px 9px; font-size: 12px; }
   .admin-delete { min-width: 34px; padding: 6px; }
 }
+
+@media (max-width:700px) {
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .admin-mobile-item { color:#b9e8fa; }
+  .admin-mobile-item .mobile-nav-icon { color:#b9e8fa; }
+}
