@@ -403,8 +403,16 @@ function openCreateProfile() {
 }
 
 async function openAdminPanel() {
-  if (state.user?.role !== "admin") return toast("Accès réservé au créateur Snowflix.");
   try {
+    // Rafraîchit le rôle depuis le serveur avant le contrôle côté interface.
+    const account = await api("/api/auth/me");
+    state.user = account.user || null;
+    if (state.user) {
+      state.profiles = account.profiles || state.profiles;
+      state.activeProfile = state.profiles.find(p => String(p.id) === String(account.activeProfileId)) || state.activeProfile;
+    }
+    updateAccount();
+    if (state.user?.role !== "admin") return toast("Accès réservé au compte administrateur.");
     const data = await api("/api/admin/titles");
     const titles = Array.isArray(data.titles) ? data.titles : [];
     showModal(
