@@ -2114,3 +2114,10 @@ body {
 @media (max-width: 700px) {
   .desktop-catalog-search { display: none; }
 }
+
+
+/* Pas de barre de recherche sur la page Ma liste */
+body.view-favorites .desktop-catalog-search,
+body.view-favorites .mobile-catalog-search {
+  display: none !important;
+}
