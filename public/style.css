@@ -1888,3 +1888,26 @@ body {
 .brand-mark { color:#10233d; }
 .brand-mark svg { display:block; width:25px; height:25px; overflow:visible; }
 @media(max-width:700px) { .brand-mark svg { width:25px; height:25px; } }
+
+/* Reprendre la lecture */
+.continue-section { width: min(100% - 112px, 1440px); margin: 0 auto; padding: 12px 0 54px; }
+.continue-section[hidden] { display: none !important; }
+.continue-heading { margin-bottom: 22px; }
+.continue-heading h2 { margin: 5px 0 7px; font-size: clamp(1.45rem, 2.5vw, 2rem); }
+.continue-heading h2 span { color: var(--accent, #d8e8ff); }
+.continue-subtitle { margin: 0; color: var(--muted, #9ba4b4); font-size: .92rem; }
+.continue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.continue-card { display: flex; gap: 13px; min-width: 0; padding: 10px; text-align: left; color: inherit; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.continue-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.07); }
+.continue-poster { position: relative; flex: 0 0 104px; min-height: 82px; border-radius: 9px; background: linear-gradient(145deg,#30414c,#121722 60%,#9b7770); background-position: center; background-size: cover; display: grid; place-items: center; overflow: hidden; }
+.continue-play { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: white; background: rgba(0,0,0,.65); }
+.continue-card-info { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 6px; }
+.continue-card-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .94rem; }
+.continue-card-info small { color: var(--muted, #9ba4b4); font-size: .76rem; }
+.continue-progress { display: block; height: 4px; overflow: hidden; border-radius: 10px; background: rgba(255,255,255,.15); }
+.continue-progress i { display: block; height: 100%; border-radius: inherit; background: #e50914; }
+@media (max-width: 700px) {
+  .continue-section { width: calc(100% - 36px); padding: 6px 0 34px; }
+  .continue-grid { display: flex; overflow-x: auto; padding: 2px 1px 12px; scroll-snap-type: x mandatory; }
+  .continue-card { flex: 0 0 min(82vw, 310px); scroll-snap-align: start; }
+}
