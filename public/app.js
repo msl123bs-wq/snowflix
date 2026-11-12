@@ -334,6 +334,7 @@ async function loadFavorites() {
     state.search = "";
     $("#searchInput").value = "";
     $("#catalogueSearchInput").value = "";
+      $("#desktopCatalogueSearchInput").value = "";
 
     render();
 
@@ -1002,6 +1003,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
       state.search = "";
       $("#searchInput").value = "";
       $("#catalogueSearchInput").value = "";
+      $("#desktopCatalogueSearchInput").value = "";
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -1010,6 +1012,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
       state.search = "";
       $("#searchInput").value = "";
       $("#catalogueSearchInput").value = "";
+      $("#desktopCatalogueSearchInput").value = "";
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1020,19 +1023,18 @@ document.querySelectorAll("[data-view]").forEach(button => {
 
 // Recherche
 
-$("#searchInput").addEventListener("input", e => {
-  state.search = e.target.value.trim().toLowerCase();
+function updateCatalogueSearch(value, source) {
+  state.search = value.trim().toLowerCase();
   state.view = "catalogue";
-  $("#catalogueSearchInput").value = e.target.value;
+  if (source !== "header") $("#searchInput").value = value;
+  if (source !== "mobile") $("#catalogueSearchInput").value = value;
+  if (source !== "desktop") $("#desktopCatalogueSearchInput").value = value;
   render();
-});
+}
 
-$("#catalogueSearchInput").addEventListener("input", e => {
-  state.search = e.target.value.trim().toLowerCase();
-  $("#searchInput").value = e.target.value;
-  state.view = "catalogue";
-  render();
-});
+$("#searchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "header"));
+$("#catalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "mobile"));
+$("#desktopCatalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "desktop"));
 
 $("#mobileFavoritesButton").onclick = () => loadFavorites();
 
@@ -1101,6 +1103,7 @@ $("#clearFilter").onclick = () => {
 
   $("#searchInput").value = "";
   $("#catalogueSearchInput").value = "";
+      $("#desktopCatalogueSearchInput").value = "";
 
   render();
 };
