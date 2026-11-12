@@ -200,9 +200,20 @@ function requireAuth(req, res, next) {
   if (!req.session.user) return res.status(401).json({ error: "Connecte-toi pour continuer." });
   next();
 }
-function requireAdmin(req, res, next) {
-  if (!req.session.user || req.session.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
-  next();
+async function requireAdmin(req, res, next) {
+  if (!req.session.user) return res.status(403).json({ error: "Accès réservé à l'administration." });
+  try {
+    // Seule l’adresse définie comme ADMIN_EMAIL peut obtenir les droits admin.
+    const result = await pool.query("SELECT id,name,email,role FROM users WHERE id=$1 AND LOWER(email)=$2", [req.session.user.id, ADMIN_EMAIL]);
+    if (!result.rows[0]) return res.status(403).json({ error: "Accès réservé à l'administration." });
+    if (result.rows[0].role !== "admin") await pool.query("UPDATE users SET role='admin' WHERE id=$1", [req.session.user.id]);
+    req.session.user = { ...publicUser(result.rows[0]), role: "admin" };
+    req.session.save(() => {});
+    next();
+  } catch (err) {
+    console.error("Vérification admin impossible :", err);
+    res.status(500).json({ error: "Impossible de vérifier les droits administrateur." });
+  }
 }
 
 app.get("/api/health", async (_req, res) => {
@@ -294,7 +305,15 @@ app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
 });
 app.get("/api/auth/me", async (req, res) => {
   if (!req.session.user) return res.json({ user: null, profiles: [] });
+  // Le rôle en session peut être ancien : la base de données fait foi.
+  const account = await pool.query("SELECT id,name,email,role FROM users WHERE id=$1", [req.session.user.id]);
+  if (!account.rows[0]) {
+    req.session.destroy(() => {});
+    return res.json({ user: null, profiles: [] });
+  }
+  req.session.user = publicUser(account.rows[0]);
   const profiles = await getProfiles(req.session.user.id);
+  req.session.save(() => {});
   res.json({ user: req.session.user, profiles, activeProfileId: req.session.activeProfileId || null });
 });
 
