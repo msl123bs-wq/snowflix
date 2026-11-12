@@ -234,13 +234,12 @@ function showModal(html) {
 }
 
 function profileTile(profile, action = "select") {
-  return `
-    <button class="profile-tile" type="button" data-profile-action="${action}" data-profile-id="${profile.id}">
-      <span class="profile-avatar">${escapeHtml((profile.name || "S").trim().charAt(0).toUpperCase())}</span>
-      <span class="profile-name">${escapeHtml(profile.name)}</span>
-      <span class="profile-action-hint">${action === "select" ? "Entrer" : "Modifier"}</span>
-    </button>
-  `;
+  const photoStyle = profile.photoUrl ? ' style="background-image:url(&quot;' + escapeHtml(profile.photoUrl) + '&quot;)"' : "";
+  const initial = profile.photoUrl ? "" : escapeHtml((profile.name || "S").trim().charAt(0).toUpperCase());
+  return '<button class="profile-tile" type="button" data-profile-action="' + action + '" data-profile-id="' + profile.id + '">' +
+    '<span class="profile-avatar"' + photoStyle + '>' + initial + '</span>' +
+    '<span class="profile-name">' + escapeHtml(profile.name) + '</span>' +
+    '<span class="profile-action-hint">' + (action === "select" ? "Entrer" : "Modifier") + '</span></button>';
 }
 
 function showProfileChooser() {
@@ -773,7 +772,7 @@ function updateAccount() {
   const banner = $("#bannerAccount");
 
   if (label) label.textContent = state.user ? (state.activeProfile?.name || "Profils") : "Connexion";
-  if (avatar) avatar.textContent = (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase();
+  if (avatar) { avatar.textContent = state.activeProfile?.photoUrl ? "" : (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase(); avatar.style.backgroundImage = state.activeProfile?.photoUrl ? "url(\'" + state.activeProfile.photoUrl + "\')" : ""; avatar.style.backgroundSize = "cover"; avatar.style.backgroundPosition = "center"; }
 
   if (banner) {
     banner.innerHTML = state.user
