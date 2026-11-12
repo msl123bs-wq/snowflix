@@ -429,12 +429,12 @@ app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
   res.json({ titles: result.rows });
 });
 app.post("/api/admin/titles", requireAdmin, async (req, res) => {
-  const { name, type, year, rating, description, genre, poster, video_url, featured } = req.body;
+  const { name, type, year, rating, description, genre, poster, backdrop, video_url, featured } = req.body;
   if (!safeText(name,180) || !["film","serie","anime"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
   const result = await pool.query(
-    `INSERT INTO titles(name,type,year,rating,description,genre,poster,video_url,featured)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-    [safeText(name,180), type, Number(year)||null, safeText(rating,12), safeText(description,3000), safeText(genre,100), safeText(poster,1000), safeText(video_url,1000), Boolean(featured)]
+    `INSERT INTO titles(name,type,year,rating,description,genre,poster,backdrop,video_url,featured,poster_override,backdrop_override)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,TRUE) RETURNING *`,
+    [safeText(name,180), type, Number(year)||null, safeText(rating,12), safeText(description,3000), safeText(genre,100), safeText(poster,1000) || null, safeText(backdrop,1000) || null, safeText(video_url,1000) || null, Boolean(featured)]
   );
   res.status(201).json({ title: result.rows[0] });
 });
