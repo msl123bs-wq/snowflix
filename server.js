@@ -87,11 +87,11 @@ async function syncTmdbCatalog() {
   if (!process.env.TMDB_API_KEY || tmdbSyncRunning) return;
   tmdbSyncRunning = true;
   try {
-    const endpoints = [['trending/movie/week','film',true],['trending/tv/week','serie',true],['movie/popular','film',false],['tv/popular','serie',false],['movie/upcoming','film',false],['tv/on_the_air','serie',false]];
+    const endpoints = [['trending/movie/week','film',true,'movie'],['trending/tv/week','serie',true,'tv'],['movie/popular','film',false,'movie'],['tv/popular','serie',false,'tv'],['movie/upcoming','film',false,'movie'],['tv/on_the_air','serie',false,'tv'],['discover/movie?with_genres=16&sort_by=popularity.desc','dessin',false,'movie'],['discover/tv?with_genres=16&sort_by=popularity.desc','dessin',false,'tv']];
     const groups = await Promise.all([tmdbRequest('genre/movie/list'),tmdbRequest('genre/tv/list')]);
     const genres = new Map();
     for (const group of groups) for (const genre of group?.genres || []) genres.set(genre.id,genre.name);
-    const lists = await Promise.all(endpoints.map(async entry => { const data = await tmdbRequest(entry[0]); return (data?.results || []).map(item => ({item,kind:entry[1],featured:entry[2]})); }));
+    const lists = await Promise.all(endpoints.map(async entry => { const data = await tmdbRequest(entry[0]); return (data?.results || []).map(item => ({item,kind:entry[1],featured:entry[2],mediaType:entry[3]})); }));
     let count = 0;
     for (const entry of lists.flat()) {
       const item = entry.item;
@@ -99,11 +99,12 @@ async function syncTmdbCatalog() {
       if (!name || !item.id) continue;
       const date = item.release_date || item.first_air_date || '';
       const year = date ? Number(date.slice(0,4)) || null : null;
-      const type = item.original_language === 'ja' && (item.genre_ids || []).includes(16) ? 'anime' : entry.kind;
+      const isAnimation = (item.genre_ids || []).includes(16);
+      const type = isAnimation ? (item.original_language === 'ja' ? 'anime' : 'dessin') : entry.kind;
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genre = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3).join(', ');
-      await pool.query('INSERT INTO titles(tmdb_id,name,type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
+      await pool.query('INSERT INTO titles(tmdb_id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,tmdb_media_type=EXCLUDED.tmdb_media_type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,entry.mediaType,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
       count++;
     }
     console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
@@ -124,7 +125,8 @@ async function initDb() {
     CREATE TABLE IF NOT EXISTS titles (
       id SERIAL PRIMARY KEY,
       name VARCHAR(180) NOT NULL,
-      type VARCHAR(20) NOT NULL CHECK (type IN ('film','serie','anime')),
+      type VARCHAR(20) NOT NULL CHECK (type IN ('film','serie','anime','dessin')),
+      tmdb_media_type VARCHAR(10),
       year INTEGER,
       rating VARCHAR(12),
       description TEXT,
@@ -135,6 +137,9 @@ async function initDb() {
       featured BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE titles DROP CONSTRAINT IF EXISTS titles_type_check;
+    ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin'));
+    ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -379,7 +384,7 @@ function requireProfile(req, res, next) {
 app.get("/api/titles", async (req, res) => {
   try {
     const q = safeText(req.query.q, 100);
-    const type = ["film","serie","anime"].includes(req.query.type) ? req.query.type : null;
+    const type = ["film","serie","anime","dessin"].includes(req.query.type) ? req.query.type : null;
     const params = [];
     let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE 1=1";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
@@ -392,7 +397,7 @@ app.get("/api/titles", async (req, res) => {
 
 app.get("/api/titles/:id", async (req, res) => {
   const result = await pool.query(
-    "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE id=$1",
+    "SELECT id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE id=$1",
     [Number(req.params.id)]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
@@ -400,7 +405,7 @@ app.get("/api/titles/:id", async (req, res) => {
   const title = result.rows[0];
   if (title.tmdb_id && process.env.TMDB_API_KEY) {
     try {
-      const mediaType = title.type === "film" ? "movie" : "tv";
+      const mediaType = title.tmdb_media_type || (title.type === "film" ? "movie" : "tv");
       const details = await tmdbRequest(`${mediaType}/${title.tmdb_id}?append_to_response=videos`);
       if (details) {
         const videos = details.videos?.results || [];
@@ -458,7 +463,7 @@ app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
 });
 app.post("/api/admin/titles", requireAdmin, async (req, res) => {
   const { name, type, year, rating, description, genre, poster, backdrop, video_url, featured } = req.body;
-  if (!safeText(name,180) || !["film","serie","anime"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
+  if (!safeText(name,180) || !["film","serie","anime","dessin"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
   for (const value of [poster, backdrop, video_url]) {
     if (value && !/^https:\/\//i.test(String(value).trim())) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
   }
@@ -481,7 +486,7 @@ app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
     updates.push("name"); values.push(value);
   }
   if (Object.prototype.hasOwnProperty.call(body, "type")) {
-    if (!["film","serie","anime"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
+    if (!["film","serie","anime","dessin"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
     updates.push("type"); values.push(body.type);
   }
   if (Object.prototype.hasOwnProperty.call(body, "year")) {
