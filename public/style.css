@@ -1789,3 +1789,89 @@ body {
   .mobile-favorites .content-section { padding-top:38px; }
   .mobile-favorites .catalog-grid { margin-top:0; }
 }
+
+
+/* Footer Snowflix — navigation complète */
+.site-footer {
+  display:block;
+  margin-top:30px;
+  padding:58px clamp(22px,7vw,116px) 22px;
+  border-top:1px solid rgba(190,215,255,.12);
+  background:linear-gradient(180deg,rgba(15,22,34,.58),rgba(7,10,17,.98));
+  color:#aab5c6;
+}
+.footer-main {
+  display:grid;
+  grid-template-columns:1.55fr .8fr .9fr 1.15fr;
+  gap:38px;
+  padding-bottom:42px;
+}
+.footer-about p,.footer-message p {
+  max-width:270px;
+  margin:17px 0 18px;
+  color:#929fb2;
+  font-size:12px;
+  line-height:1.8;
+}
+.footer-tagline {
+  color:#8faedc;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.footer-column {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+}
+.footer-column h2 {
+  margin:3px 0 7px;
+  color:#f2f5fb;
+  font:800 12px var(--display);
+  letter-spacing:.02em;
+}
+.footer-column a,.footer-column button {
+  padding:0;
+  border:0;
+  background:none;
+  color:#9ba8ba;
+  font:500 11px var(--font);
+  text-decoration:none;
+  transition:color .2s ease;
+}
+.footer-column a:hover,.footer-column button:hover { color:#d7e7ff; }
+.footer-message p { margin:0 0 5px; }
+.footer-column .footer-explore {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 13px;
+  border:1px solid rgba(185,211,250,.2);
+  border-radius:8px;
+  background:rgba(255,255,255,.045);
+  color:#dce8fa;
+  font-weight:700;
+}
+.footer-explore span { color:#a9c8ff; font-size:15px; }
+.footer-bottom {
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  padding-top:19px;
+  border-top:1px solid rgba(190,215,255,.09);
+  color:#758297;
+  font-size:9px;
+}
+@media(max-width:850px) {
+  .footer-main { grid-template-columns:1.2fr 1fr 1fr; gap:30px 22px; }
+  .footer-message { grid-column:1/-1; }
+}
+@media(max-width:600px) {
+  .site-footer { margin-top:10px; padding:38px 6% 20px; }
+  .footer-main { grid-template-columns:1fr 1fr; gap:30px 18px; padding-bottom:28px; }
+  .footer-about { grid-column:1/-1; }
+  .footer-message { grid-column:1/-1; padding-top:4px; }
+  .footer-bottom { flex-direction:column; gap:8px; line-height:1.6; }
+  .footer-brand { font-size:19px; }
+}
