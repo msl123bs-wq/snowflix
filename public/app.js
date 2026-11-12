@@ -890,6 +890,7 @@ $("#heroInfo").onclick = () => {
       '<p class="section-overline">L’EXPÉRIENCE SNOWFLIX</p>' +
       '<h2>Le prochain coup de cœur <span>est ici.</span></h2>' +
       '<p class="modal-lead">Snowflix rassemble tes films, séries et animes dans un espace simple à explorer.</p>' +
+      '<p class="modal-lead tmdb-credit">Données et affiches fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Ce produit utilise l’API TMDB sans être approuvé ni certifié par TMDB.</p>' +
       '<div class="space-actions">' +
         '<div class="space-action"><span class="space-action-icon">⌕</span><span><strong>Explore à ton rythme</strong><small>Parcours le catalogue et retrouve tes prochaines découvertes.</small></span></div>' +
         '<div class="space-action"><span class="space-action-icon">♡</span><span><strong>Garde tes favoris</strong><small>Ajoute les contenus qui te plaisent à Ma liste.</small></span></div>' +
