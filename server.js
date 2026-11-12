@@ -65,6 +65,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHea
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
 const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
+const ADMIN_EMAIL = "mazuu.bs@gmail.com";
 async function getProfiles(userId) {
   const result = await pool.query(
     "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
@@ -102,7 +103,7 @@ async function syncTmdbCatalog() {
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genre = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3).join(', ');
-      await pool.query('INSERT INTO titles(tmdb_id,name,type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=EXCLUDED.poster,backdrop=EXCLUDED.backdrop,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
+      await pool.query('INSERT INTO titles(tmdb_id,name,type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
       count++;
     }
     console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
@@ -164,6 +165,9 @@ async function initDb() {
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS banner_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(160) NOT NULL DEFAULT ''");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
+  await pool.query("UPDATE users SET role = 'admin' WHERE LOWER(email) = $1", [ADMIN_EMAIL]);
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
   await pool.query(`
@@ -370,7 +374,7 @@ app.get("/api/titles", async (req, res) => {
     const q = safeText(req.query.q, 100);
     const type = ["film","serie","anime"].includes(req.query.type) ? req.query.type : null;
     const params = [];
-    let sql = "SELECT id,name,type,year,rating,description,genre,poster,featured FROM titles WHERE 1=1";
+    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE 1=1";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
     if (q) { params.push(`%${q}%`); sql += ` AND (name ILIKE $${params.length} OR genre ILIKE $${params.length})`; }
     sql += " ORDER BY featured DESC, created_at DESC";
@@ -381,7 +385,7 @@ app.get("/api/titles", async (req, res) => {
 
 app.get("/api/titles/:id", async (req, res) => {
   const result = await pool.query(
-    "SELECT id,name,type,year,rating,description,genre,poster,featured FROM titles WHERE id=$1",
+    "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE id=$1",
     [Number(req.params.id)]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
@@ -433,6 +437,45 @@ app.post("/api/admin/titles", requireAdmin, async (req, res) => {
     [safeText(name,180), type, Number(year)||null, safeText(rating,12), safeText(description,3000), safeText(genre,100), safeText(poster,1000), safeText(video_url,1000), Boolean(featured)]
   );
   res.status(201).json({ title: result.rows[0] });
+});
+app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Identifiant invalide." });
+  const updates = [];
+  const values = [];
+  const body = req.body || {};
+  if (Object.prototype.hasOwnProperty.call(body, "name")) {
+    const value = safeText(body.name, 180);
+    if (!value) return res.status(400).json({ error: "Le titre est obligatoire." });
+    updates.push("name"); values.push(value);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "type")) {
+    if (!["film","serie","anime"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
+    updates.push("type"); values.push(body.type);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "year")) {
+    const year = body.year === "" || body.year == null ? null : Number(body.year);
+    if (year !== null && (!Number.isInteger(year) || year < 1888 || year > 2100)) return res.status(400).json({ error: "Année invalide." });
+    updates.push("year"); values.push(year);
+  }
+  for (const [key, max] of [["rating",12],["description",3000],["genre",100]]) {
+    if (Object.prototype.hasOwnProperty.call(body,key)) { updates.push(key); values.push(safeText(body[key],max)); }
+  }
+  for (const key of ["poster","backdrop","video_url"]) {
+    if (!Object.prototype.hasOwnProperty.call(body,key)) continue;
+    const raw = String(body[key] || "").trim();
+    if (raw && !/^https:\/\//i.test(raw)) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
+    updates.push(key); values.push(raw ? raw.slice(0,2000) : null);
+    if (key === "poster") { updates.push("poster_override"); values.push(true); }
+    if (key === "backdrop") { updates.push("backdrop_override"); values.push(true); }
+  }
+  if (Object.prototype.hasOwnProperty.call(body,"featured")) { updates.push("featured"); values.push(Boolean(body.featured)); }
+  if (!updates.length) return res.status(400).json({ error: "Aucune modification reçue." });
+  const setSql = updates.map((key,index) => key + "=$" + (index+1)).join(",");
+  values.push(id);
+  const result = await pool.query("UPDATE titles SET " + setSql + " WHERE id=$" + values.length + " RETURNING *", values);
+  if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
+  res.json({ title: result.rows[0] });
 });
 app.delete("/api/admin/titles/:id", requireAdmin, async (req, res) => {
   await pool.query("DELETE FROM titles WHERE id=$1", [Number(req.params.id)]);
