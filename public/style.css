@@ -1948,3 +1948,47 @@ body {
   .admin-mobile-item { color:#b9e8fa; }
   .admin-mobile-item .mobile-nav-icon { color:#b9e8fa; }
 }
+
+
+/* Fiche titre : mise en page compacte sur mobile */
+@media (max-width: 700px) {
+  .modal {
+    width: 100%;
+    max-height: 88dvh;
+    padding: 18px;
+    overflow-y: auto;
+  }
+
+  .modal .detail-visual {
+    height: 125px;
+    min-height: 125px;
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+
+  .modal .detail-visual strong {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .modal h2 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .modal .detail-meta {
+    margin: 7px 0;
+    line-height: 1.4;
+  }
+
+  .modal .detail-description {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 10px 0;
+  }
+
+  .modal .detail-actions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+}
