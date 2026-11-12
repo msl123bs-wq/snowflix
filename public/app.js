@@ -165,6 +165,7 @@ function render() {
   });
 
   document.body.classList.toggle("mobile-catalogue", state.view === "catalogue" || state.view === "favorites");
+  document.body.classList.toggle("mobile-favorites", state.view === "favorites");
   document.body.classList.toggle("mobile-home", state.view === "home");
 
   document.querySelectorAll("[data-view]").forEach(button => {
@@ -214,6 +215,9 @@ async function loadFavorites() {
 
     state.view = "favorites";
     state.filter = "all";
+    state.search = "";
+    $("#searchInput").value = "";
+    $("#catalogueSearchInput").value = "";
 
     render();
 
