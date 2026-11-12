@@ -770,9 +770,21 @@ function updateAccount() {
   const label = $("#accountLabel");
   const avatar = $(".avatar");
   const banner = $("#bannerAccount");
+  const guestIcon = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.8-3.6 3.2-5.5 7-5.5s6.2 1.9 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
   if (label) label.textContent = state.user ? (state.activeProfile?.name || "Profils") : "Connexion";
-  if (avatar) { avatar.textContent = state.activeProfile?.photoUrl ? "" : (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase(); avatar.style.backgroundImage = state.activeProfile?.photoUrl ? "url(\'" + state.activeProfile.photoUrl + "\')" : ""; avatar.style.backgroundSize = "cover"; avatar.style.backgroundPosition = "center"; }
+  if (avatar) {
+    if (state.user) {
+      avatar.textContent = state.activeProfile?.photoUrl ? "" : (state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase();
+      avatar.style.backgroundImage = state.activeProfile?.photoUrl ? "url('" + state.activeProfile.photoUrl + "')" : "";
+      avatar.style.backgroundSize = "cover";
+      avatar.style.backgroundPosition = "center";
+      avatar.innerHTML = state.activeProfile?.photoUrl ? "" : avatar.textContent;
+    } else {
+      avatar.style.backgroundImage = "";
+      avatar.innerHTML = guestIcon;
+    }
+  }
 
   if (banner) {
     banner.innerHTML = state.user
