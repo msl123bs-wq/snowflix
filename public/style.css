@@ -1734,3 +1734,15 @@ body {
  .space-action small { color:#98a6ba; font-size:10px; }
  .space-action b { color:#9eacc0; font-size:21px; font-weight:400; }
 }
+
+
+/* Icônes Snowflix : tracés fins, sans emoji */
+.mobile-nav-icon { display:flex; align-items:center; justify-content:center; }
+.mobile-nav-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+.space-action-icon { display:grid !important; place-items:center; }
+.space-action-icon svg, .space-account-avatar svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.space-account-avatar svg { width:22px; height:22px; }
+.avatar-choice { font-family:var(--display); font-weight:800; letter-spacing:-.04em; }
+.profile-avatar { font-family:var(--display); font-weight:800; letter-spacing:-.04em; }
+.prompt-icon { font-size:0; }
+.prompt-icon:after { content:""; width:17px; height:20px; border:1.7px solid currentColor; border-radius:3px 3px 5px 5px; background:linear-gradient(90deg,transparent 25%,currentColor 27%,transparent 30%,transparent 65%,currentColor 67%,transparent 70%); }
