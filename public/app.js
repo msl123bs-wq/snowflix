@@ -924,6 +924,7 @@ document.addEventListener("keydown", e => {
 
 // Accès à l'espace depuis la barre mobile
 $("#mobileSpaceButton").onclick = openMySpace;
+$("#footerSpaceButton").onclick = openMySpace;
 
 // Déconnexion
 
