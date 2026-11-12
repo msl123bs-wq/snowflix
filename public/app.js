@@ -313,44 +313,110 @@ function openCreateProfile() {
 
 function openMySpace() {
   if (!state.user) return openAuth("login");
-  showModal(`
-    <div class="profile-screen space-screen">
-      <p class="section-overline">VOTRE UNIVERS SNOWFLIX</p>
-      <h2>Mon <span>espace</span></h2>
-      <p class="modal-lead">Retrouve tes profils, tes favoris et les informations de ton compte au même endroit.</p>
-      <div class="space-account">
-        <span class="space-account-avatar">${escapeHtml((state.activeProfile?.name || state.user?.name || "S").trim().charAt(0).toUpperCase())}</span>
-        <div><strong>${escapeHtml(state.activeProfile?.name || state.user?.name || "Mon compte")}</strong><small>${escapeHtml(state.user?.email || "")}</small></div>
-      </div>
-      <div class="space-actions">
-        <button class="space-action" id="spaceProfiles"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5.5 5.5 0 0 1 3.5 5"/></svg></span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>
-        <button class="space-action" id="spaceFavorites"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/></svg></span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>
-        <button class="space-action" id="spaceAccount"><span class="space-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 1.8Z"/></svg></span><span><strong>Compte</strong><small>Adresse e-mail et session</small></span><b>›</b></button>
-      </div>
-      <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
-      <button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button>
-    </div>
-  `);
+  const p = state.activeProfile || {};
+  showModal(
+    '<div class="profile-screen space-screen">' +
+      '<p class="section-overline">VOTRE UNIVERS SNOWFLIX</p><h2>Mon <span>espace</span></h2>' +
+      '<p class="modal-lead">Ton profil, tes favoris et les réglages de ton compte.</p>' +
+      '<div class="space-account"><span class="space-account-avatar" id="spaceAvatar"></span><div><strong>' + escapeHtml(p.name || state.user.name || "Mon compte") + '</strong><small>' + escapeHtml(state.user.email || "") + '</small></div></div>' +
+      '<div class="space-actions">' +
+      '<button class="space-action" id="spaceEditProfile"><span class="space-action-icon">✎</span><span><strong>Personnaliser mon profil</strong><small>Photo, bannière, nom et description</small></span><b>›</b></button>' +
+      '<button class="space-action" id="spaceProfiles"><span class="space-action-icon">♙</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>' +
+      '<button class="space-action" id="spaceFavorites"><span class="space-action-icon">♡</span><span><strong>Ma liste</strong><small>Retrouver mes films et séries favoris</small></span><b>›</b></button>' +
+      '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button></div>' +
+      '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button></div>'
+  );
+  const avatar = $("#spaceAvatar");
+  if (p.photoUrl) avatar.style.backgroundImage = "url('" + p.photoUrl + "')";
+  else avatar.textContent = (p.name || "S").charAt(0).toUpperCase();
+  $("#spaceEditProfile").onclick = openProfilePersonalization;
   $("#spaceProfiles").onclick = openProfiles;
-  $("#spaceFavorites").onclick = async () => {
-    closeModal();
-    await loadFavorites();
-    $("#catalogue").scrollIntoView({behavior:"smooth"});
-  };
-  $("#spaceAccount").onclick = () => {
-    showModal(`
-      <div class="profile-screen">
-        <p class="section-overline">INFORMATIONS PERSONNELLES</p>
-        <h2>Mon <span>compte</span></h2>
-        <p class="modal-lead">Compte Snowflix connecté avec cette adresse e-mail.</p>
-        <div class="space-account"><span class="space-account-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><div><strong>Adresse e-mail</strong><small>${escapeHtml(state.user?.email || "")}</small></div></div>
-        <p class="profile-account-email">Pour le moment, la modification de l'adresse e-mail et du mot de passe n'est pas disponible sur le site.</p>
-        <button class="text-button profile-cancel" id="spaceAccountBack">Retour à mon espace</button>
-      </div>
-    `);
-    $("#spaceAccountBack").onclick = openMySpace;
-  };
+  $("#spaceFavorites").onclick = async () => { closeModal(); await loadFavorites(); $("#catalogue").scrollIntoView({behavior:"smooth"}); };
+  $("#spaceSettings").onclick = openAccountSettings;
   $("#spaceClose").onclick = closeModal;
+}
+
+function openProfilePersonalization() {
+  const p = state.activeProfile;
+  if (!p) return showProfileChooser();
+  showModal(
+    '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
+    '<div class="profile-banner-preview" id="profileBannerPreview"><span class="profile-photo-preview" id="profilePhotoPreview"></span></div>' +
+    '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
+    '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
+    '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
+    '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
+    '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button><button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
+  );
+  let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null;
+  const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview");
+  if (photoUrl) photoPreview.style.backgroundImage = "url('" + photoUrl + "')";
+  else photoPreview.textContent = (p.name || "S").charAt(0).toUpperCase();
+  if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
+  const readImage = file => new Promise((resolve,reject) => {
+    if (!file) return resolve(null);
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 300*1024) return reject(new Error("Choisis une image JPG, PNG ou WebP de moins de 300 Ko."));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Impossible de lire cette image."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1,1000/Math.max(img.width,img.height));
+        const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",0.8));
+      };
+      img.onerror = () => reject(new Error("Fichier image invalide."));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("#profilePhotoFile").onchange = async e => { try { photoUrl=await readImage(e.target.files[0]); photoPreview.style.backgroundImage=photoUrl ? "url('" + photoUrl + "')" : ""; photoPreview.textContent=photoUrl ? "" : (p.name||"S").charAt(0).toUpperCase(); } catch(err) { $("#personalProfileError").textContent=err.message; } };
+  $("#profileBannerFile").onchange = async e => { try { bannerUrl=await readImage(e.target.files[0]); bannerPreview.style.backgroundImage=bannerUrl ? "url('" + bannerUrl + "')" : ""; } catch(err) { $("#personalProfileError").textContent=err.message; } };
+  $("#personalProfileBack").onclick = openMySpace;
+  $("#savePersonalProfile").onclick = async () => {
+    const btn=$("#savePersonalProfile"), error=$("#personalProfileError"); btn.disabled=true; error.textContent="";
+    try {
+      const name=$("#personalName").value.trim();
+      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:name.charAt(0).toUpperCase(),bio:$("#personalBio").value.trim(),photoUrl,bannerUrl})});
+      state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); openMySpace(); toast("Profil mis à jour.");
+    } catch(e) { error.textContent=e.message; btn.disabled=false; }
+  };
+}
+
+function openAccountSettings() {
+  showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ ET CONFIDENTIALITÉ</p><h2>Paramètres du <span>compte</span></h2><p class="modal-lead">Gère la sécurité de ton compte Snowflix.</p>' +
+    '<div class="space-actions"><button class="space-action" id="settingsPassword"><span class="space-action-icon">⌑</span><span><strong>Changer le mot de passe</strong><small>Choisir un nouveau mot de passe</small></span><b>›</b></button>' +
+    '<button class="space-action danger-action" id="settingsDelete"><span class="space-action-icon">⌫</span><span><strong>Supprimer mon compte</strong><small>Effacer définitivement le compte et ses données</small></span><b>›</b></button></div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button></div>');
+  $("#settingsPassword").onclick=openChangePassword;
+  $("#settingsDelete").onclick=openDeleteAccount;
+  $("#settingsBack").onclick=openMySpace;
+}
+
+function openChangePassword() {
+  showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ</p><h2>Nouveau <span>mot de passe</span></h2><form id="changePasswordForm">' +
+    '<label class="form-field"><span>Mot de passe actuel</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>' +
+    '<label class="form-field"><span>Nouveau mot de passe</span><input name="newPassword" type="password" minlength="10" autocomplete="new-password" required></label>' +
+    '<label class="form-field"><span>Confirmer le nouveau mot de passe</span><input name="confirmPassword" type="password" minlength="10" autocomplete="new-password" required></label>' +
+    '<p class="form-error" id="passwordChangeError"></p><button class="button button-primary form-submit">Mettre à jour</button></form><button class="text-button profile-cancel" id="passwordBack">Retour</button></div>');
+  $("#passwordBack").onclick=openAccountSettings;
+  $("#changePasswordForm").onsubmit=async e=>{
+    e.preventDefault(); const data=Object.fromEntries(new FormData(e.currentTarget)); const error=$("#passwordChangeError");
+    if(data.newPassword!==data.confirmPassword){error.textContent="Les deux nouveaux mots de passe ne correspondent pas.";return;}
+    try{await api("/api/auth/change-password",{method:"POST",body:JSON.stringify({currentPassword:data.currentPassword,newPassword:data.newPassword})});openAccountSettings();toast("Mot de passe modifié.");}
+    catch(err){error.textContent=err.message;}
+  };
+}
+
+function openDeleteAccount() {
+  showModal('<div class="profile-screen"><p class="section-overline">ACTION DÉFINITIVE</p><h2>Supprimer le <span>compte</span></h2><p class="modal-lead">Cette action supprimera ton compte, tes profils et tes favoris. Elle ne peut pas être annulée.</p>' +
+    '<form id="deleteAccountForm"><label class="form-field"><span>Confirme avec ton mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" id="deleteAccountError"></p><button class="button button-danger form-submit">Supprimer définitivement mon compte</button></form><button class="text-button profile-cancel" id="deleteAccountBack">Annuler</button></div>');
+  $("#deleteAccountBack").onclick=openAccountSettings;
+  $("#deleteAccountForm").onsubmit=async e=>{
+    e.preventDefault(); if(!confirm("Dernière confirmation : supprimer définitivement ton compte Snowflix et toutes ses données ?"))return;
+    try{await api("/api/auth/account",{method:"DELETE",body:JSON.stringify({password:new FormData(e.currentTarget).get("password")})});state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";closeModal();updateAccount();render();toast("Compte supprimé.");}
+    catch(err){$("#deleteAccountError").textContent=err.message;}
+  };
 }
 
 function openProfiles() {
