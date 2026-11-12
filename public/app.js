@@ -929,6 +929,11 @@ function updateAccount() {
       ? "Mon espace ↗"
       : "Créer mon compte ↗";
   }
+  const mobileAdmin = $("#mobileAdminButton");
+  if (mobileAdmin) {
+    mobileAdmin.hidden = state.user?.role !== "admin";
+    document.querySelector(".mobile-bottom-nav")?.classList.toggle("has-admin", !mobileAdmin.hidden);
+  }
 }
 
 // Filtres
@@ -1075,6 +1080,7 @@ document.addEventListener("keydown", e => {
 
 // Accès à l'espace depuis la barre mobile
 $("#mobileSpaceButton").onclick = openMySpace;
+$("#mobileAdminButton").onclick = openAdminPanel;
 $("#footerSpaceButton").onclick = openMySpace;
 
 // Déconnexion
