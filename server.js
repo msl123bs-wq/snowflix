@@ -123,7 +123,7 @@ async function initDb() {
   // Migration douce : chaque ancien compte reçoit un profil principal.
   await pool.query(`
     INSERT INTO profiles(user_id, name, avatar)
-    SELECT u.id, LEFT(u.name, 24), '❄️'
+    SELECT u.id, LEFT(u.name, 24), 'S'
     FROM users u
     WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = u.id)
   `);
@@ -275,7 +275,7 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
 app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const name = safeText(req.body.name, 24);
-  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "❄️";
+  const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "S";
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
   const result = await pool.query(
     "UPDATE profiles SET name=$1,avatar=$2 WHERE id=$3 AND user_id=$4 RETURNING id,name,avatar,is_kids AS \"isKids\"",
