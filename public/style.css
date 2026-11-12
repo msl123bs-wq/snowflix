@@ -2333,3 +2333,11 @@ body.view-favorites .mobile-catalog-search {
   .main-nav { align-items:center; }
   .main-nav .nav-link { height:64px; align-self:center; }
 }
+
+
+/* Position du soulignement actif juste sous le libelle (desktop) */
+@media (min-width:701px) {
+  .main-nav .nav-link.active::after {
+    bottom:10px !important;
+  }
+}
