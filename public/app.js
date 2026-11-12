@@ -402,6 +402,85 @@ function openCreateProfile() {
   };
 }
 
+async function openAdminPanel() {
+  if (state.user?.role !== "admin") return toast("Accès réservé au créateur Snowflix.");
+  try {
+    const data = await api("/api/admin/titles");
+    const titles = Array.isArray(data.titles) ? data.titles : [];
+    showModal(
+      '<div class="profile-screen admin-screen">' +
+      '<p class="section-overline">SNOWFLIX STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
+      '<p class="modal-lead">Gère les contenus, les affiches et les informations du catalogue.</p>' +
+      '<button class="button button-primary form-submit" id="adminAddTitle">＋ Ajouter un contenu</button>' +
+      '<div class="admin-title-list">' + (titles.length ? titles.map(t =>
+        '<div class="admin-title-row"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
+        '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
+        '<button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' +
+        '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
+      ).join("") : '<p class="empty-state">Aucun contenu dans le catalogue.</p>') + '</div>' +
+      '<button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>'
+    );
+    $("#adminAddTitle").onclick = () => openAdminEditor(null);
+    $("#adminBack").onclick = openMySpace;
+    modalContent.querySelectorAll("[data-admin-edit]").forEach(button => {
+      button.onclick = () => openAdminEditor(titles.find(t => String(t.id) === button.dataset.adminEdit));
+    });
+    modalContent.querySelectorAll("[data-admin-delete]").forEach(button => {
+      button.onclick = async () => {
+        const title = titles.find(t => String(t.id) === button.dataset.adminDelete);
+        if (!title || !confirm('Supprimer définitivement "' + title.name + '" du catalogue ?')) return;
+        button.disabled = true;
+        try {
+          await api("/api/admin/titles/" + encodeURIComponent(title.id), { method: "DELETE" });
+          await loadTitles();
+          toast("Contenu supprimé du catalogue.");
+          openAdminPanel();
+        } catch (e) { button.disabled = false; toast(e.message); }
+      };
+    });
+  } catch (e) { toast(e.message); }
+}
+
+function openAdminEditor(title) {
+  if (state.user?.role !== "admin") return toast("Accès réservé au créateur Snowflix.");
+  const editing = Boolean(title);
+  showModal(
+    '<div class="profile-screen admin-screen"><p class="section-overline">' + (editing ? 'MODIFICATION DU CATALOGUE' : 'NOUVEAU CONTENU') + '</p>' +
+    '<h2>' + (editing ? 'Modifier le <span>contenu</span>' : 'Ajouter un <span>contenu</span>') + '</h2>' +
+    '<form id="adminTitleForm">' +
+    '<label class="form-field"><span>Titre</span><input name="name" maxlength="180" required value="' + escapeHtml(title?.name || '') + '" placeholder="Ex. Lupin"></label>' +
+    '<label class="form-field"><span>Catégorie</span><select name="type"><option value="film" ' + (title?.type === 'film' ? 'selected' : '') + '>Film</option><option value="serie" ' + (title?.type === 'serie' ? 'selected' : '') + '>Série</option><option value="anime" ' + (title?.type === 'anime' ? 'selected' : '') + '>Anime</option></select></label>' +
+    '<label class="form-field"><span>Année</span><input name="year" type="number" min="1888" max="2100" value="' + escapeHtml(title?.year || '') + '" placeholder="2026"></label>' +
+    '<label class="form-field"><span>Note (facultatif)</span><input name="rating" maxlength="12" value="' + escapeHtml(title?.rating || '') + '" placeholder="8.5/10"></label>' +
+    '<label class="form-field"><span>Genre</span><input name="genre" maxlength="100" value="' + escapeHtml(title?.genre || '') + '" placeholder="Action, Policier..."></label>' +
+    '<label class="form-field"><span>Description</span><textarea name="description" maxlength="3000" rows="4" placeholder="Résumé du contenu...">' + escapeHtml(title?.description || '') + '</textarea></label>' +
+    '<label class="form-field"><span>URL de l’affiche (https://)</span><input name="poster" type="url" value="' + escapeHtml(title?.poster || '') + '" placeholder="https://..."></label>' +
+    '<label class="form-field"><span>URL de l’image de fond (https://)</span><input name="backdrop" type="url" value="' + escapeHtml(title?.backdrop || '') + '" placeholder="https://..."></label>' +
+    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
+    '<label class="admin-featured-check"><input name="featured" type="checkbox" ' + (title?.featured ? 'checked' : '') + '> Mettre ce contenu en avant</label>' +
+    '<p class="form-error" id="adminTitleError"></p><button class="button button-primary form-submit" id="adminSaveTitle">' + (editing ? 'Enregistrer les changements' : 'Ajouter au catalogue') + '</button></form>' +
+    '<button class="text-button profile-cancel" id="adminEditorBack">Annuler</button></div>'
+  );
+  $("#adminEditorBack").onclick = openAdminPanel;
+  $("#adminTitleForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.featured = form.elements.featured.checked;
+    const error = $("#adminTitleError"), submit = $("#adminSaveTitle");
+    submit.disabled = true;
+    try {
+      await api(editing ? "/api/admin/titles/" + encodeURIComponent(title.id) : "/api/admin/titles", {
+        method: editing ? "PATCH" : "POST",
+        body: JSON.stringify(payload)
+      });
+      await loadTitles();
+      toast(editing ? "Contenu mis à jour." : "Contenu ajouté au catalogue.");
+      openAdminPanel();
+    } catch (e) { error.textContent = e.message; submit.disabled = false; }
+  };
+}
+
 function openMySpace() {
   if (!state.user) return openAuth("login");
   const p = state.activeProfile || {};
@@ -412,7 +491,8 @@ function openMySpace() {
       '<div class="space-account"><span class="space-account-avatar" id="spaceAvatar"></span><div><strong>' + escapeHtml(p.name || state.user.name || "Mon compte") + '</strong><small>' + escapeHtml(state.user.email || "") + '</small></div></div>' +
       '<div class="space-actions">' +
       '<button class="space-action" id="spaceProfiles"><span class="space-action-icon">♙</span><span><strong>Gérer mes profils</strong><small>Ajouter, modifier ou changer de profil</small></span><b>›</b></button>' +
-      '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button></div>' +
+      '<button class="space-action" id="spaceSettings"><span class="space-action-icon">⚙</span><span><strong>Paramètres</strong><small>Mot de passe et gestion du compte</small></span><b>›</b></button>' +
+      (state.user.role === "admin" ? '<button class="space-action admin-entry" id="spaceAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue Snowflix</small></span><b>›</b></button>' : '') + '</div>' +
       '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à Snowflix</button></div>'
   );
   const avatar = $("#spaceAvatar");
@@ -420,6 +500,7 @@ function openMySpace() {
   else avatar.textContent = p.avatar || (p.name || "S").charAt(0).toUpperCase();
   $("#spaceProfiles").onclick = openProfiles;
   $("#spaceSettings").onclick = openAccountSettings;
+  if ($("#spaceAdmin")) $("#spaceAdmin").onclick = openAdminPanel;
   $("#spaceClose").onclick = closeModal;
 }
 
