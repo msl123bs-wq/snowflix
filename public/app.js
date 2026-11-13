@@ -1023,7 +1023,7 @@ async function openTitle(id) {
       : "";
 
     showModal(`
-      <div class="detail-screen">
+      <div class="detail-screen" data-detail-title="${escapeHtml(title.id)}">
         <div class="detail-hero" ${backdropUrl ? `style="--detail-backdrop:url('${escapeHtml(backdropUrl)}')"` : ""}>
           <div class="detail-hero-shade"></div>
           ${posterUrl ? `<img class="detail-poster" src="${escapeHtml(posterUrl)}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer">` : ""}
@@ -1074,8 +1074,29 @@ async function openTitle(id) {
         toast(e.message);
       }
     };
+    loadSimilarTitles(title.id);
   } catch (e) {
     toast(e.message);
+  }
+}
+
+async function loadSimilarTitles(id) {
+  const selector = '.detail-screen[data-detail-title="' + String(id).replace(/[^0-9]/g, '') + '"]';
+  if (!modalContent.querySelector(selector)) return;
+  try {
+    const data = await api("/api/titles/" + encodeURIComponent(id) + "/similar");
+    const titles = Array.isArray(data.titles) ? data.titles : [];
+    const currentScreen = modalContent.querySelector(selector);
+    if (!currentScreen || !titles.length) return;
+    const section = document.createElement("section");
+    section.className = "similar-section";
+    section.innerHTML = '<h3>Tu pourrais aussi aimer</h3><div class="similar-grid">' + titles.map(card).join("") + '</div>';
+    currentScreen.appendChild(section);
+    section.querySelectorAll("[data-title]").forEach(item => {
+      item.addEventListener("click", () => openTitle(item.dataset.title));
+    });
+  } catch (e) {
+    console.warn("Suggestions similaires indisponibles :", e.message);
   }
 }
 
