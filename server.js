@@ -593,6 +593,20 @@ app.get("/api/admin/users", requireAdmin, async (_req,res) => {
     res.json({users:result.rows.map(user=>({...user,isAdmin:user.role==="admin" || String(user.email).toLowerCase()===ADMIN_EMAIL}))});
   }catch(err){console.error("Admin users:",err);res.status(500).json({error:"Impossible de charger les utilisateurs."});}
 });
+app.post("/api/admin/users/:id/reset-password", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  const password=String(req.body?.password||"");
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Identifiant invalide."});
+  if(password.length<10||password.length>200)return res.status(400).json({error:"Le mot de passe doit contenir entre 10 et 200 caractères."});
+  try{
+    const target=await pool.query("SELECT id,email,role FROM users WHERE id=$1",[id]);
+    if(!target.rowCount)return res.status(404).json({error:"Compte introuvable."});
+    if(target.rows[0].role==="admin"||String(target.rows[0].email).toLowerCase()===ADMIN_EMAIL)return res.status(403).json({error:"Le mot de passe du compte administrateur ne peut pas être réinitialisé depuis cette page."});
+    const hash=await bcrypt.hash(password,12);
+    await pool.query("UPDATE users SET password_hash=$1 WHERE id=$2",[hash,id]);
+    res.json({ok:true});
+  }catch(err){console.error("Admin password reset:",err);res.status(500).json({error:"Impossible de réinitialiser ce mot de passe."});}
+});
 app.delete("/api/admin/users/:id", requireAdmin, async (req,res) => {
   const id=Number(req.params.id);
   if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Identifiant invalide."});
