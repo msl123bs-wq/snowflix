@@ -2966,3 +2966,39 @@ body.view-requests .requests-page { display:block; }
   .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .mobile-bottom-nav .nav-mobile-item { min-width:0; font-size:9px; }
 }
+
+
+/* Demandes — ordre et présentation inspirés de la maquette */
+.requests-page { max-width:1160px; padding:26px clamp(18px,6vw,74px) 80px; }
+.requests-hero { padding:0; margin:0 0 38px; border:0; border-radius:0; background:none; text-align:center; }
+.requests-hero h1 { margin:0; color:#fff; font-size:clamp(32px,5vw,54px); font-weight:800; letter-spacing:-.055em; }
+.requests-hero h1 span { color:inherit; }
+.requests-search-panel { margin:0 0 88px; padding:0; border:0; border-radius:0; background:none; }
+.request-search-box { min-height:84px; gap:18px; padding:0 30px; border:0; border-radius:22px; background:#191919; }
+.request-search-box > span { color:#8b8b8b; font-size:27px; }
+.request-search-box input { height:84px; font-size:21px; }
+.request-search-box input::placeholder { color:#858585; opacity:1; }
+.my-requests-banner { display:flex; align-items:center; gap:24px; min-height:102px; margin:0 0 54px; padding:18px 22px; border-radius:22px; background:#211416; }
+.my-requests-icon { display:grid; flex:0 0 60px; width:60px; height:60px; place-items:center; border-radius:15px; color:#ff555e; background:#3a1b20; font-size:28px; }
+.my-requests-copy { display:grid; flex:1; gap:8px; min-width:0; }
+.my-requests-copy strong { color:#fff; font-size:20px; font-weight:800; }
+.my-requests-copy span { color:#c8b8c4; font-size:16px; line-height:1.4; }
+.my-requests-cta { display:flex; align-items:center; justify-content:center; gap:18px; flex:0 0 auto; min-width:228px; min-height:58px; padding:0 20px; border:0; border-radius:13px; color:#fff; background:#332629; font:inherit; font-size:19px; font-weight:800; cursor:pointer; transition:background .2s,transform .2s; }
+.my-requests-cta:hover { background:#493338; transform:translateY(-1px); }
+.my-requests-cta span { font-size:30px; font-weight:400; line-height:1; }
+.requests-list-heading { margin-top:0; }
+@media(max-width:700px) {
+  .requests-page { padding:30px 16px 100px; }
+  .requests-hero { margin-bottom:30px; }
+  .requests-hero h1 { font-size:clamp(30px,8vw,42px); }
+  .requests-search-panel { margin-bottom:44px; }
+  .request-search-box { min-height:62px; padding:0 18px; border-radius:16px; }
+  .request-search-box input { height:62px; font-size:15px; }
+  .my-requests-banner { align-items:center; gap:12px; min-height:unset; margin-bottom:40px; padding:14px; border-radius:17px; }
+  .my-requests-icon { flex-basis:44px; width:44px; height:44px; border-radius:12px; font-size:22px; }
+  .my-requests-copy { gap:5px; }
+  .my-requests-copy strong { font-size:13px; }
+  .my-requests-copy span { font-size:10px; }
+  .my-requests-cta { min-width:0; min-height:44px; gap:8px; padding:0 11px; border-radius:10px; font-size:12px; }
+  .my-requests-cta span { font-size:22px; }
+}
