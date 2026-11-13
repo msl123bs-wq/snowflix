@@ -2538,3 +2538,18 @@ body.view-favorites .mobile-catalog-search {
 .smart-search-suggestion:hover {
   color: #fff;
 }
+
+/* Suggestions de contenus similaires dans les fiches */
+.similar-section { padding: 0 42px 38px; }
+.similar-section h3 { margin: 0 0 16px; color: #fff; font-size: 17px; font-weight: 800; }
+.similar-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(125px,1fr)); gap: 14px; }
+.similar-grid .title-card { min-width: 0; cursor: pointer; }
+.similar-grid .poster { aspect-ratio: 2/3; }
+.similar-grid .card-title { font-size: 12px; }
+.similar-grid .card-sub { font-size: 10px; }
+@media(max-width:700px) {
+  .similar-section { padding: 0 20px 28px; }
+  .similar-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .similar-grid .card-title { font-size: 10px; }
+  .similar-grid .card-sub { font-size: 9px; }
+}
