@@ -2927,6 +2927,24 @@ body.view-favorites .mobile-catalog-search {
 .request-vote small { font-size:9px; font-weight:700; }
 .request-vote.voted { border-color:rgba(214,155,255,.55); color:#fff; background:rgba(170,111,220,.25); }
 .request-admin-status { display:grid; gap:4px; flex:0 0 132px; color:#b9a8c5; font-size:9px; }
+.request-card:has(.request-admin-status) { flex-wrap:wrap; }
+.request-add-catalog {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-height:40px;
+  padding:10px 14px;
+  white-space:nowrap;
+  visibility:visible !important;
+  opacity:1 !important;
+  color:#fff !important;
+  background:linear-gradient(135deg,#8b42c7,#6330a0) !important;
+  border:1px solid rgba(214,155,255,.55) !important;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:800;
+}
 .request-admin-status select { width:100%; padding:8px; border:1px solid rgba(214,155,255,.2); border-radius:8px; color:#fff; background:#21132d; font:inherit; font-size:10px; }
 .my-requests-panel { margin-top:44px; padding-top:28px; border-top:1px solid rgba(214,155,255,.16); }
 .my-requests-panel[hidden] { display:none !important; }
