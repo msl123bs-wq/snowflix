@@ -424,7 +424,14 @@ async function showMyRequests() {
   );
   $("#myRequestsBack").onclick = closeModal;
   try {
-    const data = await api("/api/requests/mine");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    let data;
+    try {
+      data = await api("/api/requests/mine", { signal: controller.signal });
+    } finally {
+      clearTimeout(timeout);
+    }
     const list = $("#myRequestsList");
     if (!list) return;
     list.innerHTML = data.requests?.length
@@ -432,7 +439,7 @@ async function showMyRequests() {
       : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
   } catch (e) {
     const list = $("#myRequestsList");
-    if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
+    if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.name === "AbortError" ? "Le chargement prend trop de temps. Réessaie dans un instant." : e.message) + '</div>';
   }
   if (modalContent.__myRequestsStatusHandler) {
     modalContent.removeEventListener("change", modalContent.__myRequestsStatusHandler);
