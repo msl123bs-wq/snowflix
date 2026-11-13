@@ -522,7 +522,7 @@ async function launchPlayback(title, resumeAt = 0) {
     const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
     const videoUrl = new URL(playback.videoUrl, window.location.origin);
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
-    showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video><div class="popcine-controls"><button type="button" id="popcinePlay" aria-label="Lecture ou pause">Ⅱ</button><span id="popcineCurrent">0:00</span><input id="popcineSeek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="popcineDuration">0:00</span><button type="button" id="popcineFullscreen" aria-label="Plein écran">⛶</button></div></div></div>');
+    showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video><div class="popcine-controls"><button type="button" id="popcineBack" aria-label="Reculer de 10 secondes" title="−10 secondes">↶10</button><button type="button" id="popcinePlay" aria-label="Lecture ou pause">Ⅱ</button><button type="button" id="popcineForward" aria-label="Avancer de 10 secondes" title="+10 secondes">10↷</button><span id="popcineCurrent">0:00</span><input id="popcineSeek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="popcineDuration">0:00</span><label class="popcine-volume" title="Volume"><span aria-hidden="true">🔊</span><input id="popcineVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></label><div class="popcine-settings-wrap"><button type="button" id="popcineSettings" aria-label="Paramètres" title="Paramètres">⚙</button><div class="popcine-settings-menu" id="popcineSettingsMenu" hidden><label>Vitesse<select id="popcineSpeed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>Normale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select></label><label>Affichage<select id="popcineFit"><option value="contain" selected>Format d’origine</option><option value="cover">Remplir l’écran</option></select></label></div></div><button type="button" id="popcineFullscreen" aria-label="Plein écran" title="Plein écran">⛶</button></div></div></div>');
     const video = $("#snowflixPlayer");
     const playerFrame = $(".player-video-frame");
     const playButton = $("#popcinePlay");
@@ -543,6 +543,24 @@ async function launchPlayback(title, resumeAt = 0) {
       }
     };
     playButton.addEventListener("click", () => video.paused ? video.play().catch(() => {}) : video.pause());
+    // Clic directement sur l'image : bascule lecture / pause (les commandes restent cliquables).
+    video.addEventListener("click", () => video.paused ? video.play().catch(() => {}) : video.pause());
+    $("#popcineBack").addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 10); revealPlayerControls(); });
+    $("#popcineForward").addEventListener("click", () => { video.currentTime = Math.min(Number.isFinite(video.duration) ? video.duration : video.currentTime + 10, video.currentTime + 10); revealPlayerControls(); });
+    const volumeControl = $("#popcineVolume");
+    volumeControl.addEventListener("input", () => { video.volume = Number(volumeControl.value); video.muted = video.volume === 0; });
+    const settingsButton = $("#popcineSettings");
+    const settingsMenu = $("#popcineSettingsMenu");
+    settingsButton.addEventListener("click", event => {
+      event.stopPropagation();
+      settingsMenu.hidden = !settingsMenu.hidden;
+      revealPlayerControls();
+    });
+    $("#popcineSpeed").addEventListener("change", event => { video.playbackRate = Number(event.target.value); });
+    $("#popcineFit").addEventListener("change", event => { video.style.objectFit = event.target.value; });
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".popcine-settings-wrap")) settingsMenu.hidden = true;
+    });
     video.addEventListener("play", syncPlayerControls);
     video.addEventListener("pause", syncPlayerControls);
     video.addEventListener("timeupdate", syncPlayerControls);
