@@ -434,14 +434,18 @@ async function showMyRequests() {
     const list = $("#myRequestsList");
     if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
   }
-  modalContent.addEventListener("change", async function handleMyRequestStatus(event) {
+  if (modalContent.__myRequestsStatusHandler) {
+    modalContent.removeEventListener("change", modalContent.__myRequestsStatusHandler);
+  }
+  modalContent.__myRequestsStatusHandler = async event => {
     const select = event.target.closest("[data-request-status]");
     if (!select || !modalContent.contains(select)) return;
     try {
       await api("/api/admin/requests/" + select.dataset.requestStatus, { method: "PATCH", body: JSON.stringify({ status: select.value }) });
       toast("Statut de la demande mis à jour.");
     } catch (e) { toast(e.message); }
-  }, { once: true });
+  };
+  modalContent.addEventListener("change", modalContent.__myRequestsStatusHandler);
 }
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
