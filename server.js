@@ -520,7 +520,7 @@ app.get("/api/top-rated", async (_req, res) => {
 app.get("/api/recent", async (_req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY created_at DESC, id DESC LIMIT 10"
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY created_at DESC, id DESC LIMIT 10"
     );
     res.json({ titles: result.rows });
   } catch (err) {
