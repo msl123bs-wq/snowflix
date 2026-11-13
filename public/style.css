@@ -3073,3 +3073,24 @@ body.view-requests .requests-page { display:block; }
 .request-delete:hover { background:rgba(255,75,125,.22); border-color:rgba(255,105,145,.75); transform:scale(1.06); }
 .request-delete:disabled { opacity:.5; cursor:wait; }
 @media(max-width:700px) { .request-delete { flex-basis:27px; width:27px; height:27px; font-size:20px; } }
+
+
+/* Commandes enrichies du lecteur PopCiné */
+.player-video-frame { position:relative; }
+.popcine-controls { position:relative; z-index:3; gap:9px; }
+.popcine-controls button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 38px; white-space:nowrap; }
+.popcine-controls #popcineBack,.popcine-controls #popcineForward { font-size:12px; font-weight:800; }
+.popcine-volume { display:flex; align-items:center; gap:5px; flex:0 1 112px; min-width:76px; color:#f4ddff; }
+.popcine-volume input { width:76px; min-width:45px; flex:1; accent-color:#d69bff; }
+.popcine-settings-wrap { position:relative; flex:0 0 auto; }
+.popcine-settings-menu { position:absolute; z-index:10; right:0; bottom:46px; width:190px; display:grid; gap:12px; padding:14px; border:1px solid rgba(220,170,255,.28); border-radius:12px; background:#1b1024; box-shadow:0 12px 35px rgba(0,0,0,.45); }
+.popcine-settings-menu[hidden] { display:none !important; }
+.popcine-settings-menu label { display:grid; gap:6px; color:#e9d9f2; font-size:12px; font-weight:700; }
+.popcine-settings-menu select { width:100%; padding:8px 9px; border:1px solid rgba(220,170,255,.25); border-radius:8px; color:#fff; background:#2a1935; font:inherit; font-size:12px; }
+@media(max-width:700px) {
+  .popcine-controls { gap:4px; }
+  .popcine-controls button { flex-basis:32px; width:32px; font-size:14px; }
+  .popcine-volume { flex-basis:55px; min-width:42px; }
+  .popcine-volume input { min-width:30px; }
+  .popcine-controls #popcineBack,.popcine-controls #popcineForward { font-size:9px; }
+}
