@@ -190,6 +190,11 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY(profile_id, title_id)
     );
+    CREATE TABLE IF NOT EXISTS weekly_pick (
+      id SMALLINT PRIMARY KEY CHECK (id = 1),
+      title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photo_url TEXT");
@@ -524,6 +529,16 @@ app.get("/api/recent", async (_req, res) => {
   }
 });
 
+app.get("/api/weekly-pick", async (_req, res) => {
+  try {
+    const result = await pool.query("SELECT t.id,t.name,t.type,t.year,t.rating,t.description,t.genre,t.poster,t.backdrop,t.featured FROM weekly_pick w JOIN titles t ON t.id=w.title_id WHERE w.id=1");
+    res.json({ title: result.rows[0] || null });
+  } catch (err) {
+    console.error("Choix de la semaine indisponible :", err);
+    res.status(500).json({ error: "Impossible de charger le choix de la semaine." });
+  }
+});
+
 app.get("/api/titles/:id/similar", async (req, res) => {
   try {
     const result = await pool.query(
@@ -620,6 +635,29 @@ app.post("/api/admin/sync", requireAdmin, async (_req,res) => {
   const result=await syncTmdbCatalog();
   if(!result?.ok)return res.status(409).json({error:result?.error||"Synchronisation indisponible."});
   res.json({ok:true,count:result.count});
+});
+
+app.put("/api/admin/weekly-pick/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Identifiant invalide." });
+  try {
+    const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [id]);
+    if (!exists.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
+    await pool.query("INSERT INTO weekly_pick(id,title_id,updated_at) VALUES(1,$1,NOW()) ON CONFLICT(id) DO UPDATE SET title_id=EXCLUDED.title_id,updated_at=NOW()", [id]);
+    res.json({ ok: true, titleId: id });
+  } catch (err) {
+    console.error("Mise à jour du choix de la semaine :", err);
+    res.status(500).json({ error: "Impossible de modifier le choix de la semaine." });
+  }
+});
+app.delete("/api/admin/weekly-pick", requireAdmin, async (_req, res) => {
+  try {
+    await pool.query("DELETE FROM weekly_pick WHERE id=1");
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Retrait du choix de la semaine :", err);
+    res.status(500).json({ error: "Impossible de retirer le choix de la semaine." });
+  }
 });
 
 app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
