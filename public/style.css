@@ -2812,3 +2812,39 @@ body.view-favorites .mobile-catalog-search {
   .player-video-frame { max-height:calc(100dvh - 48px); }
   .popcine-player { max-height:calc(100dvh - 48px); }
 }
+
+
+/* Commandes personnalisées du lecteur : aucune commande native de téléchargement */
+.popcine-controls {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  box-sizing:border-box;
+  padding:12px 14px;
+  color:#f7eaff;
+  background:#160d1d;
+}
+.popcine-controls button {
+  flex:0 0 38px;
+  width:38px;
+  height:36px;
+  border:1px solid rgba(220,170,255,.22);
+  border-radius:9px;
+  color:#f4ddff;
+  background:rgba(214,155,255,.1);
+  font-size:17px;
+  cursor:pointer;
+}
+.popcine-controls span { flex:0 0 auto; color:#d9c8e3; font-size:11px; font-variant-numeric:tabular-nums; }
+.popcine-controls input[type="range"] { min-width:0; flex:1; accent-color:#d69bff; cursor:pointer; }
+.player-video-frame { flex-direction:column; align-items:stretch; justify-content:center; }
+.popcine-player { min-height:0; flex:1 1 auto; }
+.player-video-frame:fullscreen { width:100vw; height:100vh; max-height:none; border-radius:0; background:#000; }
+.player-video-frame:fullscreen .popcine-player { width:100%; height:auto; max-height:calc(100vh - 62px); }
+.player-video-frame:fullscreen .popcine-controls { flex:0 0 auto; }
+@media(max-width:700px) {
+  .popcine-controls { gap:7px; padding:9px 6px; }
+  .popcine-controls button { flex-basis:34px; width:34px; height:34px; }
+  .popcine-controls span { font-size:10px; }
+}
