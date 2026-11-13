@@ -885,7 +885,6 @@ function openProfilePersonalization() {
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
     '<span class="profile-avatar-label">Choisis ton personnage</span><div class="avatar-picker" id="personalAvatarPicker">' + ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"].map(a => '<button type="button" class="avatar-choice ' + (a === (p.avatar || "") ? "selected" : "") + '" data-personal-avatar="' + a + '" aria-label="Avatar ' + a + '">' + a + '</button>').join("") + '</div>' +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
-    '<section class="profile-preferences"><span class="profile-avatar-label">Mes genres préférés</span><p class="profile-preferences-hint">Choisis jusqu’à 12 genres pour personnaliser ton profil.</p><div class="profile-preference-grid">' + ["Action","Aventure","Animation","Comédie","Crime","Documentaire","Drame","Familial","Fantastique","Histoire","Horreur","Mystère","Romance","Science-fiction","Thriller","Western","Musique"].map(g => '<label class="profile-preference"><input type="checkbox" value="' + g + '" data-preferred-genre ' + ((p.preferredGenres || []).includes(g) ? "checked" : "") + '><span>' + g + '</span></label>').join("") + '</div></section>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
     '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button>' +
@@ -925,9 +924,7 @@ function openProfilePersonalization() {
     const btn=$("#savePersonalProfile"), error=$("#personalProfileError"); btn.disabled=true; error.textContent="";
     try {
       const name=$("#personalName").value.trim();
-      const preferredGenres=[...modalContent.querySelectorAll("[data-preferred-genre]:checked")].map(input=>input.value);
-      if(preferredGenres.length>12){error.textContent="Tu peux choisir jusqu’à 12 genres.";btn.disabled=false;return;}
-      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl,preferredGenres})});
+      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl})});
       state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); openMySpace(); toast("Profil mis à jour.");
     } catch(e) { error.textContent=e.message; btn.disabled=false; }
   };
