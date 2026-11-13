@@ -387,8 +387,42 @@ async function launchPlayback(title, resumeAt = 0) {
     const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
     const videoUrl = new URL(playback.videoUrl, window.location.origin);
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
-    showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" controls controlsList="nodownload" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video></div></div>');
+    showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video><div class="popcine-controls"><button type="button" id="popcinePlay" aria-label="Lecture ou pause">Ⅱ</button><span id="popcineCurrent">0:00</span><input id="popcineSeek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="popcineDuration">0:00</span><button type="button" id="popcineFullscreen" aria-label="Plein écran">⛶</button></div></div></div>');
     const video = $("#snowflixPlayer");
+    const playButton = $("#popcinePlay");
+    const seekBar = $("#popcineSeek");
+    const currentLabel = $("#popcineCurrent");
+    const durationLabel = $("#popcineDuration");
+    const formatTime = seconds => {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const value = Math.floor(seconds);
+      return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
+    };
+    const syncPlayerControls = () => {
+      playButton.textContent = video.paused ? "▶" : "Ⅱ";
+      currentLabel.textContent = formatTime(video.currentTime);
+      durationLabel.textContent = formatTime(video.duration);
+      if (Number.isFinite(video.duration) && video.duration > 0 && document.activeElement !== seekBar) {
+        seekBar.value = String(Math.round(video.currentTime / video.duration * 1000));
+      }
+    };
+    playButton.addEventListener("click", () => video.paused ? video.play().catch(() => {}) : video.pause());
+    video.addEventListener("play", syncPlayerControls);
+    video.addEventListener("pause", syncPlayerControls);
+    video.addEventListener("timeupdate", syncPlayerControls);
+    video.addEventListener("loadedmetadata", syncPlayerControls);
+    seekBar.addEventListener("input", () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = Number(seekBar.value) / 1000 * video.duration;
+        syncPlayerControls();
+      }
+    });
+    $("#popcineFullscreen").addEventListener("click", () => {
+      const frame = $(".player-video-frame");
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else frame.requestFullscreen?.().catch(() => {});
+    });
+    video.addEventListener("contextmenu", event => event.preventDefault());
     let lastSaved = 0;
     const saveProgress = force => {
       if (!Number.isFinite(video.duration) || video.duration <= 0 || !Number.isFinite(video.currentTime)) return;
