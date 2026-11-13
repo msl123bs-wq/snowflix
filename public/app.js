@@ -1417,6 +1417,7 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
+  await loadTrending();
 }
 
 init();
