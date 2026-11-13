@@ -497,6 +497,18 @@ app.get("/api/trending", async (_req, res) => {
     }
   }
 });
+app.get("/api/top-rated", async (_req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE rating IS NOT NULL AND rating > 0 ORDER BY rating DESC, name ASC LIMIT 10"
+    );
+    res.json({ titles: result.rows });
+  } catch (err) {
+    console.error("Meilleurs contenus notés indisponibles :", err);
+    res.status(500).json({ error: "Impossible de charger les contenus les mieux notés." });
+  }
+});
+
 app.get("/api/titles/:id/similar", async (req, res) => {
   try {
     const result = await pool.query(
