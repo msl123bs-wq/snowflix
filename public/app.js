@@ -11,6 +11,8 @@ const state = {
   trendingLoaded: false,
   topRatedTitles: [],
   topRatedLoaded: false,
+  recentTitles: [],
+  recentLoaded: false,
   filter: "all",
   view: "home",
   search: "",
@@ -286,6 +288,27 @@ async function loadTopRated() {
   }
 }
 
+function renderRecent() {
+  const section = $("#recentSection");
+  const grid = $("#recentGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.recentTitles.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.recentTitles.slice(0, 10).map(card).join("");
+}
+
+async function loadRecent() {
+  if (state.recentLoaded) return;
+  state.recentLoaded = true;
+  try {
+    const data = await api("/api/recent");
+    state.recentTitles = Array.isArray(data.titles) ? data.titles : [];
+    renderRecent();
+  } catch (e) {
+    console.warn("Ajouts récents indisponibles :", e.message);
+  }
+}
+
 async function loadTrending() {
   if (state.trendingLoaded) return;
   state.trendingLoaded = true;
@@ -427,6 +450,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderContinueWatching();
   renderTrending();
   renderTopRated();
+  renderRecent();
 }
 
 $("#trendingGrid").addEventListener("click", e => {
@@ -435,6 +459,11 @@ $("#trendingGrid").addEventListener("click", e => {
 });
 
 $("#topRatedGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
+
+$("#recentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
   if (item) openTitle(item.dataset.title);
 });
@@ -1446,7 +1475,7 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
-  await Promise.all([loadTrending(), loadTopRated()]);
+  await Promise.all([loadTrending(), loadTopRated(), loadRecent()]);
 }
 
 init();
