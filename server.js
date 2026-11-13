@@ -150,7 +150,7 @@ async function initDb() {
     UPDATE titles SET type = CASE WHEN tmdb_media_type = 'tv' THEN 'serie' ELSE 'film' END WHERE type IN ('comedie','crime','drame','fantastique','horreur','mystere','romance','sciencefiction','thriller','action','aventure','histoire','guerre','western','musique');
     UPDATE titles SET genre = CASE WHEN COALESCE(genre,'') = '' THEN 'Classique' WHEN genre ILIKE '%classique%' THEN genre ELSE LEFT(genre,88) || ', Classique' END, type = 'film' WHERE type = 'classique';
     UPDATE titles SET genre = CASE WHEN COALESCE(genre,'') = '' THEN 'Courts-métrages' WHEN genre ILIKE '%courts-métrages%' THEN genre ELSE LEFT(genre,78) || ', Courts-métrages' END, type = 'film' WHERE type = 'courtmetrage';
-    ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin','jeunesse','kdrama','documentaire','reality','talkshow','courtmetrage'));
+    ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin','jeunesse','kdrama','documentaire','reality','talkshow'));
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -475,7 +475,7 @@ app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
 });
 app.post("/api/admin/titles", requireAdmin, async (req, res) => {
   const { name, type, year, rating, description, genre, poster, backdrop, video_url, featured } = req.body;
-  if (!safeText(name,180) || !["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow","courtmetrage"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
+  if (!safeText(name,180) || !["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
   for (const value of [poster, backdrop, video_url]) {
     if (value && !/^https:\/\//i.test(String(value).trim())) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
   }
@@ -498,7 +498,7 @@ app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
     updates.push("name"); values.push(value);
   }
   if (Object.prototype.hasOwnProperty.call(body, "type")) {
-    if (!["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow","courtmetrage"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
+    if (!["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
     updates.push("type"); values.push(body.type);
   }
   if (Object.prototype.hasOwnProperty.call(body, "year")) {
