@@ -574,8 +574,14 @@ function openCreateProfile() {
 }
 
 async function openAdminPanel() {
+  // Affiche immédiatement un retour visuel : sur mobile, la requête réseau
+  // pouvait donner l'impression que le bouton ne réagissait pas.
+  showModal(
+    '<div class="profile-screen admin-screen">' +
+    '<p class="section-overline">POPCINÉ STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
+    '<p class="modal-lead" id="adminLoadingMessage">Ouverture de l’administration...</p></div>'
+  );
   try {
-    // Rafraîchit le rôle depuis le serveur avant le contrôle côté interface.
     const account = await api("/api/auth/me");
     state.user = account.user || null;
     if (state.user) {
@@ -583,7 +589,11 @@ async function openAdminPanel() {
       state.activeProfile = state.profiles.find(p => String(p.id) === String(account.activeProfileId)) || state.activeProfile;
     }
     updateAccount();
-    if (state.user?.role !== "admin") return toast("Accès réservé au compte administrateur.");
+    if (state.user?.role !== "admin") {
+      showModal('<div class="profile-screen admin-screen"><h2>Accès refusé</h2><p class="modal-lead">Ce compte ne possède pas les droits administrateur. Déconnecte-toi puis reconnecte-toi avec le compte créateur.</p><button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>');
+      $("#adminBack").onclick = openMySpace;
+      return;
+    }
     const data = await api("/api/admin/titles");
     const titles = Array.isArray(data.titles) ? data.titles : [];
     showModal(
@@ -626,7 +636,7 @@ async function openAdminPanel() {
             body: JSON.stringify({ type: nextType })
           });
           await loadTitles();
-  loadTrending();
+          loadTrending();
           toast(title.name + " déplacé dans " + typeLabel(nextType) + ".");
           openAdminPanel();
         } catch (e) {
@@ -649,7 +659,17 @@ async function openAdminPanel() {
         } catch (e) { button.disabled = false; toast(e.message); }
       };
     });
-  } catch (e) { toast(e.message); }
+  } catch (e) {
+    showModal(
+      '<div class="profile-screen admin-screen"><p class="section-overline">POPCINÉ STUDIO</p>' +
+      '<h2>Impossible d’ouvrir <span>l’administration</span></h2>' +
+      '<p class="modal-lead">' + escapeHtml(e.message || "Une erreur est survenue.") + '</p>' +
+      '<button class="button button-primary form-submit" id="adminRetry">Réessayer</button>' +
+      '<button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>'
+    );
+    $("#adminRetry").onclick = openAdminPanel;
+    $("#adminBack").onclick = openMySpace;
+  }
 }
 
 function openAdminEditor(title) {
