@@ -91,7 +91,7 @@ async function syncTmdbCatalog() {
     const groups = await Promise.all([tmdbRequest('genre/movie/list'),tmdbRequest('genre/tv/list')]);
     const genres = new Map();
     for (const group of groups) for (const genre of group?.genres || []) genres.set(genre.id,genre.name);
-    const lists = await Promise.all(endpoints.map(async entry => { const data = await tmdbRequest(entry[0]); return (data?.results || []).map(item => ({item,kind:entry[1],featured:entry[2],mediaType:entry[3]})); }));
+    const lists = [];\n    for (let i = 0; i < endpoints.length; i += 5) {\n      const batch = endpoints.slice(i, i + 5);\n      const results = await Promise.all(batch.map(async entry => { const data = await tmdbRequest(entry[0]); return (data?.results || []).map(item => ({item,kind:entry[1],featured:entry[2],mediaType:entry[3]})); }));\n      lists.push(...results);\n    }
     let count = 0;
     for (const entry of lists.flat()) {
       const item = entry.item;
