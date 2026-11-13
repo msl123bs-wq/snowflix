@@ -389,6 +389,7 @@ async function launchPlayback(title, resumeAt = 0) {
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
     showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video><div class="popcine-controls"><button type="button" id="popcinePlay" aria-label="Lecture ou pause">Ⅱ</button><span id="popcineCurrent">0:00</span><input id="popcineSeek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="popcineDuration">0:00</span><button type="button" id="popcineFullscreen" aria-label="Plein écran">⛶</button></div></div></div>');
     const video = $("#snowflixPlayer");
+    const playerFrame = $(".player-video-frame");
     const playButton = $("#popcinePlay");
     const seekBar = $("#popcineSeek");
     const currentLabel = $("#popcineCurrent");
@@ -417,10 +418,54 @@ async function launchPlayback(title, resumeAt = 0) {
         syncPlayerControls();
       }
     });
-    $("#popcineFullscreen").addEventListener("click", () => {
-      const frame = $(".player-video-frame");
+    const enterFullscreen = () => {
+      if (!document.fullscreenElement) playerFrame.requestFullscreen?.().catch(() => {});
+    };
+    const toggleFullscreen = () => {
       if (document.fullscreenElement) document.exitFullscreen?.();
-      else frame.requestFullscreen?.().catch(() => {});
+      else enterFullscreen();
+    };
+    $("#popcineFullscreen").addEventListener("click", toggleFullscreen);
+
+    let controlsHideTimer = null;
+    const revealPlayerControls = () => {
+      playerFrame.classList.remove("controls-hidden");
+      if (controlsHideTimer) clearTimeout(controlsHideTimer);
+      if (document.fullscreenElement === playerFrame && !video.paused) {
+        controlsHideTimer = setTimeout(() => playerFrame.classList.add("controls-hidden"), 2300);
+      }
+    };
+    const updateFullscreenControls = () => {
+      if (controlsHideTimer) clearTimeout(controlsHideTimer);
+      playerFrame.classList.remove("controls-hidden");
+      if (document.fullscreenElement === playerFrame) revealPlayerControls();
+    };
+    playerFrame.addEventListener("mousemove", revealPlayerControls);
+    playerFrame.addEventListener("touchstart", revealPlayerControls, { passive: true });
+    video.addEventListener("play", revealPlayerControls);
+    video.addEventListener("pause", revealPlayerControls);
+    document.addEventListener("fullscreenchange", updateFullscreenControls);
+
+    document.addEventListener("keydown", event => {
+      if (!document.querySelector(".player-screen")) return;
+      const target = event.target;
+      const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName));
+      if (typing && target !== playButton && target !== $("#popcineFullscreen")) return;
+      if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        toggleFullscreen();
+        revealPlayerControls();
+      } else if (event.code === "Space") {
+        event.preventDefault();
+        if (video.paused) video.play().catch(() => {}); else video.pause();
+        revealPlayerControls();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const offset = event.key === "ArrowLeft" ? -5 : 5;
+        if (Number.isFinite(video.duration)) video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + offset));
+        syncPlayerControls();
+        revealPlayerControls();
+      }
     });
     video.addEventListener("contextmenu", event => event.preventDefault());
     let lastSaved = 0;
