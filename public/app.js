@@ -7,6 +7,8 @@ const state = {
   activeProfile: null,
   titles: [],
   favorites: [],
+  trendingTitles: [],
+  trendingLoaded: false,
   filter: "all",
   view: "home",
   search: "",
@@ -252,6 +254,27 @@ function writeWatchHistory(items) {
   try { localStorage.setItem(watchHistoryKey(), JSON.stringify(items.slice(0, 20))); }
   catch (e) { console.warn("Historique de lecture indisponible :", e); }
 }
+function renderTrending() {
+  const section = $("#trendingSection");
+  const grid = $("#trendingGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.trendingTitles.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
+}
+
+async function loadTrending() {
+  if (state.trendingLoaded) return;
+  state.trendingLoaded = true;
+  try {
+    const data = await api("/api/trending");
+    state.trendingTitles = Array.isArray(data.titles) ? data.titles : [];
+    renderTrending();
+  } catch (e) {
+    console.warn("Tendances PopCiné indisponibles :", e.message);
+  }
+}
+
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
   if (!section || !grid) return;
@@ -370,7 +393,13 @@ document.querySelectorAll("[data-filter]").forEach(button => {
     );
   });
   renderContinueWatching();
+  renderTrending();
 }
+
+$("#trendingGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
 
 $("#continueGrid").addEventListener("click", e => {
   const button = e.target.closest("[data-resume-id]");
@@ -597,6 +626,7 @@ async function openAdminPanel() {
             body: JSON.stringify({ type: nextType })
           });
           await loadTitles();
+  loadTrending();
           toast(title.name + " déplacé dans " + typeLabel(nextType) + ".");
           openAdminPanel();
         } catch (e) {
