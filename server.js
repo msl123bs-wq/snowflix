@@ -557,6 +557,7 @@ app.get("/api/requests/search", async (req, res) => {
     const data = await tmdbRequest("search/multi?query=" + encodeURIComponent(query) + "&include_adult=false&page=1");
     const results = (data?.results || []).filter(item => ["movie","tv"].includes(item.media_type)).slice(0, 12).map(item => ({
       tmdbId: item.id,
+      mediaType: item.media_type,
       name: safeText(item.title || item.name,180),
       type: item.media_type === "movie" ? "film" : (item.original_language === "ko" ? "kdrama" : (item.genre_ids?.includes(16) ? (item.original_language === "ja" ? "anime" : "dessin") : "serie")),
       year: Number(String(item.release_date || item.first_air_date || "").slice(0,4)) || null,
