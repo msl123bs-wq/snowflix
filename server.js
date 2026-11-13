@@ -449,6 +449,34 @@ app.get("/api/titles/:id", async (req, res) => {
   res.json({ title });
 });
 
+app.get("/api/trending", async (_req, res) => {
+  try {
+    if (!process.env.TMDB_API_KEY) return res.json({ titles: [] });
+    const [movies, shows] = await Promise.all([
+      tmdbRequest("trending/movie/week"),
+      tmdbRequest("trending/tv/week")
+    ]);
+    const orderedIds = [];
+    const movieIds = (movies?.results || []).map(item => Number(item.id)).filter(Number.isInteger);
+    const showIds = (shows?.results || []).map(item => Number(item.id)).filter(Number.isInteger);
+    for (let i = 0; i < Math.max(movieIds.length, showIds.length); i++) {
+      if (movieIds[i]) orderedIds.push(movieIds[i]);
+      if (showIds[i]) orderedIds.push(showIds[i]);
+    }
+    const uniqueIds = [...new Set(orderedIds)].slice(0, 40);
+    if (!uniqueIds.length) return res.json({ titles: [] });
+    const result = await pool.query(
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE tmdb_id = ANY($1::int[])",
+      [uniqueIds]
+    );
+    const byTmdbId = new Map(result.rows.map(title => [Number(title.tmdb_id), title]));
+    res.json({ titles: uniqueIds.map(id => byTmdbId.get(id)).filter(Boolean).slice(0, 10) });
+  } catch (err) {
+    console.error("Tendances TMDB indisponibles :", err);
+    res.status(500).json({ error: "Impossible de charger les tendances." });
+  }
+});
+
 app.get("/api/titles/:id/similar", async (req, res) => {
   try {
     const result = await pool.query(
