@@ -559,7 +559,7 @@ app.get("/api/requests/search", async (req, res) => {
       tmdbId: item.id,
       mediaType: item.media_type,
       name: safeText(item.title || item.name,180),
-      type: item.media_type === "movie" ? "film" : (item.original_language === "ko" ? "kdrama" : (item.genre_ids?.includes(16) ? (item.original_language === "ja" ? "anime" : "dessin") : "serie")),
+      type: item.media_type === "movie" ? (item.genre_ids?.includes(16) ? (item.original_language === "ja" ? "anime" : "dessin") : "film") : (item.original_language === "ko" ? "kdrama" : (item.genre_ids?.includes(16) ? (item.original_language === "ja" ? "anime" : "dessin") : "serie")),
       year: Number(String(item.release_date || item.first_air_date || "").slice(0,4)) || null,
       poster: item.poster_path ? "https://image.tmdb.org/t/p/w500" + item.poster_path : null
     }));
@@ -608,7 +608,8 @@ app.post("/api/requests", requireAuth, async (req,res) => {
     const name=safeText(details.title||details.name,180);
     if(!name)return res.status(400).json({error:"Titre invalide."});
     const date=details.release_date||details.first_air_date||"";
-    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":((details.genres||[]).some(g=>g.id===16)?(details.original_language==="ja"?"anime":"dessin"):"serie"));
+    const isAnimation=(details.genres||[]).some(g=>g.id===16);
+    const type=mediaType==="movie"?(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"film"):(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
     const inserted=await pool.query(
       "INSERT INTO title_requests(tmdb_id,name,type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
       [tmdbId,name,type,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
