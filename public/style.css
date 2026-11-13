@@ -2711,3 +2711,29 @@ body.view-favorites .mobile-catalog-search {
   .admin-user-actions .button { flex:1; }
 }
 
+
+
+/* Le choix de la semaine : mise en avant éditoriale PopCiné */
+.weekly-pick-section { padding:34px clamp(22px,6vw,88px) 30px; }
+.weekly-pick-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:15px; }
+.weekly-pick-heading .section-overline { margin:0; color:#d69bff; }
+.weekly-pick-heading > span { padding:7px 10px; border:1px solid rgba(214,155,255,.3); border-radius:999px; color:#e2c5f5; font-size:9px; font-weight:900; letter-spacing:.13em; }
+.weekly-pick-art { min-height:300px; display:flex; align-items:center; overflow:hidden; border:1px solid rgba(214,155,255,.22); border-radius:20px; background-color:#1b1025; background-position:center; background-size:cover; box-shadow:0 18px 48px rgba(0,0,0,.22); }
+.weekly-pick-copy { width:min(600px,100%); padding:34px clamp(22px,5vw,54px); }
+.weekly-pick-kicker { color:#e0b5ff; font-size:10px; font-weight:900; letter-spacing:.18em; }
+.weekly-pick-copy h2 { margin:12px 0 9px; color:#fff; font-size:clamp(28px,4vw,44px); line-height:1.06; letter-spacing:-.045em; }
+.weekly-pick-copy > p { margin:0 0 12px; color:#e3d2ed; font-size:12px; }
+.weekly-pick-copy .weekly-pick-description { max-width:520px; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; color:#d0bfd9; line-height:1.7; }
+.weekly-pick-copy .button { margin-top:8px; }
+.admin-weekly-pick { flex:0 0 auto; font-size:10px; padding:8px 9px; border-color:rgba(214,155,255,.25); color:#e4c6fa; }
+.admin-weekly-pick.selected { border-color:rgba(255,210,125,.55); color:#ffdc91; background:rgba(255,196,90,.1); }
+@media(max-width:700px) {
+  .weekly-pick-section { padding:26px 20px 24px; }
+  .weekly-pick-heading { align-items:flex-start; }
+  .weekly-pick-heading > span { font-size:8px; }
+  .weekly-pick-art { min-height:310px; background-position:60% center; border-radius:15px; }
+  .weekly-pick-copy { padding:26px 20px; }
+  .weekly-pick-copy h2 { font-size:27px; }
+  .weekly-pick-copy .weekly-pick-description { -webkit-line-clamp:4; font-size:11px; }
+  .admin-weekly-pick { width:100%; }
+}
