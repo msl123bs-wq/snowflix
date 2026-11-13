@@ -3094,3 +3094,12 @@ body.view-requests .requests-page { display:block; }
   .popcine-volume input { min-width:30px; }
   .popcine-controls #popcineBack,.popcine-controls #popcineForward { font-size:9px; }
 }
+
+
+/* Chargement discret du catalogue : cartes fantômes plutôt qu'un texte qui clignote */
+.catalog-skeleton { min-width:0; }
+.catalog-skeleton-poster,.catalog-skeleton-line { background:linear-gradient(100deg,rgba(255,255,255,.045) 20%,rgba(214,155,255,.13) 45%,rgba(255,255,255,.045) 70%); background-size:220% 100%; animation:catalogSkeletonPulse 1.5s ease-in-out infinite; }
+.catalog-skeleton-poster { aspect-ratio:2/2.7; border-radius:13px; border:1px solid rgba(230,190,255,.08); }
+.catalog-skeleton-line { height:10px; width:78%; margin-top:12px; border-radius:6px; }
+.catalog-skeleton-line.short { width:48%; height:8px; margin-top:7px; }
+@keyframes catalogSkeletonPulse { to { background-position-x:-220%; } }
