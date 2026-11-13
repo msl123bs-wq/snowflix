@@ -2031,6 +2031,10 @@ body {
 /* PopCiné Creator admin */
 .admin-screen { max-width: 760px; }
 .admin-title-list { display: grid; gap: 10px; margin: 22px 0; max-height: 48vh; overflow: auto; }
+.admin-search-wrap { display: flex; align-items: center; gap: 9px; margin-top: 16px; padding: 0 13px; min-height: 44px; border: 1px solid rgba(207,168,237,.28); border-radius: 12px; background: rgba(255,255,255,.045); color: var(--muted, #b6aabd); }
+.admin-search-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text, #fff); font: inherit; }
+.admin-search-wrap input::placeholder { color: var(--muted, #b6aabd); }
+.admin-title-row[hidden] { display: none; }
 .admin-title-row { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid rgba(255, 255, 255,.1); border-radius: 14px; background: rgba(255, 255, 255,.035); }
 .admin-title-poster { width: 46px; height: 64px; flex: 0 0 46px; border-radius: 7px; background: linear-gradient(145deg,#473453,#1d1222); background-position: center; background-size: cover; }
 .admin-title-meta { min-width: 0; flex: 1; display: grid; gap: 5px; }
