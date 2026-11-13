@@ -84,7 +84,7 @@ async function tmdbRequest(endpoint) {
   return response.json();
 }
 async function syncTmdbCatalog() {
-  if (!process.env.TMDB_API_KEY || tmdbSyncRunning) return;
+  if (!process.env.TMDB_API_KEY) return { ok: false, error: 'La clé TMDB n’est pas configurée.' };\n  if (tmdbSyncRunning) return { ok: false, error: 'Une synchronisation est déjà en cours.' };
   tmdbSyncRunning = true;
   try {
     const endpoints = [['trending/movie/week','film',true,'movie'],['trending/tv/week','serie',true,'tv'],['movie/popular','film',false,'movie'],['tv/popular','serie',false,'tv'],['movie/upcoming','film',false,'movie'],['tv/on_the_air','serie',false,'tv'],['discover/movie?sort_by=popularity.desc','film',false,'movie',false,false,true],['discover/tv?sort_by=popularity.desc','serie',false,'tv',false,false,true],['discover/movie?with_genres=16&sort_by=popularity.desc','dessin',false,'movie'],['discover/tv?with_genres=16&sort_by=popularity.desc','dessin',false,'tv'],['discover/movie?with_genres=16&with_original_language=ja&sort_by=popularity.desc','anime',false,'movie'],['discover/tv?with_genres=16&with_original_language=ja&sort_by=popularity.desc','anime',false,'tv'],['discover/movie?with_genres=10751&sort_by=popularity.desc','jeunesse',false,'movie'],['discover/tv?with_genres=10762&sort_by=popularity.desc','jeunesse',false,'tv'],['discover/tv?with_original_language=ko&sort_by=popularity.desc','kdrama',false,'tv'],['discover/movie?primary_release_date.lte=1990-12-31&sort_by=popularity.desc','film',false,'movie',true],['discover/movie?with_runtime.lte=40&sort_by=popularity.desc','film',false,'movie',false,true],[ 'discover/movie?with_genres=99&sort_by=popularity.desc','documentaire',false,'movie'],[ 'discover/tv?with_genres=99&sort_by=popularity.desc','documentaire',false,'tv'],[ 'discover/movie?with_genres=35&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=35&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=80&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=80&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=18&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=18&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=14&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10765&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=27&sort_by=popularity.desc','film',false,'movie'],[ 'discover/movie?with_genres=9648&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=9648&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=10749&sort_by=popularity.desc','film',false,'movie'],[ 'discover/movie?with_genres=878&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10765&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=53&sort_by=popularity.desc','film',false,'movie'],[ 'discover/movie?with_genres=28&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10759&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=12&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10759&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=36&sort_by=popularity.desc','film',false,'movie'],[ 'discover/movie?with_genres=10752&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10768&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/movie?with_genres=37&sort_by=popularity.desc','film',false,'movie'],[ 'discover/movie?with_genres=10402&sort_by=popularity.desc','film',false,'movie'],[ 'discover/tv?with_genres=10402&sort_by=popularity.desc','serie',false,'tv'],[ 'discover/tv?with_genres=10764&sort_by=popularity.desc','reality',false,'tv'],[ 'discover/tv?with_genres=10767&sort_by=popularity.desc','talkshow',false,'tv']];
@@ -128,8 +128,8 @@ async function syncTmdbCatalog() {
       await pool.query('INSERT INTO titles(tmdb_id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,tmdb_media_type=EXCLUDED.tmdb_media_type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,entry.mediaType,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
       count++;
     }
-    console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
-  } catch (err) { console.error('Synchronisation TMDB impossible :',err.message); }
+    console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');\n    return { ok: true, count };
+  } catch (err) { console.error('Synchronisation TMDB impossible :',err.message); return { ok: false, error: err.message || 'La synchronisation a échoué.' }; }
   finally { tmdbSyncRunning = false; }
 }
 
@@ -577,6 +577,32 @@ app.post("/api/favorites/:id", requireAuth, requireProfile, async (req, res) => 
 app.delete("/api/favorites/:id", requireAuth, requireProfile, async (req, res) => {
   await pool.query("DELETE FROM profile_favorites WHERE profile_id=$1 AND title_id=$2", [req.session.activeProfileId, Number(req.params.id)]);
   res.json({ ok: true });
+});
+
+app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
+  try {
+    const result=await pool.query("SELECT (SELECT COUNT(*)::int FROM titles) AS titles,(SELECT COUNT(*)::int FROM users) AS users,(SELECT COUNT(*)::int FROM profiles) AS profiles,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url)<>'') AS videos,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NULL OR BTRIM(video_url)='') AS \"withoutVideos\"");
+    res.json({...result.rows[0],tmdbEnabled:Boolean(process.env.TMDB_API_KEY)});
+  } catch(err){console.error("Admin overview:",err);res.status(500).json({error:"Impossible de charger les statistiques."});}
+});
+app.get("/api/admin/users", requireAdmin, async (_req,res) => {
+  try {
+    const result=await pool.query("SELECT u.id,u.name,u.email,u.role,u.created_at AS \"createdAt\",(SELECT COUNT(*)::int FROM profiles p WHERE p.user_id=u.id) AS profiles,(SELECT COUNT(*)::int FROM profile_favorites f JOIN profiles p ON p.id=f.profile_id WHERE p.user_id=u.id) AS favorites FROM users u ORDER BY u.created_at DESC");
+    res.json({users:result.rows.map(user=>({...user,isAdmin:user.role==="admin" || String(user.email).toLowerCase()===ADMIN_EMAIL}))});
+  }catch(err){console.error("Admin users:",err);res.status(500).json({error:"Impossible de charger les utilisateurs."});}
+});
+app.delete("/api/admin/users/:id", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Identifiant invalide."});
+  if(id===Number(req.session.user.id))return res.status(400).json({error:"Tu ne peux pas supprimer ton propre compte administrateur."});
+  const result=await pool.query("DELETE FROM users WHERE id=$1 AND LOWER(email)<>$2 RETURNING id",[id,ADMIN_EMAIL]);
+  if(!result.rowCount)return res.status(404).json({error:"Compte introuvable ou protégé."});
+  res.json({ok:true});
+});
+app.post("/api/admin/sync", requireAdmin, async (_req,res) => {
+  const result=await syncTmdbCatalog();
+  if(!result?.ok)return res.status(409).json({error:result?.error||"Synchronisation indisponible."});
+  res.json({ok:true,count:result.count});
 });
 
 app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
