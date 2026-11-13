@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 const { Pool } = require("pg");
+const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 
@@ -25,6 +26,119 @@ const pool = new Pool({
   ssl: isProduction ? { rejectUnauthorized: false } : false
 });
 
+// Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
+const BACKUP_TABLES = ["users", "titles", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes"];
+let backupTimer = null;
+let backupRunning = false;
+let backupPending = false;
+
+function backupIsConfigured() {
+  return Boolean(
+    process.env.GITHUB_BACKUP_TOKEN &&
+    /^[^/]+\/[^/]+$/.test(process.env.GITHUB_BACKUP_REPO || "") &&
+    /^[a-f0-9]{64}$/i.test(process.env.BACKUP_ENCRYPTION_KEY || "")
+  );
+}
+
+async function createEncryptedBackup() {
+  if (!backupIsConfigured()) {
+    console.warn("Sauvegarde GitHub inactive : configure GITHUB_BACKUP_TOKEN, GITHUB_BACKUP_REPO et BACKUP_ENCRYPTION_KEY.");
+    return;
+  }
+  if (backupRunning) {
+    backupPending = true;
+    return;
+  }
+  backupRunning = true;
+  try {
+    const tables = {};
+    for (const table of BACKUP_TABLES) {
+      const result = await pool.query('SELECT * FROM "' + table + '"');
+      tables[table] = result.rows;
+    }
+    const payload = JSON.stringify({
+      format: "popcine-backup-v1",
+      createdAt: new Date().toISOString(),
+      tables
+    });
+    const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+    const encrypted = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
+    const backupFile = JSON.stringify({
+      algorithm: "aes-256-gcm",
+      iv: iv.toString("base64"),
+      tag: cipher.getAuthTag().toString("base64"),
+      data: encrypted.toString("base64")
+    });
+    const token = process.env.GITHUB_BACKUP_TOKEN;
+    const repository = process.env.GITHUB_BACKUP_REPO;
+    const filePath = "backups/popc ine-backup.enc".replace(" ", "");
+    const apiUrl = "https://api.github.com/repos/" + repository + "/contents/" + filePath.split("/").map(encodeURIComponent).join("/");
+    const headers = {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json"
+    };
+    const current = await fetch(apiUrl + "?ref=main", { headers });
+    let sha;
+    if (current.ok) {
+      const existing = await current.json();
+      sha = existing.sha;
+    } else if (current.status !== 404) {
+      throw new Error("Lecture GitHub impossible (HTTP " + current.status + ").");
+    }
+    const update = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        message: "Sauvegarde automatique PopCiné",
+        content: Buffer.from(backupFile, "utf8").toString("base64"),
+        branch: "main",
+        ...(sha ? { sha } : {})
+      })
+    });
+    if (!update.ok) {
+      const detail = await update.text();
+      throw new Error("Écriture GitHub impossible (HTTP " + update.status + ") : " + detail.slice(0, 300));
+    }
+    console.log("Sauvegarde PopCiné chiffrée envoyée sur GitHub.");
+  } catch (err) {
+    console.error("Sauvegarde PopCiné échouée :", err.message);
+  } finally {
+    backupRunning = false;
+    if (backupPending) {
+      backupPending = false;
+      scheduleBackup(15000);
+    }
+  }
+}
+
+function scheduleBackup(delay = 20000) {
+  if (!backupIsConfigured()) return;
+  if (backupTimer) clearTimeout(backupTimer);
+  backupTimer = setTimeout(createEncryptedBackup, delay);
+}
+
+function installBackupHooks() {
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      res.on("finish", () => {
+        if (res.statusCode >= 200 && res.statusCode < 400) scheduleBackup();
+      });
+    }
+    next();
+  });
+  if (backupIsConfigured()) {
+    scheduleBackup(30000);
+    setInterval(() => scheduleBackup(1000), 6 * 60 * 60 * 1000);
+    console.log("Sauvegardes automatiques PopCiné activées.");
+  } else {
+    console.log("Sauvegardes automatiques en attente de configuration GitHub.");
+  }
+}
+
 app.set("trust proxy", 1);
 app.use(helmet({
   contentSecurityPolicy: {
@@ -42,6 +156,8 @@ app.use(helmet({
 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false }));
+
+installBackupHooks();
 
 app.use(session({
   store: new PgSession({
