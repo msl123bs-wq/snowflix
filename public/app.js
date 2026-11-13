@@ -94,7 +94,8 @@ function typeLabel(type) {
     serie: "Série",
     anime: "Anime",
     dessin: "Dessin animé",
-    jeunesse: "Jeunesse"
+    jeunesse: "Jeunesse",
+    kdrama: "K-Drama"
   })[type] || "Autre";
 }
 
@@ -523,7 +524,7 @@ function openAdminEditor(title) {
     '<h2>' + (editing ? 'Modifier le <span>contenu</span>' : 'Ajouter un <span>contenu</span>') + '</h2>' +
     '<form id="adminTitleForm">' +
     '<label class="form-field"><span>Titre</span><input name="name" maxlength="180" required value="' + escapeHtml(title?.name || '') + '" placeholder="Ex. Lupin"></label>' +
-    '<label class="form-field"><span>Catégorie</span><select name="type"><option value="film" ' + (title?.type === 'film' ? 'selected' : '') + '>Film</option><option value="serie" ' + (title?.type === 'serie' ? 'selected' : '') + '>Série</option><option value="anime" ' + (title?.type === 'anime' ? 'selected' : '') + '>Anime</option><option value="dessin" ' + (title?.type === 'dessin' ? 'selected' : '') + '>Dessin animé</option><option value="jeunesse" ' + (title?.type === 'jeunesse' ? 'selected' : '') + '>Jeunesse</option></select></label>' +
+    '<label class="form-field"><span>Catégorie</span><select name="type"><option value="film" ' + (title?.type === 'film' ? 'selected' : '') + '>Film</option><option value="serie" ' + (title?.type === 'serie' ? 'selected' : '') + '>Série</option><option value="anime" ' + (title?.type === 'anime' ? 'selected' : '') + '>Anime</option><option value="dessin" ' + (title?.type === 'dessin' ? 'selected' : '') + '>Dessin animé</option><option value="jeunesse" ' + (title?.type === 'jeunesse' ? 'selected' : '') + '>Jeunesse</option><option value="kdrama" ' + (title?.type === 'kdrama' ? 'selected' : '') + '>K-Drama</option></select></label>' +
     '<label class="form-field"><span>Année</span><input name="year" type="number" min="1888" max="2100" value="' + escapeHtml(title?.year || '') + '" placeholder="2026"></label>' +
     '<label class="form-field"><span>Note (facultatif)</span><input name="rating" maxlength="12" value="' + escapeHtml(title?.rating || '') + '" placeholder="8.5/10"></label>' +
     '<label class="form-field"><span>Genre</span><input name="genre" maxlength="100" value="' + escapeHtml(title?.genre || '') + '" placeholder="Action, Policier..."></label>' +
