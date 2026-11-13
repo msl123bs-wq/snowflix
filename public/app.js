@@ -1571,10 +1571,12 @@ document.querySelectorAll("[data-view]").forEach(button => {
 
 $("#myRequestsButton").addEventListener("click", showMyRequests);
 $("#closeMyRequests").addEventListener("click", () => { $("#myRequestsPanel").hidden = true; });
-$("#requestSearchInput").addEventListener("input", event => {
-  clearTimeout(state.requestSearchTimer);
-  const query = event.target.value;
-  state.requestSearchTimer = setTimeout(() => searchRequestTitles(query), 320);
+["#requestSearchInput", "#requestSearchMobileInput"].forEach(selector => {
+  $(selector)?.addEventListener("input", event => {
+    clearTimeout(state.requestSearchTimer);
+    const query = event.target.value;
+    state.requestSearchTimer = setTimeout(() => searchRequestTitles(query), 320);
+  });
 });
 $("#requestsPage").addEventListener("click", async event => {
   const add = event.target.closest("[data-request-add]");
