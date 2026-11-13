@@ -3066,3 +3066,10 @@ body.view-requests .requests-page { display:block; }
   .my-requests-cta { min-width:0; min-height:44px; gap:8px; padding:0 11px; border-radius:10px; font-size:12px; }
   .my-requests-cta span { font-size:22px; }
 }
+
+
+/* Admin-only request deletion control */
+.request-delete { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border:1px solid rgba(255,105,145,.35); border-radius:50%; color:#ff9ab7; background:rgba(255,75,125,.09); font-size:22px; line-height:1; cursor:pointer; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.request-delete:hover { background:rgba(255,75,125,.22); border-color:rgba(255,105,145,.75); transform:scale(1.06); }
+.request-delete:disabled { opacity:.5; cursor:wait; }
+@media(max-width:700px) { .request-delete { flex-basis:27px; width:27px; height:27px; font-size:20px; } }
