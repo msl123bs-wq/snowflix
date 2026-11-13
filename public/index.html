@@ -222,19 +222,15 @@
 
     <!-- Demandes de contenus -->
     <section class="requests-page" id="requestsPage" hidden aria-label="Demandes de contenus">
-      <div class="requests-hero">
-        <p class="section-overline">FAIS GRANDIR POPCINÉ</p>
-        <h1>Un titre qui te <span>manque ?</span></h1>
-        <p>Propose les films et séries que tu aimerais retrouver sur PopCiné. La communauté décide des priorités.</p>
-        <div class="requests-actions">
-          <button class="button button-primary" id="myRequestsButton" type="button">Mes demandes <span>↗</span></button>
-          <span class="requests-status-hint">Suis leur évolution : en attente, acceptée ou déjà ajoutée.</span>
-        </div>
-      </div>
+      <div class="requests-hero"><h1>Un titre qui te manque ?</h1></div>
       <div class="requests-search-panel">
-        <label for="requestSearchInput">Quel titre souhaites-tu voir arriver ?</label>
-        <div class="request-search-box"><span>⌕</span><input id="requestSearchInput" type="search" placeholder="Rechercher un film, une série, un anime..." autocomplete="off"></div>
+        <div class="request-search-box"><span>⌕</span><input id="requestSearchInput" type="search" placeholder="Cherche un film ou une série à demander..." autocomplete="off" aria-label="Chercher un film ou une série à demander"></div>
         <div id="requestSearchResults" class="request-search-results" aria-live="polite"></div>
+      </div>
+      <div class="my-requests-banner">
+        <div class="my-requests-icon">◷</div>
+        <div class="my-requests-copy"><strong>Tu as déjà fait une demande ?</strong><span>Suis où elle en est : en attente, acceptée ou déjà ajoutée au catalogue</span></div>
+        <button class="my-requests-cta" id="myRequestsButton" type="button">Mes demandes <span>›</span></button>
       </div>
       <div class="requests-list-heading">
         <div><p class="section-overline">LA COMMUNAUTÉ A PARLÉ</p><h2>Les plus <span>demandés</span></h2><p>Vote pour les titres que tu veux voir arriver en priorité.</p></div>
