@@ -818,7 +818,7 @@ function openAdminEditor(title) {
     '<p class="form-error" id="adminTitleError"></p><button class="button button-primary form-submit" id="adminSaveTitle">' + (editing ? 'Enregistrer les changements' : 'Ajouter au catalogue') + '</button></form>' +
     '<button class="text-button profile-cancel" id="adminEditorBack">Annuler</button></div>'
   );
-  $("#adminEditorBack").onclick = openAdminPanel;
+  $("#adminEditorBack").onclick = openAdminContents;
   $("#adminTitleForm").onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -833,7 +833,7 @@ function openAdminEditor(title) {
       });
       await loadTitles();
       toast(editing ? "Contenu mis à jour." : "Contenu ajouté au catalogue.");
-      openAdminPanel();
+      openAdminContents();
     } catch (e) { error.textContent = e.message; submit.disabled = false; }
   };
 }
