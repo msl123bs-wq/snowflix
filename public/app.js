@@ -760,7 +760,21 @@ async function openAdminUsers() {
       '<label class="admin-search-wrap"><span>⌕</span><input id="adminUserSearch" type="search" placeholder="Rechercher par nom ou e-mail…" autocomplete="off"></label><p class="admin-results-count">'+users.length+' compte(s) inscrit(s)</p><div class="admin-user-list" id="adminUserList"></div>');
     const list=$("#adminUserList");
     const render=items=>{
-      list.innerHTML=items.length?items.map(user=>'<article class="admin-user-row" data-admin-user-search="'+escapeHtml((user.name+" "+user.email).toLocaleLowerCase("fr"))+'"><div class="admin-user-avatar">'+escapeHtml((user.name||"?").charAt(0).toUpperCase())+'</div><div class="admin-user-meta"><strong>'+escapeHtml(user.name)+'</strong><small>'+escapeHtml(user.email)+'</small><small>'+Number(user.profiles||0)+' profil(s) · '+Number(user.favorites||0)+' favori(s) · inscrit le '+(user.createdAt?new Date(user.createdAt).toLocaleDateString("fr-FR"):"—")+'</small></div><span class="admin-role-tag">'+(user.isAdmin?"ADMIN":"MEMBRE")+'</span>'+(user.isAdmin?'<span class="admin-protected-tag">Protégé</span>':'<button class="button button-glass admin-user-delete" data-delete-user="'+user.id+'" type="button">Supprimer</button>')+'</article>').join(""):'<p class="empty-state">Aucun compte trouvé.</p>';
+      list.innerHTML=items.length?items.map(user=>'<article class="admin-user-row" data-admin-user-search="'+escapeHtml((user.name+" "+user.email).toLocaleLowerCase("fr"))+'"><div class="admin-user-avatar">'+escapeHtml((user.name||"?").charAt(0).toUpperCase())+'</div><div class="admin-user-meta"><strong>'+escapeHtml(user.name)+'</strong><small>'+escapeHtml(user.email)+'</small><small>'+Number(user.profiles||0)+' profil(s) · '+Number(user.favorites||0)+' favori(s) · inscrit le '+(user.createdAt?new Date(user.createdAt).toLocaleDateString("fr-FR"):"—")+'</small></div><span class="admin-role-tag">'+(user.isAdmin?"ADMIN":"MEMBRE")+'</span>'+(user.isAdmin?'<span class="admin-protected-tag">Protégé</span>':'<div class="admin-user-actions"><button class="button button-glass admin-reset-password" data-reset-password="'+user.id+'" type="button">Réinitialiser MDP</button><button class="button button-glass admin-user-delete" data-delete-user="'+user.id+'" type="button">Supprimer</button></div>')+'</article>').join(""):'<p class="empty-state">Aucun compte trouvé.</p>';
+      list.querySelectorAll("[data-reset-password]").forEach(button=>button.onclick=async()=>{
+        const user=users.find(item=>String(item.id)===button.dataset.resetPassword);
+        if(!user||user.isAdmin)return;
+        const temporaryPassword=window.prompt("Définis un mot de passe temporaire pour "+user.name+" (10 caractères minimum).");
+        if(temporaryPassword===null)return;
+        if(temporaryPassword.length<10||temporaryPassword.length>200){toast("Le mot de passe doit contenir entre 10 et 200 caractères.");return;}
+        if(!window.confirm("Confirmer la réinitialisation du mot de passe de "+user.name+" ?"))return;
+        button.disabled=true;
+        try{
+          await api("/api/admin/users/"+encodeURIComponent(user.id)+"/reset-password",{method:"POST",body:JSON.stringify({password:temporaryPassword})});
+          window.alert("Mot de passe réinitialisé pour "+user.name+".\nCommunique-lui ce mot de passe temporaire de manière privée :\n\n"+temporaryPassword+"\n\nConseil : demande-lui de le changer après sa connexion.");
+          toast("Mot de passe réinitialisé.");
+        }catch(e){toast(e.message);button.disabled=false;}
+      });
       list.querySelectorAll("[data-delete-user]").forEach(button=>button.onclick=async()=>{
         const user=users.find(item=>String(item.id)===button.dataset.deleteUser);
         if(!user||!confirm('Supprimer définitivement le compte de '+user.name+' ? Ses profils et favoris seront aussi supprimés.'))return;
