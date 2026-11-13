@@ -139,9 +139,27 @@ async function restoreEncryptedBackup() {
   });
   if (!response.ok) throw new Error("Lecture de la sauvegarde GitHub impossible (HTTP " + response.status + ").");
   const file = await response.json();
-  if (file.encoding !== "base64" || !file.content) throw new Error("Le fichier de sauvegarde GitHub est vide ou illisible.");
+  let encodedContent = file.content;
+  if ((!encodedContent || file.encoding !== "base64") && file.sha) {
+    const blobResponse = await fetch("https://api.github.com/repos/" + repository + "/git/blobs/" + file.sha, {
+      headers: {
+        Authorization: "Bearer " + process.env.GITHUB_BACKUP_TOKEN,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    });
+    if (!blobResponse.ok) {
+      throw new Error("Lecture du fichier de sauvegarde GitHub impossible via son identifiant (HTTP " + blobResponse.status + ").");
+    }
+    const blob = await blobResponse.json();
+    if (blob.encoding !== "base64" || !blob.content) {
+      throw new Error("GitHub n'a pas fourni le contenu du fichier de sauvegarde.");
+    }
+    encodedContent = blob.content;
+  }
+  if (!encodedContent) throw new Error("Le fichier de sauvegarde GitHub est vide ou illisible.");
 
-  const encrypted = JSON.parse(Buffer.from(file.content.replace(/\\s/g, ""), "base64").toString("utf8"));
+  const encrypted = JSON.parse(Buffer.from(encodedContent.replace(/\\s/g, ""), "base64").toString("utf8"));
   if (encrypted.algorithm !== "aes-256-gcm") throw new Error("Format de chiffrement inconnu.");
   const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
