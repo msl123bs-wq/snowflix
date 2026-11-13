@@ -2962,6 +2962,7 @@ body.view-requests .requests-page { display:block; }
   .request-search-result .request-poster { flex-basis:38px; width:38px; height:54px; }
   .request-admin-status { flex-basis:100%; margin-left:64px; }
   .request-card:has(.request-admin-status) { flex-wrap:wrap; }
-  .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .mobile-bottom-nav .nav-mobile-item { min-width:0; font-size:9px; }
 }
