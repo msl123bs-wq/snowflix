@@ -387,7 +387,7 @@ async function launchPlayback(title, resumeAt = 0) {
     const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
     const videoUrl = new URL(playback.videoUrl, window.location.origin);
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
-    showModal('<h2>' + escapeHtml(title.name) + '</h2><video id="snowflixPlayer" controls autoplay playsinline style="width:100%;max-height:55vh;background:#000" src="' + escapeHtml(videoUrl.href) + '"></video>');
+    showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" controls autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video></div></div>');
     const video = $("#snowflixPlayer");
     let lastSaved = 0;
     const saveProgress = force => {
