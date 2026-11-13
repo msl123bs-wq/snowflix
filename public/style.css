@@ -2848,3 +2848,14 @@ body.view-favorites .mobile-catalog-search {
   .popcine-controls button { flex-basis:34px; width:34px; height:34px; }
   .popcine-controls span { font-size:10px; }
 }
+
+
+/* Plein écran : commandes masquées après inactivité */
+.player-video-frame:fullscreen { position:relative; }
+.popcine-controls { opacity:1; transition:opacity .22s ease; }
+.player-video-frame.controls-hidden:fullscreen { cursor:none; }
+.player-video-frame.controls-hidden:fullscreen .popcine-controls {
+  opacity:0;
+  pointer-events:none;
+}
+.player-video-frame.controls-hidden:fullscreen .popcine-player { cursor:none; }
