@@ -455,7 +455,7 @@ app.get("/api/trending", async (_req, res) => {
     // ou si ses tendances ne correspondent pas encore aux fiches présentes.
     const getLocalSelection = async () => {
       const fallback = await pool.query(
-        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
+        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
       );
       return fallback.rows;
     };
@@ -478,7 +478,7 @@ app.get("/api/trending", async (_req, res) => {
     const uniqueIds = [...new Set(orderedIds)].slice(0, 40);
     if (!uniqueIds.length) return res.json({ titles: await getLocalSelection() });
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE tmdb_id = ANY($1::int[])",
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE tmdb_id = ANY($1::int[]) AND video_url IS NOT NULL AND BTRIM(video_url) <> ''",
       [uniqueIds]
     );
     const byTmdbId = new Map(result.rows.map(title => [Number(title.tmdb_id), title]));
@@ -488,7 +488,7 @@ app.get("/api/trending", async (_req, res) => {
     console.error("Tendances TMDB indisponibles :", err);
     try {
       const fallback = await pool.query(
-        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
+        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
       );
       res.json({ titles: fallback.rows });
     } catch (fallbackErr) {
