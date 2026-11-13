@@ -55,6 +55,7 @@
       <button class="nav-link active" data-view="home" type="button">Accueil</button>
       <button class="nav-link" data-view="catalogue" type="button">Catalogue</button>
       <button class="nav-link" data-view="favorites" type="button">Ma liste</button>
+      <button class="nav-link" data-view="requests" type="button">Demandes</button>
       <button class="nav-link" id="desktopSpaceButton" type="button">Mon espace</button>
 
     </nav>
@@ -216,6 +217,31 @@
         <span class="trending-period">NOUVEAUTÉS</span>
       </div>
       <div class="trending-grid" id="recentGrid"></div>
+    </section>
+
+
+    <!-- Demandes de contenus -->
+    <section class="requests-page" id="requestsPage" hidden aria-label="Demandes de contenus">
+      <div class="requests-hero">
+        <p class="section-overline">FAIS GRANDIR POPCINÉ</p>
+        <h1>Un titre qui te <span>manque ?</span></h1>
+        <p>Propose les films et séries que tu aimerais retrouver sur PopCiné. La communauté décide des priorités.</p>
+        <div class="requests-actions">
+          <button class="button button-primary" id="myRequestsButton" type="button">Mes demandes <span>↗</span></button>
+          <span class="requests-status-hint">Suis leur évolution : en attente, acceptée ou déjà ajoutée.</span>
+        </div>
+      </div>
+      <div class="requests-search-panel">
+        <label for="requestSearchInput">Quel titre souhaites-tu voir arriver ?</label>
+        <div class="request-search-box"><span>⌕</span><input id="requestSearchInput" type="search" placeholder="Rechercher un film, une série, un anime..." autocomplete="off"></div>
+        <div id="requestSearchResults" class="request-search-results" aria-live="polite"></div>
+      </div>
+      <div class="requests-list-heading">
+        <div><p class="section-overline">LA COMMUNAUTÉ A PARLÉ</p><h2>Les plus <span>demandés</span></h2><p>Vote pour les titres que tu veux voir arriver en priorité.</p></div>
+        <span class="trending-period">TOP DEMANDES</span>
+      </div>
+      <div id="requestsList" class="requests-list" aria-live="polite"><div class="loading-state">Chargement des demandes...</div></div>
+      <div class="my-requests-panel" id="myRequestsPanel" hidden><div class="requests-list-heading"><div><p class="section-overline">TON ESPACE</p><h2>Mes <span>demandes</span></h2></div><button class="text-button" id="closeMyRequests" type="button">Fermer ×</button></div><div id="myRequestsList" class="requests-list"></div></div>
     </section>
 
     <!-- Catalogue -->
@@ -476,6 +502,7 @@
     <button class="nav-mobile-item active" data-view="home" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Accueil</span></button>
     <button class="nav-mobile-item" data-view="catalogue" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Catalogue</span></button>
     <button class="nav-mobile-item" data-view="favorites" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></span><span>Ma liste</span></button>
+    <button class="nav-mobile-item" data-view="requests" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span>Demandes</span></button>
     <button class="nav-mobile-item" id="mobileSpaceButton" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mon espace</span></button>
     <button class="nav-mobile-item admin-mobile-item" id="mobileAdminButton" type="button" hidden><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 20l-2.4-7.1L3 10.5l6.6-2.4L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></span><span>Admin</span></button>
   </nav>
