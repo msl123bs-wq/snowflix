@@ -2036,6 +2036,8 @@ body {
 .admin-title-meta { min-width: 0; flex: 1; display: grid; gap: 5px; }
 .admin-title-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-title-meta small { color: var(--muted, #b6aabd); font-size: 12px; }
+.admin-category-select { width: 112px; min-width: 0; min-height: 38px; padding: 7px 8px; border: 1px solid rgba(207,168,237,.28); border-radius: 10px; color: var(--text, #fff); background: #231729; font: inherit; font-size: 12px; }
+.admin-category-select:disabled { opacity: .6; }
 .admin-edit, .admin-delete { min-height: 38px; padding: 8px 12px; }
 .admin-delete { min-width: 38px; color: #ff9b9b; font-size: 20px; }
 .admin-screen .form-field select { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255,.14); border-radius: 12px; color: inherit; background: #231729; font: inherit; }
