@@ -15,6 +15,9 @@ const state = {
   recentLoaded: false,
   weeklyPick: null,
   weeklyPickLoaded: false,
+  requests: [],
+  requestSearchResults: [],
+  requestSearchTimer: null,
   filter: "all",
   view: "home",
   search: "",
@@ -24,7 +27,7 @@ const state = {
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", space: "/mon-espace" };
+const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", requests: "/demandes", space: "/mon-espace" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
@@ -33,6 +36,11 @@ function goToView(view, options = {}) {
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
+  if (view === "requests") {
+    state.view = "requests"; state.filter = "all"; state.search = "";
+    render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    loadRequests(); return;
+  }
   state.view = view === "catalogue" ? "catalogue" : "home";
   state.filter = "all";
   state.search = "";
@@ -47,6 +55,7 @@ function handleRouteChange() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
+  if (path === ROUTES.requests) return goToView("requests", { replace: true });
   if (path === ROUTES.space) return openMySpace(false);
   closeModal();
   goToView("home", { replace: true });
@@ -352,6 +361,69 @@ async function loadTrending() {
   }
 }
 
+
+function requestStatusLabel(status) {
+  return ({ pending: "En attente", accepted: "Acceptée", added: "Déjà ajoutée" })[status] || "En attente";
+}
+function requestPoster(item) {
+  return item.poster && /^https:\/\//i.test(item.poster)
+    ? '<img src="' + escapeHtml(item.poster) + '" alt="" loading="lazy">'
+    : '<span class="request-poster-fallback">🎬</span>';
+}
+function requestCard(item, mine = false) {
+  const status = '<span class="request-status status-' + escapeHtml(item.status) + '">' + requestStatusLabel(item.status) + '</span>';
+  const vote = mine ? "" : '<button class="request-vote ' + (item.votedByMe ? "voted" : "") + '" type="button" data-request-vote="' + item.id + '" aria-pressed="' + Boolean(item.votedByMe) + '">▲ <span>' + Number(item.votes || 0) + '</span> <small>Voter</small></button>';
+  const admin = state.user?.role === "admin"
+    ? '<label class="request-admin-status"><span>Statut</span><select data-request-status="' + item.id + '"><option value="pending" ' + (item.status === "pending" ? "selected" : "") + '>En attente</option><option value="accepted" ' + (item.status === "accepted" ? "selected" : "") + '>Acceptée</option><option value="added" ' + (item.status === "added" ? "selected" : "") + '>Déjà ajoutée</option></select></label>'
+    : "";
+  return '<article class="request-card">' +
+    '<div class="request-rank">' + (mine ? "•" : "") + '</div>' +
+    '<div class="request-poster">' + requestPoster(item) + '</div>' +
+    '<div class="request-info"><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(typeLabel(item.type)) + (item.year ? " · " + escapeHtml(item.year) : "") + '</span>' + status + '</div>' +
+    vote + admin + '</article>';
+}
+function renderRequests() {
+  const page = $("#requestsPage");
+  if (!page) return;
+  page.hidden = state.view !== "requests";
+  if (state.view !== "requests") return;
+  const list = $("#requestsList");
+  list.innerHTML = state.requests.length
+    ? state.requests.map((item,index) => requestCard({...item,rank:index+1})).join("")
+    : '<div class="empty-state">Pas encore de demande. Propose le premier titre !</div>';
+  const results = $("#requestSearchResults");
+  if (results) results.innerHTML = state.requestSearchResults.map(item =>
+    '<article class="request-search-result"><div class="request-poster">' + requestPoster(item) + '</div><div class="request-info"><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(typeLabel(item.type)) + (item.year ? " · " + escapeHtml(item.year) : "") + '</span></div><button class="button button-primary request-add-button" type="button" data-request-add="' + item.tmdbId + '">＋ Demander</button></article>'
+  ).join("");
+}
+async function loadRequests() {
+  try {
+    const data = await api("/api/requests");
+    state.requests = Array.isArray(data.requests) ? data.requests : [];
+    renderRequests();
+  } catch (e) { $("#requestsList").innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+}
+async function searchRequestTitles(query) {
+  if (query.trim().length < 2) { state.requestSearchResults = []; renderRequests(); return; }
+  try {
+    const data = await api("/api/requests/search?q=" + encodeURIComponent(query.trim()));
+    state.requestSearchResults = Array.isArray(data.results) ? data.results : [];
+    renderRequests();
+  } catch (e) { toast(e.message); }
+}
+async function showMyRequests() {
+  if (!state.user) return openAuth("login");
+  const panel = $("#myRequestsPanel");
+  panel.hidden = false;
+  $("#myRequestsList").innerHTML = '<div class="loading-state">Chargement de tes demandes...</div>';
+  try {
+    const data = await api("/api/requests/mine");
+    $("#myRequestsList").innerHTML = data.requests?.length
+      ? data.requests.map(item => requestCard(item, true)).join("")
+      : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { $("#myRequestsList").innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+}
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
   if (!section || !grid) return;
@@ -556,6 +628,8 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderTopRated();
   renderRecent();
   renderWeeklyPick();
+  document.body.classList.toggle("view-requests", state.view === "requests");
+  renderRequests();
 }
 
 $("#weeklyPickCard").addEventListener("click", e => {
@@ -1494,6 +1568,52 @@ document.querySelectorAll("[data-view]").forEach(button => {
   });
 });
 
+
+$("#myRequestsButton").addEventListener("click", showMyRequests);
+$("#closeMyRequests").addEventListener("click", () => { $("#myRequestsPanel").hidden = true; });
+$("#requestSearchInput").addEventListener("input", event => {
+  clearTimeout(state.requestSearchTimer);
+  const query = event.target.value;
+  state.requestSearchTimer = setTimeout(() => searchRequestTitles(query), 320);
+});
+$("#requestsPage").addEventListener("click", async event => {
+  const add = event.target.closest("[data-request-add]");
+  const vote = event.target.closest("[data-request-vote]");
+  if (add) {
+    if (!state.user) return openAuth("login");
+    add.disabled = true; add.textContent = "Envoi...";
+    try {
+      await api("/api/requests", { method: "POST", body: JSON.stringify({ tmdbId: Number(add.dataset.requestAdd) }) });
+      toast("Demande envoyée ! Ton vote a été ajouté.");
+      $("#requestSearchInput").value = "";
+      state.requestSearchResults = [];
+      await loadRequests();
+    } catch (e) { toast(e.message); add.disabled = false; add.textContent = "＋ Demander"; if (e.message.includes("déjà été demandé")) loadRequests(); }
+    return;
+  }
+  if (vote) {
+    if (!state.user) return openAuth("login");
+    vote.disabled = true;
+    try {
+      const data = await api("/api/requests/" + vote.dataset.requestVote + "/vote", { method: "POST" });
+      const item = state.requests.find(request => String(request.id) === String(vote.dataset.requestVote));
+      if (item) { item.votes = data.votes; item.votedByMe = data.voted; }
+      renderRequests();
+    } catch (e) { toast(e.message); vote.disabled = false; }
+  }
+});
+$("#requestsPage").addEventListener("change", async event => {
+  const select = event.target.closest("[data-request-status]");
+  if (!select) return;
+  try {
+    await api("/api/admin/requests/" + select.dataset.requestStatus, { method: "PATCH", body: JSON.stringify({ status: select.value }) });
+    const item = state.requests.find(request => String(request.id) === String(select.dataset.requestStatus));
+    if (item) item.status = select.value;
+    renderRequests();
+    toast("Statut de la demande mis à jour.");
+  } catch (e) { toast(e.message); }
+});
+
 // Recherche
 
 function updateCatalogueSearch(value, source) {
@@ -1679,6 +1799,7 @@ async function init() {
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
+  else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
   else {
