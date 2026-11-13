@@ -441,13 +441,13 @@ async function showMyRequests() {
     } finally {
       clearTimeout(timeout);
     }
-    const list = $("#myRequestsList");
+    const list = modalContent.querySelector("#myRequestsList");
     if (!list) return;
     list.innerHTML = data.requests?.length
       ? data.requests.map(item => requestCard(item, true)).join("")
       : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
   } catch (e) {
-    const list = $("#myRequestsList");
+    const list = modalContent.querySelector("#myRequestsList");
     if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.name === "AbortError" || e.name === "TimeoutError" ? "Le serveur met trop de temps à répondre. Réessaie dans un instant." : e.message) + '</div>';
   }
   if (modalContent.__myRequestsStatusHandler) {
