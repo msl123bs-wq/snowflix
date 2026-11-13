@@ -2968,6 +2968,47 @@ body.view-requests .requests-page { display:block; }
 }
 
 
+
+/* La recherche Demandes reprend exactement les dimensions du champ Catalogue */
+.requests-page .request-search-box {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  width:min(100%,820px);
+  height:62px;
+  min-height:62px;
+  margin:0 auto;
+  padding:0 24px;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:22px;
+  background:rgba(255,255,255,.075);
+  color:#d7b5eb;
+}
+.requests-page .request-search-box > span { font-size:26px; line-height:1; color:#d7b5eb; }
+.requests-page .request-search-box input {
+  width:100%;
+  height:auto;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:#fff;
+  font:inherit;
+  font-size:20px;
+}
+.requests-page .request-search-box input::placeholder { color:#a995b2; }
+@media(max-width:700px) {
+  .requests-page .request-search-box {
+    width:100%;
+    height:58px;
+    min-height:58px;
+    gap:13px;
+    padding:0 17px;
+    border-radius:15px;
+  }
+  .requests-page .request-search-box > span { font-size:25px; }
+  .requests-page .request-search-box input { font-size:14px; }
+}
+
 /* Demandes — ordre et présentation inspirés de la maquette */
 .requests-page { max-width:1160px; padding:26px clamp(18px,6vw,74px) 80px; }
 .requests-hero { padding:0; margin:0 0 38px; border:0; border-radius:0; background:none; text-align:center; }
