@@ -9,6 +9,8 @@ const state = {
   favorites: [],
   trendingTitles: [],
   trendingLoaded: false,
+  topRatedTitles: [],
+  topRatedLoaded: false,
   filter: "all",
   view: "home",
   search: "",
@@ -263,6 +265,27 @@ function renderTrending() {
   if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
 }
 
+function renderTopRated() {
+  const section = $("#topRatedSection");
+  const grid = $("#topRatedGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.topRatedTitles.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.topRatedTitles.slice(0, 10).map(card).join("");
+}
+
+async function loadTopRated() {
+  if (state.topRatedLoaded) return;
+  state.topRatedLoaded = true;
+  try {
+    const data = await api("/api/top-rated");
+    state.topRatedTitles = Array.isArray(data.titles) ? data.titles : [];
+    renderTopRated();
+  } catch (e) {
+    console.warn("Meilleurs contenus notés indisponibles :", e.message);
+  }
+}
+
 async function loadTrending() {
   if (state.trendingLoaded) return;
   state.trendingLoaded = true;
@@ -403,9 +426,15 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   });
   renderContinueWatching();
   renderTrending();
+  renderTopRated();
 }
 
 $("#trendingGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
+
+$("#topRatedGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
   if (item) openTitle(item.dataset.title);
 });
@@ -1417,7 +1446,7 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
-  await loadTrending();
+  await Promise.all([loadTrending(), loadTopRated()]);
 }
 
 init();
