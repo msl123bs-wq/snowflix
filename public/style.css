@@ -2522,3 +2522,19 @@ body.view-favorites .mobile-catalog-search {
     padding:24px 20px 30px;
   }
 }
+
+.smart-search-suggestion {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent, #d7a5ff);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.smart-search-suggestion:hover {
+  color: #fff;
+}
