@@ -73,7 +73,7 @@ async function createEncryptedBackup() {
     });
     const token = process.env.GITHUB_BACKUP_TOKEN;
     const repository = process.env.GITHUB_BACKUP_REPO;
-    const filePath = "backups/popc ine-backup.enc".replace(" ", "");
+    const filePath = "backups/popcine-backup.enc";
     const apiUrl = "https://api.github.com/repos/" + repository + "/contents/" + filePath.split("/").map(encodeURIComponent).join("/");
     const headers = {
       Authorization: "Bearer " + token,
