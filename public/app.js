@@ -925,7 +925,9 @@ function openProfilePersonalization() {
     const btn=$("#savePersonalProfile"), error=$("#personalProfileError"); btn.disabled=true; error.textContent="";
     try {
       const name=$("#personalName").value.trim();
-      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl,preferredGenres:[...modalContent.querySelectorAll("[data-preferred-genre]:checked")].map(input=>input.value)})});
+      const preferredGenres=[...modalContent.querySelectorAll("[data-preferred-genre]:checked")].map(input=>input.value);
+      if(preferredGenres.length>12){error.textContent="Tu peux choisir jusqu’à 12 genres.";btn.disabled=false;return;}
+      const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl,preferredGenres})});
       state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); openMySpace(); toast("Profil mis à jour.");
     } catch(e) { error.textContent=e.message; btn.disabled=false; }
   };
