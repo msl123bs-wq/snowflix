@@ -87,7 +87,7 @@ async function syncTmdbCatalog() {
   if (!process.env.TMDB_API_KEY || tmdbSyncRunning) return;
   tmdbSyncRunning = true;
   try {
-    const endpoints = [['trending/movie/week','film',true,'movie'],['trending/tv/week','serie',true,'tv'],['movie/popular','film',false,'movie'],['tv/popular','serie',false,'tv'],['movie/upcoming','film',false,'movie'],['tv/on_the_air','serie',false,'tv'],['discover/movie?with_genres=16&sort_by=popularity.desc','dessin',false,'movie'],['discover/tv?with_genres=16&sort_by=popularity.desc','dessin',false,'tv']];
+    const endpoints = [['trending/movie/week','film',true,'movie'],['trending/tv/week','serie',true,'tv'],['movie/popular','film',false,'movie'],['tv/popular','serie',false,'tv'],['movie/upcoming','film',false,'movie'],['tv/on_the_air','serie',false,'tv'],['discover/movie?with_genres=16&sort_by=popularity.desc','dessin',false,'movie'],['discover/tv?with_genres=16&sort_by=popularity.desc','dessin',false,'tv'],['discover/movie?with_genres=10751&sort_by=popularity.desc','jeunesse',false,'movie'],['discover/tv?with_genres=10762&sort_by=popularity.desc','jeunesse',false,'tv']];
     const groups = await Promise.all([tmdbRequest('genre/movie/list'),tmdbRequest('genre/tv/list')]);
     const genres = new Map();
     for (const group of groups) for (const genre of group?.genres || []) genres.set(genre.id,genre.name);
@@ -100,7 +100,8 @@ async function syncTmdbCatalog() {
       const date = item.release_date || item.first_air_date || '';
       const year = date ? Number(date.slice(0,4)) || null : null;
       const isAnimation = (item.genre_ids || []).includes(16);
-      const type = isAnimation ? (item.original_language === 'ja' ? 'anime' : 'dessin') : entry.kind;
+      const isYouth = (item.genre_ids || []).some(id => id === 10751 || id === 10762);
+       const type = isAnimation ? (item.original_language === 'ja' ? 'anime' : 'dessin') : (isYouth ? 'jeunesse' : entry.kind);
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genre = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3).join(', ');
@@ -125,7 +126,7 @@ async function initDb() {
     CREATE TABLE IF NOT EXISTS titles (
       id SERIAL PRIMARY KEY,
       name VARCHAR(180) NOT NULL,
-      type VARCHAR(20) NOT NULL CHECK (type IN ('film','serie','anime','dessin')),
+      type VARCHAR(20) NOT NULL CHECK (type IN ('film','serie','anime','dessin','jeunesse')),
       tmdb_media_type VARCHAR(10),
       year INTEGER,
       rating VARCHAR(12),
@@ -138,7 +139,7 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE titles DROP CONSTRAINT IF EXISTS titles_type_check;
-    ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin'));
+    ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin','jeunesse'));
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -384,7 +385,7 @@ function requireProfile(req, res, next) {
 app.get("/api/titles", async (req, res) => {
   try {
     const q = safeText(req.query.q, 100);
-    const type = ["film","serie","anime","dessin"].includes(req.query.type) ? req.query.type : null;
+    const type = ["film","serie","anime","dessin","jeunesse"].includes(req.query.type) ? req.query.type : null;
     const params = [];
     let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE 1=1";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
@@ -463,7 +464,7 @@ app.get("/api/admin/titles", requireAdmin, async (_req, res) => {
 });
 app.post("/api/admin/titles", requireAdmin, async (req, res) => {
   const { name, type, year, rating, description, genre, poster, backdrop, video_url, featured } = req.body;
-  if (!safeText(name,180) || !["film","serie","anime","dessin"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
+  if (!safeText(name,180) || !["film","serie","anime","dessin","jeunesse"].includes(type)) return res.status(400).json({ error: "Titre et catégorie obligatoires." });
   for (const value of [poster, backdrop, video_url]) {
     if (value && !/^https:\/\//i.test(String(value).trim())) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
   }
@@ -486,7 +487,7 @@ app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
     updates.push("name"); values.push(value);
   }
   if (Object.prototype.hasOwnProperty.call(body, "type")) {
-    if (!["film","serie","anime","dessin"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
+    if (!["film","serie","anime","dessin","jeunesse"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
     updates.push("type"); values.push(body.type);
   }
   if (Object.prototype.hasOwnProperty.call(body, "year")) {
