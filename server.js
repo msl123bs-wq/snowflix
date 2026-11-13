@@ -212,7 +212,6 @@ function installBackupHooks() {
     next();
   });
   if (backupIsConfigured()) {
-    scheduleBackup(30000);
     setInterval(() => scheduleBackup(1000), 6 * 60 * 60 * 1000);
     console.log("Sauvegardes automatiques PopCiné activées.");
   } else {
@@ -1042,6 +1041,8 @@ app.use(express.static(path.join(__dirname, "public")));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
 initDb().then(() => {
+  // La première sauvegarde attend la fin des migrations et d'une éventuelle restauration.
+  scheduleBackup(30000);
   app.listen(PORT, "0.0.0.0", () => console.log(`Snowflix écoute sur le port ${PORT}`));
   if (process.env.TMDB_API_KEY) {
     syncTmdbCatalog();
