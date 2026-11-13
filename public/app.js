@@ -509,8 +509,9 @@ async function openAdminPanel() {
       '<p class="section-overline">POPCINÉ STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
       '<p class="modal-lead">Gère les contenus, les affiches et les informations du catalogue.</p>' +
       '<button class="button button-primary form-submit" id="adminAddTitle">＋ Ajouter un contenu</button>' +
+      '<label class="admin-search-wrap"><span>⌕</span><input id="adminTitleSearch" type="search" placeholder="Rechercher un film, une série..." autocomplete="off" aria-label="Rechercher dans les contenus"></label>' +
       '<div class="admin-title-list">' + (titles.length ? titles.map(t =>
-        '<div class="admin-title-row"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
+        '<div class="admin-title-row" data-admin-search="' + escapeHtml([t.name, typeLabel(t.type), t.genre, t.year].filter(Boolean).join(' ').toLowerCase()) + '"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
         '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
         '<select class="admin-category-select" data-admin-category="' + t.id + '" aria-label="Déplacer ' + escapeHtml(t.name) + ' vers une catégorie">' +
           [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type === value ? 'selected' : '') + '>' + label + '</option>').join('') +
@@ -522,6 +523,12 @@ async function openAdminPanel() {
     );
     $("#adminAddTitle").onclick = () => openAdminEditor(null);
     $("#adminBack").onclick = openMySpace;
+    $("#adminTitleSearch").oninput = event => {
+      const query = event.target.value.trim().toLocaleLowerCase("fr");
+      modalContent.querySelectorAll("[data-admin-search]").forEach(row => {
+        row.hidden = !row.dataset.adminSearch.includes(query);
+      });
+    };
     modalContent.querySelectorAll("[data-admin-edit]").forEach(button => {
       button.onclick = () => openAdminEditor(titles.find(t => String(t.id) === button.dataset.adminEdit));
     });
