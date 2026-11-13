@@ -115,6 +115,87 @@ async function createEncryptedBackup() {
   }
 }
 
+async function restoreEncryptedBackup() {
+  if (process.env.RESTORE_BACKUP_ON_START !== "true") return;
+  if (!backupIsConfigured()) throw new Error("Restauration impossible : variables GitHub ou clé de chiffrement manquantes.");
+
+  const counts = await Promise.all(BACKUP_TABLES.map(async table => {
+    const result = await pool.query('SELECT COUNT(*)::int AS count FROM "' + table + '"');
+    return { table, count: result.rows[0].count };
+  }));
+  if (counts.some(item => item.count > 0)) {
+    console.log("Restauration ignorée : la base contient déjà des données. Aucune donnée n'a été modifiée.");
+    return;
+  }
+
+  const repository = process.env.GITHUB_BACKUP_REPO;
+  const apiUrl = "https://api.github.com/repos/" + repository + "/contents/backups/popcine-backup.enc";
+  const response = await fetch(apiUrl + "?ref=main", {
+    headers: {
+      Authorization: "Bearer " + process.env.GITHUB_BACKUP_TOKEN,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }
+  });
+  if (!response.ok) throw new Error("Lecture de la sauvegarde GitHub impossible (HTTP " + response.status + ").");
+  const file = await response.json();
+  if (file.encoding !== "base64" || !file.content) throw new Error("Le fichier de sauvegarde GitHub est vide ou illisible.");
+
+  const encrypted = JSON.parse(Buffer.from(file.content.replace(/\\s/g, ""), "base64").toString("utf8"));
+  if (encrypted.algorithm !== "aes-256-gcm") throw new Error("Format de chiffrement inconnu.");
+  const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
+  decipher.setAuthTag(Buffer.from(encrypted.tag, "base64"));
+  const clear = Buffer.concat([
+    decipher.update(Buffer.from(encrypted.data, "base64")),
+    decipher.final()
+  ]).toString("utf8");
+  const payload = JSON.parse(clear);
+  if (payload.format !== "popcine-backup-v1" || !payload.tables) throw new Error("La sauvegarde n'a pas le format PopCiné attendu.");
+  for (const table of BACKUP_TABLES) {
+    if (!Array.isArray(payload.tables[table])) throw new Error("La sauvegarde est incomplète : table " + table + " absente.");
+  }
+  if (!payload.tables.users.length || !payload.tables.titles.length) {
+    throw new Error("La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée.");
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const table of BACKUP_TABLES) {
+      const rows = payload.tables[table];
+      for (const row of rows) {
+        const columns = Object.keys(row);
+        if (!columns.length || columns.some(column => !/^[a-z_][a-z0-9_]*$/i.test(column))) {
+          throw new Error("Colonnes invalides dans la sauvegarde " + table + ".");
+        }
+        const values = columns.map(column => row[column]);
+        const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
+        await client.query(
+          'INSERT INTO "' + table + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
+          values
+        );
+      }
+    }
+    for (const table of ["users", "titles", "profiles", "title_requests"]) {
+      await client.query(
+        "SELECT setval(pg_get_serial_sequence($1,'id'), COALESCE((SELECT MAX(id) FROM " + table + "),1), EXISTS(SELECT 1 FROM " + table + "))",
+        [table]
+      );
+    }
+    await client.query("COMMIT");
+    console.log("Restauration PopCiné terminée : " +
+      payload.tables.users.length + " comptes, " +
+      payload.tables.titles.length + " titres, " +
+      payload.tables.profiles.length + " profils restaurés.");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 function scheduleBackup(delay = 20000) {
   if (!backupIsConfigured()) return;
   if (backupTimer) clearTimeout(backupTimer);
@@ -366,6 +447,7 @@ async function initDb() {
     [["L'Horizon", "Dernière Escale", "Neon Ronin", "Les Heures Bleues", "Terre Zéro", "Astro Club", "Minuit à Kyoto", "Les Héritiers"]]
   );
 
+  await restoreEncryptedBackup();
 }
 
 function requireAuth(req, res, next) {
