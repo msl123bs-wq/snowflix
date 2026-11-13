@@ -625,7 +625,22 @@ async function launchPlayback(title, resumeAt = 0) {
       renderContinueWatching();
     });
     video.addEventListener("error", () => toast("Impossible de lire cette source vidéo."));
-  } catch (e) { toast(e.message); }
+  } catch (e) {
+    if (/Aucune source vidéo/i.test(e.message)) {
+      showModal('<div class="profile-screen"><p class="section-overline">POP CINÉ · DISPONIBILITÉ</p><h2>Pas encore <span>disponible</span></h2><p class="modal-lead">La vidéo de « ' + escapeHtml(title.name) + ' » n’est pas encore disponible sur PopCiné. Tu peux faire une demande ou voter si quelqu’un l’a déjà proposée. Si une source est ajoutée, le titre pourra être mis à disposition.</p><div class="space-actions"><button class="button button-primary form-submit" id="requestMissingTitle">＋ Faire une demande</button><button class="text-button profile-cancel" id="closeMissingTitle">Plus tard</button></div></div>');
+      $("#requestMissingTitle").onclick = () => {
+        closeModal();
+        goToView("requests");
+        const input = $("#requestSearchInput") || $("#requestSearchMobileInput");
+        if (input) { input.value = title.name; searchRequestTitles(title.name); }
+        const mobileInput = $("#requestSearchMobileInput");
+        if (mobileInput) mobileInput.value = title.name;
+        const desktopInput = $("#requestSearchInput");
+        if (desktopInput) desktopInput.value = title.name;
+      };
+      $("#closeMissingTitle").onclick = closeModal;
+    } else toast(e.message);
+  }
 }
 
 function render() {
