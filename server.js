@@ -449,6 +449,32 @@ app.get("/api/titles/:id", async (req, res) => {
   res.json({ title });
 });
 
+app.get("/api/titles/:id/similar", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id,type,tmdb_media_type,tmdb_id FROM titles WHERE id=$1",
+      [Number(req.params.id)]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
+    const title = result.rows[0];
+    if (!title.tmdb_id || !process.env.TMDB_API_KEY) return res.json({ titles: [] });
+    const mediaType = title.tmdb_media_type || (title.type === "film" ? "movie" : "tv");
+    const recommendations = await tmdbRequest(mediaType + "/" + title.tmdb_id + "/recommendations");
+    const ids = (recommendations?.results || []).slice(0, 20).map(item => Number(item.id)).filter(Number.isInteger);
+    if (!ids.length) return res.json({ titles: [] });
+    const matches = await pool.query(
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE tmdb_id = ANY($1::int[]) AND id <> $2",
+      [ids, title.id]
+    );
+    const byTmdbId = new Map(matches.rows.map(item => [Number(item.tmdb_id), item]));
+    const titles = ids.map(id => byTmdbId.get(id)).filter(Boolean).slice(0, 12);
+    res.json({ titles });
+  } catch (err) {
+    console.error("Suggestions similaires indisponibles :", err);
+    res.status(500).json({ error: "Impossible de charger les suggestions." });
+  }
+});
+
 app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
   const result = await pool.query("SELECT video_url FROM titles WHERE id=$1", [Number(req.params.id)]);
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
