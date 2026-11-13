@@ -10,7 +10,8 @@ const state = {
   filter: "all",
   view: "home",
   search: "",
-  loading: false
+  loading: false,
+  visibleLimit: 120
 };
 
 const backdrop = $("#modalBackdrop");
@@ -276,8 +277,9 @@ function render() {
 
   const list = visibleTitles();
 
+  const visibleList = list.slice(0, state.visibleLimit);
   grid.innerHTML = list.length
-    ? list.map(card).join("")
+    ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
     : `<div class="empty-state">
         ${state.view === "favorites"
           ? "Ta liste est encore vide."
@@ -1102,6 +1104,12 @@ $("#mobileFavoritesButton").onclick = () => loadFavorites();
 // Ouverture des fiches
 
 $("#catalogGrid").addEventListener("click", e => {
+  const more = e.target.closest("[data-load-more]");
+  if (more) {
+    state.visibleLimit += 120;
+    render();
+    return;
+  }
   const item = e.target.closest("[data-title]");
 
   if (item) {
