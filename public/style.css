@@ -2703,3 +2703,10 @@ body.view-favorites .mobile-catalog-search {
   .admin-user-delete { margin-left:auto; }
   .admin-brand-row { align-items:center; }
 }
+
+.admin-user-actions { display:flex; flex:0 0 auto; gap:7px; align-items:center; }
+.admin-reset-password { border-color:rgba(198,151,235,.3); color:#e5c5ff; font-size:10px; padding:7px 9px; }
+@media(max-width:700px) {
+  .admin-user-actions { width:100%; margin-left:48px; }
+  .admin-user-actions .button { flex:1; }
+}
