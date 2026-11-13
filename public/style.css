@@ -2711,14 +2711,3 @@ body.view-favorites .mobile-catalog-search {
   .admin-user-actions .button { flex:1; }
 }
 
-
-/* Préférences personnelles des profils */
-.profile-preferences { margin:20px 0 8px; text-align:left; }
-.profile-preferences-hint { margin:6px 0 12px; color:var(--muted,#b6aabd); font-size:11px; }
-.profile-preference-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.profile-preference { position:relative; min-width:0; cursor:pointer; }
-.profile-preference input { position:absolute; opacity:0; pointer-events:none; }
-.profile-preference span { display:block; padding:10px 8px; border:1px solid rgba(213,177,238,.17); border-radius:10px; background:rgba(255,255,255,.035); color:#cbb9d6; font-size:11px; text-align:center; transition:.18s ease; }
-.profile-preference input:checked + span { border-color:rgba(214,155,255,.65); background:rgba(180,112,220,.18); color:#f0d8ff; box-shadow:inset 0 0 0 1px rgba(214,155,255,.16); }
-.profile-preference input:focus-visible + span { outline:2px solid #d69bff; outline-offset:2px; }
-@media(max-width:700px) { .profile-preference-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
