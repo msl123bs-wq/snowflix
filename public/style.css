@@ -419,6 +419,16 @@ button { cursor: pointer; }
   flex-wrap: wrap;
 }
 
+.chip-group-label {
+  flex: 0 0 100%;
+  margin: 10px 0 2px;
+  color: #d6b2ec;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
 .chip {
   border: 1px solid var(--line);
   border-radius: 30px;
