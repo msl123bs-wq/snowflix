@@ -2577,3 +2577,53 @@ body.view-favorites .mobile-catalog-search {
   .trending-grid .card-title { font-size:12px; }
   .trending-grid .card-sub { font-size:10px; }
 }
+
+
+/* Administration : affichage progressif et formulaire utilisable sur mobile */
+.admin-results-count {
+  margin: 10px 0 0;
+  color: var(--muted, #b6aabd);
+  font-size: 12px;
+  text-align: left;
+}
+.admin-load-more { width: 100%; margin: 4px 0 14px; }
+.admin-title-list {
+  max-height: min(52vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 700px) {
+  .modal-backdrop:has(.admin-screen) {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px;
+  }
+  .modal-backdrop:has(.admin-screen) .modal {
+    box-sizing: border-box;
+    width: 100%;
+    max-height: none;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: visible;
+    padding: 42px 14px 24px;
+  }
+  .admin-screen { width: 100%; text-align: left; }
+  .admin-screen h2, .admin-screen > .section-overline { text-align: center; }
+  .admin-screen .form-field input,
+  .admin-screen .form-field select,
+  .admin-screen .form-field textarea {
+    box-sizing: border-box;
+    min-height: 46px;
+    font-size: 16px;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  .admin-screen .form-field textarea { min-height: 110px; }
+  .admin-title-list { max-height: 54vh; }
+  .admin-title-row { flex-wrap: wrap; }
+  .admin-title-meta { flex: 1 1 calc(100% - 60px); }
+  .admin-category-select { flex: 1 1 100%; width: 100%; }
+}
