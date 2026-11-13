@@ -1363,6 +1363,15 @@ function editProfile(id) {
 
 
 function closeModal() {
+  // Stopper toute lecture avant de masquer le lecteur.
+  const activeVideo = modalContent.querySelector("video");
+  if (activeVideo) {
+    activeVideo.pause();
+    activeVideo.removeAttribute("src");
+    activeVideo.querySelectorAll("source").forEach(source => source.removeAttribute("src"));
+    activeVideo.load();
+  }
+
   backdrop.classList.add("hidden");
   document.body.style.overflow = "";
   if (window.location.pathname === ROUTES.space) {
