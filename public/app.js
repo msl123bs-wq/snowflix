@@ -512,6 +512,9 @@ async function openAdminPanel() {
       '<div class="admin-title-list">' + (titles.length ? titles.map(t =>
         '<div class="admin-title-row"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
         '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
+        '<select class="admin-category-select" data-admin-category="' + t.id + '" aria-label="Déplacer ' + escapeHtml(t.name) + ' vers une catégorie">' +
+          [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type === value ? 'selected' : '') + '>' + label + '</option>').join('') +
+        '</select>' +
         '<button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' +
         '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
       ).join("") : '<p class="empty-state">Aucun contenu dans le catalogue.</p>') + '</div>' +
@@ -521,6 +524,27 @@ async function openAdminPanel() {
     $("#adminBack").onclick = openMySpace;
     modalContent.querySelectorAll("[data-admin-edit]").forEach(button => {
       button.onclick = () => openAdminEditor(titles.find(t => String(t.id) === button.dataset.adminEdit));
+    });
+    modalContent.querySelectorAll("[data-admin-category]").forEach(select => {
+      select.onchange = async () => {
+        const title = titles.find(t => String(t.id) === select.dataset.adminCategory);
+        if (!title || select.value === title.type) return;
+        const nextType = select.value;
+        select.disabled = true;
+        try {
+          await api("/api/admin/titles/" + encodeURIComponent(title.id), {
+            method: "PATCH",
+            body: JSON.stringify({ type: nextType })
+          });
+          await loadTitles();
+          toast(title.name + " déplacé dans " + typeLabel(nextType) + ".");
+          openAdminPanel();
+        } catch (e) {
+          select.value = title.type;
+          select.disabled = false;
+          toast(e.message);
+        }
+      };
     });
     modalContent.querySelectorAll("[data-admin-delete]").forEach(button => {
       button.onclick = async () => {
