@@ -3010,6 +3010,11 @@ body.view-requests .requests-page { display:block; }
 }
 
 
+
+/* Couleurs du texte du bandeau Mes demandes */
+.requests-page .my-requests-copy strong { color:#d69bff; }
+.requests-page .my-requests-copy span { color:#e1d3eb; }
+
 /* Bandeau Mes demandes : typographie plus discrète */
 .requests-page .my-requests-banner { gap:16px; min-height:76px; padding:13px 17px; border-radius:16px; }
 .requests-page .my-requests-icon { flex-basis:46px; width:46px; height:46px; border-radius:11px; font-size:21px; }
