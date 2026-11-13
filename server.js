@@ -68,7 +68,7 @@ const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️"
 const ADMIN_EMAIL = "mazuu.bs@gmail.com";
 async function getProfiles(userId) {
   const result = await pool.query(
-    "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
+    "SELECT id,name,avatar,is_kids AS \"isKids\",preferred_genres AS \"preferredGenres\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
     [userId]
   );
   return result.rows;
@@ -195,6 +195,7 @@ async function initDb() {
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photo_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS banner_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(160) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS preferred_genres TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
@@ -376,11 +377,13 @@ app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : (name.charAt(0).toUpperCase() || "S");
   const photoUrl = safeImageData(req.body.photoUrl);
   const bannerUrl = safeImageData(req.body.bannerUrl);
+  const allowedGenres = ["Action","Aventure","Animation","Comédie","Crime","Documentaire","Drame","Familial","Fantastique","Histoire","Horreur","Mystère","Romance","Science-fiction","Thriller","Western","Musique"];
+  const preferredGenres = Array.isArray(req.body.preferredGenres) ? [...new Set(req.body.preferredGenres.filter(value => allowedGenres.includes(value)))].slice(0, 12) : [];
   if (photoUrl === undefined || bannerUrl === undefined) return res.status(400).json({ error: "Image invalide ou trop lourde. Choisis une image de moins de 300 Ko." });
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
   const result = await pool.query(
-    "UPDATE profiles SET name=$1,avatar=$2,bio=$3,photo_url=$4,banner_url=$5 WHERE id=$6 AND user_id=$7 RETURNING id,name,avatar,photo_url AS \"photoUrl\",banner_url AS \"bannerUrl\",bio,is_kids AS \"isKids\"",
-    [name, avatar, bio, photoUrl, bannerUrl, id, req.session.user.id]
+    "UPDATE profiles SET name=$1,avatar=$2,bio=$3,photo_url=$4,banner_url=$5,preferred_genres=$6 WHERE id=$7 AND user_id=$8 RETURNING id,name,avatar,photo_url AS \"photoUrl\",banner_url AS \"bannerUrl\",bio,is_kids AS \"isKids\",preferred_genres AS \"preferredGenres\"",
+    [name, avatar, bio, photoUrl, bannerUrl, preferredGenres, id, req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Profil introuvable." });
   res.json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
