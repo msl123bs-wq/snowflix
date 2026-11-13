@@ -260,6 +260,12 @@ function writeWatchHistory(items) {
   try { localStorage.setItem(watchHistoryKey(), JSON.stringify(items.slice(0, 20))); }
   catch (e) { console.warn("Historique de lecture indisponible :", e); }
 }
+function removeUnavailableWatchHistory(availableTitles) {
+  const availableIds = new Set(availableTitles.map(title => String(title.id)));
+  const history = readWatchHistory();
+  const cleaned = history.filter(item => item && availableIds.has(String(item.id)));
+  if (cleaned.length !== history.length) writeWatchHistory(cleaned);
+}
 function renderTrending() {
   const section = $("#trendingSection");
   const grid = $("#trendingGrid");
@@ -596,6 +602,8 @@ async function loadTitles() {
       ? data.titles
       : [];
 
+    removeUnavailableWatchHistory(state.titles);
+    renderContinueWatching();
     render();
 
   } catch (e) {
