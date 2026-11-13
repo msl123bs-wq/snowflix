@@ -222,11 +222,21 @@
 
     <!-- Demandes de contenus -->
     <section class="requests-page" id="requestsPage" hidden aria-label="Demandes de contenus">
-      <div class="requests-hero"><h1>Un titre qui te manque ?</h1></div>
-      <div class="requests-search-panel">
-        <div class="request-search-box"><span>⌕</span><input id="requestSearchInput" type="search" placeholder="Cherche un film ou une série à demander..." autocomplete="off" aria-label="Chercher un film ou une série à demander"></div>
-        <div id="requestSearchResults" class="request-search-results" aria-live="polite"></div>
+      <div class="desktop-catalog-head requests-catalog-head">
+        <h1>Un titre qui te manque ?</h1>
+        <label class="desktop-catalog-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="requestSearchInput" type="search" placeholder="Cherche un film ou une série à demander..." autocomplete="off" aria-label="Chercher un film ou une série à demander">
+        </label>
       </div>
+      <div class="mobile-catalog-head requests-catalog-head">
+        <h1>Un titre qui te manque ?</h1>
+        <label class="mobile-catalog-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="requestSearchMobileInput" type="search" placeholder="Cherche un film ou une série à demander..." autocomplete="off" aria-label="Chercher un film ou une série à demander">
+        </label>
+      </div>
+      <div id="requestSearchResults" class="request-search-results" aria-live="polite"></div>
       <div class="my-requests-banner">
         <div class="my-requests-icon">◷</div>
         <div class="my-requests-copy"><strong>Tu as déjà fait une demande ?</strong><span>Suis où elle en est : en attente, acceptée ou déjà ajoutée au catalogue</span></div>
