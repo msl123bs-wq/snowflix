@@ -451,7 +451,19 @@ app.get("/api/titles/:id", async (req, res) => {
 
 app.get("/api/trending", async (_req, res) => {
   try {
-    if (!process.env.TMDB_API_KEY) return res.json({ titles: [] });
+    // Toujours proposer une sélection du catalogue, même si TMDB ne répond pas
+    // ou si ses tendances ne correspondent pas encore aux fiches présentes.
+    const getLocalSelection = async () => {
+      const fallback = await pool.query(
+        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
+      );
+      return fallback.rows;
+    };
+
+    if (!process.env.TMDB_API_KEY) {
+      return res.json({ titles: await getLocalSelection() });
+    }
+
     const [movies, shows] = await Promise.all([
       tmdbRequest("trending/movie/week"),
       tmdbRequest("trending/tv/week")
@@ -464,19 +476,27 @@ app.get("/api/trending", async (_req, res) => {
       if (showIds[i]) orderedIds.push(showIds[i]);
     }
     const uniqueIds = [...new Set(orderedIds)].slice(0, 40);
-    if (!uniqueIds.length) return res.json({ titles: [] });
+    if (!uniqueIds.length) return res.json({ titles: await getLocalSelection() });
     const result = await pool.query(
       "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE tmdb_id = ANY($1::int[])",
       [uniqueIds]
     );
     const byTmdbId = new Map(result.rows.map(title => [Number(title.tmdb_id), title]));
-    res.json({ titles: uniqueIds.map(id => byTmdbId.get(id)).filter(Boolean).slice(0, 10) });
+    const trendingTitles = uniqueIds.map(id => byTmdbId.get(id)).filter(Boolean).slice(0, 10);
+    res.json({ titles: trendingTitles.length ? trendingTitles : await getLocalSelection() });
   } catch (err) {
     console.error("Tendances TMDB indisponibles :", err);
-    res.status(500).json({ error: "Impossible de charger les tendances." });
+    try {
+      const fallback = await pool.query(
+        "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY featured DESC, rating DESC NULLS LAST, name ASC LIMIT 10"
+      );
+      res.json({ titles: fallback.rows });
+    } catch (fallbackErr) {
+      console.error("Sélection locale des tendances indisponible :", fallbackErr);
+      res.status(500).json({ error: "Impossible de charger les tendances." });
+    }
   }
 });
-
 app.get("/api/titles/:id/similar", async (req, res) => {
   try {
     const result = await pool.query(
