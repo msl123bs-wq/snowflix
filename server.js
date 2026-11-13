@@ -509,6 +509,18 @@ app.get("/api/top-rated", async (_req, res) => {
   }
 });
 
+app.get("/api/recent", async (_req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles ORDER BY created_at DESC, id DESC LIMIT 10"
+    );
+    res.json({ titles: result.rows });
+  } catch (err) {
+    console.error("Ajouts récents indisponibles :", err);
+    res.status(500).json({ error: "Impossible de charger les ajouts récents." });
+  }
+});
+
 app.get("/api/titles/:id/similar", async (req, res) => {
   try {
     const result = await pool.query(
