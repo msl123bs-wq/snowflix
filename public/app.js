@@ -774,11 +774,6 @@ async function loadTitles() {
   const grid = $("#catalogGrid");
 
   try {
-    if (grid) {
-      grid.innerHTML =
-        `<div class="loading-state">Chargement du catalogue...</div>`;
-    }
-
     const data = await api("/api/titles");
 
     state.titles = Array.isArray(data.titles)
