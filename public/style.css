@@ -2737,3 +2737,78 @@ body.view-favorites .mobile-catalog-search {
   .weekly-pick-copy .weekly-pick-description { -webkit-line-clamp:4; font-size:11px; }
   .admin-weekly-pick { width:100%; }
 }
+
+
+/* Lecteur vidéo PopCiné : grand format cinéma */
+.modal:has(.player-screen) {
+  box-sizing:border-box;
+  width:min(1280px,96vw);
+  max-width:96vw;
+  max-height:96vh;
+  padding:24px;
+  overflow:auto;
+  background:#08050b;
+  border-color:rgba(210,145,255,.28);
+}
+.modal:has(.player-screen) .modal-close { z-index:3; color:#fff; }
+.player-screen { width:100%; }
+.player-screen h2 {
+  margin:0 48px 16px 0;
+  color:#fff;
+  font-size:clamp(18px,2.2vw,27px);
+}
+.player-video-frame {
+  width:100%;
+  aspect-ratio:16/9;
+  max-height:calc(96vh - 110px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:#000;
+  border-radius:10px;
+}
+.popcine-player {
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:calc(96vh - 110px);
+  object-fit:contain;
+  background:#000;
+}
+@media(max-width:700px) {
+  .modal-backdrop:has(.player-screen) {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .modal-backdrop:has(.player-screen) .modal {
+    width:100vw;
+    max-width:100vw;
+    max-height:100dvh;
+    min-height:0;
+    padding:16px 10px;
+    border:0;
+    border-radius:0;
+    overflow:auto;
+  }
+  .player-screen h2 { margin:0 42px 12px 4px; font-size:18px; }
+  .player-video-frame {
+    width:100%;
+    aspect-ratio:16/9;
+    max-height:calc(100dvh - 100px);
+    border-radius:6px;
+  }
+  .popcine-player {
+    width:100%;
+    height:100%;
+    max-height:calc(100dvh - 100px);
+  }
+}
+@media(max-width:700px) and (orientation:landscape) {
+  .modal-backdrop:has(.player-screen) .modal { padding:8px; }
+  .player-screen h2 { margin-bottom:6px; font-size:15px; }
+  .player-video-frame { max-height:calc(100dvh - 48px); }
+  .popcine-player { max-height:calc(100dvh - 48px); }
+}
