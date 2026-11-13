@@ -374,7 +374,7 @@ function requestCard(item, mine = false) {
   const status = '<span class="request-status status-' + escapeHtml(item.status) + '">' + requestStatusLabel(item.status) + '</span>';
   const vote = mine ? "" : '<button class="request-vote ' + (item.votedByMe ? "voted" : "") + '" type="button" data-request-vote="' + item.id + '" aria-pressed="' + Boolean(item.votedByMe) + '">▲ <span>' + Number(item.votes || 0) + '</span> <small>Voter</small></button>';
   const admin = state.user?.role === "admin"
-    ? '<label class="request-admin-status"><span>Statut</span><select data-request-status="' + item.id + '"><option value="pending" ' + (item.status === "pending" ? "selected" : "") + '>En attente</option><option value="accepted" ' + (item.status === "accepted" ? "selected" : "") + '>Acceptée</option><option value="added" ' + (item.status === "added" ? "selected" : "") + '>Déjà ajoutée</option></select></label><button class="request-delete" type="button" data-request-delete="' + item.id + '" aria-label="Supprimer la demande" title="Supprimer la demande">×</button>'
+    ? '<button class="button button-primary request-add-catalog" type="button" data-request-add-catalog="' + item.id + '">＋ Ajouter au catalogue</button><label class="request-admin-status"><span>Statut</span><select data-request-status="' + item.id + '"><option value="pending" ' + (item.status === "pending" ? "selected" : "") + '>En attente</option><option value="accepted" ' + (item.status === "accepted" ? "selected" : "") + '>Acceptée</option><option value="added" ' + (item.status === "added" ? "selected" : "") + '>Déjà ajoutée</option></select></label><button class="request-delete" type="button" data-request-delete="' + item.id + '" aria-label="Supprimer la demande" title="Supprimer la demande">×</button>'
     : "";
   return '<article class="request-card">' +
     '<div class="request-rank">' + (mine ? "•" : "") + '</div>' +
@@ -391,6 +391,14 @@ function renderRequests() {
   list.innerHTML = state.requests.length
     ? state.requests.map((item,index) => requestCard({...item,rank:index+1})).join("")
     : '<div class="empty-state">Pas encore de demande. Propose le premier titre !</div>';
+  list.querySelectorAll("[data-request-add-catalog]").forEach(button => {
+    button.onclick = () => {
+      if (state.user?.role !== "admin") return;
+      const request = state.requests.find(item => String(item.id) === button.dataset.requestAddCatalog);
+      if (!request) return;
+      openAdminEditor({ name: request.name, type: request.type, year: request.year || "", poster: request.poster || "" });
+    };
+  });
   const results = $("#requestSearchResults");
   if (results) results.innerHTML = state.requestSearchResults.map(item =>
     '<article class="request-search-result"><div class="request-poster">' + requestPoster(item) + '</div><div class="request-info"><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(typeLabel(item.type)) + (item.year ? " · " + escapeHtml(item.year) : "") + '</span></div><button class="button button-primary request-add-button" type="button" data-request-add="' + item.tmdbId + '">＋ Demander</button></article>'
@@ -1137,7 +1145,7 @@ async function openAdminTools() {
 
 function openAdminEditor(title) {
   if (state.user?.role !== "admin") return toast("Accès réservé au créateur PopCiné.");
-  const editing = Boolean(title);
+  const editing = Boolean(title?.id);
   showModal(
     '<div class="profile-screen admin-screen"><p class="section-overline">' + (editing ? 'MODIFICATION DU CATALOGUE' : 'NOUVEAU CONTENU') + '</p>' +
     '<h2>' + (editing ? 'Modifier le <span>contenu</span>' : 'Ajouter un <span>contenu</span>') + '</h2>' +
