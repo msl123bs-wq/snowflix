@@ -159,7 +159,7 @@ async function restoreEncryptedBackup() {
   }
   if (!encodedContent) throw new Error("Le fichier de sauvegarde GitHub est vide ou illisible.");
 
-  const encrypted = JSON.parse(Buffer.from(encodedContent.replace(/\\s/g, ""), "base64").toString("utf8"));
+  const encrypted = JSON.parse(Buffer.from(encodedContent.replace(/\s/g, ""), "base64").toString("utf8"));
   if (encrypted.algorithm !== "aes-256-gcm") throw new Error("Format de chiffrement inconnu.");
   const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
