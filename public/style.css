@@ -3009,6 +3009,24 @@ body.view-requests .requests-page { display:block; }
   .requests-page .request-search-box input { font-size:14px; }
 }
 
+
+/* Bandeau Mes demandes : typographie plus discrète */
+.requests-page .my-requests-banner { gap:16px; min-height:76px; padding:13px 17px; border-radius:16px; }
+.requests-page .my-requests-icon { flex-basis:46px; width:46px; height:46px; border-radius:11px; font-size:21px; }
+.requests-page .my-requests-copy { gap:4px; }
+.requests-page .my-requests-copy strong { font-size:15px; }
+.requests-page .my-requests-copy span { font-size:12px; }
+.requests-page .my-requests-cta { min-width:166px; min-height:44px; gap:10px; padding:0 14px; border-radius:10px; font-size:14px; }
+.requests-page .my-requests-cta span { font-size:23px; }
+@media(max-width:700px) {
+  .requests-page .my-requests-banner { gap:9px; min-height:unset; padding:11px; }
+  .requests-page .my-requests-icon { flex-basis:36px; width:36px; height:36px; font-size:18px; }
+  .requests-page .my-requests-copy strong { font-size:11px; }
+  .requests-page .my-requests-copy span { font-size:9px; }
+  .requests-page .my-requests-cta { min-width:0; min-height:36px; gap:5px; padding:0 8px; font-size:10px; }
+  .requests-page .my-requests-cta span { font-size:18px; }
+}
+
 /* Demandes — ordre et présentation inspirés de la maquette */
 .requests-page { max-width:1160px; padding:26px clamp(18px,6vw,74px) 80px; }
 .requests-hero { padding:0; margin:0 0 38px; border:0; border-radius:0; background:none; text-align:center; }
