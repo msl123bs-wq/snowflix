@@ -168,6 +168,52 @@ function card(title) {
   `;
 }
 
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+      rowMin = Math.min(rowMin, current[j]);
+    }
+    if (rowMin > 2) return 3;
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function findSearchSuggestion(query) {
+  const normalized = normalizeSearchText(query);
+  if (normalized.length < 4) return null;
+  const maxDistance = normalized.length >= 7 ? 2 : 1;
+  let best = null;
+  let bestDistance = maxDistance + 1;
+  for (const title of state.titles) {
+    const name = String(title.name || "").trim();
+    if (!name) continue;
+    const words = normalizeSearchText(name).split(" ");
+    const distance = Math.min(...words.map(word => editDistance(normalized, word)));
+    if (distance < bestDistance) {
+      best = name;
+      bestDistance = distance;
+      if (distance === 0) break;
+    }
+  }
+  return bestDistance > 0 && bestDistance <= maxDistance ? best : null;
+}
+
 function visibleTitles() {
   let list = state.view === "favorites"
     ? state.favorites
@@ -280,11 +326,16 @@ function render() {
   const visibleList = list.slice(0, state.visibleLimit);
   grid.innerHTML = list.length
     ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
-    : `<div class="empty-state">
-        ${state.view === "favorites"
-          ? "Ta liste est encore vide."
-          : "Aucun résultat. Essaie une autre recherche."}
-      </div>`;
+    : (() => {
+        const suggestion = state.view !== "favorites" ? findSearchSuggestion(state.search) : null;
+        return `<div class="empty-state">
+          ${state.view === "favorites"
+            ? "Ta liste est encore vide."
+            : suggestion
+              ? `Aucun résultat pour « ${escapeHtml(state.search) } ». Tu voulais dire <button class="smart-search-suggestion" type="button" data-smart-search="${escapeHtml(suggestion)}">${escapeHtml(suggestion)} ?</button>`
+              : "Aucun résultat. Essaie une autre recherche."}
+        </div>`;
+      })();
 
   $("#resultCount").textContent =
     `${list.length} contenu${list.length > 1 ? "s" : ""}`;
@@ -1104,6 +1155,15 @@ $("#mobileFavoritesButton").onclick = () => loadFavorites();
 // Ouverture des fiches
 
 $("#catalogGrid").addEventListener("click", e => {
+  const smartSearch = e.target.closest("[data-smart-search]");
+  if (smartSearch) {
+    const value = smartSearch.dataset.smartSearch;
+    $("#searchInput").value = value;
+    $("#catalogueSearchInput").value = value;
+    $("#desktopCatalogueSearchInput").value = value;
+    updateCatalogueSearch(value, "header");
+    return;
+  }
   const more = e.target.closest("[data-load-more]");
   if (more) {
     state.visibleLimit += 120;
