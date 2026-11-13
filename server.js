@@ -195,6 +195,25 @@ async function initDb() {
       title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS title_requests (
+      id SERIAL PRIMARY KEY,
+      tmdb_id BIGINT UNIQUE NOT NULL,
+      name VARCHAR(180) NOT NULL,
+      type VARCHAR(20) NOT NULL,
+      year INTEGER,
+      poster TEXT,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','added')),
+      submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS title_request_votes (
+      request_id INTEGER NOT NULL REFERENCES title_requests(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(request_id,user_id)
+    );
+    CREATE INDEX IF NOT EXISTS title_request_votes_request_idx ON title_request_votes(request_id);
+
   `);
 
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS photo_url TEXT");
@@ -527,6 +546,94 @@ app.get("/api/recent", async (_req, res) => {
     console.error("Ajouts récents indisponibles :", err);
     res.status(500).json({ error: "Impossible de charger les ajouts récents." });
   }
+});
+
+
+app.get("/api/requests/search", async (req, res) => {
+  const query = safeText(req.query.q, 100);
+  if (query.length < 2) return res.json({ results: [] });
+  if (!process.env.TMDB_API_KEY) return res.status(503).json({ error: "La recherche de titres est momentanément indisponible." });
+  try {
+    const data = await tmdbRequest("search/multi?query=" + encodeURIComponent(query) + "&include_adult=false&page=1");
+    const results = (data?.results || []).filter(item => ["movie","tv"].includes(item.media_type)).slice(0, 12).map(item => ({
+      tmdbId: item.id,
+      name: safeText(item.title || item.name,180),
+      type: item.media_type === "movie" ? "film" : (item.original_language === "ko" ? "kdrama" : (item.genre_ids?.includes(16) ? (item.original_language === "ja" ? "anime" : "dessin") : "serie")),
+      year: Number(String(item.release_date || item.first_air_date || "").slice(0,4)) || null,
+      poster: item.poster_path ? "https://image.tmdb.org/t/p/w500" + item.poster_path : null
+    }));
+    res.json({ results });
+  } catch (err) {
+    console.error("Recherche de demandes TMDB :",err);
+    res.status(502).json({ error: "Impossible de rechercher ce titre pour le moment." });
+  }
+});
+app.get("/api/requests", async (req,res) => {
+  try {
+    const userId = req.session.user?.id || null;
+    const result = await pool.query(
+      `SELECT r.id,r.tmdb_id AS "tmdbId",r.name,r.type,r.year,r.poster,r.status,r.created_at AS "createdAt",
+        COUNT(v.user_id)::int AS votes,
+        BOOL_OR(v.user_id=$1) AS "votedByMe"
+       FROM title_requests r LEFT JOIN title_request_votes v ON v.request_id=r.id
+       GROUP BY r.id ORDER BY COUNT(v.user_id) DESC,r.created_at DESC LIMIT 100`,
+      [userId]
+    );
+    res.json({ requests: result.rows });
+  } catch(err) { console.error("Demandes:",err); res.status(500).json({error:"Impossible de charger les demandes."}); }
+});
+app.get("/api/requests/mine", requireAuth, async (req,res) => {
+  try {
+    const result=await pool.query(
+      `SELECT r.id,r.tmdb_id AS "tmdbId",r.name,r.type,r.year,r.poster,r.status,r.created_at AS "createdAt",
+        (SELECT COUNT(*)::int FROM title_request_votes v WHERE v.request_id=r.id) AS votes
+       FROM title_requests r WHERE r.submitted_by=$1 ORDER BY r.created_at DESC`,
+      [req.session.user.id]
+    );
+    res.json({requests:result.rows});
+  } catch(err){console.error("Mes demandes:",err);res.status(500).json({error:"Impossible de charger tes demandes."});}
+});
+app.post("/api/requests", requireAuth, async (req,res) => {
+  const tmdbId=Number(req.body?.tmdbId);
+  if(!Number.isInteger(tmdbId)||tmdbId<1)return res.status(400).json({error:"Titre invalide."});
+  try {
+    const existing=await pool.query("SELECT id FROM title_requests WHERE tmdb_id=$1",[tmdbId]);
+    if(existing.rowCount)return res.status(409).json({error:"Ce titre a déjà été demandé. Tu peux voter pour lui.",requestId:existing.rows[0].id});
+    if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"La recherche de titres est indisponible."});
+    let details=null,mediaType=null;
+    for(const type of ["movie","tv"]){try{details=await tmdbRequest(type+"/"+tmdbId);if(details){mediaType=type;break;}}catch{}}
+    if(!details)return res.status(404).json({error:"Titre introuvable sur TMDB."});
+    const name=safeText(details.title||details.name,180);
+    if(!name)return res.status(400).json({error:"Titre invalide."});
+    const date=details.release_date||details.first_air_date||"";
+    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":((details.genres||[]).some(g=>g.id===16)?(details.original_language==="ja"?"anime":"dessin"):"serie"));
+    const inserted=await pool.query(
+      "INSERT INTO title_requests(tmdb_id,name,type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
+      [tmdbId,name,type,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
+    );
+    if(!inserted.rowCount){const duplicate=await pool.query("SELECT id FROM title_requests WHERE tmdb_id=$1",[tmdbId]);return res.status(409).json({error:"Ce titre a déjà été demandé.",requestId:duplicate.rows[0]?.id});}
+    await pool.query("INSERT INTO title_request_votes(request_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[inserted.rows[0].id,req.session.user.id]);
+    res.status(201).json({ok:true,id:inserted.rows[0].id});
+  } catch(err){console.error("Création demande:",err);res.status(500).json({error:"Impossible d'envoyer cette demande."});}
+});
+app.post("/api/requests/:id/vote", requireAuth, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Demande invalide."});
+  try{
+    const exists=await pool.query("SELECT id FROM title_requests WHERE id=$1",[id]);
+    if(!exists.rowCount)return res.status(404).json({error:"Demande introuvable."});
+    const removed=await pool.query("DELETE FROM title_request_votes WHERE request_id=$1 AND user_id=$2 RETURNING request_id",[id,req.session.user.id]);
+    if(!removed.rowCount)await pool.query("INSERT INTO title_request_votes(request_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[id,req.session.user.id]);
+    const count=await pool.query("SELECT COUNT(*)::int AS votes FROM title_request_votes WHERE request_id=$1",[id]);
+    res.json({voted:!removed.rowCount,votes:count.rows[0].votes});
+  }catch(err){console.error("Vote demande:",err);res.status(500).json({error:"Impossible d'enregistrer ton vote."});}
+});
+app.patch("/api/admin/requests/:id", requireAdmin, async (req,res) => {
+  const status=String(req.body?.status||"");
+  if(!["pending","accepted","added"].includes(status))return res.status(400).json({error:"Statut invalide."});
+  const result=await pool.query("UPDATE title_requests SET status=$1 WHERE id=$2 RETURNING id,status",[status,Number(req.params.id)]);
+  if(!result.rowCount)return res.status(404).json({error:"Demande introuvable."});
+  res.json({request:result.rows[0]});
 });
 
 app.get("/api/weekly-pick", async (_req, res) => {
