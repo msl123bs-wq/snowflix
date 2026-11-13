@@ -631,6 +631,15 @@ app.post("/api/requests/:id/vote", requireAuth, async (req,res) => {
     res.json({voted:!removed.rowCount,votes:count.rows[0].votes});
   }catch(err){console.error("Vote demande:",err);res.status(500).json({error:"Impossible d'enregistrer ton vote."});}
 });
+app.delete("/api/admin/requests/:id", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Demande invalide."});
+  try {
+    const result=await pool.query("DELETE FROM title_requests WHERE id=$1 RETURNING id,name",[id]);
+    if(!result.rowCount)return res.status(404).json({error:"Demande introuvable."});
+    res.json({ok:true,id:result.rows[0].id});
+  } catch(err) { console.error("Suppression demande:",err); res.status(500).json({error:"Impossible de supprimer cette demande."}); }
+});
 app.patch("/api/admin/requests/:id", requireAdmin, async (req,res) => {
   const status=String(req.body?.status||"");
   if(!["pending","accepted","added"].includes(status))return res.status(400).json({error:"Statut invalide."});
