@@ -446,7 +446,8 @@ async function launchPlayback(title, resumeAt = 0) {
     video.addEventListener("pause", revealPlayerControls);
     document.addEventListener("fullscreenchange", updateFullscreenControls);
 
-    document.addEventListener("keydown", event => {
+    if (window.__popcinePlayerKeyHandler) document.removeEventListener("keydown", window.__popcinePlayerKeyHandler);
+    const playerKeyHandler = event => {
       if (!document.querySelector(".player-screen")) return;
       const target = event.target;
       const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName));
@@ -466,7 +467,9 @@ async function launchPlayback(title, resumeAt = 0) {
         syncPlayerControls();
         revealPlayerControls();
       }
-    });
+    };
+    window.__popcinePlayerKeyHandler = playerKeyHandler;
+    document.addEventListener("keydown", playerKeyHandler);
     video.addEventListener("contextmenu", event => event.preventDefault());
     let lastSaved = 0;
     const saveProgress = force => {
