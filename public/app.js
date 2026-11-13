@@ -374,7 +374,7 @@ function requestCard(item, mine = false) {
   const status = '<span class="request-status status-' + escapeHtml(item.status) + '">' + requestStatusLabel(item.status) + '</span>';
   const vote = mine ? "" : '<button class="request-vote ' + (item.votedByMe ? "voted" : "") + '" type="button" data-request-vote="' + item.id + '" aria-pressed="' + Boolean(item.votedByMe) + '">▲ <span>' + Number(item.votes || 0) + '</span> <small>Voter</small></button>';
   const admin = state.user?.role === "admin"
-    ? '<label class="request-admin-status"><span>Statut</span><select data-request-status="' + item.id + '"><option value="pending" ' + (item.status === "pending" ? "selected" : "") + '>En attente</option><option value="accepted" ' + (item.status === "accepted" ? "selected" : "") + '>Acceptée</option><option value="added" ' + (item.status === "added" ? "selected" : "") + '>Déjà ajoutée</option></select></label>'
+    ? '<label class="request-admin-status"><span>Statut</span><select data-request-status="' + item.id + '"><option value="pending" ' + (item.status === "pending" ? "selected" : "") + '>En attente</option><option value="accepted" ' + (item.status === "accepted" ? "selected" : "") + '>Acceptée</option><option value="added" ' + (item.status === "added" ? "selected" : "") + '>Déjà ajoutée</option></select></label><button class="request-delete" type="button" data-request-delete="' + item.id + '" aria-label="Supprimer la demande" title="Supprimer la demande">×</button>'
     : "";
   return '<article class="request-card">' +
     '<div class="request-rank">' + (mine ? "•" : "") + '</div>' +
@@ -462,6 +462,24 @@ async function showMyRequests() {
     } catch (e) { toast(e.message); }
   };
   modalContent.addEventListener("change", modalContent.__myRequestsStatusHandler);
+  if (modalContent.__myRequestsDeleteHandler) modalContent.removeEventListener("click", modalContent.__myRequestsDeleteHandler);
+  modalContent.__myRequestsDeleteHandler = async event => {
+    const button = event.target.closest("[data-request-delete]");
+    if (!button || !modalContent.contains(button) || state.user?.role !== "admin") return;
+    const id = button.dataset.requestDelete;
+    const title = button.closest(".request-card")?.querySelector(".request-info strong")?.textContent || "ce titre";
+    if (!confirm('Tu es sûr de vouloir supprimer la demande « ' + title + ' » ? Cette action est définitive.')) return;
+    button.disabled = true;
+    try {
+      await api("/api/admin/requests/" + id, { method: "DELETE" });
+      const data = await api("/api/requests/mine");
+      const list = modalContent.querySelector("#myRequestsList");
+      if (list) list.innerHTML = data.requests?.length ? data.requests.map(item => requestCard(item, true)).join("") : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
+      await loadRequests();
+      toast("Demande supprimée.");
+    } catch (e) { toast(e.message); button.disabled = false; }
+  };
+  modalContent.addEventListener("click", modalContent.__myRequestsDeleteHandler);
 }
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
@@ -1620,6 +1638,20 @@ $("#closeMyRequests").addEventListener("click", () => { $("#myRequestsPanel").hi
 $("#requestsPage").addEventListener("click", async event => {
   const add = event.target.closest("[data-request-add]");
   const vote = event.target.closest("[data-request-vote]");
+  const remove = event.target.closest("[data-request-delete]");
+  if (remove) {
+    if (state.user?.role !== "admin") return;
+    const id = remove.dataset.requestDelete;
+    const item = state.requests.find(request => String(request.id) === String(id));
+    if (!confirm('Tu es sûr de vouloir supprimer la demande « ' + (item?.name || "ce titre") + ' » ? Cette action est définitive.')) return;
+    remove.disabled = true;
+    try {
+      await api("/api/admin/requests/" + id, { method: "DELETE" });
+      await loadRequests();
+      toast("Demande supprimée.");
+    } catch (e) { toast(e.message); remove.disabled = false; }
+    return;
+  }
   if (add) {
     if (!state.user) return openAuth("login");
     add.disabled = true; add.textContent = "Envoi...";
