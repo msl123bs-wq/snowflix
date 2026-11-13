@@ -2851,8 +2851,36 @@ body.view-favorites .mobile-catalog-search {
 
 
 /* Plein écran : commandes masquées après inactivité */
-.player-video-frame:fullscreen { position:relative; }
-.popcine-controls { opacity:1; transition:opacity .22s ease; }
+.player-video-frame:fullscreen {
+  position:relative;
+  width:100vw;
+  height:100vh;
+  max-height:none;
+  display:block;
+  overflow:hidden;
+  border-radius:0;
+  background:#000;
+}
+.player-video-frame:fullscreen .popcine-player {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+}
+.player-video-frame:fullscreen .popcine-controls {
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.48),transparent);
+  opacity:1;
+  transition:opacity .22s ease;
+}
 .player-video-frame.controls-hidden:fullscreen { cursor:none; }
 .player-video-frame.controls-hidden:fullscreen .popcine-controls {
   opacity:0;
