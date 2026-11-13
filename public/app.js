@@ -732,7 +732,6 @@ function openMySpace(updateUrl = true) {
   else avatar.textContent = p.avatar || (p.name || "S").charAt(0).toUpperCase();
   $("#spaceProfiles").onclick = openProfiles;
   $("#spaceSettings").onclick = openAccountSettings;
-  if ($("#spaceAdmin")) $("#spaceAdmin").onclick = openAdminPanel;
   $("#spaceClose").onclick = closeModal;
 }
 
@@ -1320,10 +1319,22 @@ document.addEventListener("keydown", e => {
 // Accès à l'espace depuis la barre mobile
 $("#mobileSpaceButton").onclick = () => goToView("space");
 $("#desktopSpaceButton").onclick = () => goToView("space");
-$("#mobileAdminButton").onclick = openAdminPanel;
+document.addEventListener("click", event => {
+  const adminButton = event.target.closest("#mobileAdminButton");
+  if (!adminButton) return;
+  event.preventDefault();
+  openAdminPanel();
+});
 $("#footerSpaceButton").onclick = () => goToView("space");
 
 // Déconnexion
+
+modalContent.addEventListener("click", e => {
+  const adminEntry = e.target.closest("#spaceAdmin, #personalAdmin");
+  if (!adminEntry) return;
+  e.preventDefault();
+  openAdminPanel();
+});
 
 modalContent.addEventListener("click", async e => {
   if (e.target.id !== "logoutButton") return;
