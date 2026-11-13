@@ -575,6 +575,13 @@ async function launchPlayback(title, resumeAt = 0) {
       playerFrame.classList.remove("controls-hidden");
       if (document.fullscreenElement === playerFrame) revealPlayerControls();
     };
+    // En plein écran, capter les mouvements au niveau du document : certains navigateurs
+    // ne redistribuent pas toujours mousemove sur le conteneur vidéo après masquage des contrôles.
+    const handleFullscreenPointerMove = () => {
+      if (document.fullscreenElement === playerFrame) revealPlayerControls();
+    };
+    document.addEventListener("pointermove", handleFullscreenPointerMove, true);
+    document.addEventListener("mousemove", handleFullscreenPointerMove, true);
     playerFrame.addEventListener("mousemove", revealPlayerControls);
     playerFrame.addEventListener("touchstart", revealPlayerControls, { passive: true });
     video.addEventListener("play", revealPlayerControls);
