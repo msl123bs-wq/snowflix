@@ -313,10 +313,19 @@ async function launchPlayback(title, resumeAt = 0) {
   if (!state.user) return openAuth("login");
   if (!state.activeProfile) return showProfileChooser();
   try {
-    const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
+    let playback;
+    let demoSource = false;
+    try {
+      playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
+    } catch (e) {
+      if (state.user?.role !== "admin") throw e;
+      // Source temporaire de démonstration, réservée au compte admin.
+      playback = { videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" };
+      demoSource = true;
+    }
     const videoUrl = new URL(playback.videoUrl, window.location.origin);
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
-    showModal('<h2>' + escapeHtml(title.name) + '</h2><video id="snowflixPlayer" controls autoplay playsinline style="width:100%;max-height:55vh;background:#000" src="' + escapeHtml(videoUrl.href) + '"></video>');
+    showModal((demoSource ? '<p class="modal-lead" style="color:#deb9fa">APERÇU TEMPORAIRE — vidéo de test, ce n’est pas le vrai contenu.</p>' : '') + '<h2>' + escapeHtml(title.name) + '</h2><video id="snowflixPlayer" controls autoplay playsinline style="width:100%;max-height:55vh;background:#000" src="' + escapeHtml(videoUrl.href) + '"></video>');
     const video = $("#snowflixPlayer");
     let lastSaved = 0;
     const saveProgress = force => {
