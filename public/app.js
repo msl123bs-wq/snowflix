@@ -413,16 +413,35 @@ async function searchRequestTitles(query) {
 }
 async function showMyRequests() {
   if (!state.user) return openAuth("login");
-  const panel = $("#myRequestsPanel");
-  panel.hidden = false;
-  $("#myRequestsList").innerHTML = '<div class="loading-state">Chargement de tes demandes...</div>';
+  showModal(
+    '<div class="profile-screen space-screen my-requests-screen">' +
+      '<p class="section-overline">VOTRE ESPACE POPCINÉ</p>' +
+      '<h2>Mes <span>demandes</span></h2>' +
+      '<p class="modal-lead">Retrouve ici toutes tes propositions et leur avancement.</p>' +
+      '<div id="myRequestsList" class="requests-list"><div class="loading-state">Chargement de tes demandes...</div></div>' +
+      '<button class="text-button profile-cancel" id="myRequestsBack">← Retour aux demandes</button>' +
+    '</div>'
+  );
+  $("#myRequestsBack").onclick = closeModal;
   try {
     const data = await api("/api/requests/mine");
-    $("#myRequestsList").innerHTML = data.requests?.length
+    const list = $("#myRequestsList");
+    if (!list) return;
+    list.innerHTML = data.requests?.length
       ? data.requests.map(item => requestCard(item, true)).join("")
       : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) { $("#myRequestsList").innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  } catch (e) {
+    const list = $("#myRequestsList");
+    if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
+  }
+  modalContent.addEventListener("change", async function handleMyRequestStatus(event) {
+    const select = event.target.closest("[data-request-status]");
+    if (!select || !modalContent.contains(select)) return;
+    try {
+      await api("/api/admin/requests/" + select.dataset.requestStatus, { method: "PATCH", body: JSON.stringify({ status: select.value }) });
+      toast("Statut de la demande mis à jour.");
+    } catch (e) { toast(e.message); }
+  }, { once: true });
 }
 function renderContinueWatching() {
   const section = $("#continueSection"), grid = $("#continueGrid");
