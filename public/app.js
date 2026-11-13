@@ -632,13 +632,7 @@ function openCreateProfile() {
 }
 
 async function openAdminPanel() {
-  // Affiche immédiatement un retour visuel : sur mobile, la requête réseau
-  // pouvait donner l'impression que le bouton ne réagissait pas.
-  showModal(
-    '<div class="profile-screen admin-screen">' +
-    '<p class="section-overline">POPCINÉ STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
-    '<p class="modal-lead" id="adminLoadingMessage">Ouverture de l’administration...</p></div>'
-  );
+  showModal('<div class="profile-screen admin-screen"><p class="section-overline">POPCINÉ STUDIO</p><h2>Ouverture du <span>cockpit</span></h2><p class="modal-lead">Vérification des accès administrateur…</p></div>');
   try {
     const account = await api("/api/auth/me");
     state.user = account.user || null;
@@ -648,94 +642,159 @@ async function openAdminPanel() {
     }
     updateAccount();
     if (state.user?.role !== "admin") {
-      showModal('<div class="profile-screen admin-screen"><h2>Accès refusé</h2><p class="modal-lead">Ce compte ne possède pas les droits administrateur. Déconnecte-toi puis reconnecte-toi avec le compte créateur.</p><button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>');
+      showModal('<div class="profile-screen admin-screen"><h2>Accès refusé</h2><p class="modal-lead">Ce compte ne possède pas les droits administrateur.</p><button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>');
       $("#adminBack").onclick = openMySpace;
       return;
     }
+    await openAdminDashboard();
+  } catch (e) {
+    showModal('<div class="profile-screen admin-screen"><p class="section-overline">POPCINÉ STUDIO</p><h2>Impossible d’ouvrir <span>l’administration</span></h2><p class="modal-lead">' + escapeHtml(e.message || "Une erreur est survenue.") + '</p><button class="button button-primary form-submit" id="adminRetry">Réessayer</button><button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>');
+    $("#adminRetry").onclick = openAdminPanel;
+    $("#adminBack").onclick = openMySpace;
+  }
+}
+
+function adminShell(active, title, subtitle, body) {
+  const items = [
+    ["dashboard","Vue d’ensemble","layout-dashboard"],
+    ["contents","Contenus","clapperboard"],
+    ["users","Utilisateurs","users"],
+    ["tools","Outils du catalogue","database"]
+  ];
+  showModal('<div class="profile-screen admin-screen admin-dashboard">' +
+    '<div class="admin-brand-row"><div><p class="section-overline">POPCINÉ STUDIO · ADMINISTRATION</p><h2>' + title + '</h2><p class="modal-lead">' + subtitle + '</p></div><span class="admin-live-mark">ADMIN</span></div>' +
+    '<nav class="admin-nav" aria-label="Rubriques administration">' + items.map(([key,label,ico]) => '<button type="button" class="admin-nav-button ' + (active===key?'active':'') + '" data-admin-section="' + key + '"><span>' + ({dashboard:"⌂",contents:"▣",users:"♙",tools:"⚙"}[key]) + '</span>' + label + '</button>').join("") + '</nav>' +
+    body + '<button class="text-button profile-cancel admin-exit" id="adminExit">← Retour à PopCiné</button></div>');
+  modalContent.querySelectorAll("[data-admin-section]").forEach(button => {
+    button.onclick = () => openAdminSection(button.dataset.adminSection);
+  });
+  $("#adminExit").onclick = openMySpace;
+}
+
+async function openAdminSection(section) {
+  if (state.user?.role !== "admin") return openAdminPanel();
+  if (section === "contents") return openAdminContents();
+  if (section === "users") return openAdminUsers();
+  if (section === "tools") return openAdminTools();
+  return openAdminDashboard();
+}
+
+async function openAdminDashboard() {
+  try {
+    const data = await api("/api/admin/overview");
+    adminShell("dashboard", 'Le cockpit <span>PopCiné</span>', "Toutes les commandes de ton site au même endroit.", 
+      '<div class="admin-stat-grid">' +
+      [['Contenus',data.titles,'▣'],['Comptes',data.users,'♙'],['Profils',data.profiles,'◉'],['Vidéos configurées',data.videos,'▶']].map(([label,value,ico]) => '<div class="admin-stat-card"><span>' + ico + '</span><small>' + label + '</small><strong>' + Number(value || 0).toLocaleString("fr-FR") + '</strong></div>').join("") +
+      '</div><h3 class="admin-block-title">Accès rapides</h3><div class="admin-quick-grid">' +
+      '<button type="button" data-admin-section="contents"><span>▣</span><strong>Gérer les contenus</strong><small>Ajouter, modifier, classer ou retirer</small></button>' +
+      '<button type="button" data-admin-section="users"><span>♙</span><strong>Gérer les utilisateurs</strong><small>Consulter les comptes et leur activité</small></button>' +
+      '<button type="button" data-admin-section="tools"><span>⚙</span><strong>Outils du catalogue</strong><small>Synchronisation et état du catalogue</small></button></div>' +
+      '<div class="admin-note"><strong>Connecté en administrateur</strong><span>' + escapeHtml(state.user?.email || "") + '</span></div>');
+    modalContent.querySelectorAll("[data-admin-section]").forEach(button => {
+      button.onclick = () => openAdminSection(button.dataset.adminSection);
+    });
+  } catch (e) {
+    adminShell("dashboard", 'Le cockpit <span>PopCiné</span>', "Les statistiques n’ont pas pu être chargées.", '<p class="form-error">' + escapeHtml(e.message) + '</p><button class="button button-primary form-submit" id="adminOverviewRetry">Réessayer</button>');
+    $("#adminOverviewRetry").onclick = openAdminDashboard;
+  }
+}
+
+async function openAdminContents() {
+  try {
     const data = await api("/api/admin/titles");
     const titles = Array.isArray(data.titles) ? data.titles : [];
     let visibleAdminCount = 40;
     let filteredTitles = titles;
-    showModal(
-      '<div class="profile-screen admin-screen">' +
-      '<p class="section-overline">POPCINÉ STUDIO</p><h2>Espace <span>Créateur</span></h2>' +
-      '<p class="modal-lead">Gère les contenus, les affiches et les informations du catalogue.</p>' +
-      '<button class="button button-primary form-submit" id="adminAddTitle">＋ Ajouter un contenu</button>' +
+    adminShell("contents", 'Gestion des <span>contenus</span>', "Ajoute, modifie et organise les films, séries et autres contenus.",
+      '<div class="admin-content-toolbar"><button class="button button-primary" id="adminAddTitle">＋ Ajouter un contenu</button></div>' +
       '<label class="admin-search-wrap"><span>⌕</span><input id="adminTitleSearch" type="search" placeholder="Rechercher un film, une série..." autocomplete="off" aria-label="Rechercher dans les contenus"></label>' +
-      '<p class="admin-results-count" id="adminResultsCount"></p>' +
-      '<div class="admin-title-list" id="adminTitleList"></div>' +
-      '<button class="button button-glass admin-load-more" id="adminLoadMore" type="button">Afficher plus</button>' +
-      '<button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>'
-    );
+      '<p class="admin-results-count" id="adminResultsCount"></p><div class="admin-title-list" id="adminTitleList"></div><button class="button button-glass admin-load-more" id="adminLoadMore" type="button">Afficher plus</button>');
     const renderAdminList = () => {
-      const list = $("#adminTitleList");
-      const count = $("#adminResultsCount");
-      const more = $("#adminLoadMore");
+      const list = $("#adminTitleList"), count = $("#adminResultsCount"), more = $("#adminLoadMore");
       const shown = filteredTitles.slice(0, visibleAdminCount);
       count.textContent = titles.length + " contenus au catalogue · " + filteredTitles.length + " résultat(s) · " + shown.length + " affiché(s)";
       list.innerHTML = shown.length ? shown.map(t =>
-        '<div class="admin-title-row" data-admin-search="' + escapeHtml([t.name, typeLabel(t.type), t.genre, t.year].filter(Boolean).join(' ').toLocaleLowerCase("fr")) + '"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
+        '<div class="admin-title-row" data-admin-search="' + escapeHtml([t.name,typeLabel(t.type),t.genre,t.year].filter(Boolean).join(' ').toLocaleLowerCase("fr")) + '"><div class="admin-title-poster" style="' + (t.poster && /^https:\/\//i.test(t.poster) ? 'background-image:url(&quot;' + escapeHtml(t.poster) + '&quot;)' : '') + '"></div>' +
         '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
         '<select class="admin-category-select" data-admin-category="' + t.id + '" aria-label="Déplacer ' + escapeHtml(t.name) + ' vers une catégorie">' +
-          [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type === value ? 'selected' : '') + '>' + label + '</option>').join('') +
-        '</select>' +
-        '<button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' +
-        '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
+        [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type===value?'selected':'') + '>' + label + '</option>').join("") +
+        '</select><button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button><button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
       ).join("") : '<p class="empty-state">Aucun contenu trouvé.</p>';
       more.hidden = shown.length >= filteredTitles.length;
-      more.textContent = "Afficher " + Math.min(40, filteredTitles.length - shown.length) + " contenus de plus";
-      list.querySelectorAll("[data-admin-edit]").forEach(button => {
-        button.onclick = () => openAdminEditor(titles.find(t => String(t.id) === button.dataset.adminEdit));
-      });
+      more.textContent = "Afficher " + Math.min(40,filteredTitles.length-shown.length) + " contenus de plus";
+      list.querySelectorAll("[data-admin-edit]").forEach(button => button.onclick = () => openAdminEditor(titles.find(t => String(t.id)===button.dataset.adminEdit)));
       list.querySelectorAll("[data-admin-category]").forEach(select => {
         select.onchange = async () => {
-          const title = titles.find(t => String(t.id) === select.dataset.adminCategory);
-          if (!title || select.value === title.type) return;
-          const nextType = select.value;
-          select.disabled = true;
-          try {
-            await api("/api/admin/titles/" + encodeURIComponent(title.id), { method: "PATCH", body: JSON.stringify({ type: nextType }) });
-            await loadTitles();
-            await loadTrending();
-            toast(title.name + " déplacé dans " + typeLabel(nextType) + ".");
-            openAdminPanel();
-          } catch (e) { select.value = title.type; select.disabled = false; toast(e.message); }
+          const title = titles.find(t => String(t.id)===select.dataset.adminCategory);
+          if (!title || select.value===title.type) return;
+          const nextType=select.value; select.disabled=true;
+          try { await api("/api/admin/titles/"+encodeURIComponent(title.id),{method:"PATCH",body:JSON.stringify({type:nextType})}); await loadTitles(); await loadTrending(); toast(title.name+" déplacé dans "+typeLabel(nextType)+"."); openAdminContents(); }
+          catch(e){select.value=title.type;select.disabled=false;toast(e.message);}
         };
       });
       list.querySelectorAll("[data-admin-delete]").forEach(button => {
         button.onclick = async () => {
-          const title = titles.find(t => String(t.id) === button.dataset.adminDelete);
-          if (!title || !confirm('Supprimer définitivement "' + title.name + '" du catalogue ?')) return;
-          button.disabled = true;
-          try {
-            await api("/api/admin/titles/" + encodeURIComponent(title.id), { method: "DELETE" });
-            await loadTitles();
-            toast("Contenu supprimé du catalogue.");
-            openAdminPanel();
-          } catch (e) { button.disabled = false; toast(e.message); }
+          const title=titles.find(t=>String(t.id)===button.dataset.adminDelete);
+          if(!title || !confirm('Supprimer définitivement "'+title.name+'" du catalogue ?')) return;
+          button.disabled=true;
+          try { await api("/api/admin/titles/"+encodeURIComponent(title.id),{method:"DELETE"}); await loadTitles(); toast("Contenu supprimé du catalogue."); openAdminContents(); }
+          catch(e){button.disabled=false;toast(e.message);}
         };
       });
     };
     renderAdminList();
-    $("#adminAddTitle").onclick = () => openAdminEditor(null);
-    $("#adminBack").onclick = openMySpace;
-    $("#adminLoadMore").onclick = () => { visibleAdminCount += 40; renderAdminList(); };
-    $("#adminTitleSearch").oninput = event => {
-      const query = event.target.value.trim().toLocaleLowerCase("fr");
-      filteredTitles = titles.filter(t => [t.name, typeLabel(t.type), t.genre, t.year].filter(Boolean).join(" ").toLocaleLowerCase("fr").includes(query));
-      visibleAdminCount = 40;
-      renderAdminList();
+    $("#adminAddTitle").onclick=()=>openAdminEditor(null);
+    $("#adminLoadMore").onclick=()=>{visibleAdminCount+=40;renderAdminList();};
+    $("#adminTitleSearch").oninput=event=>{const q=event.target.value.trim().toLocaleLowerCase("fr");filteredTitles=titles.filter(t=>[t.name,typeLabel(t.type),t.genre,t.year].filter(Boolean).join(" ").toLocaleLowerCase("fr").includes(q));visibleAdminCount=40;renderAdminList();};
+  } catch(e) {
+    adminShell("contents",'Gestion des <span>contenus</span>','Impossible de charger le catalogue.', '<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminContentsRetry">Réessayer</button>');
+    $("#adminContentsRetry").onclick=openAdminContents;
+  }
+}
+
+async function openAdminUsers() {
+  try {
+    const data=await api("/api/admin/users");
+    const users=Array.isArray(data.users)?data.users:[];
+    adminShell("users",'Gestion des <span>utilisateurs</span>',"Consulte les comptes inscrits sur PopCiné.",
+      '<label class="admin-search-wrap"><span>⌕</span><input id="adminUserSearch" type="search" placeholder="Rechercher par nom ou e-mail…" autocomplete="off"></label><p class="admin-results-count">'+users.length+' compte(s) inscrit(s)</p><div class="admin-user-list" id="adminUserList"></div>');
+    const list=$("#adminUserList");
+    const render=items=>{
+      list.innerHTML=items.length?items.map(user=>'<article class="admin-user-row" data-admin-user-search="'+escapeHtml((user.name+" "+user.email).toLocaleLowerCase("fr"))+'"><div class="admin-user-avatar">'+escapeHtml((user.name||"?").charAt(0).toUpperCase())+'</div><div class="admin-user-meta"><strong>'+escapeHtml(user.name)+'</strong><small>'+escapeHtml(user.email)+'</small><small>'+Number(user.profiles||0)+' profil(s) · '+Number(user.favorites||0)+' favori(s) · inscrit le '+(user.createdAt?new Date(user.createdAt).toLocaleDateString("fr-FR"):"—")+'</small></div><span class="admin-role-tag">'+(user.isAdmin?"ADMIN":"MEMBRE")+'</span>'+(user.isAdmin?'<span class="admin-protected-tag">Protégé</span>':'<button class="button button-glass admin-user-delete" data-delete-user="'+user.id+'" type="button">Supprimer</button>')+'</article>').join(""):'<p class="empty-state">Aucun compte trouvé.</p>';
+      list.querySelectorAll("[data-delete-user]").forEach(button=>button.onclick=async()=>{
+        const user=users.find(item=>String(item.id)===button.dataset.deleteUser);
+        if(!user||!confirm('Supprimer définitivement le compte de '+user.name+' ? Ses profils et favoris seront aussi supprimés.'))return;
+        button.disabled=true;
+        try{await api("/api/admin/users/"+encodeURIComponent(user.id),{method:"DELETE"});toast("Compte supprimé.");openAdminUsers();}
+        catch(e){button.disabled=false;toast(e.message);}
+      });
     };
-  } catch (e) {
-    showModal(
-      '<div class="profile-screen admin-screen"><p class="section-overline">POPCINÉ STUDIO</p>' +
-      '<h2>Impossible d’ouvrir <span>l’administration</span></h2>' +
-      '<p class="modal-lead">' + escapeHtml(e.message || "Une erreur est survenue.") + '</p>' +
-      '<button class="button button-primary form-submit" id="adminRetry">Réessayer</button>' +
-      '<button class="text-button profile-cancel" id="adminBack">Retour à mon espace</button></div>'
-    );
-    $("#adminRetry").onclick = openAdminPanel;
-    $("#adminBack").onclick = openMySpace;
+    render(users);
+    $("#adminUserSearch").oninput=event=>{const q=event.target.value.trim().toLocaleLowerCase("fr");render(users.filter(user=>(user.name+" "+user.email).toLocaleLowerCase("fr").includes(q)));};
+  }catch(e){
+    adminShell("users",'Gestion des <span>utilisateurs</span>',"Impossible de charger les comptes.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminUsersRetry">Réessayer</button>');
+    $("#adminUsersRetry").onclick=openAdminUsers;
+  }
+}
+
+async function openAdminTools() {
+  try {
+    const data=await api("/api/admin/overview");
+    adminShell("tools",'Outils du <span>catalogue</span>',"Les outils de maintenance et de mise à jour de PopCiné.",
+      '<div class="admin-tool-card"><div><span class="admin-tool-icon">↻</span><h3>Synchronisation TMDB</h3><p>Met à jour les fiches, les affiches, les notes et les catégories depuis TMDB. Les contenus déjà personnalisés gardent leurs affiches.</p></div><button class="button button-primary" id="adminSyncButton" '+(data.tmdbEnabled?'':'disabled')+'>Lancer la synchronisation</button><small id="adminSyncStatus">'+(data.tmdbEnabled?'Synchronisation automatique activée.':'Clé TMDB non configurée sur le serveur.')+'</small></div>' +
+      '<div class="admin-tool-card"><div><span class="admin-tool-icon">▣</span><h3>État du catalogue</h3><p>'+Number(data.titles||0).toLocaleString("fr-FR")+' fiches · '+Number(data.videos||0).toLocaleString("fr-FR")+' sources vidéo renseignées · '+Number(data.withoutVideos||0).toLocaleString("fr-FR")+' sans source vidéo.</p></div><button class="button button-glass" id="adminRefreshStats">Actualiser les chiffres</button></div>' +
+      '<p class="admin-safe-note">Les outils ne modifient pas les variables Railway ni les réglages de la base de données.</p>');
+    const sync=$("#adminSyncButton");
+    if(sync)sync.onclick=async()=>{
+      const status=$("#adminSyncStatus");sync.disabled=true;sync.textContent="Synchronisation…";status.textContent="Le catalogue est en cours de mise à jour. Cela peut prendre plusieurs minutes.";
+      try{const result=await api("/api/admin/sync",{method:"POST"});status.textContent="Synchronisation terminée : "+Number(result.count||0).toLocaleString("fr-FR")+" fiches traitées.";toast("Catalogue synchronisé.");await loadTitles();}
+      catch(e){status.textContent=e.message;toast(e.message);}
+      finally{sync.disabled=false;sync.textContent="Relancer la synchronisation";}
+    };
+    $("#adminRefreshStats").onclick=openAdminTools;
+  }catch(e){
+    adminShell("tools",'Outils du <span>catalogue</span>',"Impossible de charger les outils.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminToolsRetry">Réessayer</button>');
+    $("#adminToolsRetry").onclick=openAdminTools;
   }
 }
 
