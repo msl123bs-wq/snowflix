@@ -1588,6 +1588,7 @@ $("#requestsPage").addEventListener("click", async event => {
       await api("/api/requests", { method: "POST", body: JSON.stringify({ tmdbId: Number(add.dataset.requestAdd), mediaType: state.requestSearchResults.find(item => String(item.tmdbId) === String(add.dataset.requestAdd))?.mediaType }) });
       toast("Demande envoyée ! Ton vote a été ajouté.");
       $("#requestSearchInput").value = "";
+      $("#requestSearchMobileInput").value = "";
       state.requestSearchResults = [];
       await loadRequests();
     } catch (e) { toast(e.message); add.disabled = false; add.textContent = "＋ Demander"; if (e.message.includes("déjà été demandé")) loadRequests(); }
