@@ -425,10 +425,19 @@ async function showMyRequests() {
   $("#myRequestsBack").onclick = closeModal;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    let timeout;
+    const request = api("/api/requests/mine", { signal: controller.signal });
+    const timedOut = new Promise((_, reject) => {
+      timeout = setTimeout(() => {
+        controller.abort();
+        const error = new Error("Le serveur met trop de temps à répondre. Réessaie dans un instant.");
+        error.name = "TimeoutError";
+        reject(error);
+      }, 8000);
+    });
     let data;
     try {
-      data = await api("/api/requests/mine", { signal: controller.signal });
+      data = await Promise.race([request, timedOut]);
     } finally {
       clearTimeout(timeout);
     }
@@ -439,7 +448,7 @@ async function showMyRequests() {
       : '<div class="empty-state">Tu n’as pas encore envoyé de demande.</div>';
   } catch (e) {
     const list = $("#myRequestsList");
-    if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.name === "AbortError" ? "Le chargement prend trop de temps. Réessaie dans un instant." : e.message) + '</div>';
+    if (list) list.innerHTML = '<div class="empty-state">' + escapeHtml(e.name === "AbortError" || e.name === "TimeoutError" ? "Le serveur met trop de temps à répondre. Réessaie dans un instant." : e.message) + '</div>';
   }
   if (modalContent.__myRequestsStatusHandler) {
     modalContent.removeEventListener("change", modalContent.__myRequestsStatusHandler);
