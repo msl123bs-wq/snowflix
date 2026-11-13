@@ -595,13 +595,14 @@ app.get("/api/requests/mine", requireAuth, async (req,res) => {
 });
 app.post("/api/requests", requireAuth, async (req,res) => {
   const tmdbId=Number(req.body?.tmdbId);
-  if(!Number.isInteger(tmdbId)||tmdbId<1)return res.status(400).json({error:"Titre invalide."});
+  const requestedMediaType=String(req.body?.mediaType||"");
+  if(!Number.isInteger(tmdbId)||tmdbId<1||!["movie","tv"].includes(requestedMediaType))return res.status(400).json({error:"Titre invalide."});
   try {
     const existing=await pool.query("SELECT id FROM title_requests WHERE tmdb_id=$1",[tmdbId]);
     if(existing.rowCount)return res.status(409).json({error:"Ce titre a déjà été demandé. Tu peux voter pour lui.",requestId:existing.rows[0].id});
     if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"La recherche de titres est indisponible."});
-    let details=null,mediaType=null;
-    for(const type of ["movie","tv"]){try{details=await tmdbRequest(type+"/"+tmdbId);if(details){mediaType=type;break;}}catch{}}
+    let details=null,mediaType=requestedMediaType;
+    try { details=await tmdbRequest(mediaType+"/"+tmdbId); } catch {}
     if(!details)return res.status(404).json({error:"Titre introuvable sur TMDB."});
     const name=safeText(details.title||details.name,180);
     if(!name)return res.status(400).json({error:"Titre invalide."});
