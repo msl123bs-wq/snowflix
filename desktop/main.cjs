@@ -1,4 +1,5 @@
 const { app, BrowserWindow, shell, Menu } = require("electron");
+const path = require("path");
 
 const APP_URL = "https://popcine.fr";
 let mainWindow;
@@ -12,6 +13,7 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: "#070b12",
+    icon: path.join(__dirname, "popcine.ico"),
     title: "PopCiné",
     webPreferences: {
       contextIsolation: true,
