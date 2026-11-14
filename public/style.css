@@ -3485,3 +3485,28 @@ body.view-requests .requests-page { display:block; }
     width:min(100%,140px);
   }
 }
+
+
+/* Bibliothèque d'avatars : garder Valider accessible sur Safari et Chrome mobile */
+@media (max-width:700px) {
+  .avatar-library-dialog {
+    box-sizing:border-box;
+    height:100vh;
+    max-height:100vh;
+    height:100dvh;
+    max-height:100dvh;
+  }
+  .avatar-library-results {
+    flex:1 1 auto;
+    min-height:0;
+  }
+  .avatar-library-footer {
+    position:sticky;
+    bottom:0;
+    flex:0 0 auto;
+    flex-shrink:0;
+    margin-top:auto;
+    padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+    background:#17121b;
+  }
+}
