@@ -1021,7 +1021,7 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
   try {
     const result = await pool.query(
-      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
+      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
       [titleId]
     );
     res.json({ episodes: result.rows });
@@ -1089,12 +1089,13 @@ app.delete("/api/admin/titles/:id/episodes/:episodeId", requireAdmin, async (req
 
 app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
   const titleId = Number(req.params.id);
-  let url;
+  let url, resolvedEpisodeId = null;
   if (req.query.episodeId) {
     const episodeId = Number(req.query.episodeId);
     const episode = await pool.query("SELECT video_url FROM title_episodes WHERE id=$1 AND title_id=$2", [episodeId,titleId]);
     if (!episode.rowCount) return res.status(404).json({ error: "Épisode introuvable." });
     url = episode.rows[0].video_url;
+    resolvedEpisodeId = episodeId;
   } else {
     const result = await pool.query("SELECT video_url FROM titles WHERE id=$1", [titleId]);
     if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
@@ -1102,10 +1103,10 @@ app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
     // Pour une série sans source globale, le bouton « Regarder » lance le premier épisode renseigné.
     if (!url) {
       const firstEpisode = await pool.query(
-        "SELECT video_url FROM title_episodes WHERE title_id=$1 AND video_url IS NOT NULL AND video_url<>'' ORDER BY season_number ASC, episode_number ASC LIMIT 1",
+        "SELECT id,video_url FROM title_episodes WHERE title_id=$1 AND video_url IS NOT NULL AND btrim(video_url)<>'' ORDER BY season_number ASC, episode_number ASC LIMIT 1",
         [titleId]
       );
-      if (firstEpisode.rowCount) url = firstEpisode.rows[0].video_url;
+      if (firstEpisode.rowCount) { url = firstEpisode.rows[0].video_url; resolvedEpisodeId = firstEpisode.rows[0].id; }
     }
   }
   if (!url) return res.status(404).json({ error: "Aucune source vidéo n'a été renseignée pour ce titre ou ses épisodes." });
@@ -1113,7 +1114,7 @@ app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return res.status(400).json({ error: "La source vidéo doit utiliser HTTPS." });
   } catch { return res.status(400).json({ error: "URL vidéo invalide." }); }
-  res.json({ videoUrl: url });
+  res.json({ videoUrl: url, episodeId: resolvedEpisodeId });
 });
 
 app.get("/api/favorites", requireAuth, requireProfile, async (req, res) => {
