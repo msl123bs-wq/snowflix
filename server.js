@@ -856,7 +856,7 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
     const request=result.rows[0];
     if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"TMDB n'est pas configuré."});
 
-    const normalize=value=>String(value||"").normalize("NFD").replace(/\\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     let details=null, searchItem=null, mediaType=request.mediaType;
 
     // Essayer d'abord l'identifiant et le type exacts enregistrés avec la demande.
