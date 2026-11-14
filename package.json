@@ -57,7 +57,7 @@
       "include": "build/installer.nsh",
       "perMachine": false,
       "selectPerMachineByDefault": false,
-      "allowElevation": true,
+      "allowElevation": false,
       "runAfterFinish": true
     }
   }
