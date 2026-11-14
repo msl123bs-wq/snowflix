@@ -712,7 +712,7 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
   const name = safeText(req.body.name, 24);
   const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "S";
   const photoUrl = typeof req.body.photoUrl === "string" && req.body.photoUrl.length <= 2000 &&
-    /^https:\/\/(?:thumb\.wikimedia\.org|upload\.wikimedia\.org)\//.test(req.body.photoUrl)
+    /^https:\/\/upload.wikimedia.org\//.test(req.body.photoUrl)
     ? req.body.photoUrl : null;
   const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
   if (count.rows[0].count >= 5) return res.status(400).json({ error: "Un compte peut avoir jusqu'à 5 profils." });
