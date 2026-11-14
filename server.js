@@ -535,7 +535,9 @@ app.use("/api", async (req,res,next) => {
     isPublicTitleRead ||
     ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search"].includes(req.path)
   );
-  if (publicRead) return next();
+  const requestsFeature = req.path === "/requests" || req.path === "/requests/search" || req.path === "/requests/mine" || /^\/requests\/\d+\/vote$/.test(req.path);
+  const favoritesFeature = req.path === "/favorites" || /^\/favorites\/\d+$/.test(req.path);
+  if (publicRead || requestsFeature || favoritesFeature) return next();
   if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
   if (isAdminSession(req)) return next();
   try {
