@@ -930,7 +930,7 @@ function openCreateProfile() {
       <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
       <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      <div class="avatar-picker">${characters.map((character,i) => `<button type="button" class="avatar-choice character-choice ${i===0?"selected":""}" data-avatar-photo="${character.image}" aria-label="${character.name}" title="${character.name}"><img src="${character.image}" alt="${character.name}" loading="lazy"><span>${character.name}</span></button>`).join("")}</div>
+      ${avatarPickerMarkup("createAvatarPicker")}
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
       <button class="text-button profile-cancel" id="cancelProfile">Retour</button>
@@ -938,12 +938,7 @@ function openCreateProfile() {
   `);
   let selectedAvatar = "S";
   let selectedPhotoUrl = characters[0].image;
-  modalContent.querySelectorAll("[data-avatar-photo]").forEach(button => {
-    button.onclick = () => {
-      selectedPhotoUrl = button.dataset.avatarPhoto;
-      modalContent.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
-    };
-  });
+  initAvatarPicker("createAvatarPicker", selectedPhotoUrl, value => { selectedPhotoUrl = value; });
   $("#cancelProfile").onclick = showProfileChooser;
   $("#createProfileSubmit").onclick = async () => {
     const name = $("#profileNameInput").value.trim();
@@ -1427,6 +1422,51 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
 ];
 
+function avatarPickerMarkup(id) {
+  return '<div class="avatar-library" id="' + id + '">' +
+    '<div class="avatar-library-tabs"><button type="button" class="active" data-avatar-tab="all">Tout</button><button type="button" data-avatar-tab="images">Images</button></div>' +
+    '<input class="avatar-library-search" type="search" placeholder="Rechercher une personne…" aria-label="Rechercher une personne" hidden>' +
+    '<div class="avatar-picker character-picker" data-avatar-grid>' +
+    PROFILE_CHARACTER_OPTIONS.map(ch => '<button type="button" class="avatar-choice character-choice" data-avatar-photo="' + ch.image + '" aria-label="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
+    '</div><p class="avatar-library-status" aria-live="polite"></p></div>';
+}
+function initAvatarPicker(id, initialPhoto, onSelect) {
+  const root = modalContent.querySelector("#" + id);
+  if (!root) return;
+  const grid = root.querySelector("[data-avatar-grid]");
+  const search = root.querySelector(".avatar-library-search");
+  const status = root.querySelector(".avatar-library-status");
+  let selected = initialPhoto || "";
+  let timer = null;
+  const renderItems = items => {
+    grid.innerHTML = items.map(item => '<button type="button" class="avatar-choice character-choice ' + (item.image === selected ? "selected" : "") + '" data-avatar-photo="' + escapeHtml(item.image) + '" aria-label="' + escapeHtml(item.name) + '" title="' + escapeHtml(item.name) + '"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy"><span>' + escapeHtml(item.name) + '</span></button>').join("");
+    grid.querySelectorAll("[data-avatar-photo]").forEach(button => button.onclick = () => {
+      selected = button.dataset.avatarPhoto;
+      grid.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
+      onSelect(selected);
+    });
+  };
+  const loadImages = async query => {
+    status.textContent = "Chargement des images TMDB…";
+    try {
+      const data = await api("/api/profiles/avatar-images" + (query ? "?q=" + encodeURIComponent(query) : ""));
+      const items = Array.isArray(data.images) ? data.images : [];
+      renderItems(items);
+      status.textContent = items.length ? items.length + " photos trouvées" : "Aucune photo trouvée. Essaie un autre nom.";
+    } catch (e) { status.textContent = e.message || "Impossible de charger les images TMDB."; grid.innerHTML = ""; }
+  };
+  root.querySelectorAll("[data-avatar-tab]").forEach(button => button.onclick = () => {
+    root.querySelectorAll("[data-avatar-tab]").forEach(tab => tab.classList.toggle("active", tab === button));
+    const images = button.dataset.avatarTab === "images";
+    search.hidden = !images;
+    status.textContent = "";
+    if (images) { search.value = ""; loadImages(""); }
+    else renderItems(PROFILE_CHARACTER_OPTIONS);
+  });
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => loadImages(search.value.trim()), 350); });
+  renderItems(PROFILE_CHARACTER_OPTIONS);
+}
+
 function openProfilePersonalization() {
   const p = state.activeProfile;
   if (!p) return showProfileChooser();
@@ -1434,7 +1474,7 @@ function openProfilePersonalization() {
     '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
     '<div class="profile-banner-preview" id="profileBannerPreview"><span class="profile-photo-preview" id="profilePhotoPreview"></span></div>' +
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
-    '<span class="profile-avatar-label">Choisis ton personnage</span><div class="avatar-picker character-picker" id="personalAvatarPicker">' + PROFILE_CHARACTER_OPTIONS.map(ch => '<button type="button" class="avatar-choice character-choice ' + (ch.image === p.photoUrl ? "selected" : "") + '" data-personal-avatar="' + ch.name + '" data-avatar-photo="' + ch.image + '" aria-label="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") + '</div>' +
+    '<span class="profile-avatar-label">Choisis ton personnage</span>' + avatarPickerMarkup("personalAvatarPicker") +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
@@ -1444,7 +1484,7 @@ function openProfilePersonalization() {
   );
   let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "S";
   const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview");
-  modalContent.querySelectorAll("[data-personal-avatar]").forEach(button => { button.onclick = () => { photoUrl = button.dataset.avatarPhoto; modalContent.querySelectorAll("[data-personal-avatar]").forEach(b => b.classList.toggle("selected", b === button)); photoPreview.style.backgroundImage = "url('" + photoUrl + "')"; photoPreview.textContent = ""; }; });
+  initAvatarPicker("personalAvatarPicker", photoUrl, value => { photoUrl = value; photoPreview.style.backgroundImage = "url('" + value + "')"; photoPreview.textContent = ""; });
   if (photoUrl) photoPreview.style.backgroundImage = "url('" + photoUrl + "')";
   else photoPreview.textContent = selectedAvatar;
   if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
@@ -1547,7 +1587,7 @@ function editProfile(id) {
       <h2>Modifier le <span>profil</span></h2>
       <label class="form-field"><span>Nom</span><input id="editProfileName" maxlength="24" value="${escapeHtml(profile.name)}"></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      <div class="avatar-picker character-picker">${PROFILE_CHARACTER_OPTIONS.map(ch => `<button type="button" class="avatar-choice character-choice ${ch.image === profile.photoUrl ? "selected" : ""}" data-avatar-photo="${ch.image}" aria-label="${ch.name}"><img src="${ch.image}" alt="${ch.name}" loading="lazy"><span>${ch.name}</span></button>`).join("")}</div>
+      ${avatarPickerMarkup("editAvatarPicker")}
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="saveProfile">Enregistrer</button>
       <button class="text-button profile-cancel" id="deleteProfile">Supprimer ce profil</button>
@@ -1555,11 +1595,7 @@ function editProfile(id) {
     </div>
   `);
   let selectedPhotoUrl = profile.photoUrl || PROFILE_CHARACTER_OPTIONS[0].image;
-  const choosePhoto = button => {
-    selectedPhotoUrl = button.dataset.avatarPhoto;
-    modalContent.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
-  };
-  modalContent.querySelectorAll("[data-avatar-photo]").forEach(button => { button.onclick = () => choosePhoto(button); });
+  initAvatarPicker("editAvatarPicker", selectedPhotoUrl, value => { selectedPhotoUrl = value; });
   $("#cancelEditProfile").onclick = openProfiles;
   $("#saveProfile").onclick = async () => {
     try {
