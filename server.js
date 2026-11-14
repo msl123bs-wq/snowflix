@@ -679,6 +679,26 @@ app.get("/api/titles/:id", async (req, res) => {
         const trailer = videos.find(video => video.site === "YouTube" && video.type === "Trailer" && video.official)
           || videos.find(video => video.site === "YouTube" && video.type === "Trailer")
           || videos.find(video => video.site === "YouTube" && video.type === "Teaser");
+
+        // Complète la fiche du catalogue avec les métadonnées TMDB manquantes.
+        if (!title.description && details.overview) title.description = details.overview;
+        if (!title.genre && Array.isArray(details.genres)) title.genre = details.genres.map(item => item.name).filter(Boolean).join(", ");
+        if (!title.poster && details.poster_path) title.poster = "https://image.tmdb.org/t/p/w500" + details.poster_path;
+        if (!title.backdrop && details.backdrop_path) title.backdrop = "https://image.tmdb.org/t/p/original" + details.backdrop_path;
+        if (!title.rating && details.vote_average) title.rating = Number(details.vote_average).toFixed(1);
+        if (!title.year) {
+          const releaseDate = details.release_date || details.first_air_date || "";
+          if (releaseDate) title.year = releaseDate.slice(0, 4);
+        }
+        if (!title.description) {
+          try {
+            const englishDetails = await tmdbRequest(`${mediaType}/${title.tmdb_id}?append_to_response=videos`, "en-US");
+            if (englishDetails?.overview) title.description = englishDetails.overview;
+          } catch (languageError) {
+            console.warn("Résumé anglais indisponible pour le titre", title.id, languageError.message);
+          }
+        }
+
         title.duration = mediaType === "movie"
           ? (details.runtime || null)
           : (details.episode_run_time?.[0] || null);
