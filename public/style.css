@@ -3409,9 +3409,8 @@ body.view-requests .requests-page { display:block; }
 .profile-photo-preview { cursor:pointer; z-index:2; }
 .profile-photo-edit-hint { position:absolute; inset:0; display:grid; place-items:center; border-radius:inherit; background:rgba(10,5,14,.52); color:#fff; font-size:22px; opacity:0; transition:opacity .18s; }
 .profile-photo-preview:hover .profile-photo-edit-hint { opacity:1; }
-.profile-image-remove { position:absolute; z-index:4; display:grid; place-items:center; width:23px; height:23px; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:#8f2938; color:#fff; font-size:17px; line-height:1; cursor:pointer; }
-.profile-banner-remove { top:8px; right:8px; }
-.profile-photo-remove { top:-5px; right:-5px; }
+.profile-reset-text { display:block; margin:-25px 0 18px auto; padding:0; border:0; background:none; color:rgba(239,222,247,.72); font:600 12px var(--font); cursor:pointer; }
+.profile-reset-text:hover { color:#fff; text-decoration:underline; }
 .profile-file-hidden { display:none!important; }
 
 .profile-avatar { position:relative; overflow:hidden; }
