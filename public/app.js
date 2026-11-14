@@ -1423,48 +1423,20 @@ const PROFILE_CHARACTER_OPTIONS = [
 ];
 
 function avatarPickerMarkup(id) {
-  return '<div class="avatar-library" id="' + id + '">' +
-    '<div class="avatar-library-tabs"><button type="button" class="active" data-avatar-tab="all">Tout</button><button type="button" data-avatar-tab="images">Images</button></div>' +
-    '<input class="avatar-library-search" type="search" placeholder="Rechercher une personne…" aria-label="Rechercher une personne" hidden>' +
-    '<div class="avatar-picker character-picker" data-avatar-grid>' +
+  return '<div class="avatar-picker character-picker" id="' + id + '">' +
     PROFILE_CHARACTER_OPTIONS.map(ch => '<button type="button" class="avatar-choice character-choice" data-avatar-photo="' + ch.image + '" aria-label="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
-    '</div><p class="avatar-library-status" aria-live="polite"></p></div>';
+    '</div>';
 }
 function initAvatarPicker(id, initialPhoto, onSelect) {
   const root = modalContent.querySelector("#" + id);
   if (!root) return;
-  const grid = root.querySelector("[data-avatar-grid]");
-  const search = root.querySelector(".avatar-library-search");
-  const status = root.querySelector(".avatar-library-status");
-  let selected = initialPhoto || "";
-  let timer = null;
-  const renderItems = items => {
-    grid.innerHTML = items.map(item => '<button type="button" class="avatar-choice character-choice ' + (item.image === selected ? "selected" : "") + '" data-avatar-photo="' + escapeHtml(item.image) + '" aria-label="' + escapeHtml(item.name) + '" title="' + escapeHtml(item.name) + '"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy"><span>' + escapeHtml(item.name) + '</span></button>').join("");
-    grid.querySelectorAll("[data-avatar-photo]").forEach(button => button.onclick = () => {
-      selected = button.dataset.avatarPhoto;
-      grid.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
-      onSelect(selected);
-    });
-  };
-  const loadImages = async query => {
-    status.textContent = "Chargement des images TMDB…";
-    try {
-      const data = await api("/api/profiles/avatar-images" + (query ? "?q=" + encodeURIComponent(query) : ""));
-      const items = Array.isArray(data.images) ? data.images : [];
-      renderItems(items);
-      status.textContent = items.length ? items.length + " photos trouvées" : "Aucune photo trouvée. Essaie un autre nom.";
-    } catch (e) { status.textContent = e.message || "Impossible de charger les images TMDB."; grid.innerHTML = ""; }
-  };
-  root.querySelectorAll("[data-avatar-tab]").forEach(button => button.onclick = () => {
-    root.querySelectorAll("[data-avatar-tab]").forEach(tab => tab.classList.toggle("active", tab === button));
-    const images = button.dataset.avatarTab === "images";
-    search.hidden = !images;
-    status.textContent = "";
-    if (images) { search.value = ""; loadImages(""); }
-    else renderItems(PROFILE_CHARACTER_OPTIONS);
+  root.querySelectorAll("[data-avatar-photo]").forEach(button => {
+    button.classList.toggle("selected", button.dataset.avatarPhoto === initialPhoto);
+    button.onclick = () => {
+      root.querySelectorAll("[data-avatar-photo]").forEach(item => item.classList.toggle("selected", item === button));
+      onSelect(button.dataset.avatarPhoto);
+    };
   });
-  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => loadImages(search.value.trim()), 350); });
-  renderItems(PROFILE_CHARACTER_OPTIONS);
 }
 
 function openProfilePersonalization() {
