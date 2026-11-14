@@ -3,6 +3,11 @@
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 
+; Force a per-user installation and skip the install-mode selection page.
+!macro customInstallMode
+  StrCpy $isForceCurrentInstall "1"
+!macroend
+
 Var PopCineDesktopCheckbox
 Var PopCineStartCheckbox
 Var PopCineTaskbarCheckbox
@@ -43,16 +48,16 @@ FunctionEnd
 
 !macro customInstall
   ${If} $PopCineDesktopState == ${BST_CHECKED}
-    CreateShortCut "$DESKTOP\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+    CreateShortCut "$DESKTOP\PopCiné.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
   ${EndIf}
 
   ${If} $PopCineStartState == ${BST_CHECKED}
     CreateDirectory "$SMPROGRAMS\PopCiné"
-    CreateShortCut "$SMPROGRAMS\PopCiné\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+    CreateShortCut "$SMPROGRAMS\PopCiné\PopCiné.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
   ${EndIf}
 
   ${If} $PopCineTaskbarState == ${BST_CHECKED}
     CreateDirectory "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
-    CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+    CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\PopCiné.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0
   ${EndIf}
 !macroend
