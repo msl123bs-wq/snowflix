@@ -340,7 +340,7 @@ async function syncTmdbCatalog() {
       if (entry.classic) genreNames.push('Classique');
       if (entry.short) genreNames.push('Courts-métrages');
       const genre = genreNames.join(', ');
-      await pool.query('INSERT INTO titles(tmdb_id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=EXCLUDED.type,tmdb_media_type=EXCLUDED.tmdb_media_type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,entry.mediaType,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
+      await pool.query('INSERT INTO titles(tmdb_id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (tmdb_id) DO UPDATE SET name=EXCLUDED.name,type=CASE WHEN titles.type_override THEN titles.type ELSE EXCLUDED.type END,tmdb_media_type=EXCLUDED.tmdb_media_type,year=EXCLUDED.year,description=EXCLUDED.description,genre=EXCLUDED.genre,poster=CASE WHEN titles.poster_override THEN titles.poster ELSE EXCLUDED.poster END,backdrop=CASE WHEN titles.backdrop_override THEN titles.backdrop ELSE EXCLUDED.backdrop END,featured=titles.featured OR EXCLUDED.featured', [item.id,safeText(name,180),type,entry.mediaType,year,item.vote_average ? Number(item.vote_average).toFixed(1) + '/10' : null,safeText(item.overview,3000),safeText(genre,100),poster,backdrop,entry.featured]);
       count++;
     }
     console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
@@ -380,6 +380,7 @@ async function initDb() {
     UPDATE titles SET genre = CASE WHEN COALESCE(genre,'') = '' THEN 'Courts-métrages' WHEN genre ILIKE '%courts-métrages%' THEN genre ELSE LEFT(genre,78) || ', Courts-métrages' END, type = 'film' WHERE type = 'courtmetrage';
     ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin','jeunesse','kdrama','documentaire','reality','talkshow'));
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
+    ALTER TABLE titles ADD COLUMN IF NOT EXISTS type_override BOOLEAN NOT NULL DEFAULT FALSE;
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -1122,7 +1123,7 @@ app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
   }
   if (Object.prototype.hasOwnProperty.call(body, "type")) {
     if (!["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(body.type)) return res.status(400).json({ error: "Catégorie invalide." });
-    updates.push("type"); values.push(body.type);
+    updates.push("type"); values.push(body.type); updates.push("type_override"); values.push(true);
   }
   if (Object.prototype.hasOwnProperty.call(body, "year")) {
     const year = body.year === "" || body.year == null ? null : Number(body.year);
