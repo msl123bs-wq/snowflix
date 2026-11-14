@@ -3166,3 +3166,19 @@ body.view-requests .requests-page { display:block; }
 .detail-episode-list {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
+
+
+/* Éditeur intégré des saisons et sources vidéo */
+.admin-season-editor { display:grid; gap:14px; margin:20px 0; }
+.admin-season-editor[hidden] { display:none !important; }
+.admin-season-editor-intro { padding:14px 16px; border:1px solid rgba(211,176,238,.18); border-radius:14px; background:rgba(166,105,220,.07); }
+.admin-season-editor-intro p { margin:6px 0 0; color:var(--muted,#b6aabd); font-size:13px; line-height:1.5; }
+.admin-inline-season { display:grid; gap:12px; padding:15px; border:1px solid rgba(255,255,255,.13); border-radius:15px; background:rgba(255,255,255,.035); }
+.admin-inline-season-heading,.admin-inline-source-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.admin-inline-season-heading h3 { margin:0; font-size:17px; }
+.admin-inline-sources { display:grid; gap:12px; }
+.admin-inline-source { display:grid; gap:10px; padding:13px; border:1px solid rgba(255,255,255,.09); border-radius:12px; background:rgba(0,0,0,.12); }
+.admin-inline-source-heading strong { font-size:13px; color:#d8b8f4; }
+.admin-inline-source .form-field { margin:0; }
+.admin-new-season { width:100%; min-height:46px; }
+.admin-inline-source .admin-remove-source { font-size:12px; }
