@@ -24,7 +24,8 @@
   },
   "devDependencies": {
     "electron": "^39.0.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "png-to-ico": "^2.1.8"
   },
   "build": {
     "appId": "fr.popcine.desktop",
@@ -37,6 +38,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "desktop/popcine.ico",
       "target": [
         {
           "target": "nsis",
