@@ -1676,16 +1676,15 @@ async function loadTitleEpisodes(title) {
       return;
     }
     const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
-    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="episode-tools"><button type="button" class="episode-spoiler-toggle" id="episodeSpoilerToggle" aria-pressed="false">Mode anti-spoiler : désactivé</button></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
-    let antiSpoiler = false;
+    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
     const renderSeason = () => {
       const season = Number($("#detailSeasonSelect").value);
       const list = episodes.filter(item => Number(item.seasonNumber) === season);
       $("#detailEpisodeList").innerHTML = list.map(item => {
         const thumb = item.thumbnailUrl || title.backdrop || title.poster || "";
         const image = thumb ? '<img class="detail-episode-thumb" src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : '<span class="detail-episode-thumb episode-thumb-fallback">▶</span>';
-        const description = item.description ? '<p class="detail-episode-description' + (antiSpoiler ? ' is-spoiler' : '') + '">' + escapeHtml(item.description) + '</p>' : '';
-        const name = antiSpoiler ? 'Épisode masqué' : escapeHtml(item.name);
+        const description = item.description ? '<p class="detail-episode-description">' + escapeHtml(item.description) + '</p>' : '';
+        const name = escapeHtml(item.name);
         const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
         return '<article class="detail-episode-card"><button class="detail-episode-main" type="button" data-play-episode="' + item.id + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>' + download + '</article>';
       }).join("");
@@ -1695,12 +1694,6 @@ async function loadTitleEpisodes(title) {
       });
     };
     $("#detailSeasonSelect").onchange = renderSeason;
-    $("#episodeSpoilerToggle").onclick = () => {
-      antiSpoiler = !antiSpoiler;
-      $("#episodeSpoilerToggle").textContent = 'Mode anti-spoiler : ' + (antiSpoiler ? 'activé' : 'désactivé');
-      $("#episodeSpoilerToggle").setAttribute("aria-pressed", String(antiSpoiler));
-      renderSeason();
-    };
     renderSeason();
     const playButton = $("#playTitle");
     if (playButton) playButton.hidden = true;
