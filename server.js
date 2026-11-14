@@ -27,7 +27,7 @@ const pool = new Pool({
 });
 
 // Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
-const BACKUP_TABLES = ["users", "titles", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes"];
+const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes"];
 let backupTimer = null;
 let backupRunning = false;
 let backupPending = false;
@@ -171,7 +171,7 @@ async function restoreEncryptedBackup() {
   const payload = JSON.parse(clear);
   if (payload.format !== "popcine-backup-v1" || !payload.tables) throw new Error("La sauvegarde n'a pas le format PopCiné attendu.");
   for (const table of BACKUP_TABLES) {
-    if (!Array.isArray(payload.tables[table])) throw new Error("La sauvegarde est incomplète : table " + table + " absente.");
+    if (!Array.isArray(payload.tables[table])) payload.tables[table] = [];
   }
   if (!payload.tables.users.length || !payload.tables.titles.length) {
     throw new Error("La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée.");
@@ -788,7 +788,7 @@ app.get("/api/top-rated", async (_req, res) => {
 app.get("/api/recent", async (_req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY COALESCE(video_added_at, created_at) DESC, id DESC LIMIT 10"
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE (video_url IS NOT NULL AND BTRIM(video_url) <> '') OR EXISTS (SELECT 1 FROM title_episodes e WHERE e.title_id=titles.id) ORDER BY GREATEST(COALESCE(video_added_at,created_at),COALESCE((SELECT MAX(e.created_at) FROM title_episodes e WHERE e.title_id=titles.id),created_at)) DESC, id DESC LIMIT 10"
     );
     res.json({ titles: result.rows });
   } catch (err) {
