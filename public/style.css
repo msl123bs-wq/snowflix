@@ -3413,3 +3413,6 @@ body.view-requests .requests-page { display:block; }
 .profile-banner-remove { top:8px; right:8px; }
 .profile-photo-remove { top:-5px; right:-5px; }
 .profile-file-hidden { display:none!important; }
+
+.profile-avatar { position:relative; overflow:hidden; }
+.profile-avatar-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
