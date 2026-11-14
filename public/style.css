@@ -3112,3 +3112,24 @@ body.view-requests .requests-page { display:block; }
   .popcine-volume input { min-width:30px; }
   .popcine-controls #popcineBack,.popcine-controls #popcineForward { font-size:9px; }
 }
+
+
+/* Saisons et épisodes PopCiné */
+.detail-episodes { margin-top: 28px; }
+.detail-episodes-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:14px; }
+.detail-episodes-heading h3 { margin:0; }
+.detail-episodes-heading select { min-width:130px; padding:10px 13px; color:#fff; background:#171d2a; border:1px solid rgba(255,255,255,.16); border-radius:10px; }
+.detail-episode-list { display:grid; gap:9px; }
+.detail-episode { display:flex; align-items:center; gap:14px; width:100%; padding:14px 16px; text-align:left; color:#fff; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09); border-radius:12px; cursor:pointer; }
+.detail-episode:hover { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.2); }
+.detail-episode-number { flex:0 0 auto; color:#b8a2ff; font-size:12px; font-weight:800; }
+.detail-episode strong { flex:1; font-size:14px; }
+.detail-episode-play { color:#c8b5ff; font-size:16px; }
+.admin-episode-form { display:grid; gap:12px; margin:18px 0 24px; padding:16px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(255,255,255,.035); }
+.admin-episode-list { display:grid; gap:9px; }
+@media(max-width:600px) {
+  .detail-episodes-heading { align-items:flex-start; }
+  .detail-episode { gap:9px; padding:12px; }
+  .detail-episode-number { font-size:11px; }
+  .detail-episode strong { font-size:12px; }
+}
