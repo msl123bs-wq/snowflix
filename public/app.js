@@ -1519,20 +1519,20 @@ function openProfilePersonalization() {
   if (!p) return showProfileChooser();
   showModal(
     '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
-    '<div class="profile-banner-preview" id="profileBannerPreview" role="button" tabindex="0" aria-label="Changer la bannière"><span class="profile-edit-hint">✎ Modifier la bannière</span><button class="profile-image-remove profile-banner-remove" id="removeProfileBanner" type="button" aria-label="Supprimer la bannière">×</button><span class="profile-photo-preview" id="profilePhotoPreview" role="button" tabindex="0" aria-label="Changer la photo de profil"><span class="profile-photo-edit-hint">✎</span><button class="profile-image-remove profile-photo-remove" id="removeProfilePhoto" type="button" aria-label="Supprimer la photo de profil">×</button></span></div><input id="profilePhotoFile" class="profile-file-hidden" type="file" accept="image/png,image/jpeg,image/webp"><input id="profileBannerFile" class="profile-file-hidden" type="file" accept="image/png,image/jpeg,image/webp">' +
+    '<div class="profile-banner-preview" id="profileBannerPreview" role="button" tabindex="0" aria-label="Changer la bannière"><span class="profile-edit-hint">✎ Modifier la bannière</span><button class="profile-image-remove profile-banner-remove" id="removeProfileBanner" type="button" aria-label="Supprimer la bannière">×</button><span class="profile-photo-preview" id="profilePhotoPreview" role="button" tabindex="0" aria-label="Changer la photo de profil"><span class="profile-photo-initial"></span><span class="profile-photo-edit-hint">✎</span><button class="profile-image-remove profile-photo-remove" id="removeProfilePhoto" type="button" aria-label="Supprimer la photo de profil">×</button></span></div><input id="profilePhotoFile" class="profile-file-hidden" type="file" accept="image/png,image/jpeg,image/webp"><input id="profileBannerFile" class="profile-file-hidden" type="file" accept="image/png,image/jpeg,image/webp">' +
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
     avatarPickerMarkup("personalAvatarPicker", p.photoUrl || "") +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
-    '
     '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button>' +
     (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue PopCiné</small></span><b>›</b></button>' : '') +
     '<button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
   );
   let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "S";
-  const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview");
-  initAvatarPicker("personalAvatarPicker", photoUrl, value => { photoUrl = value; photoPreview.style.backgroundImage = "url('" + value + "')"; photoPreview.textContent = ""; });
+  const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview"), photoInitial = photoPreview.querySelector(".profile-photo-initial");
+  const showPhotoInitial = () => { photoInitial.textContent = photoUrl ? "" : selectedAvatar; };
+  initAvatarPicker("personalAvatarPicker", photoUrl, value => { photoUrl = value; photoPreview.style.backgroundImage = "url('" + value + "')"; showPhotoInitial(); });
   if (photoUrl) photoPreview.style.backgroundImage = "url('" + photoUrl + "')";
-  else photoPreview.textContent = selectedAvatar;
+  else showPhotoInitial();
   if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
   const readImage = file => new Promise((resolve,reject) => {
     if (!file) return resolve(null);
@@ -1558,9 +1558,9 @@ function openProfilePersonalization() {
   photoPreview.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choosePhoto();}};
   bannerPreview.onclick=e=>{if(e.target.closest(".profile-image-remove")||photoPreview.contains(e.target))return;chooseBanner();};
   bannerPreview.onkeydown=e=>{if(e.target===bannerPreview&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chooseBanner();}};
-  $("#removeProfilePhoto").onclick=e=>{e.stopPropagation();photoUrl=null;photoPreview.style.backgroundImage="";photoPreview.textContent=selectedAvatar;};
+  $("#removeProfilePhoto").onclick=e=>{e.stopPropagation();photoUrl=null;photoPreview.style.backgroundImage="";showPhotoInitial();};
   $("#removeProfileBanner").onclick=e=>{e.stopPropagation();bannerUrl=null;bannerPreview.style.backgroundImage="";};
-  photoInput.onchange=async e=>{try{photoUrl=await readImage(e.target.files[0]);photoPreview.style.backgroundImage=photoUrl?"url('"+photoUrl+"')":"";photoPreview.textContent=photoUrl?"":selectedAvatar;}catch(err){$("#personalProfileError").textContent=err.message;}e.target.value="";};
+  photoInput.onchange=async e=>{try{photoUrl=await readImage(e.target.files[0]);photoPreview.style.backgroundImage=photoUrl?"url('"+photoUrl+"')":"";showPhotoInitial();}catch(err){$("#personalProfileError").textContent=err.message;}e.target.value="";};
   bannerInput.onchange=async e=>{try{bannerUrl=await readImage(e.target.files[0]);bannerPreview.style.backgroundImage=bannerUrl?"url('"+bannerUrl+"')":"";}catch(err){$("#personalProfileError").textContent=err.message;}e.target.value="";};
   $("#personalProfileBack").onclick = openMySpace;
   if ($("#personalAdmin")) $("#personalAdmin").onclick = openAdminPanel;
