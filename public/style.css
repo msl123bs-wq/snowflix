@@ -2758,6 +2758,7 @@ body.view-favorites .mobile-catalog-search {
   font-size:clamp(18px,2.2vw,27px);
 }
 .player-video-frame {
+  position:relative;
   width:100%;
   aspect-ratio:16/9;
   max-height:calc(96vh - 110px);
@@ -3185,14 +3186,18 @@ body.view-requests .requests-page { display:block; }
 
 
 .player-next-episode {
+  position:absolute;
+  z-index:4;
+  right:18px;
+  bottom:76px;
   display:flex;
   align-items:center;
   justify-content:center;
   gap:12px;
   box-sizing:border-box;
-  width:min(320px,100%);
-  margin:14px auto 0;
-  padding:14px 18px;
+  width:min(260px,calc(100% - 36px));
+  margin:0;
+  padding:12px 18px;
   border:1px solid rgba(220,170,255,.4);
   border-radius:10px;
   background:linear-gradient(110deg,#6b21a8,#a21caf);
@@ -3203,3 +3208,7 @@ body.view-requests .requests-page { display:block; }
 }
 .player-next-episode[hidden] { display:none; }
 .player-next-episode span { font-size:20px; }
+
+@media(max-width:700px) {
+  .player-next-episode { right:10px; bottom:62px; width:min(230px,calc(100% - 20px)); padding:10px 12px; font-size:13px; }
+}
