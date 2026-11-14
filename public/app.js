@@ -1159,7 +1159,10 @@ async function openAdminEpisodes(titleId, titleName) {
       '<label class="form-field"><span>Saison</span><input name="seasonNumber" type="number" min="1" max="100" value="1" required></label>' +
       '<label class="form-field"><span>Numéro d’épisode</span><input name="episodeNumber" type="number" min="1" max="1000" value="' + (episodes.length ? Math.max(...episodes.map(e=>Number(e.episodeNumber)||0))+1 : 1) + '" required></label>' +
       '<label class="form-field"><span>Titre de l’épisode</span><input name="name" maxlength="180" required placeholder="Ex. La maison hantée"></label>' +
+      '<label class="form-field"><span>Miniature de l’épisode (URL HTTPS)</span><input name="thumbnailUrl" type="url" placeholder="https://..."></label>' +
+      '<label class="form-field"><span>Résumé de l’épisode (facultatif)</span><textarea name="description" maxlength="1500" rows="3" placeholder="Résumé sans révéler les moments importants…"></textarea></label>' +
       '<label class="form-field"><span>Lien vidéo HTTPS</span><input name="videoUrl" type="url" required placeholder="https://..."></label>' +
+      '<label class="form-field"><span>Lien de téléchargement (facultatif)</span><input name="downloadUrl" type="url" placeholder="https://..."></label>' +
       '<p class="form-error" id="adminEpisodeError"></p><button class="button button-primary form-submit" id="adminEpisodeSave">＋ Ajouter l’épisode</button></form>' +
       '<div class="admin-episode-list" id="adminEpisodeList">' +
       (episodes.length ? episodes.map(e=>'<div class="admin-title-row"><div class="admin-title-meta"><strong>Saison '+e.seasonNumber+' · Épisode '+e.episodeNumber+'</strong><small>'+escapeHtml(e.name)+'</small></div><button class="button button-glass admin-delete" data-delete-episode="'+e.id+'" type="button">×</button></div>').join("") : '<p class="empty-state">Aucun épisode ajouté pour le moment.</p>') +
@@ -1673,19 +1676,31 @@ async function loadTitleEpisodes(title) {
       return;
     }
     const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
-    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
+    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="episode-tools"><button type="button" class="episode-spoiler-toggle" id="episodeSpoilerToggle" aria-pressed="false">Mode anti-spoiler : désactivé</button></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
+    let antiSpoiler = false;
     const renderSeason = () => {
       const season = Number($("#detailSeasonSelect").value);
       const list = episodes.filter(item => Number(item.seasonNumber) === season);
-      $("#detailEpisodeList").innerHTML = list.map(item =>
-        '<button class="detail-episode" type="button" data-play-episode="' + item.id + '"><span class="detail-episode-number">Épisode ' + item.episodeNumber + '</span><strong>' + escapeHtml(item.name) + '</strong><span class="detail-episode-play">▶</span></button>'
-      ).join("");
+      $("#detailEpisodeList").innerHTML = list.map(item => {
+        const thumb = item.thumbnailUrl || title.backdrop || title.poster || "";
+        const image = thumb ? '<img class="detail-episode-thumb" src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : '<span class="detail-episode-thumb episode-thumb-fallback">▶</span>';
+        const description = item.description ? '<p class="detail-episode-description' + (antiSpoiler ? ' is-spoiler' : '') + '">' + escapeHtml(item.description) + '</p>' : '';
+        const name = antiSpoiler ? 'Épisode masqué' : escapeHtml(item.name);
+        const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
+        return '<article class="detail-episode-card"><button class="detail-episode-main" type="button" data-play-episode="' + item.id + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>' + download + '</article>';
+      }).join("");
       $("#detailEpisodeList").querySelectorAll("[data-play-episode]").forEach(button => {
         const episode = list.find(item => String(item.id) === button.dataset.playEpisode);
         button.onclick = () => launchPlayback({...title,name:title.name + " · S" + episode.seasonNumber + " E" + episode.episodeNumber + " — " + episode.name},0,episode.id);
       });
     };
     $("#detailSeasonSelect").onchange = renderSeason;
+    $("#episodeSpoilerToggle").onclick = () => {
+      antiSpoiler = !antiSpoiler;
+      $("#episodeSpoilerToggle").textContent = 'Mode anti-spoiler : ' + (antiSpoiler ? 'activé' : 'désactivé');
+      $("#episodeSpoilerToggle").setAttribute("aria-pressed", String(antiSpoiler));
+      renderSeason();
+    };
     renderSeason();
     const playButton = $("#playTitle");
     if (playButton) playButton.hidden = true;
