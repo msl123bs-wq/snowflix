@@ -24,6 +24,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Download PopCiné logo
+        shell: pwsh
+        run: Invoke-WebRequest -Uri "https://cdn.phototourl.com/member/2026-11-12-332972f9-d35b-472d-8af1-066ebd93eb57.png" -OutFile "desktop/popcine-logo.png"
+      - name: Convert logo to Windows icon
+        run: node -e "require('png-to-ico')('desktop/popcine-logo.png').then(ico => require('fs').writeFileSync('desktop/popcine.ico', ico))"
       - name: Build Windows installer
         run: npm run desktop:dist
       - name: Upload installer
