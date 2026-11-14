@@ -1402,8 +1402,14 @@ function openMySpace(updateUrl = true) {
       '<button class="text-button profile-logout" id="logoutButton">Se déconnecter</button><button class="text-button profile-cancel" id="spaceClose">Retour à PopCiné</button></div>'
   );
   const avatar = $("#spaceAvatar");
-  if (p.photoUrl) avatar.style.backgroundImage = "url('" + p.photoUrl + "')";
-  else avatar.textContent = p.avatar || (p.name || "S").charAt(0).toUpperCase();
+  avatar.textContent = p.avatar || (p.name || state.user.name || "S").trim().charAt(0).toUpperCase();
+  if (p.photoUrl) {
+    const photo = document.createElement("img");
+    photo.src = p.photoUrl;
+    photo.alt = "";
+    photo.onerror = () => photo.remove();
+    avatar.appendChild(photo);
+  }
   $("#spaceProfiles").onclick = openProfiles;
   $("#spaceSettings").onclick = openAccountSettings;
   if ($("#spaceAdmin")) $("#spaceAdmin").onclick = openAdminPanel;
