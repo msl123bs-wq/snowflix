@@ -1,0 +1,36 @@
+name: Build PopCiné for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "desktop/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run desktop:dist
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PopCine-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
