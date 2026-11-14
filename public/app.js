@@ -1272,7 +1272,6 @@ async function openAdminEditor(title) {
     if (remove) {
       const block = remove.closest("[data-season-block]");
       remove.closest("[data-episode-row]").remove();
-      if (!block.querySelector("[data-episode-row]")) block.querySelector(".admin-inline-sources").insertAdjacentHTML("beforeend", sourceRow(Number(block.dataset.season),null,1));
       renumberSeason(block);
     }
   });
@@ -1296,26 +1295,43 @@ async function openAdminEditor(title) {
       });
       const titleId = saved.title.id;
       if (isEpisodic(payload.type)) {
-        const rows = [...seasonEditor.querySelectorAll("[data-episode-row]")];
-        const currentIds = new Set(rows.map(row=>row.dataset.episodeId).filter(Boolean));
-        for (const old of existingEpisodes) {
-          if (!currentIds.has(String(old.id))) await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes/"+encodeURIComponent(old.id),{method:"DELETE"});
-        }
         const seasonBlocks = [...seasonEditor.querySelectorAll("[data-season-block]")];
+        const pending = [];
         for (const block of seasonBlocks) {
           const seasonNumber = Number(block.dataset.season);
-          const seasonRows = [...block.querySelectorAll("[data-episode-row]")];
-          for (let index=0; index<seasonRows.length; index++) {
-            const row = seasonRows[index], episodeNumber = index+1;
+          const rows = [...block.querySelectorAll("[data-episode-row]")];
+          let episodeNumber = 0;
+          for (const row of rows) {
             const videoUrl = row.querySelector("[data-episode-url]").value.trim();
             const enteredName = row.querySelector("[data-episode-name]").value.trim();
-            const episodePayload = {seasonNumber,episodeNumber,name:enteredName || "Épisode "+episodeNumber,videoUrl};
-            if (!videoUrl) throw new Error("Ajoute le lien vidéo de chaque épisode (saison "+seasonNumber+", épisode "+episodeNumber+").");
-            if (row.dataset.episodeId) {
-              await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes/"+encodeURIComponent(row.dataset.episodeId),{method:"PUT",body:JSON.stringify(episodePayload)});
-            } else {
-              await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes",{method:"POST",body:JSON.stringify(episodePayload)});
-            }
+            // Une ligne entièrement vide est ignorée : elle sert uniquement de brouillon.
+            if (!videoUrl && !enteredName) continue;
+            if (!videoUrl) throw new Error("Ajoute le lien vidéo ou retire cette ligne (saison " + seasonNumber + ").");
+            episodeNumber++;
+            pending.push({
+              id: row.dataset.episodeId || "",
+              payload: {
+                seasonNumber,
+                episodeNumber,
+                name: enteredName || "Épisode " + episodeNumber,
+                videoUrl
+              }
+            });
+          }
+        }
+        const currentIds = new Set(pending.map(item=>item.id).filter(Boolean));
+        // Supprime les épisodes enregistrés dont la ligne a été retirée.
+        for (const old of existingEpisodes) {
+          if (!currentIds.has(String(old.id))) {
+            await api("/api/admin/titles/" + encodeURIComponent(titleId) + "/episodes/" + encodeURIComponent(old.id), {method:"DELETE"});
+          }
+        }
+        // Enregistre ensuite les épisodes conservés et les nouvelles sources.
+        for (const item of pending) {
+          if (item.id) {
+            await api("/api/admin/titles/" + encodeURIComponent(titleId) + "/episodes/" + encodeURIComponent(item.id), {method:"PUT",body:JSON.stringify(item.payload)});
+          } else {
+            await api("/api/admin/titles/" + encodeURIComponent(titleId) + "/episodes", {method:"POST",body:JSON.stringify(item.payload)});
           }
         }
       }
