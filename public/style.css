@@ -3449,3 +3449,15 @@ body.view-requests .requests-page { display:block; }
     opacity:1;
   }
 }
+
+
+/* Description de profil plus compacte sur téléphone */
+@media (max-width:700px) {
+  .profile-edit-screen #personalBio {
+    height:60px;
+    min-height:60px;
+    max-height:90px;
+    padding:9px 11px;
+    line-height:1.4;
+  }
+}
