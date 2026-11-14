@@ -1503,7 +1503,6 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
     onSelect(pending.image);
     const opener=root.querySelector("[data-avatar-library-open]");
     opener.classList.add("has-selection");
-    opener.querySelector("small").textContent="Sélection : "+pending.name;
     close();
   };
 }
