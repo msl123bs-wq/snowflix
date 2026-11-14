@@ -529,11 +529,11 @@ function renderContinueWatching() {
       '<small>' + Math.floor(progress) + ' % regardé</small></span></button>';
   }).join("");
 }
-async function launchPlayback(title, resumeAt = 0) {
+async function launchPlayback(title, resumeAt = 0, episodeId = null) {
   if (!state.user) return openAuth("login");
   if (!state.activeProfile) return showProfileChooser();
   try {
-    const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play');
+    const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play' + (episodeId ? '?episodeId=' + encodeURIComponent(episodeId) : ''));
     const videoUrl = new URL(playback.videoUrl, window.location.origin);
     if (!["http:", "https:"].includes(videoUrl.protocol)) throw new Error("Adresse vidéo invalide.");
     showModal('<div class="player-screen"><h2>' + escapeHtml(title.name) + '</h2><div class="player-video-frame"><video id="snowflixPlayer" class="popcine-player" autoplay playsinline src="' + escapeHtml(videoUrl.href) + '"></video><div class="popcine-controls"><button type="button" id="popcineBack" aria-label="Reculer de 10 secondes" title="−10 secondes">↶10</button><button type="button" id="popcinePlay" aria-label="Lecture ou pause">Ⅱ</button><button type="button" id="popcineForward" aria-label="Avancer de 10 secondes" title="+10 secondes">10↷</button><span id="popcineCurrent">0:00</span><input id="popcineSeek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture"><span id="popcineDuration">0:00</span><label class="popcine-volume" title="Volume"><span aria-hidden="true">🔊</span><input id="popcineVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></label><div class="popcine-settings-wrap"><button type="button" id="popcineSettings" aria-label="Paramètres" title="Paramètres">⚙</button><div class="popcine-settings-menu" id="popcineSettingsMenu" hidden><label>Vitesse<select id="popcineSpeed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>Normale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select></label><label>Affichage<select id="popcineFit"><option value="contain" selected>Format d’origine</option><option value="cover">Remplir l’écran</option></select></label></div></div><button type="button" id="popcineFullscreen" aria-label="Plein écran" title="Plein écran">⛶</button></div></div></div>');
@@ -1149,6 +1149,41 @@ async function openAdminTools() {
   }
 }
 
+async function openAdminEpisodes(titleId, titleName) {
+  try {
+    const data = await api("/api/titles/" + encodeURIComponent(titleId) + "/episodes");
+    const episodes = Array.isArray(data.episodes) ? data.episodes : [];
+    adminShell("contents",'Gestion des <span>épisodes</span>',"Ajoute les épisodes de " + titleName + " saison par saison.",
+      '<div class="admin-content-toolbar"><button class="button button-glass" id="adminEpisodesBack">← Retour au catalogue</button></div>' +
+      '<form id="adminEpisodeForm" class="admin-episode-form">' +
+      '<label class="form-field"><span>Saison</span><input name="seasonNumber" type="number" min="1" max="100" value="1" required></label>' +
+      '<label class="form-field"><span>Numéro d’épisode</span><input name="episodeNumber" type="number" min="1" max="1000" value="' + (episodes.length ? Math.max(...episodes.map(e=>Number(e.episodeNumber)||0))+1 : 1) + '" required></label>' +
+      '<label class="form-field"><span>Titre de l’épisode</span><input name="name" maxlength="180" required placeholder="Ex. La maison hantée"></label>' +
+      '<label class="form-field"><span>Lien vidéo HTTPS</span><input name="videoUrl" type="url" required placeholder="https://..."></label>' +
+      '<p class="form-error" id="adminEpisodeError"></p><button class="button button-primary form-submit" id="adminEpisodeSave">＋ Ajouter l’épisode</button></form>' +
+      '<div class="admin-episode-list" id="adminEpisodeList">' +
+      (episodes.length ? episodes.map(e=>'<div class="admin-title-row"><div class="admin-title-meta"><strong>Saison '+e.seasonNumber+' · Épisode '+e.episodeNumber+'</strong><small>'+escapeHtml(e.name)+'</small></div><button class="button button-glass admin-delete" data-delete-episode="'+e.id+'" type="button">×</button></div>').join("") : '<p class="empty-state">Aucun épisode ajouté pour le moment.</p>') +
+      '</div>');
+    $("#adminEpisodesBack").onclick = openAdminContents;
+    $("#adminEpisodeForm").onsubmit = async event => {
+      event.preventDefault();
+      const form=event.currentTarget, payload=Object.fromEntries(new FormData(form).entries());
+      const button=$("#adminEpisodeSave"), error=$("#adminEpisodeError");
+      button.disabled=true;
+      try {
+        await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes",{method:"POST",body:JSON.stringify(payload)});
+        openAdminEpisodes(titleId,titleName);
+      } catch(e) { error.textContent=e.message; button.disabled=false; }
+    };
+    modalContent.querySelectorAll("[data-delete-episode]").forEach(button=>button.onclick=async()=>{
+      if(!confirm("Supprimer cet épisode ?"))return;
+      button.disabled=true;
+      try { await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes/"+encodeURIComponent(button.dataset.deleteEpisode),{method:"DELETE"}); openAdminEpisodes(titleId,titleName); }
+      catch(e){button.disabled=false;toast(e.message);}
+    });
+  } catch(e) { toast(e.message); openAdminContents(); }
+}
+
 function openAdminEditor(title) {
   if (state.user?.role !== "admin") return toast("Accès réservé au créateur PopCiné.");
   const editing = Boolean(title?.id);
@@ -1164,7 +1199,7 @@ function openAdminEditor(title) {
     '<label class="form-field"><span>Description</span><textarea name="description" maxlength="3000" rows="4" placeholder="Résumé du contenu...">' + escapeHtml(title?.description || '') + '</textarea></label>' +
     '<label class="form-field"><span>URL de l’affiche (https://)</span><input name="poster" type="url" value="' + escapeHtml(title?.poster || '') + '" placeholder="https://..."></label>' +
     '<label class="form-field"><span>URL de l’image de fond (https://)</span><input name="backdrop" type="url" value="' + escapeHtml(title?.backdrop || '') + '" placeholder="https://..."></label>' +
-    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" required value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
+    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
     '<label class="admin-featured-check"><input name="featured" type="checkbox" ' + (title?.featured ? 'checked' : '') + '> Mettre ce contenu en avant</label>' +
     '<p class="form-error" id="adminTitleError"></p><button class="button button-primary form-submit" id="adminSaveTitle">' + (editing ? 'Enregistrer les changements' : 'Ajouter au catalogue') + '</button></form>' +
     '<button class="text-button profile-cancel" id="adminEditorBack">Annuler</button></div>'
@@ -1178,13 +1213,14 @@ function openAdminEditor(title) {
     const error = $("#adminTitleError"), submit = $("#adminSaveTitle");
     submit.disabled = true;
     try {
-      await api(editing ? "/api/admin/titles/" + encodeURIComponent(title.id) : "/api/admin/titles", {
+      const saved = await api(editing ? "/api/admin/titles/" + encodeURIComponent(title.id) : "/api/admin/titles", {
         method: editing ? "PATCH" : "POST",
         body: JSON.stringify(payload)
       });
       await loadTitles();
       toast(editing ? "Contenu mis à jour." : "Contenu ajouté au catalogue.");
-      openAdminContents();
+      if (["serie","anime","dessin","jeunesse","kdrama"].includes(payload.type)) openAdminEpisodes(saved.title.id, payload.name);
+      else openAdminContents();
     } catch (e) { error.textContent = e.message; submit.disabled = false; }
   };
 }
@@ -1555,6 +1591,7 @@ async function openTitle(id) {
     const trailerKey = typeof title.trailerKey === "string" && /^[a-zA-Z0-9_-]{6,20}$/.test(title.trailerKey)
       ? title.trailerKey
       : "";
+    const isEpisodic = ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type);
     const trailerSection = trailerKey
       ? `<section class="detail-trailer"><h3>Bande-annonce</h3><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}" title="Bande-annonce de ${escapeHtml(title.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
       : "";
@@ -1585,12 +1622,14 @@ async function openTitle(id) {
             <h3>Synopsis</h3>
             <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
           </section>
+          ${isEpisodic ? '<section class="detail-episodes" id="detailEpisodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
           ${trailerSection}
         </div>
       </div>
     `);
 
     $("#playTitle").onclick = () => launchPlayback(title);
+    if (isEpisodic) loadTitleEpisodes(title);
     $("#favoriteTitle").onclick = async () => {
       if (!state.user) return openAuth("login");
       const button = $("#favoriteTitle");
@@ -1617,7 +1656,39 @@ async function openTitle(id) {
   }
 }
 
-async function loadSimilarTitles(id) {
+async async function loadTitleEpisodes(title) {
+  const section = $("#detailEpisodes");
+  if (!section) return;
+  try {
+    const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
+    const episodes = Array.isArray(data.episodes) ? data.episodes : [];
+    if (!episodes.length) {
+      section.innerHTML = '<h3>Épisodes</h3><p class="modal-lead">Aucun épisode disponible pour le moment.</p>';
+      return;
+    }
+    const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
+    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
+    const renderSeason = () => {
+      const season = Number($("#detailSeasonSelect").value);
+      const list = episodes.filter(item => Number(item.seasonNumber) === season);
+      $("#detailEpisodeList").innerHTML = list.map(item =>
+        '<button class="detail-episode" type="button" data-play-episode="' + item.id + '"><span class="detail-episode-number">Épisode ' + item.episodeNumber + '</span><strong>' + escapeHtml(item.name) + '</strong><span class="detail-episode-play">▶</span></button>'
+      ).join("");
+      $("#detailEpisodeList").querySelectorAll("[data-play-episode]").forEach(button => {
+        const episode = list.find(item => String(item.id) === button.dataset.playEpisode);
+        button.onclick = () => launchPlayback({...title,name:title.name + " · S" + episode.seasonNumber + " E" + episode.episodeNumber + " — " + episode.name},0,episode.id);
+      });
+    };
+    $("#detailSeasonSelect").onchange = renderSeason;
+    renderSeason();
+    const playButton = $("#playTitle");
+    if (playButton) playButton.hidden = true;
+  } catch (e) {
+    section.innerHTML = '<h3>Épisodes</h3><p class="form-error">' + escapeHtml(e.message) + '</p>';
+  }
+}
+
+function loadSimilarTitles(id) {
   const selector = '.detail-screen[data-detail-title="' + String(id).replace(/[^0-9]/g, '') + '"]';
   if (!modalContent.querySelector(selector)) return;
   try {
