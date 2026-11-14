@@ -922,7 +922,10 @@ async function selectProfile(id) {
 }
 
 function openCreateProfile() {
-  const avatars = ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
+  const characters = [
+    { name: "Luffy", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
+    { name: "Batman", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" }
+  ];
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">NOUVEAU PROFIL</p>
@@ -930,17 +933,18 @@ function openCreateProfile() {
       <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
       <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      <div class="avatar-picker">${avatars.map((a,i) => `<button type="button" class="avatar-choice ${i===0?"selected":""}" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
+      <div class="avatar-picker">${characters.map((character,i) => `<button type="button" class="avatar-choice character-choice ${i===0?"selected":""}" data-avatar-photo="${character.image}" aria-label="${character.name}" title="${character.name}"><img src="${character.image}" alt="${character.name}" loading="lazy"><span>${character.name}</span></button>`).join("")}</div>
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
       <button class="text-button profile-cancel" id="cancelProfile">Retour</button>
     </div>
   `);
-  let selectedAvatar = avatars[0];
-  modalContent.querySelectorAll("[data-avatar]").forEach(button => {
+  let selectedAvatar = "S";
+  let selectedPhotoUrl = characters[0].image;
+  modalContent.querySelectorAll("[data-avatar-photo]").forEach(button => {
     button.onclick = () => {
-      selectedAvatar = button.dataset.avatar;
-      modalContent.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b === button));
+      selectedPhotoUrl = button.dataset.avatarPhoto;
+      modalContent.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
     };
   });
   $("#cancelProfile").onclick = showProfileChooser;
@@ -951,7 +955,7 @@ function openCreateProfile() {
     const submit = $("#createProfileSubmit");
     submit.disabled = true;
     try {
-      const data = await api("/api/profiles", { method: "POST", body: JSON.stringify({ name, avatar: selectedAvatar }) });
+      const data = await api("/api/profiles", { method: "POST", body: JSON.stringify({ name, avatar: selectedAvatar, photoUrl: selectedPhotoUrl }) });
       state.profiles = data.profiles || [...state.profiles, data.profile];
       showProfileChooser();
     } catch (e) {
