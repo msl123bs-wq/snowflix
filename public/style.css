@@ -3461,3 +3461,15 @@ body.view-requests .requests-page { display:block; }
     line-height:1.4;
   }
 }
+
+
+/* Bouton d'enregistrement plus proche du formulaire sur téléphone */
+@media (max-width:700px) {
+  .profile-edit-screen #personalProfileError {
+    min-height:0;
+    margin:0;
+  }
+  .profile-edit-screen #savePersonalProfile {
+    margin-top:5px;
+  }
+}
