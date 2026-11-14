@@ -561,7 +561,7 @@ app.post("/api/access/requests", requireAuth, async (req,res) => {
   const amount=Number(req.body?.ltcAmount);
   if(!["paypal","ltc"].includes(method))return res.status(400).json({error:"Moyen de paiement invalide."});
   if(method==="paypal"&&!reference)return res.status(400).json({error:"Indique l'adresse e-mail PayPal utilisée ou la référence du paiement."});
-  if(method==="ltc"&&(!reference||!Number.isFinite(amount)||amount<=0))return res.status(400).json({error:"Indique le TXID et le montant LTC envoyé."});
+  if(method==="ltc"&&(!/^[a-fA-F0-9]{64}$/.test(reference)||!Number.isFinite(amount)||amount<=0))return res.status(400).json({error:"TXID Litecoin invalide : il doit contenir exactement 64 caractères hexadécimaux."});
   try{
     const result=await pool.query("INSERT INTO access_payment_requests(user_id,method,reference,ltc_amount) VALUES($1,$2,$3,$4) RETURNING id,status,created_at AS \"createdAt\"",[req.session.user.id,method,reference,method==="ltc"?amount:null]);
     res.status(201).json({request:result.rows[0]});
