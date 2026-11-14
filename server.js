@@ -725,8 +725,10 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
 });
 function safeImageData(value) {
   if (value === null || value === "") return null;
-  if (typeof value !== "string" || value.length > 420000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return undefined;
-  return value;
+  if (typeof value !== "string") return undefined;
+  if (value.length <= 2000 && /^https:\/\/upload\.wikimedia\.org\//.test(value)) return value;
+  if (value.length <= 420000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
+  return undefined;
 }
 app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
