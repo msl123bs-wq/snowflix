@@ -6,6 +6,7 @@ on:
     paths:
       - "package.json"
       - "desktop/**"
+      - "build/**"
       - ".github/workflows/build-windows.yml"
   workflow_dispatch:
 
