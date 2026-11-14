@@ -1153,7 +1153,7 @@ async function openAdminEpisodes(titleId, titleName) {
   try {
     const data = await api("/api/titles/" + encodeURIComponent(titleId) + "/episodes");
     const episodes = Array.isArray(data.episodes) ? data.episodes : [];
-    adminShell("contents",'Gestion des <span>épisodes</span>',"Ajoute les épisodes de " + titleName + " saison par saison.",
+    adminShell("contents",'Gestion des <span>épisodes</span>',"Ajoute les épisodes de " + escapeHtml(titleName) + " saison par saison.",
       '<div class="admin-content-toolbar"><button class="button button-glass" id="adminEpisodesBack">← Retour au catalogue</button></div>' +
       '<form id="adminEpisodeForm" class="admin-episode-form">' +
       '<label class="form-field"><span>Saison</span><input name="seasonNumber" type="number" min="1" max="100" value="1" required></label>' +
