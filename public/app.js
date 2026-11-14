@@ -878,10 +878,10 @@ function showModal(html) {
 }
 
 function profileTile(profile, action = "select") {
-  const photoStyle = profile.photoUrl ? ' style="background-image:url(&quot;' + escapeHtml(profile.photoUrl) + '&quot;)"' : "";
-  const initial = profile.photoUrl ? "" : escapeHtml(profile.avatar || (profile.name || "S").trim().charAt(0).toUpperCase());
+  const photo = profile.photoUrl ? '<img class="profile-avatar-image" src="' + escapeHtml(profile.photoUrl) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+  const initial = escapeHtml(profile.avatar || (profile.name || "S").trim().charAt(0).toUpperCase());
   return '<button class="profile-tile" type="button" data-profile-action="' + action + '" data-profile-id="' + profile.id + '">' +
-    '<span class="profile-avatar"' + photoStyle + '>' + initial + '</span>' +
+    '<span class="profile-avatar">' + initial + photo + '</span>' +
     '<span class="profile-name">' + escapeHtml(profile.name) + '</span>' +
     '<span class="profile-action-hint">' + (action === "select" ? "Entrer" : "Modifier") + '</span></button>';
 }
