@@ -1417,10 +1417,11 @@ function openMySpace(updateUrl = true) {
 }
 
 const PROFILE_CHARACTER_OPTIONS = [
-  { name: "Luffy", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
-  { name: "Batman", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" },
-  { name: "Spider-Man", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Spider-Man.jpg/330px-Spider-Man.jpg" },
-  { name: "Naruto", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Cosplayer_of_Naruto_Uzumaki_from_Naruto_20150628c.jpg/330px-Cosplayer_of_Naruto_Uzumaki_from_Naruto_20150628c.jpg" }
+  { name: "Luffy", image: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcR7ZIjZH4wMufXV4UaTPWeRkiZMADW1ojd61PcjJw93THabWebA" },
+  { name: "Spider-Man", image: "https://wallpapers.com/images/hd/spiderman-pfp-gazing-up-v5emtndp0vxgvpv5.jpg" },
+  { name: "Lupin", image: "https://popflix.fr/avatars/lupin/assane-casquette.webp" },
+  { name: "Homer Simpson", image: "https://popflix.fr/avatars/simpson/homer.png" },
+  { name: "Eren Jäger", image: "https://popflix.fr/avatars/attaque-des-titans/eren.png" }
 ];
 
 function openProfilePersonalization() {
