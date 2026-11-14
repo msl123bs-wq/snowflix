@@ -538,7 +538,7 @@ app.use("/api", async (req,res,next) => {
   const requestsFeature = req.path === "/requests" || req.path === "/requests/search" || req.path === "/requests/mine" || /^\/requests\/\d+\/vote$/.test(req.path);
   const favoritesFeature = req.path === "/favorites" || /^\/favorites\/\d+$/.test(req.path);
   // La gestion des profils (dont les photos personnelles) reste gratuite ; chaque route applique requireAuth.
-  const profilesFeature = req.path === "/profiles" || req.path === "/profiles/avatar-images" || /^\/profiles\/\d+(?:\/select)?$/.test(req.path);
+  const profilesFeature = req.path === "/profiles" || /^\/profiles\/\d+(?:\/select)?$/.test(req.path);
   if (publicRead || requestsFeature || favoritesFeature || profilesFeature) return next();
   if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
   if (isAdminSession(req)) return next();
@@ -707,22 +707,6 @@ app.get("/api/auth/me", async (req, res) => {
 });
 
 // Profils : chaque profil appartient exclusivement au compte connecté.
-app.get("/api/profiles/avatar-images", requireAuth, async (req, res) => {
-  try {
-    const query = String(req.query.q || "").trim().slice(0, 80);
-    const data = query
-      ? await tmdbRequest("search/person?query=" + encodeURIComponent(query) + "&page=1")
-      : await tmdbRequest("person/popular?page=1");
-    const images = (data?.results || []).filter(person => person.profile_path).slice(0, 30).map(person => ({
-      name: String(person.name || "Personnalité").slice(0, 80),
-      image: "https://image.tmdb.org/t/p/w185" + person.profile_path
-    }));
-    res.json({ images });
-  } catch (err) {
-    console.error("Recherche d'avatars TMDB :", err);
-    res.status(502).json({ error: "Les images TMDB sont momentanément indisponibles." });
-  }
-});
 app.get("/api/profiles", requireAuth, async (req, res) => {
   res.json({ profiles: await getProfiles(req.session.user.id), activeProfileId: req.session.activeProfileId || null });
 });
@@ -754,8 +738,7 @@ function safeImageData(value) {
         "www.programme-tv.net",
         "wallpapers.com",
         "popflix.fr",
-        "cbub.comicbookuniversebattles.com",
-        "image.tmdb.org"
+        "cbub.comicbookuniversebattles.com"
       ].includes(url.hostname);
     } catch { return false; }
   })()) return value;
