@@ -1691,7 +1691,7 @@ function openAuth(mode = "login") {
       state.profiles = data.profiles || [];
       state.activeProfile = null;
       updateAccount();
-      showProfileChooser();
+      if (await checkLifetimeAccess()) showProfileChooser();
       toast("Compte connecté.");
 
     } catch (err) {
@@ -2137,6 +2137,17 @@ modalContent.addEventListener("click", async e => {
 
 // Initialisation
 
+
+async function openLifetimeAccess() {
+  let quote=null; try { quote=await api("/api/access/quote"); } catch {}
+  const amount=quote?Number(quote.amount).toFixed(8):"";
+  showModal('<div class="profile-screen"><p class="section-overline">POPCINÉ · ACCÈS À VIE</p><h2>Débloque tout <span>PopCiné.</span></h2><p class="modal-lead">Paiement unique de 4,99 €, sans abonnement. Accès activé après vérification manuelle.</p><h3>PayPal · 4,99 €</h3><p>Envoie 4,99 € puis indique la référence ou l’e-mail PayPal utilisé.</p><a class="button button-primary form-submit" href="https://paypal.me/MazuuBS/4.99EUR" target="_blank" rel="noopener noreferrer">Payer avec PayPal ↗</a><form id="paypalAccessForm"><label class="form-field"><span>E-mail PayPal ou référence</span><input name="reference" required maxlength="500"></label><button class="button button-glass form-submit">J’ai payé avec PayPal</button></form><hr><h3>Litecoin · 4,99 € en LTC</h3><p>Montant estimé au cours actuel : <strong>'+(amount?amount+' LTC':'cours indisponible')+'</strong></p><p>Adresse de réception :</p><code>LUtbSCLVSNxxj39yAY1ahGqCcy2zLQJAbt</code><form id="ltcAccessForm"><label class="form-field"><span>Montant LTC envoyé</span><input name="ltcAmount" type="number" min="0.00000001" step="0.00000001" required value="'+amount+'"></label><label class="form-field"><span>TXID de la transaction</span><input name="reference" required maxlength="500"></label><button class="button button-glass form-submit">J’ai payé en LTC</button></form><p id="accessRequestStatus" class="modal-lead">Les demandes restent en attente jusqu’à vérification.</p></div>');
+  async function submit(form,method){const button=form.querySelector("button");button.disabled=true;const payload=Object.fromEntries(new FormData(form).entries());payload.method=method;if(method==="ltc")payload.ltcAmount=Number(payload.ltcAmount);try{await api("/api/access/requests",{method:"POST",body:JSON.stringify(payload)});$("#accessRequestStatus").textContent="Demande envoyée. Ton accès sera activé après vérification.";form.reset();}catch(e){$("#accessRequestStatus").textContent=e.message;button.disabled=false;}}
+  $("#paypalAccessForm").onsubmit=e=>{e.preventDefault();submit(e.currentTarget,"paypal");};
+  $("#ltcAccessForm").onsubmit=e=>{e.preventDefault();submit(e.currentTarget,"ltc");};
+}
+async function checkLifetimeAccess(){if(!state.user)return false;try{const d=await api("/api/access/status");if(d.isAdmin||d.hasAccess)return true;openLifetimeAccess();return false;}catch{return false;}}
+
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
 
@@ -2152,6 +2163,7 @@ async function init() {
   }
 
   updateAccount();
+  if (state.user && !(await checkLifetimeAccess())) return;
   if (state.user && state.activeProfile) await refreshFavorites();
   await loadTitles();
 
