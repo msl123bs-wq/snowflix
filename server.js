@@ -727,21 +727,25 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
 function safeImageData(value) {
   if (value === null || value === "") return null;
   if (typeof value !== "string") return undefined;
-  if (value.length <= 2000 && (() => {
+  if (value.length <= 10000 && (() => {
     try {
       const url = new URL(value);
-      return url.protocol === "https:" && [
+      const host = url.hostname.toLowerCase();
+      const allowedHosts = [
         "upload.wikimedia.org",
-        "encrypted-tbn3.gstatic.com",
-        "encrypted-tbn0.gstatic.com",
-        "i.pinimg.com",
-        "www.programme-tv.net",
-        "wallpapers.com",
         "popflix.fr",
         "cbub.comicbookuniversebattles.com",
-        "cdn.myanimelist.net",
         "media.vogue.fr"
-      ].includes(url.hostname);
+      ];
+      const allowedHost = allowedHosts.includes(host) ||
+        host.endsWith(".gstatic.com") ||
+        host.endsWith(".pinimg.com") ||
+        host.endsWith(".programme-tv.net") ||
+        host.endsWith(".wallpapers.com") ||
+        host.endsWith(".myanimelist.net") ||
+        host.endsWith(".comicbookuniversebattles.com") ||
+        host.endsWith(".vogue.fr");
+      return url.protocol === "https:" && allowedHost;
     } catch { return false; }
   })()) return value;
   if (value.length <= 420000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
