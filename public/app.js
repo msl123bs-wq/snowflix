@@ -531,6 +531,7 @@ function renderContinueWatching() {
 }
 async function launchPlayback(title, resumeAt = 0, episodeId = null) {
   if (!state.user) return openAuth("login");
+  if (!(await checkLifetimeAccess())) return;
   if (!state.activeProfile) return showProfileChooser();
   try {
     const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play' + (episodeId ? '?episodeId=' + encodeURIComponent(episodeId) : ''));
@@ -2192,20 +2193,21 @@ async function init() {
   }
 
   updateAccount();
-  if (state.user && !(await checkLifetimeAccess())) return;
-  if (state.user && state.activeProfile) await refreshFavorites();
+  // Charger d'abord le catalogue public : le paywall ne doit jamais masquer les affiches.
   await loadTitles();
+  const hasLifetimeAccess = state.user ? await checkLifetimeAccess() : false;
+  if (state.user && hasLifetimeAccess && state.activeProfile) await refreshFavorites();
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
-  else if (path === ROUTES.favorites) await loadFavorites(false);
+  else if (path === ROUTES.favorites && hasLifetimeAccess) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
   else {
     setRoute(ROUTES.home, true);
     state.view = "home";
     render();
-    if (state.user && !state.activeProfile) showProfileChooser();
+    if (state.user && hasLifetimeAccess && !state.activeProfile) showProfileChooser();
   }
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated(), loadRecent()]);
 }
