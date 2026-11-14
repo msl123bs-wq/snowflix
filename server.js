@@ -711,12 +711,15 @@ app.get("/api/profiles", requireAuth, async (req, res) => {
 app.post("/api/profiles", requireAuth, async (req, res) => {
   const name = safeText(req.body.name, 24);
   const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : "S";
+  const photoUrl = typeof req.body.photoUrl === "string" && req.body.photoUrl.length <= 2000 &&
+    /^https:\/\/(?:thumb\.wikimedia\.org|upload\.wikimedia\.org)\//.test(req.body.photoUrl)
+    ? req.body.photoUrl : null;
   const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
   if (count.rows[0].count >= 5) return res.status(400).json({ error: "Un compte peut avoir jusqu'à 5 profils." });
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
   const result = await pool.query(
-    "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,$3) RETURNING id,name,avatar,is_kids AS \"isKids\"",
-    [req.session.user.id, name, avatar]
+    "INSERT INTO profiles(user_id,name,avatar,photo_url) VALUES($1,$2,$3,$4) RETURNING id,name,avatar,photo_url AS \"photoUrl\",is_kids AS \"isKids\"",
+    [req.session.user.id, name, avatar, photoUrl]
   );
   res.status(201).json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
 });
