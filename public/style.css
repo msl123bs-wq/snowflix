@@ -3182,3 +3182,23 @@ body.view-requests .requests-page { display:block; }
 .admin-inline-source .form-field { margin:0; }
 .admin-new-season { width:100%; min-height:46px; }
 .admin-inline-source .admin-remove-source { font-size:12px; }
+
+
+.player-next-episode {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  margin-top:12px;
+  padding:14px 18px;
+  border:1px solid rgba(220,170,255,.4);
+  border-radius:10px;
+  background:linear-gradient(110deg,#6b21a8,#a21caf);
+  color:#fff;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+.player-next-episode[hidden] { display:none; }
+.player-next-episode span { font-size:20px; }
