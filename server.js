@@ -382,6 +382,17 @@ async function initDb() {
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS type_override BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS video_added_at TIMESTAMPTZ;
+    CREATE TABLE IF NOT EXISTS title_episodes (
+      id SERIAL PRIMARY KEY,
+      title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
+      season_number INTEGER NOT NULL CHECK (season_number >= 1),
+      episode_number INTEGER NOT NULL CHECK (episode_number >= 1),
+      name VARCHAR(180) NOT NULL,
+      video_url TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(title_id, season_number, episode_number)
+    );
+    CREATE INDEX IF NOT EXISTS title_episodes_title_idx ON title_episodes(title_id, season_number, episode_number);
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -999,10 +1010,58 @@ app.get("/api/titles/:id/similar", async (req, res) => {
   }
 });
 
+app.get("/api/titles/:id/episodes", async (req, res) => {
+  const titleId = Number(req.params.id);
+  if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
+  try {
+    const result = await pool.query(
+      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
+      [titleId]
+    );
+    res.json({ episodes: result.rows });
+  } catch (err) {
+    console.error("Épisodes indisponibles :", err);
+    res.status(500).json({ error: "Impossible de charger les épisodes." });
+  }
+});
+app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
+  const titleId = Number(req.params.id);
+  const season = Number(req.body?.seasonNumber), episode = Number(req.body?.episodeNumber);
+  const name = safeText(req.body?.name, 180), url = String(req.body?.videoUrl || "").trim();
+  if (!Number.isInteger(titleId) || titleId < 1 || !Number.isInteger(season) || season < 1 || season > 100 || !Number.isInteger(episode) || episode < 1 || episode > 1000 || !name) return res.status(400).json({ error: "Saison, numéro et titre de l’épisode sont obligatoires." });
+  if (!/^https:\/\//i.test(url)) return res.status(400).json({ error: "Le lien vidéo doit commencer par https://." });
+  try {
+    const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
+    if (!exists.rowCount) return res.status(404).json({ error: "Série introuvable." });
+    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url) VALUES($1,$2,$3,$4,$5) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name', [titleId,season,episode,name,url.slice(0,2000)]);
+    res.status(201).json({ episode: result.rows[0] });
+  } catch (err) {
+    if (err.code === "23505") return res.status(409).json({ error: "Cet épisode existe déjà dans cette saison." });
+    console.error("Ajout épisode :", err);
+    res.status(500).json({ error: "Impossible d’ajouter cet épisode." });
+  }
+});
+app.delete("/api/admin/titles/:id/episodes/:episodeId", requireAdmin, async (req, res) => {
+  const titleId = Number(req.params.id), episodeId = Number(req.params.episodeId);
+  if (!Number.isInteger(titleId) || !Number.isInteger(episodeId)) return res.status(400).json({ error: "Identifiant invalide." });
+  const result = await pool.query("DELETE FROM title_episodes WHERE id=$1 AND title_id=$2", [episodeId,titleId]);
+  if (!result.rowCount) return res.status(404).json({ error: "Épisode introuvable." });
+  res.json({ ok: true });
+});
+
 app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
-  const result = await pool.query("SELECT video_url FROM titles WHERE id=$1", [Number(req.params.id)]);
-  if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
-  const url = result.rows[0].video_url;
+  const titleId = Number(req.params.id);
+  let url;
+  if (req.query.episodeId) {
+    const episodeId = Number(req.query.episodeId);
+    const episode = await pool.query("SELECT video_url FROM title_episodes WHERE id=$1 AND title_id=$2", [episodeId,titleId]);
+    if (!episode.rowCount) return res.status(404).json({ error: "Épisode introuvable." });
+    url = episode.rows[0].video_url;
+  } else {
+    const result = await pool.query("SELECT video_url FROM titles WHERE id=$1", [titleId]);
+    if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
+    url = result.rows[0].video_url;
+  }
   if (!url) return res.status(404).json({ error: "Aucune source vidéo autorisée n'a été configurée pour ce titre." });
   try {
     const parsed = new URL(url);
