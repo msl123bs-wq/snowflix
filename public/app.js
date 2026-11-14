@@ -1211,7 +1211,7 @@ async function openAdminEditor(title) {
     if (!grouped.has(season)) grouped.set(season, []);
     grouped.get(season).push(ep);
   });
-  if (!grouped.size && isEpisodic(title?.type || "serie")) grouped.set(1, []);
+  if (!grouped.size && isEpisodic(title?.type || "serie")) grouped.set(1, title?.video_url ? [{seasonNumber:1,episodeNumber:1,name:"Épisode 1",videoUrl:title.video_url}] : []);
   const sourceRow = (season, ep = null, index = 1) =>
     '<div class="admin-inline-source" data-episode-row data-episode-id="' + (ep?.id || '') + '" data-season="' + season + '">' +
       '<div class="admin-inline-source-heading"><strong>Épisode ' + index + '</strong><button type="button" class="text-button admin-remove-source" data-remove-source>Retirer</button></div>' +
