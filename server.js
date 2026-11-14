@@ -1099,8 +1099,16 @@ app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
     const result = await pool.query("SELECT video_url FROM titles WHERE id=$1", [titleId]);
     if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
     url = result.rows[0].video_url;
+    // Pour une série sans source globale, le bouton « Regarder » lance le premier épisode renseigné.
+    if (!url) {
+      const firstEpisode = await pool.query(
+        "SELECT video_url FROM title_episodes WHERE title_id=$1 AND video_url IS NOT NULL AND video_url<>'' ORDER BY season_number ASC, episode_number ASC LIMIT 1",
+        [titleId]
+      );
+      if (firstEpisode.rowCount) url = firstEpisode.rows[0].video_url;
+    }
   }
-  if (!url) return res.status(404).json({ error: "Aucune source vidéo autorisée n'a été configurée pour ce titre." });
+  if (!url) return res.status(404).json({ error: "Aucune source vidéo n'a été renseignée pour ce titre ou ses épisodes." });
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return res.status(400).json({ error: "La source vidéo doit utiliser HTTPS." });
