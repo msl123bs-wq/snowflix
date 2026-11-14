@@ -282,7 +282,7 @@ const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️"
 const ADMIN_EMAIL = "mazuu.bs@gmail.com";
 async function getProfiles(userId) {
   const result = await pool.query(
-    "SELECT id,name,avatar,is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
+    "SELECT id,name,avatar,photo_url AS \"photoUrl\",is_kids AS \"isKids\" FROM profiles WHERE user_id=$1 ORDER BY id ASC",
     [userId]
   );
   return result.rows;
