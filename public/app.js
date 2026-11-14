@@ -1430,6 +1430,7 @@ const PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
   { name: "Oggy", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTaWrziaTfbw4a00wUSPWMY6aTSRmBsJTr5Sc0C0eU-g&s=10" },
   { name: "Batman", image: "https://media.vogue.fr/photos/621f567e42cb113ca47921d9/1:1/w_1999,h_1999,c_limit/MCDBATM_WB060.jpg" },
+  { name: "Shaun le mouton", image: "https://scontent-cdg4-1.xx.fbcdn.net/v/t39.30808-6/481284231_671556001895849_7997900021839631723_n.jpg?stp=dst-jpg_tt6&cstp=mx1080x1080&ctp=s1080x1080&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=yBlk9jxm_n8Q7kNvwHq7lIt&_nc_oc=AdpvnwtPAveOG68NiR0nWLUaoinu17NWtowsxQNnr8mDwjca2URXgJGau72Mnlq36mkEApj-vTgGhX8NCkqy1TQV&_nc_zt=23&_nc_ht=scontent-cdg4-1.xx&_nc_gid=S8scafvZrU0zihpDxEWuUQ&_nc_ss=7b289&oh=00_AQTSInGHIVprOWTJ379WPTJO12qwNisEjvjC1RCfS_EAIA&oe=6AFED53B" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
@@ -1438,7 +1439,7 @@ function avatarPickerMarkup(id, selectedPhoto = "") {
     '<div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars">' +
     '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
     '<div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div>' +
-    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>10</span></div><div class="avatar-library-grid">' +
+    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>11</span></div><div class="avatar-library-grid">' +
     PROFILE_LIBRARY_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + ch.image + '" data-avatar-name="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
     '</div></div>' +
     '<footer class="avatar-library-footer"><button type="button" class="button button-glass" data-avatar-library-close>Annuler</button><button type="button" class="button button-primary" data-avatar-library-confirm disabled>✓ Valider</button></footer>' +
