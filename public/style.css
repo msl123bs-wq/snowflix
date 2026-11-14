@@ -3510,3 +3510,54 @@ body.view-requests .requests-page { display:block; }
     background:#17121b;
   }
 }
+
+
+/* Correctif mobile robuste : actions toujours ancrees en bas de la fenetre avatar */
+@media (max-width:700px) {
+  .avatar-library-dialog {
+    position:relative !important;
+    display:flex !important;
+    flex-direction:column !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-height:100vh !important;
+    max-height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+    padding-bottom:76px !important;
+  }
+  .avatar-library-results {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+    padding-bottom:16px !important;
+  }
+  .avatar-library-footer {
+    display:flex !important;
+    position:absolute !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    z-index:50 !important;
+    width:100% !important;
+    min-height:68px !important;
+    box-sizing:border-box !important;
+    flex:0 0 auto !important;
+    justify-content:stretch !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    margin:0 !important;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background:#17121b !important;
+    border-top:1px solid rgba(255,255,255,.14) !important;
+  }
+  .avatar-library-footer .button {
+    display:inline-flex !important;
+    flex:1 1 50% !important;
+    min-width:0 !important;
+    min-height:44px !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+}
