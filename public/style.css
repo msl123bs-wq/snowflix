@@ -3133,3 +3133,22 @@ body.view-requests .requests-page { display:block; }
   .detail-episode-number { font-size:11px; }
   .detail-episode strong { font-size:12px; }
 }
+
+
+/* Cartes d'épisodes façon catalogue */
+.detail-episode-list { grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.detail-episode-card { min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.1); border-radius:14px; background:rgba(255,255,255,.045); }
+.detail-episode-main { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; padding:0; text-align:left; color:#fff; background:transparent; border:0; cursor:pointer; }
+.detail-episode-thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#171d2a; }
+.episode-thumb-fallback { display:grid; place-items:center; color:#b8a2ff; font-size:28px; }
+.detail-episode-copy { display:grid; gap:7px; padding:12px 13px 6px; }
+.detail-episode-number { color:#b8a2ff; font-size:11px; font-weight:800; letter-spacing:.08em; }
+.detail-episode-copy strong { font-size:14px; line-height:1.35; }
+.detail-episode-description { margin:0; color:rgba(255,255,255,.68); font-size:12px; line-height:1.45; }
+.detail-episode-description.is-spoiler { filter:blur(5px); user-select:none; }
+.detail-episode-play { align-self:flex-end; margin:0 13px 10px; color:#c8b5ff; }
+.detail-episode-download { display:block; margin:0 13px 13px; padding:8px 10px; text-align:center; color:#d9ccff; font-size:12px; font-weight:700; text-decoration:none; border:1px solid rgba(200,181,255,.25); border-radius:9px; }
+.detail-episode-download:hover { background:rgba(200,181,255,.1); }
+.episode-tools { display:flex; justify-content:flex-end; margin:-2px 0 14px; }
+.episode-spoiler-toggle { padding:8px 11px; color:#d9ccff; background:rgba(200,181,255,.08); border:1px solid rgba(200,181,255,.22); border-radius:9px; cursor:pointer; font-size:12px; }
+@media(max-width:600px) { .detail-episode-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .detail-episode-copy { padding:9px; } .detail-episode-copy strong { font-size:12px; } .detail-episode-download { margin:0 9px 9px; font-size:11px; } }
