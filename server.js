@@ -856,23 +856,31 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
     const request=result.rows[0];
     if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"TMDB n'est pas configuré."});
 
-    const normalize=value=>String(value||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const normalize=value=>String(value||"").normalize("NFD").replace(/\\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     let details=null, searchItem=null, mediaType=request.mediaType;
 
-    // Pour les demandes récentes, le type TMDB exact est enregistré.
+    // Essayer d'abord l'identifiant et le type exacts enregistrés avec la demande.
     if(mediaType) {
       try { details=await tmdbRequest(mediaType+"/"+request.tmdbId); } catch(err) {
         console.warn("TMDB détail direct indisponible:",err.message);
       }
     }
 
-    // Anciennes demandes ou ID/type incohérent : on retrouve le bon média par son titre.
+    // Si l'identifiant ne renvoie pas le bon titre, interroger séparément films et séries.
     if(!details || normalize(details.title||details.name)!==normalize(request.name)) {
-      const search=await tmdbRequest("search/multi?query="+encodeURIComponent(request.name)+"&include_adult=false&page=1");
-      const candidates=(search?.results||[]).filter(item=>["movie","tv"].includes(item.media_type));
-      searchItem=candidates.find(item=>[
+      const query=encodeURIComponent(request.name);
+      const searches=await Promise.all([
+        tmdbRequest("search/movie?query="+query+"&include_adult=false&page=1"),
+        tmdbRequest("search/tv?query="+query+"&include_adult=false&page=1")
+      ]);
+      const candidates=[
+        ...(searches[0]?.results||[]).map(item=>({...item,media_type:"movie"})),
+        ...(searches[1]?.results||[]).map(item=>({...item,media_type:"tv"}))
+      ];
+      const exact=candidates.find(item=>[
         item.title,item.name,item.original_title,item.original_name
-      ].some(value=>normalize(value)===normalize(request.name)))
+      ].some(value=>normalize(value)===normalize(request.name)));
+      searchItem=exact
         || candidates.find(item=>Number(item.id)===Number(request.tmdbId))
         || null;
       if(searchItem) {
@@ -880,7 +888,8 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
         try {
           const full=await tmdbRequest(mediaType+"/"+searchItem.id);
           details={...searchItem,...full};
-        } catch {
+        } catch(err) {
+          console.warn("TMDB fiche détaillée indisponible, utilisation du résultat de recherche:",err.message);
           details=searchItem;
         }
       }
