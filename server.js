@@ -528,8 +528,8 @@ app.use("/api", async (req,res,next) => {
   // Le catalogue et ses visuels restent consultables gratuitement, même sans compte.
   const publicRead = req.method === "GET" && (
     req.path === "/titles" ||
-    /^\\/titles\\/[^/]+$/.test(req.path) ||
-    /^\\/titles\\/[^/]+\\/(similar|episodes)$/.test(req.path) ||
+    /^\/titles\/[^/]+$/.test(req.path) ||
+    /^\/titles\/[^/]+\/(similar|episodes)$/.test(req.path) ||
     ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search"].includes(req.path)
   );
   if (publicRead) return next();
