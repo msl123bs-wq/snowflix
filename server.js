@@ -252,7 +252,7 @@ app.use(helmet({
     }
   }
 }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: false }));
 
 installBackupHooks();
@@ -748,7 +748,7 @@ function safeImageData(value) {
       return url.protocol === "https:" && allowedHost;
     } catch { return false; }
   })()) return value;
-  if (value.length <= 420000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
+  if (value.length <= 1400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
   return undefined;
 }
 app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
