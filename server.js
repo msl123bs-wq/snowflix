@@ -381,6 +381,7 @@ async function initDb() {
     ALTER TABLE titles ADD CONSTRAINT titles_type_check CHECK (type IN ('film','serie','anime','dessin','jeunesse','kdrama','documentaire','reality','talkshow'));
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     ALTER TABLE titles ADD COLUMN IF NOT EXISTS type_override BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE titles ADD COLUMN IF NOT EXISTS video_added_at TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -776,7 +777,7 @@ app.get("/api/top-rated", async (_req, res) => {
 app.get("/api/recent", async (_req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY created_at DESC, id DESC LIMIT 10"
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url) <> '' ORDER BY COALESCE(video_added_at, created_at) DESC, id DESC LIMIT 10"
     );
     res.json({ titles: result.rows });
   } catch (err) {
@@ -1138,6 +1139,7 @@ app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
     const raw = String(body[key] || "").trim();
     if (raw && !/^https:\/\//i.test(raw)) return res.status(400).json({ error: "Les adresses d'images et de vidéos doivent commencer par https://." });
     updates.push(key); values.push(raw ? raw.slice(0,2000) : null);
+    if (key === "video_url") { updates.push("video_added_at"); values.push(raw ? new Date() : null); }
     if (key === "poster") { updates.push("poster_override"); values.push(true); }
     if (key === "backdrop") { updates.push("backdrop_override"); values.push(true); }
   }
