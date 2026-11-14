@@ -1867,7 +1867,8 @@ body {
 .profile-upload small { display:block; margin-top:7px; color:#9a82a7; font-size:9px; }
 .profile-edit-screen .form-field { text-align:left; }
 .profile-edit-screen textarea { width:100%; min-height:78px; resize:vertical; padding:12px; border:1px solid rgba(255, 255, 255,.12); border-radius:9px; background:rgba(255, 255, 255,.055); color:#fff; font:inherit; }
-.space-account-avatar { overflow:hidden; background-size:cover; background-position:center; background-repeat:no-repeat; }
+.space-account-avatar { position:relative; overflow:hidden; background-size:cover; background-position:center; background-repeat:no-repeat; }
+.space-account-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .space-action-icon { font-family:var(--display); font-size:19px; font-weight:500; }
 .danger-action { border-color:rgba(224, 76, 82,.28)!important; }
 .danger-action strong { color:#ff9b9f!important; }
