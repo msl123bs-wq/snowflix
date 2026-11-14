@@ -3281,3 +3281,29 @@ body.view-requests .requests-page { display:block; }
     max-width: 620px;
   }
 }
+
+
+/* Character portraits in the profile avatar picker: preserve the existing square tile size. */
+.avatar-picker .character-choice {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+}
+.avatar-picker .character-choice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-picker .character-choice span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 2px;
+  color: #fff;
+  background: linear-gradient(transparent,rgba(0,0,0,.88));
+  font-size: 10px;
+  font-weight: 700;
+}
