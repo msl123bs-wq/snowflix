@@ -855,42 +855,51 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
     if(!result.rowCount)return res.status(404).json({error:"Demande introuvable."});
     const request=result.rows[0];
     if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"TMDB n'est pas configuré."});
-    let mediaType=request.mediaType, details=null;
+
+    const normalize=value=>String(value||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    let details=null, searchItem=null, mediaType=request.mediaType;
+
+    // Pour les demandes récentes, le type TMDB exact est enregistré.
     if(mediaType) {
-      try { details=await tmdbRequest(mediaType+"/"+request.tmdbId); } catch {}
+      try { details=await tmdbRequest(mediaType+"/"+request.tmdbId); } catch(err) {
+        console.warn("TMDB détail direct indisponible:",err.message);
+      }
     }
-    if(!details) {
+
+    // Anciennes demandes ou ID/type incohérent : on retrouve le bon média par son titre.
+    if(!details || normalize(details.title||details.name)!==normalize(request.name)) {
       const search=await tmdbRequest("search/multi?query="+encodeURIComponent(request.name)+"&include_adult=false&page=1");
-      const normalized=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
       const candidates=(search?.results||[]).filter(item=>["movie","tv"].includes(item.media_type));
-      const exact=candidates.find(item=>normalized(item.title||item.name)===normalized(request.name));
-      const candidate=exact||candidates.find(item=>Number(item.id)===Number(request.tmdbId));
-      if(candidate) {
-        mediaType=candidate.media_type;
-        details=await tmdbRequest(mediaType+"/"+candidate.id);
-      }
-    }
-    if(!details) {
-      for(const kind of ["movie","tv"]) {
+      searchItem=candidates.find(item=>[
+        item.title,item.name,item.original_title,item.original_name
+      ].some(value=>normalize(value)===normalize(request.name)))
+        || candidates.find(item=>Number(item.id)===Number(request.tmdbId))
+        || null;
+      if(searchItem) {
+        mediaType=searchItem.media_type;
         try {
-          const candidate=await tmdbRequest(kind+"/"+request.tmdbId);
-          if(candidate && (String(candidate.title||candidate.name||"").trim().toLowerCase()===String(request.name).trim().toLowerCase())) {
-            details=candidate; mediaType=kind; break;
-          }
-        } catch {}
+          const full=await tmdbRequest(mediaType+"/"+searchItem.id);
+          details={...searchItem,...full};
+        } catch {
+          details=searchItem;
+        }
       }
     }
+
     if(!details)return res.status(404).json({error:"Fiche TMDB introuvable pour cette demande."});
     const genres=(details.genres||[]).map(item=>item.name).filter(Boolean).join(", ");
+    const poster=details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:request.poster||"";
+    const backdrop=details.backdrop_path?"https://image.tmdb.org/t/p/original"+details.backdrop_path:poster;
+    const overview=details.overview||searchItem?.overview||"";
     res.json({
       name:safeText(details.title||details.name||request.name,180),
       type:request.type,
       year:Number(String(details.release_date||details.first_air_date||request.year||"").slice(0,4))||request.year||"",
       rating:details.vote_average?Number(details.vote_average).toFixed(1)+"/10":"",
-      description:safeText(details.overview,3000),
-      genre:safeText(genres,100),
-      poster:details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:request.poster||"",
-      backdrop:details.backdrop_path?"https://image.tmdb.org/t/p/original"+details.backdrop_path:""
+      description:safeText(overview,3000),
+      genre:safeText(genres||request.type,100),
+      poster,
+      backdrop
     });
   } catch(err) {
     console.error("Récupération fiche TMDB de la demande:",err);
