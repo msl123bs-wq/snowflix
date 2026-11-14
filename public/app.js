@@ -152,10 +152,6 @@ function card(title) {
     <article class="title-card" data-title="${escapeHtml(title.id)}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
-        <div class="poster-art">
-          ${escapeHtml(title.name)}
-        </div>
-
         <span class="poster-badge">
           ${escapeHtml(typeLabel(title.type))}
         </span>
