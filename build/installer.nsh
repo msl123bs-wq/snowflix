@@ -8,7 +8,8 @@ Var PopCineDesktopState
 Var PopCineStartState
 Var PopCineTaskbarState
 
-!macro customPageAfterChangeDir
+!macro customWelcomePage
+  !insertmacro MUI_PAGE_WELCOME
   Page custom PopCineShortcutsPageCreate PopCineShortcutsPageLeave
 !macroend
 
