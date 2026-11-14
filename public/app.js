@@ -1168,7 +1168,7 @@ function openAdminEditor(title) {
     '<label class="form-field"><span>Description</span><textarea name="description" maxlength="3000" rows="4" placeholder="Résumé du contenu...">' + escapeHtml(title?.description || '') + '</textarea></label>' +
     '<label class="form-field"><span>URL de l’affiche (https://)</span><input name="poster" type="url" value="' + escapeHtml(title?.poster || '') + '" placeholder="https://..."></label>' +
     '<label class="form-field"><span>URL de l’image de fond (https://)</span><input name="backdrop" type="url" value="' + escapeHtml(title?.backdrop || '') + '" placeholder="https://..."></label>' +
-    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
+    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" required value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
     '<label class="admin-featured-check"><input name="featured" type="checkbox" ' + (title?.featured ? 'checked' : '') + '> Mettre ce contenu en avant</label>' +
     '<p class="form-error" id="adminTitleError"></p><button class="button button-primary form-submit" id="adminSaveTitle">' + (editing ? 'Enregistrer les changements' : 'Ajouter au catalogue') + '</button></form>' +
     '<button class="text-button profile-cancel" id="adminEditorBack">Annuler</button></div>'
