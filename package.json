@@ -51,9 +51,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "PopCiné"
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
+      "shortcutName": "PopCiné",
+      "include": "build/installer.nsh"
     }
   }
 }
