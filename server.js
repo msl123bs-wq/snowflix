@@ -751,12 +751,13 @@ app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
   const bio = safeText(req.body.bio, 160);
   const avatar = PROFILE_AVATARS.includes(req.body.avatar) ? req.body.avatar : (name.charAt(0).toUpperCase() || "S");
   const photoUrl = safeImageData(req.body.photoUrl);
-  const bannerUrl = safeImageData(req.body.bannerUrl);
-  if (photoUrl === undefined || bannerUrl === undefined) return res.status(400).json({ error: "Image invalide ou trop lourde. Choisis une image de moins de 300 Ko." });
+  const hasBannerUrl = Object.prototype.hasOwnProperty.call(req.body, "bannerUrl");
+  const bannerUrl = hasBannerUrl ? safeImageData(req.body.bannerUrl) : null;
+  if (photoUrl === undefined || (hasBannerUrl && bannerUrl === undefined)) return res.status(400).json({ error: "Image invalide ou trop lourde. Choisis une image de moins de 300 Ko." });
   if (name.length < 2) return res.status(400).json({ error: "Le nom du profil doit contenir au moins 2 caractères." });
   const result = await pool.query(
-    "UPDATE profiles SET name=$1,avatar=$2,bio=$3,photo_url=$4,banner_url=$5 WHERE id=$6 AND user_id=$7 RETURNING id,name,avatar,photo_url AS \"photoUrl\",banner_url AS \"bannerUrl\",bio,is_kids AS \"isKids\"",
-    [name, avatar, bio, photoUrl, bannerUrl, id, req.session.user.id]
+    "UPDATE profiles SET name=$1,avatar=$2,bio=$3,photo_url=$4,banner_url=CASE WHEN $8 THEN $5 ELSE banner_url END WHERE id=$6 AND user_id=$7 RETURNING id,name,avatar,photo_url AS \"photoUrl\",banner_url AS \"bannerUrl\",bio,is_kids AS \"isKids\"",
+    [name, avatar, bio, photoUrl, bannerUrl, id, req.session.user.id, hasBannerUrl]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Profil introuvable." });
   res.json({ profile: result.rows[0], profiles: await getProfiles(req.session.user.id) });
