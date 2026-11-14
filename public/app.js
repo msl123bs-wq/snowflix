@@ -922,10 +922,7 @@ async function selectProfile(id) {
 }
 
 function openCreateProfile() {
-  const characters = [
-    { name: "Luffy", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
-    { name: "Batman", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" }
-  ];
+  const characters = PROFILE_CHARACTER_OPTIONS;
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">NOUVEAU PROFIL</p>
@@ -1419,6 +1416,13 @@ function openMySpace(updateUrl = true) {
   $("#spaceClose").onclick = closeModal;
 }
 
+const PROFILE_CHARACTER_OPTIONS = [
+  { name: "Luffy", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
+  { name: "Batman", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" },
+  { name: "Spider-Man", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Spider-Man.jpg/330px-Spider-Man.jpg" },
+  { name: "Naruto", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Cosplayer_of_Naruto_Uzumaki_from_Naruto_20150628c.jpg/330px-Cosplayer_of_Naruto_Uzumaki_from_Naruto_20150628c.jpg" }
+];
+
 function openProfilePersonalization() {
   const p = state.activeProfile;
   if (!p) return showProfileChooser();
@@ -1426,7 +1430,7 @@ function openProfilePersonalization() {
     '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
     '<div class="profile-banner-preview" id="profileBannerPreview"><span class="profile-photo-preview" id="profilePhotoPreview"></span></div>' +
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
-    '<span class="profile-avatar-label">Choisis ton personnage</span><div class="avatar-picker" id="personalAvatarPicker">' + ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"].map(a => '<button type="button" class="avatar-choice ' + (a === (p.avatar || "") ? "selected" : "") + '" data-personal-avatar="' + a + '" aria-label="Avatar ' + a + '">' + a + '</button>').join("") + '</div>' +
+    '<span class="profile-avatar-label">Choisis ton personnage</span><div class="avatar-picker character-picker" id="personalAvatarPicker">' + PROFILE_CHARACTER_OPTIONS.map(ch => '<button type="button" class="avatar-choice character-choice ' + (ch.image === p.photoUrl ? "selected" : "") + '" data-personal-avatar="' + ch.name + '" data-avatar-photo="' + ch.image + '" aria-label="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") + '</div>' +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
@@ -1434,9 +1438,9 @@ function openProfilePersonalization() {
     (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue PopCiné</small></span><b>›</b></button>' : '') +
     '<button class="text-button profile-cancel" id="personalProfileBack">Retour</button></div>'
   );
-  let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "🥷";
-  modalContent.querySelectorAll("[data-personal-avatar]").forEach(button => { button.onclick = () => { selectedAvatar = button.dataset.personalAvatar; modalContent.querySelectorAll("[data-personal-avatar]").forEach(b => b.classList.toggle("selected", b === button)); if (!photoUrl) photoPreview.textContent = selectedAvatar; }; });
+  let photoUrl = p.photoUrl || null, bannerUrl = p.bannerUrl || null, selectedAvatar = p.avatar || "S";
   const photoPreview = $("#profilePhotoPreview"), bannerPreview = $("#profileBannerPreview");
+  modalContent.querySelectorAll("[data-personal-avatar]").forEach(button => { button.onclick = () => { photoUrl = button.dataset.avatarPhoto; modalContent.querySelectorAll("[data-personal-avatar]").forEach(b => b.classList.toggle("selected", b === button)); photoPreview.style.backgroundImage = "url('" + photoUrl + "')"; photoPreview.textContent = ""; }; });
   if (photoUrl) photoPreview.style.backgroundImage = "url('" + photoUrl + "')";
   else photoPreview.textContent = selectedAvatar;
   if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
@@ -1533,31 +1537,29 @@ function openProfiles() {
 function editProfile(id) {
   const profile = state.profiles.find(p => String(p.id) === String(id));
   if (!profile) return;
-  const avatars = ["🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
   showModal(`
     <div class="profile-screen">
       <p class="section-overline">PERSONNALISATION</p>
       <h2>Modifier le <span>profil</span></h2>
       <label class="form-field"><span>Nom</span><input id="editProfileName" maxlength="24" value="${escapeHtml(profile.name)}"></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      <div class="avatar-picker">${avatars.map(a => `<button type="button" class="avatar-choice ${a===profile.avatar?"selected":""}" data-avatar="${a}">${a}</button>`).join("")}</div>
+      <div class="avatar-picker character-picker">${PROFILE_CHARACTER_OPTIONS.map(ch => `<button type="button" class="avatar-choice character-choice ${ch.image === profile.photoUrl ? "selected" : ""}" data-avatar-photo="${ch.image}" aria-label="${ch.name}"><img src="${ch.image}" alt="${ch.name}" loading="lazy"><span>${ch.name}</span></button>`).join("")}</div>
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="saveProfile">Enregistrer</button>
       <button class="text-button profile-cancel" id="deleteProfile">Supprimer ce profil</button>
       <button class="text-button profile-cancel" id="cancelEditProfile">Annuler</button>
     </div>
   `);
-  let selectedAvatar = avatars.includes(profile.avatar) ? profile.avatar : avatars[0];
-  modalContent.querySelectorAll("[data-avatar]").forEach(button => {
-    button.onclick = () => {
-      selectedAvatar = button.dataset.avatar;
-      modalContent.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b === button));
-    };
-  });
+  let selectedPhotoUrl = profile.photoUrl || PROFILE_CHARACTER_OPTIONS[0].image;
+  const choosePhoto = button => {
+    selectedPhotoUrl = button.dataset.avatarPhoto;
+    modalContent.querySelectorAll("[data-avatar-photo]").forEach(b => b.classList.toggle("selected", b === button));
+  };
+  modalContent.querySelectorAll("[data-avatar-photo]").forEach(button => { button.onclick = () => choosePhoto(button); });
   $("#cancelEditProfile").onclick = openProfiles;
   $("#saveProfile").onclick = async () => {
     try {
-      const data = await api(`/api/profiles/${id}`, { method: "PATCH", body: JSON.stringify({ name: $("#editProfileName").value.trim(), avatar: selectedAvatar }) });
+      const data = await api(`/api/profiles/${id}`, { method: "PATCH", body: JSON.stringify({ name: $("#editProfileName").value.trim(), avatar: profile.avatar || "S", photoUrl: selectedPhotoUrl }) });
       state.profiles = data.profiles;
       if (String(state.activeProfile?.id) === String(id)) {
         state.activeProfile = state.profiles.find(p => String(p.id) === String(id));
@@ -1580,7 +1582,6 @@ function editProfile(id) {
     } catch (e) { $("#profileError").textContent = e.message; }
   };
 }
-
 
 function closeModal() {
   // Stopper toute lecture avant de masquer le lecteur.
