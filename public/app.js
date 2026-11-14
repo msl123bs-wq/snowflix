@@ -1716,7 +1716,7 @@ function openAuth(mode = "login") {
       state.profiles = data.profiles || [];
       state.activeProfile = null;
       updateAccount();
-      if (await checkLifetimeAccess()) showProfileChooser();
+      showProfileChooser();
       toast("Compte connecté.");
 
     } catch (err) {
@@ -2193,21 +2193,20 @@ async function init() {
   }
 
   updateAccount();
-  // Charger d'abord le catalogue public : le paywall ne doit jamais masquer les affiches.
+  // Catalogue, demandes et favoris accessibles sans paiement.
   await loadTitles();
-  const hasLifetimeAccess = state.user ? await checkLifetimeAccess() : false;
-  if (state.user && hasLifetimeAccess && state.activeProfile) await refreshFavorites();
+  if (state.user && state.activeProfile) await refreshFavorites();
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
-  else if (path === ROUTES.favorites && hasLifetimeAccess) await loadFavorites(false);
+  else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
   else {
     setRoute(ROUTES.home, true);
     state.view = "home";
     render();
-    if (state.user && hasLifetimeAccess && !state.activeProfile) showProfileChooser();
+    if (state.user && !state.activeProfile) showProfileChooser();
   }
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated(), loadRecent()]);
 }
