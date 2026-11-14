@@ -389,10 +389,16 @@ async function initDb() {
       episode_number INTEGER NOT NULL CHECK (episode_number >= 1),
       name VARCHAR(180) NOT NULL,
       video_url TEXT NOT NULL,
+      thumbnail_url TEXT,
+      description TEXT NOT NULL DEFAULT '',
+      download_url TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE(title_id, season_number, episode_number)
     );
     CREATE INDEX IF NOT EXISTS title_episodes_title_idx ON title_episodes(title_id, season_number, episode_number);
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS download_url TEXT;
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -1015,7 +1021,7 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
   try {
     const result = await pool.query(
-      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
+      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
       [titleId]
     );
     res.json({ episodes: result.rows });
@@ -1028,12 +1034,16 @@ app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   const titleId = Number(req.params.id);
   const season = Number(req.body?.seasonNumber), episode = Number(req.body?.episodeNumber);
   const name = safeText(req.body?.name, 180), url = String(req.body?.videoUrl || "").trim();
+  const thumbnailUrl = String(req.body?.thumbnailUrl || "").trim();
+  const downloadUrl = String(req.body?.downloadUrl || "").trim();
+  const description = safeText(req.body?.description, 1500);
   if (!Number.isInteger(titleId) || titleId < 1 || !Number.isInteger(season) || season < 1 || season > 100 || !Number.isInteger(episode) || episode < 1 || episode > 1000 || !name) return res.status(400).json({ error: "Saison, numéro et titre de l’épisode sont obligatoires." });
   if (!/^https:\/\//i.test(url)) return res.status(400).json({ error: "Le lien vidéo doit commencer par https://." });
+  for (const value of [thumbnailUrl, downloadUrl]) if (value && !/^https:\/\//i.test(value)) return res.status(400).json({ error: "Les liens de miniature et de téléchargement doivent commencer par https://." });
   try {
     const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
     if (!exists.rowCount) return res.status(404).json({ error: "Série introuvable." });
-    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url) VALUES($1,$2,$3,$4,$5) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name', [titleId,season,episode,name,url.slice(0,2000)]);
+    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,download_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl"', [titleId,season,episode,name,url.slice(0,2000),thumbnailUrl ? thumbnailUrl.slice(0,2000) : null,description,downloadUrl ? downloadUrl.slice(0,2000) : null]);
     res.status(201).json({ episode: result.rows[0] });
   } catch (err) {
     if (err.code === "23505") return res.status(409).json({ error: "Cet épisode existe déjà dans cette saison." });
