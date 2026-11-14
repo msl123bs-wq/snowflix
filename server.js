@@ -1021,7 +1021,7 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
   try {
     const result = await pool.query(
-      'SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',
+      `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
       [titleId]
     );
     res.json({ episodes: result.rows });
