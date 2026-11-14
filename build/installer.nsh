@@ -1,3 +1,5 @@
+!pragma warning disable 6010
+
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 
