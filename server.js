@@ -420,6 +420,7 @@ async function initDb() {
       submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE title_requests ADD COLUMN IF NOT EXISTS tmdb_media_type VARCHAR(10);
     CREATE TABLE IF NOT EXISTS title_request_votes (
       request_id INTEGER NOT NULL REFERENCES title_requests(id) ON DELETE CASCADE,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -826,8 +827,8 @@ app.post("/api/requests", requireAuth, async (req,res) => {
     const isAnimation=(details.genres||[]).some(g=>g.id===16);
     const type=mediaType==="movie"?(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"film"):(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
     const inserted=await pool.query(
-      "INSERT INTO title_requests(tmdb_id,name,type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
-      [tmdbId,name,type,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
+      "INSERT INTO title_requests(tmdb_id,name,type,tmdb_media_type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
+      [tmdbId,name,type,mediaType,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
     );
     if(!inserted.rowCount){const duplicate=await pool.query("SELECT id FROM title_requests WHERE tmdb_id=$1",[tmdbId]);return res.status(409).json({error:"Ce titre a déjà été demandé.",requestId:duplicate.rows[0]?.id});}
     await pool.query("INSERT INTO title_request_votes(request_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[inserted.rows[0].id,req.session.user.id]);
@@ -850,18 +851,36 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
   const id=Number(req.params.id);
   if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Demande invalide."});
   try {
-    const result=await pool.query("SELECT tmdb_id AS \"tmdbId\",name,type,year,poster FROM title_requests WHERE id=$1",[id]);
+    const result=await pool.query("SELECT tmdb_id AS \"tmdbId\",name,type,tmdb_media_type AS \"mediaType\",year,poster FROM title_requests WHERE id=$1",[id]);
     if(!result.rowCount)return res.status(404).json({error:"Demande introuvable."});
     const request=result.rows[0];
     if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"TMDB n'est pas configuré."});
-    const preferred=request.type==="film"?"movie":"tv";
-    let details=null,mediaType=preferred;
-    try { details=await tmdbRequest(preferred+"/"+request.tmdbId); } catch {}
-    if(!details) {
-      mediaType=preferred==="movie"?"tv":"movie";
-      details=await tmdbRequest(mediaType+"/"+request.tmdbId);
+    let mediaType=request.mediaType, details=null;
+    if(mediaType) {
+      try { details=await tmdbRequest(mediaType+"/"+request.tmdbId); } catch {}
     }
-    if(!details)return res.status(404).json({error:"Fiche TMDB introuvable."});
+    if(!details) {
+      const search=await tmdbRequest("search/multi?query="+encodeURIComponent(request.name)+"&include_adult=false&page=1");
+      const normalized=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const candidates=(search?.results||[]).filter(item=>["movie","tv"].includes(item.media_type));
+      const exact=candidates.find(item=>normalized(item.title||item.name)===normalized(request.name));
+      const candidate=exact||candidates.find(item=>Number(item.id)===Number(request.tmdbId));
+      if(candidate) {
+        mediaType=candidate.media_type;
+        details=await tmdbRequest(mediaType+"/"+candidate.id);
+      }
+    }
+    if(!details) {
+      for(const kind of ["movie","tv"]) {
+        try {
+          const candidate=await tmdbRequest(kind+"/"+request.tmdbId);
+          if(candidate && (String(candidate.title||candidate.name||"").trim().toLowerCase()===String(request.name).trim().toLowerCase())) {
+            details=candidate; mediaType=kind; break;
+          }
+        } catch {}
+      }
+    }
+    if(!details)return res.status(404).json({error:"Fiche TMDB introuvable pour cette demande."});
     const genres=(details.genres||[]).map(item=>item.name).filter(Boolean).join(", ");
     res.json({
       name:safeText(details.title||details.name||request.name,180),
