@@ -3189,8 +3189,9 @@ body.view-requests .requests-page { display:block; }
   align-items:center;
   justify-content:center;
   gap:12px;
-  width:100%;
-  margin-top:12px;
+  box-sizing:border-box;
+  width:min(320px,100%);
+  margin:14px auto 0;
   padding:14px 18px;
   border:1px solid rgba(220,170,255,.4);
   border-radius:10px;
