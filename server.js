@@ -288,11 +288,11 @@ async function getProfiles(userId) {
   return result.rows;
 }
 let tmdbSyncRunning = false;
-async function tmdbRequest(endpoint) {
+async function tmdbRequest(endpoint, language = "fr-FR") {
   const token = process.env.TMDB_API_KEY;
   if (!token) return null;
   const url = new URL('https://api.themoviedb.org/3/' + endpoint);
-  url.searchParams.set('language', 'fr-FR');
+  url.searchParams.set('language', language);
   const response = await fetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
   if (!response.ok) throw new Error('TMDB HTTP ' + response.status);
   return response.json();
@@ -887,6 +887,15 @@ app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
     }
 
     if(!details)return res.status(404).json({error:"Fiche TMDB introuvable pour cette demande."});
+    // Certaines fiches n'ont pas de résumé en français : tenter la version anglaise.
+    if(!String(details.overview||searchItem?.overview||"").trim()) {
+      try {
+        const english=await tmdbRequest(mediaType+"/"+(details.id||request.tmdbId),"en-US");
+        if(english) details={...details,...english};
+      } catch(err) {
+        console.warn("Résumé TMDB anglais indisponible:",err.message);
+      }
+    }
     const genres=(details.genres||[]).map(item=>item.name).filter(Boolean).join(", ");
     const poster=details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:request.poster||"";
     const backdrop=details.backdrop_path?"https://image.tmdb.org/t/p/original"+details.backdrop_path:poster;
