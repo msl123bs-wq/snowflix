@@ -1030,6 +1030,17 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
     res.status(500).json({ error: "Impossible de charger les épisodes." });
   }
 });
+app.get("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
+  const titleId = Number(req.params.id);
+  if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
+  try {
+    const result = await pool.query('SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,video_url AS "videoUrl" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',[titleId]);
+    res.json({episodes:result.rows});
+  } catch(err) {
+    console.error("Chargement admin des épisodes :",err);
+    res.status(500).json({error:"Impossible de charger les sources vidéo."});
+  }
+});
 app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   const titleId = Number(req.params.id);
   const season = Number(req.body?.seasonNumber), episode = Number(req.body?.episodeNumber);
