@@ -15,42 +15,42 @@ Var PopCineTaskbarState
 Function PopCineShortcutsPageCreate
   nsDialogs::Create 1018
   Pop $0
-  \${NSD_CreateLabel} 0 0 100% 28u "Choisissez les raccourcis à créer pour PopCiné :"
+  ${NSD_CreateLabel} 0 0 100% 28u "Choisissez les raccourcis à créer pour PopCiné :"
   Pop $1
 
-  \${NSD_CreateCheckbox} 0 38u 100% 16u "Créer un raccourci sur le Bureau"
+  ${NSD_CreateCheckbox} 0 38u 100% 16u "Créer un raccourci sur le Bureau"
   Pop $PopCineDesktopCheckbox
-  \${NSD_SetState} $PopCineDesktopCheckbox \${BST_CHECKED}
+  ${NSD_SetState} $PopCineDesktopCheckbox ${BST_CHECKED}
 
-  \${NSD_CreateCheckbox} 0 64u 100% 16u "Ajouter PopCiné au menu Démarrer"
+  ${NSD_CreateCheckbox} 0 64u 100% 16u "Ajouter PopCiné au menu Démarrer"
   Pop $PopCineStartCheckbox
-  \${NSD_SetState} $PopCineStartCheckbox \${BST_CHECKED}
+  ${NSD_SetState} $PopCineStartCheckbox ${BST_CHECKED}
 
-  \${NSD_CreateCheckbox} 0 90u 100% 28u "Créer un raccourci dans le dossier de la barre des tâches"
+  ${NSD_CreateCheckbox} 0 90u 100% 28u "Créer un raccourci dans le dossier de la barre des tâches"
   Pop $PopCineTaskbarCheckbox
-  \${NSD_SetState} $PopCineTaskbarCheckbox \${BST_UNCHECKED}
+  ${NSD_SetState} $PopCineTaskbarCheckbox ${BST_UNCHECKED}
 
   nsDialogs::Show
 FunctionEnd
 
 Function PopCineShortcutsPageLeave
-  \${NSD_GetState} $PopCineDesktopCheckbox $PopCineDesktopState
-  \${NSD_GetState} $PopCineStartCheckbox $PopCineStartState
-  \${NSD_GetState} $PopCineTaskbarCheckbox $PopCineTaskbarState
+  ${NSD_GetState} $PopCineDesktopCheckbox $PopCineDesktopState
+  ${NSD_GetState} $PopCineStartCheckbox $PopCineStartState
+  ${NSD_GetState} $PopCineTaskbarCheckbox $PopCineTaskbarState
 FunctionEnd
 
 !macro customInstall
-  \${If} $PopCineDesktopState == \${BST_CHECKED}
-    CreateShortCut "$DESKTOP\\PopCiné.lnk" "$INSTDIR\\\${APP_FILENAME}.exe" "" "$INSTDIR\\\${APP_FILENAME}.exe" 0
-  \${EndIf}
+  ${If} $PopCineDesktopState == ${BST_CHECKED}
+    CreateShortCut "$DESKTOP\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+  ${EndIf}
 
-  \${If} $PopCineStartState == \${BST_CHECKED}
-    CreateDirectory "$SMPROGRAMS\\PopCiné"
-    CreateShortCut "$SMPROGRAMS\\PopCiné\\PopCiné.lnk" "$INSTDIR\\\${APP_FILENAME}.exe" "" "$INSTDIR\\\${APP_FILENAME}.exe" 0
-  \${EndIf}
+  ${If} $PopCineStartState == ${BST_CHECKED}
+    CreateDirectory "$SMPROGRAMS\PopCiné"
+    CreateShortCut "$SMPROGRAMS\PopCiné\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+  ${EndIf}
 
-  \${If} $PopCineTaskbarState == \${BST_CHECKED}
-    CreateDirectory "$APPDATA\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar"
-    CreateShortCut "$APPDATA\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\PopCiné.lnk" "$INSTDIR\\\${APP_FILENAME}.exe" "" "$INSTDIR\\\${APP_FILENAME}.exe" 0
-  \${EndIf}
+  ${If} $PopCineTaskbarState == ${BST_CHECKED}
+    CreateDirectory "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+    CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\PopCiné.lnk" "$INSTDIR\${APP_FILENAME}.exe" "" "$INSTDIR\${APP_FILENAME}.exe" 0
+  ${EndIf}
 !macroend
