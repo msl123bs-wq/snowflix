@@ -392,11 +392,21 @@ function renderRequests() {
     ? state.requests.map((item,index) => requestCard({...item,rank:index+1})).join("")
     : '<div class="empty-state">Pas encore de demande. Propose le premier titre !</div>';
   list.querySelectorAll("[data-request-add-catalog]").forEach(button => {
-    button.onclick = () => {
+    button.onclick = async () => {
       if (state.user?.role !== "admin") return;
       const request = state.requests.find(item => String(item.id) === button.dataset.requestAddCatalog);
       if (!request) return;
-      openAdminEditor({ name: request.name, type: request.type, year: request.year || "", poster: request.poster || "" });
+      const originalLabel=button.textContent;
+      button.disabled=true;
+      button.textContent="Récupération de la fiche…";
+      try {
+        const details=await api("/api/admin/requests/"+encodeURIComponent(request.id)+"/details");
+        openAdminEditor({...details,video_url:""});
+      } catch(e) {
+        button.disabled=false;
+        button.textContent=originalLabel;
+        toast(e.message||"Impossible de récupérer la fiche TMDB.");
+      }
     };
   });
   const results = $("#requestSearchResults");
