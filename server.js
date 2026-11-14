@@ -734,6 +734,7 @@ function safeImageData(value) {
       return url.protocol === "https:" && [
         "upload.wikimedia.org",
         "encrypted-tbn3.gstatic.com",
+        "encrypted-tbn0.gstatic.com",
         "wallpapers.com",
         "popflix.fr",
         "cbub.comicbookuniversebattles.com"
