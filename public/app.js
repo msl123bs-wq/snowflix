@@ -1421,7 +1421,8 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Spider-Man", image: "https://wallpapers.com/images/hd/spiderman-pfp-gazing-up-v5emtndp0vxgvpv5.jpg" },
   { name: "Lupin", image: "https://popflix.fr/avatars/lupin/assane-casquette.webp" },
   { name: "Homer Simpson", image: "https://popflix.fr/avatars/simpson/homer.png" },
-  { name: "Eren Jäger", image: "https://popflix.fr/avatars/attaque-des-titans/eren.png" }
+  { name: "Eren Jäger", image: "https://popflix.fr/avatars/attaque-des-titans/eren.png" },
+  { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" }
 ];
 
 function openProfilePersonalization() {
