@@ -1421,27 +1421,15 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" },
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
 ];
-const AVATAR_COLLECTIONS = [
-  ["One Piece","One Piece"],["Naruto","Naruto"],["Dragon Ball","Dragon Ball"],["L’Attaque des Titans","Shingeki no Kyojin"],
-  ["Demon Slayer","Kimetsu no Yaiba"],["Jujutsu Kaisen","Jujutsu Kaisen"],["My Hero Academia","Boku no Hero Academia"],
-  ["Spy x Family","Spy x Family"],["Chainsaw Man","Chainsaw Man"],["Bleach","Bleach"],["Death Note","Death Note"],
-  ["Tokyo Ghoul","Tokyo Ghoul"],["Hunter x Hunter","Hunter x Hunter"],["Fullmetal Alchemist","Fullmetal Alchemist: Brotherhood"],
-  ["Haikyuu!!","Haikyuu"],["Blue Lock","Blue Lock"],["Sailor Moon","Sailor Moon"],["Pokémon","Pokemon"],
-  ["Fairy Tail","Fairy Tail"],["Black Clover","Black Clover"],["JoJo’s Bizarre Adventure","JoJo no Kimyou na Bouken"],
-  ["Neon Genesis Evangelion","Neon Genesis Evangelion"],["Sword Art Online","Sword Art Online"],["One Punch Man","One Punch Man"],
-  ["Mob Psycho 100","Mob Psycho 100"],["Code Geass","Code Geass"],["Vinland Saga","Vinland Saga"],["Solo Leveling","Ore dake Level Up na Ken"]
-].map(([label, query]) => ({label, query}));
-
 function avatarPickerMarkup(id) {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
     '<button type="button" class="avatar-library-open" data-avatar-library-open><span class="avatar-library-open-icon">✦</span><span><strong>Tout</strong><small>Ouvrir la bibliothèque d’avatars</small></span><b>›</b></button>' +
     '<div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars">' +
-    '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">28 collections · personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
+    '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
     '<div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div>' +
-    '<nav class="avatar-collection-nav" data-avatar-collections aria-label="Collections">' + AVATAR_COLLECTIONS.map((col,i)=>'<button type="button" data-avatar-collection="' + i + '">' + col.label + '</button>').join("") + '</nav>' +
-    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Les classiques PopCiné</strong><span>8 avatars</span></div><div class="avatar-library-grid">' +
+    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>8</span></div><div class="avatar-library-grid">' +
     PROFILE_CHARACTER_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + ch.image + '" data-avatar-name="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
-    '</div><p class="avatar-library-hint">Choisis une collection ou recherche un personnage pour découvrir plus d’avatars.</p></div>' +
+    '</div></div>' +
     '<footer class="avatar-library-footer"><button type="button" class="button button-glass" data-avatar-library-close>Annuler</button><button type="button" class="button button-primary" data-avatar-library-confirm disabled>✓ Valider</button></footer>' +
     '</section></div></div>';
 }
@@ -1452,7 +1440,6 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
   const results = root.querySelector("[data-avatar-results]");
   const search = root.querySelector("[data-avatar-search]");
   const confirm = root.querySelector("[data-avatar-library-confirm]");
-  const collectionNav = root.querySelector("[data-avatar-collections]");
   let pending = null, activeItems = PROFILE_CHARACTER_OPTIONS.slice(), requestId = 0;
   const close = () => { overlay.hidden = true; document.body.style.overflow = ""; };
   const choose = (image, name) => {
@@ -1460,62 +1447,34 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
     results.querySelectorAll("[data-avatar-pick]").forEach(tile => tile.classList.toggle("selected", tile.dataset.avatarPick === image));
     confirm.disabled = false;
   };
-  const render = (items, title, count) => {
+  const render = (items, title) => {
     activeItems = items;
-    results.innerHTML = '<div class="avatar-library-section-title"><strong>' + escapeHtml(title) + '</strong><span>' + count + ' avatars</span></div>' +
+    results.innerHTML = '<div class="avatar-library-section-title"><strong>' + escapeHtml(title) + '</strong><span>' + items.length + '</span></div>' +
       (items.length ? '<div class="avatar-library-grid">' + items.map(ch=>'<button type="button" class="avatar-library-tile ' + (pending?.image===ch.image?'selected':'') + '" data-avatar-pick="' + escapeHtml(ch.image) + '" data-avatar-name="' + escapeHtml(ch.name) + '"><img src="' + escapeHtml(ch.image) + '" alt="' + escapeHtml(ch.name) + '" loading="lazy"><span>' + escapeHtml(ch.name) + '</span></button>').join("") + '</div>' : '<p class="avatar-library-empty">Aucun personnage trouvé. Essaie un autre nom.</p>');
-  };
-  const loadCollection = async (collection, button) => {
-    const current = ++requestId;
-    collectionNav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));
-    results.innerHTML = '<p class="avatar-library-loading">Chargement des personnages…</p>';
-    try {
-      const animeRes = await fetch('https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(collection.query) + '&limit=1&sfw=true');
-      if (!animeRes.ok) throw new Error("Service temporairement indisponible");
-      const animeData = await animeRes.json();
-      const anime = animeData.data?.[0];
-      if (!anime) throw new Error("Collection indisponible");
-      await new Promise(resolve=>setTimeout(resolve,380));
-      const charsRes = await fetch('https://api.jikan.moe/v4/anime/' + anime.mal_id + '/characters');
-      if (!charsRes.ok) throw new Error("Impossible de charger cette collection");
-      const charsData = await charsRes.json();
-      if (current !== requestId) return;
-      const items = (charsData.data||[]).map(entry=>({name:entry.character?.name||"Personnage",image:entry.character?.images?.webp?.image_url||entry.character?.images?.jpg?.image_url})).filter(x=>x.image).slice(0,36);
-      render(items, collection.label, items.length);
-    } catch (error) {
-      if (current !== requestId) return;
-      results.innerHTML = '<p class="avatar-library-empty">Cette collection ne répond pas pour le moment. Réessaie dans quelques secondes.</p>';
-    }
   };
   root.querySelector("[data-avatar-library-open]").onclick = () => {
     overlay.hidden = false; document.body.style.overflow = "hidden";
     pending = null; confirm.disabled = true; search.value = "";
-    collectionNav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
-    render(PROFILE_CHARACTER_OPTIONS, "Les classiques PopCiné", 8);
+    requestId++; render(PROFILE_CHARACTER_OPTIONS, "Avatars disponibles");
   };
   root.querySelectorAll("[data-avatar-library-close]").forEach(b=>b.onclick=close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-  collectionNav.querySelectorAll("[data-avatar-collection]").forEach(button=>{
-    button.onclick=()=>loadCollection(AVATAR_COLLECTIONS[Number(button.dataset.avatarCollection)],button);
-  });
-  search.onkeydown=e=>{if(e.key==="Enter")search.dispatchEvent(new Event("avatar-search"));};
   let searchTimer;
   search.addEventListener("input",()=>{
     clearTimeout(searchTimer);
     const q=search.value.trim();
-    if(q.length<2){requestId++;render(PROFILE_CHARACTER_OPTIONS,"Les classiques PopCiné",8);return;}
+    if(q.length<2){requestId++;render(PROFILE_CHARACTER_OPTIONS,"Avatars disponibles");return;}
     searchTimer=setTimeout(async()=>{
       const current=++requestId;
-      results.innerHTML='<p class="avatar-library-loading">Recherche des personnages…</p>';
+      results.innerHTML='<p class="avatar-library-loading">Recherche…</p>';
       try{
         const response=await fetch('https://api.jikan.moe/v4/characters?q='+encodeURIComponent(q)+'&limit=24');
         if(!response.ok)throw new Error("Recherche indisponible");
         const data=await response.json();
         if(current!==requestId)return;
         const items=(data.data||[]).map(ch=>({name:ch.name,image:ch.images?.webp?.image_url||ch.images?.jpg?.image_url})).filter(x=>x.image);
-        render(items,"Résultats de recherche",items.length);
-        collectionNav.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
-      }catch(error){if(current===requestId)results.innerHTML='<p class="avatar-library-empty">La recherche est indisponible. Réessaie.</p>';}
+        render(items,"Résultats");
+      }catch(error){if(current===requestId)results.innerHTML='<p class="avatar-library-empty">Recherche indisponible. Réessaie.</p>';}
     },450);
   });
   results.addEventListener("click",e=>{
