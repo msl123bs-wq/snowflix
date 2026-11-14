@@ -1523,7 +1523,7 @@ function openProfilePersonalization() {
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
     avatarPickerMarkup("personalAvatarPicker", p.photoUrl || "") +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
-    '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
+    '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 5 Mo</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
     '<p class="form-error" id="personalProfileError"></p><button class="button button-primary form-submit" id="savePersonalProfile">Enregistrer les changements</button>' +
     (state.user?.role === "admin" ? '<button class="space-action admin-entry" id="personalAdmin"><span class="space-action-icon">✦</span><span><strong>Administration</strong><small>Gérer le catalogue PopCiné</small></span><b>›</b></button>' : '') +
@@ -1537,16 +1537,16 @@ function openProfilePersonalization() {
   if (bannerUrl) bannerPreview.style.backgroundImage = "url('" + bannerUrl + "')";
   const readImage = file => new Promise((resolve,reject) => {
     if (!file) return resolve(null);
-    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 300*1024) return reject(new Error("Choisis une image JPG, PNG ou WebP de moins de 300 Ko."));
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5*1024*1024) return reject(new Error("Choisis une image JPG, PNG ou WebP de moins de 5 Mo."));
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Impossible de lire cette image."));
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1,1000/Math.max(img.width,img.height));
+        const scale = Math.min(1,1200/Math.max(img.width,img.height));
         const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
         canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-        resolve(canvas.toDataURL("image/jpeg",0.8));
+        resolve(canvas.toDataURL("image/jpeg",0.78));
       };
       img.onerror = () => reject(new Error("Fichier image invalide."));
       img.src = reader.result;
