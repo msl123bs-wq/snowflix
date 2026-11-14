@@ -1420,7 +1420,7 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Luffy", image: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcR7ZIjZH4wMufXV4UaTPWeRkiZMADW1ojd61PcjJw93THabWebA" },
   { name: "Spider-Man", image: "https://wallpapers.com/images/hd/spiderman-pfp-gazing-up-v5emtndp0vxgvpv5.jpg" },
   { name: "Lupin", image: "https://www.programme-tv.net/imgre/fit/~1~tel~2026~11~02~d90a0893-420a-4326-bcbb-038ad6ed6332.jpg/600x600/crop-from/top/quality/80/focus-point/575,202/lupin-la-version-de-la-serie-netflix-a-laquelle-vous-avez-echappe.jpg" },
-  { name: "Homer Simpson", image: "https://popflix.fr/avatars/simpson/homer.png" },
+  { name: "Homer Simpson", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxU9j7jQtLQMGoHr_rCTZYDbPncI8gJCOvlUY-hGGf-ZkDTWnh" },
   { name: "Eren Jäger", image: "https://popflix.fr/avatars/attaque-des-titans/eren.png" },
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" }
 ];
