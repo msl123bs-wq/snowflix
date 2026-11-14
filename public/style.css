@@ -3356,3 +3356,13 @@ body.view-requests .requests-page { display:block; }
  .avatar-library-footer { padding:12px 17px calc(12px + env(safe-area-inset-bottom)); }
  .avatar-library-footer .button { min-width:0; flex:1; }
 }
+
+/* Ajustement de l'en-tête de la bibliothèque : titre et compteur sur une ligne */
+.avatar-library-head { align-items:center; }
+.avatar-library-title-row { display:flex; align-items:center; justify-content:space-between; gap:18px; flex:1; min-width:0; }
+.avatar-library-title-row h2 { margin:0; }
+.avatar-library-title-row .avatar-library-count { margin:0 8px 0 0; text-align:right; white-space:nowrap; }
+@media(max-width:560px) {
+ .avatar-library-title-row { flex-wrap:wrap; gap:4px 12px; }
+ .avatar-library-title-row .avatar-library-count { margin:0; font-size:11px; }
+}
