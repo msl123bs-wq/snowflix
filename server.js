@@ -736,7 +736,8 @@ function safeImageData(value) {
         "popflix.fr",
         "cbub.comicbookuniversebattles.com",
         "media.vogue.fr",
-        "scontent-cdg4-1.xx.fbcdn.net"
+        "scontent-cdg4-1.xx.fbcdn.net",
+        "occ-0-3005-55.1.nflxso.net"
       ];
       const allowedHost = allowedHosts.includes(host) ||
         host.endsWith(".gstatic.com") ||
