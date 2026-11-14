@@ -3226,3 +3226,38 @@ body.view-requests .requests-page { display:block; }
   bottom: 0;
   flex-shrink: 0;
 }
+
+
+/* Desktop Litecoin payment: keep the essential actions visible without scrolling. */
+@media (min-width:701px) {
+  .modal:has(#ltcWalletCopy) {
+    max-height: calc(100vh - 40px);
+    padding: 22px 34px 18px;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) {
+    min-height: 0;
+    gap: 0;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > .section-overline {
+    margin: 0 0 8px;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > h2 {
+    margin: 0 0 10px;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > p {
+    margin: 7px 0;
+    line-height: 1.4;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > #ltcWalletAddress {
+    margin: 5px auto;
+    padding: 9px 12px;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > #ltcWalletCopy {
+    margin: 5px auto;
+  }
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > #ltcPaidButton,
+  #lifetimeAccessScreen:has(#ltcWalletCopy) > #accessBack {
+    margin: 7px 0 0;
+    flex-shrink: 0;
+  }
+}
