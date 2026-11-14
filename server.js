@@ -736,6 +736,7 @@ function safeImageData(value) {
         "encrypted-tbn3.gstatic.com",
         "encrypted-tbn0.gstatic.com",
         "i.pinimg.com",
+        "www.programme-tv.net",
         "wallpapers.com",
         "popflix.fr",
         "cbub.comicbookuniversebattles.com"
