@@ -1200,7 +1200,7 @@ async function openAdminEditor(title) {
   let existingEpisodes = [];
   if (editing) {
     try {
-      const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
+      const data = await api("/api/admin/titles/" + encodeURIComponent(title.id) + "/episodes");
       existingEpisodes = Array.isArray(data.episodes) ? data.episodes : [];
     } catch (e) { toast("Impossible de charger les épisodes : " + e.message); return; }
   }
