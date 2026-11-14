@@ -550,7 +550,6 @@ async function launchPlayback(title, resumeAt = 0, episodeId = null) {
     const video = $("#snowflixPlayer");
     const nextEpisodeButton = $("#playerNextEpisode");
     if (nextEpisode) {
-      nextEpisodeButton.hidden = false;
       nextEpisodeButton.hidden = true;
       nextEpisodeButton.addEventListener("click", () => {
         const nextTitle = {...title, name: title.name + " · S" + nextEpisode.seasonNumber + " E" + nextEpisode.episodeNumber + " — " + nextEpisode.name};
