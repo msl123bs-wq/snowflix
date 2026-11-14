@@ -1420,6 +1420,10 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" },
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
 ];
+const PROFILE_LIBRARY_OPTIONS = [
+  ...PROFILE_CHARACTER_OPTIONS,
+  { name: "Oggy", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTaWrziaTfbw4a00wUSPWMY6aTSRmBsJTr5Sc0C0eU-g&s=10" },
+];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
     '<div class="profile-avatar-heading"><span class="profile-avatar-label">Choisis ton personnage</span><button type="button" class="avatar-picker-more" data-avatar-library-open>＋ Plus</button></div>' +
@@ -1427,8 +1431,8 @@ function avatarPickerMarkup(id, selectedPhoto = "") {
     '<div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars">' +
     '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
     '<div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div>' +
-    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>8</span></div><div class="avatar-library-grid">' +
-    PROFILE_CHARACTER_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + ch.image + '" data-avatar-name="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
+    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>9</span></div><div class="avatar-library-grid">' +
+    PROFILE_LIBRARY_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + ch.image + '" data-avatar-name="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
     '</div></div>' +
     '<footer class="avatar-library-footer"><button type="button" class="button button-glass" data-avatar-library-close>Annuler</button><button type="button" class="button button-primary" data-avatar-library-confirm disabled>✓ Valider</button></footer>' +
     '</section></div></div>';
@@ -1440,7 +1444,7 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
   const results = root.querySelector("[data-avatar-results]");
   const search = root.querySelector("[data-avatar-search]");
   const confirm = root.querySelector("[data-avatar-library-confirm]");
-  let pending = null, activeItems = PROFILE_CHARACTER_OPTIONS.slice(), requestId = 0;
+  let pending = null, activeItems = PROFILE_LIBRARY_OPTIONS.slice(), requestId = 0;
   const close = () => { overlay.hidden = true; document.body.style.overflow = ""; };
   const choose = (image, name) => {
     pending = {image, name};
@@ -1462,7 +1466,7 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
   root.querySelector("[data-avatar-library-open]").onclick = () => {
     overlay.hidden = false; document.body.style.overflow = "hidden";
     pending = null; confirm.disabled = true; search.value = "";
-    requestId++; render(PROFILE_CHARACTER_OPTIONS, "Tous les avatars ajoutés");
+    requestId++; render(PROFILE_LIBRARY_OPTIONS, "Tous les avatars ajoutés");
   };
   root.querySelectorAll("[data-avatar-library-close]").forEach(b=>b.onclick=close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
@@ -1470,7 +1474,7 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
   search.addEventListener("input",()=>{
     clearTimeout(searchTimer);
     const q=search.value.trim();
-    if(q.length<2){requestId++;render(PROFILE_CHARACTER_OPTIONS,"Avatars disponibles");return;}
+    if(q.length<2){requestId++;render(PROFILE_LIBRARY_OPTIONS,"Avatars disponibles");return;}
     searchTimer=setTimeout(async()=>{
       const current=++requestId;
       results.innerHTML='<p class="avatar-library-loading">Recherche…</p>';
