@@ -359,6 +359,18 @@ async function initDb() {
       role VARCHAR(20) NOT NULL DEFAULT 'user',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS has_lifetime_access BOOLEAN NOT NULL DEFAULT FALSE;
+    CREATE TABLE IF NOT EXISTS access_payment_requests (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      method VARCHAR(10) NOT NULL CHECK (method IN ('paypal','ltc')),
+      reference TEXT,
+      ltc_amount NUMERIC(18,8),
+      status VARCHAR(12) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      reviewed_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS access_payment_requests_status_idx ON access_payment_requests(status,created_at DESC);
     CREATE TABLE IF NOT EXISTS titles (
       id SERIAL PRIMARY KEY,
       name VARCHAR(180) NOT NULL,
@@ -506,6 +518,77 @@ async function requireAdmin(req, res, next) {
     res.status(500).json({ error: "Impossible de vérifier les droits administrateur." });
   }
 }
+
+// Accès à vie PopCiné : paiements manuels PayPal.Me et Litecoin.
+function isAdminSession(req) {
+  return Boolean(req.session.user && String(req.session.user.email || "").toLowerCase() === ADMIN_EMAIL);
+}
+app.use("/api", async (req,res,next) => {
+  if (req.path === "/health" || req.path.startsWith("/auth/") || req.path.startsWith("/access/") || req.path.startsWith("/admin/")) return next();
+  if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
+  if (isAdminSession(req)) return next();
+  try {
+    const result=await pool.query("SELECT has_lifetime_access FROM users WHERE id=$1",[req.session.user.id]);
+    if (!result.rowCount) return res.status(401).json({error:"Compte introuvable."});
+    if (!result.rows[0].has_lifetime_access) return res.status(402).json({error:"Un accès à vie est nécessaire pour utiliser PopCiné.",code:"PAYMENT_REQUIRED"});
+    next();
+  } catch(err) {
+    console.error("Vérification de l'accès PopCiné:",err);
+    res.status(500).json({error:"Impossible de vérifier ton accès."});
+  }
+});
+app.get("/api/access/status", requireAuth, async (req,res) => {
+  try {
+    const result=await pool.query("SELECT has_lifetime_access FROM users WHERE id=$1",[req.session.user.id]);
+    if(!result.rowCount)return res.status(404).json({error:"Compte introuvable."});
+    res.json({hasAccess:Boolean(result.rows[0].has_lifetime_access),isAdmin:isAdminSession(req),priceEur:4.99,paypalUrl:"https://paypal.me/MazuuBS/4.99EUR",litecoinAddress:"LUtbSCLVSNxxj39yAY1ahGqCcy2zLQJAbt"});
+  } catch(err){console.error("Statut accès:",err);res.status(500).json({error:"Impossible de vérifier ton accès."});}
+});
+app.get("/api/access/quote", requireAuth, async (req,res) => {
+  try {
+    const response=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=litecoin&vs_currencies=eur",{headers:{accept:"application/json"}});
+    if(!response.ok)throw new Error("Cours LTC indisponible");
+    const data=await response.json();
+    const eur=Number(data?.litecoin?.eur);
+    if(!Number.isFinite(eur)||eur<=0)throw new Error("Cours LTC invalide");
+    const amount=Number((4.99/eur).toFixed(8));
+    res.json({amount,eurRate:eur});
+  }catch(err){console.warn("Cours Litecoin indisponible:",err.message);res.status(503).json({error:"Le cours Litecoin est momentanément indisponible. Réessaie dans quelques instants."});}
+});
+app.post("/api/access/requests", requireAuth, async (req,res) => {
+  const method=String(req.body?.method||"");
+  const reference=String(req.body?.reference||"").trim().slice(0,500);
+  const amount=Number(req.body?.ltcAmount);
+  if(!["paypal","ltc"].includes(method))return res.status(400).json({error:"Moyen de paiement invalide."});
+  if(method==="paypal"&&!reference)return res.status(400).json({error:"Indique l'adresse e-mail PayPal utilisée ou la référence du paiement."});
+  if(method==="ltc"&&(!reference||!Number.isFinite(amount)||amount<=0))return res.status(400).json({error:"Indique le TXID et le montant LTC envoyé."});
+  try{
+    const result=await pool.query("INSERT INTO access_payment_requests(user_id,method,reference,ltc_amount) VALUES($1,$2,$3,$4) RETURNING id,status,created_at AS \"createdAt\"",[req.session.user.id,method,reference,method==="ltc"?amount:null]);
+    res.status(201).json({request:result.rows[0]});
+  }catch(err){console.error("Demande paiement:",err);res.status(500).json({error:"Impossible d'envoyer ta demande de paiement."});}
+});
+app.get("/api/admin/access-requests", requireAdmin, async (_req,res) => {
+  try{
+    const result=await pool.query("SELECT r.id,r.method,r.reference,r.ltc_amount AS \"ltcAmount\",r.status,r.created_at AS \"createdAt\",u.id AS \"userId\",u.name,u.email FROM access_payment_requests r JOIN users u ON u.id=r.user_id ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END,r.created_at DESC");
+    res.json({requests:result.rows});
+  }catch(err){console.error("Admin paiements:",err);res.status(500).json({error:"Impossible de charger les demandes de paiement."});}
+});
+app.post("/api/admin/access-requests/:id/review", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id), decision=String(req.body?.decision||"");
+  if(!Number.isInteger(id)||id<1||!["approved","rejected"].includes(decision))return res.status(400).json({error:"Décision invalide."});
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const request=await client.query("SELECT id,user_id,status FROM access_payment_requests WHERE id=$1 FOR UPDATE",[id]);
+    if(!request.rowCount){await client.query("ROLLBACK");return res.status(404).json({error:"Demande introuvable."});}
+    if(request.rows[0].status!=="pending"){await client.query("ROLLBACK");return res.status(409).json({error:"Cette demande a déjà été traitée."});}
+    await client.query("UPDATE access_payment_requests SET status=$1,reviewed_at=NOW() WHERE id=$2",[decision,id]);
+    if(decision==="approved")await client.query("UPDATE users SET has_lifetime_access=TRUE WHERE id=$1",[request.rows[0].user_id]);
+    await client.query("COMMIT");
+    res.json({ok:true});
+  }catch(err){await client.query("ROLLBACK");console.error("Validation paiement:",err);res.status(500).json({error:"Impossible de traiter cette demande."});}
+  finally{client.release();}
+});
 
 app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ status: "ok", app: "Snowflix" }); }
