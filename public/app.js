@@ -988,11 +988,12 @@ function adminShell(active, title, subtitle, body) {
     ["dashboard","Vue d’ensemble","layout-dashboard"],
     ["contents","Contenus","clapperboard"],
     ["users","Utilisateurs","users"],
+    ["payments","Paiements","wallet"],
     ["tools","Outils du catalogue","database"]
   ];
   showModal('<div class="profile-screen admin-screen admin-dashboard">' +
     '<div class="admin-brand-row"><div><p class="section-overline">POPCINÉ STUDIO · ADMINISTRATION</p><h2>' + title + '</h2><p class="modal-lead">' + subtitle + '</p></div><span class="admin-live-mark">ADMIN</span></div>' +
-    '<nav class="admin-nav" aria-label="Rubriques administration">' + items.map(([key,label,ico]) => '<button type="button" class="admin-nav-button ' + (active===key?'active':'') + '" data-admin-section="' + key + '"><span>' + ({dashboard:"⌂",contents:"▣",users:"♙",tools:"⚙"}[key]) + '</span>' + label + '</button>').join("") + '</nav>' +
+    '<nav class="admin-nav" aria-label="Rubriques administration">' + items.map(([key,label,ico]) => '<button type="button" class="admin-nav-button ' + (active===key?'active':'') + '" data-admin-section="' + key + '"><span>' + ({dashboard:"⌂",contents:"▣",users:"♙",payments:"€",tools:"⚙"}[key]) + '</span>' + label + '</button>').join("") + '</nav>' +
     body + '<button class="text-button profile-cancel admin-exit" id="adminExit">← Retour à PopCiné</button></div>');
   modalContent.querySelectorAll("[data-admin-section]").forEach(button => {
     button.onclick = () => openAdminSection(button.dataset.adminSection);
@@ -1004,6 +1005,7 @@ async function openAdminSection(section) {
   if (state.user?.role !== "admin") return openAdminPanel();
   if (section === "contents") return openAdminContents();
   if (section === "users") return openAdminUsers();
+  if (section === "payments") return openAdminPayments();
   if (section === "tools") return openAdminTools();
   return openAdminDashboard();
 }
@@ -1144,6 +1146,28 @@ async function openAdminUsers() {
   }catch(e){
     adminShell("users",'Gestion des <span>utilisateurs</span>',"Impossible de charger les comptes.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminUsersRetry">Réessayer</button>');
     $("#adminUsersRetry").onclick=openAdminUsers;
+  }
+}
+
+
+async function openAdminPayments() {
+  try {
+    const data=await api("/api/admin/access-requests");
+    const requests=Array.isArray(data.requests)?data.requests:[];
+    adminShell("payments",'Validation des <span>paiements</span>',"Vérifie chaque paiement dans PayPal ou sur la blockchain avant d’accorder l’accès à vie.",
+      '<p class="admin-results-count">'+requests.filter(r=>r.status==="pending").length+' demande(s) en attente · '+requests.length+' au total</p><div class="admin-user-list" id="adminPaymentList"></div>');
+    const list=$("#adminPaymentList");
+    list.innerHTML=requests.length?requests.map(r=>'<article class="admin-user-row"><div class="admin-user-avatar">'+(r.method==="ltc"?'Ł':'P')+'</div><div class="admin-user-meta"><strong>'+escapeHtml(r.name)+' · '+escapeHtml(r.email)+'</strong><small>'+(r.method==="paypal"?'PayPal':'Litecoin')+' · '+(r.createdAt?new Date(r.createdAt).toLocaleString("fr-FR"):"")+'</small><small>'+(r.method==="ltc"?'Montant : '+escapeHtml(r.ltcAmount||"—")+' LTC · ':'')+'Référence : '+escapeHtml(r.reference||"—")+'</small><small>Statut : '+escapeHtml(r.status)+'</small></div>'+(r.status==="pending"?'<div class="admin-user-actions"><button class="button button-primary" data-review-payment="'+r.id+'" data-decision="approved" type="button">Valider</button><button class="button button-glass" data-review-payment="'+r.id+'" data-decision="rejected" type="button">Refuser</button></div>':'')+'</article>').join(""):'<p class="empty-state">Aucune demande de paiement pour le moment.</p>';
+    list.querySelectorAll("[data-review-payment]").forEach(button=>button.onclick=async()=>{
+      const decision=button.dataset.decision;
+      if(decision==="approved"&&!confirm("Tu as vérifié que le paiement de 4,99 € a bien été reçu ? L’accès à vie sera activé."))return;
+      button.disabled=true;
+      try{await api("/api/admin/access-requests/"+encodeURIComponent(button.dataset.reviewPayment)+"/review",{method:"POST",body:JSON.stringify({decision})});toast(decision==="approved"?"Accès à vie activé.":"Demande refusée.");openAdminPayments();}
+      catch(e){toast(e.message);button.disabled=false;}
+    });
+  } catch(e) {
+    adminShell("payments",'Validation des <span>paiements</span>',"Impossible de charger les demandes.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminPaymentsRetry">Réessayer</button>');
+    $("#adminPaymentsRetry").onclick=openAdminPayments;
   }
 }
 
