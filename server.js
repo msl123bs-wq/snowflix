@@ -739,7 +739,8 @@ function safeImageData(value) {
         "wallpapers.com",
         "popflix.fr",
         "cbub.comicbookuniversebattles.com",
-        "cdn.myanimelist.net"
+        "cdn.myanimelist.net",
+        "media.vogue.fr"
       ].includes(url.hostname);
     } catch { return false; }
   })()) return value;
