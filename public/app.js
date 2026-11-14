@@ -1193,9 +1193,37 @@ async function openAdminEpisodes(titleId, titleName) {
   } catch(e) { toast(e.message); openAdminContents(); }
 }
 
-function openAdminEditor(title) {
+async function openAdminEditor(title) {
   if (state.user?.role !== "admin") return toast("Accès réservé au créateur PopCiné.");
   const editing = Boolean(title?.id);
+  const episodicTypes = ["serie","anime","dessin","jeunesse","kdrama"];
+  let existingEpisodes = [];
+  if (editing) {
+    try {
+      const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
+      existingEpisodes = Array.isArray(data.episodes) ? data.episodes : [];
+    } catch (e) { toast("Impossible de charger les épisodes : " + e.message); return; }
+  }
+  const isEpisodic = type => episodicTypes.includes(type);
+  const grouped = new Map();
+  existingEpisodes.forEach(ep => {
+    const season = Number(ep.seasonNumber) || 1;
+    if (!grouped.has(season)) grouped.set(season, []);
+    grouped.get(season).push(ep);
+  });
+  if (!grouped.size && isEpisodic(title?.type || "serie")) grouped.set(1, []);
+  const sourceRow = (season, ep = null, index = 1) =>
+    '<div class="admin-inline-source" data-episode-row data-episode-id="' + (ep?.id || '') + '" data-season="' + season + '">' +
+      '<div class="admin-inline-source-heading"><strong>Épisode ' + index + '</strong><button type="button" class="text-button admin-remove-source" data-remove-source>Retirer</button></div>' +
+      '<label class="form-field"><span>Titre (facultatif)</span><input data-episode-name maxlength="180" value="' + escapeHtml(ep?.name || '') + '" placeholder="Épisode ' + index + '"></label>' +
+      '<label class="form-field"><span>Lien de la source vidéo HTTPS</span><input data-episode-url type="url" required value="' + escapeHtml(ep?.videoUrl || '') + '" placeholder="https://..."></label>' +
+    '</div>';
+  const seasonBlock = (season, episodes = []) =>
+    '<section class="admin-inline-season" data-season-block data-season="' + season + '">' +
+      '<div class="admin-inline-season-heading"><h3>Saison ' + season + '</h3><button type="button" class="button button-glass" data-add-source>＋ Source vidéo</button></div>' +
+      '<div class="admin-inline-sources">' + (episodes.length ? episodes.map((ep,i)=>sourceRow(season,ep,i+1)).join("") : sourceRow(season,null,1)) + '</div>' +
+    '</section>';
+  const seasonMarkup = [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([season,eps])=>seasonBlock(season,eps)).join("");
   showModal(
     '<div class="profile-screen admin-screen"><p class="section-overline">' + (editing ? 'MODIFICATION DU CATALOGUE' : 'NOUVEAU CONTENU') + '</p>' +
     '<h2>' + (editing ? 'Modifier le <span>contenu</span>' : 'Ajouter un <span>contenu</span>') + '</h2>' +
@@ -1208,17 +1236,57 @@ function openAdminEditor(title) {
     '<label class="form-field"><span>Description</span><textarea name="description" maxlength="3000" rows="4" placeholder="Résumé du contenu...">' + escapeHtml(title?.description || '') + '</textarea></label>' +
     '<label class="form-field"><span>URL de l’affiche (https://)</span><input name="poster" type="url" value="' + escapeHtml(title?.poster || '') + '" placeholder="https://..."></label>' +
     '<label class="form-field"><span>URL de l’image de fond (https://)</span><input name="backdrop" type="url" value="' + escapeHtml(title?.backdrop || '') + '" placeholder="https://..."></label>' +
-    '<label class="form-field"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
+    '<label class="form-field" id="adminSingleVideoField"><span>URL vidéo autorisée (https://)</span><input name="video_url" type="url" value="' + escapeHtml(title?.video_url || '') + '" placeholder="https://..."></label>' +
+    '<div id="adminSeasonEditor" class="admin-season-editor" ' + (isEpisodic(title?.type || "film") ? '' : 'hidden') + '><div class="admin-season-editor-intro"><strong>Sources vidéo et saisons</strong><p>Ajoute chaque épisode avec son lien. Le titre est facultatif : il sera numéroté automatiquement.</p></div>' + seasonMarkup + '<button type="button" class="button button-glass admin-new-season" id="adminAddSeason">＋ Nouvelle saison</button></div>' +
     '<label class="admin-featured-check"><input name="featured" type="checkbox" ' + (title?.featured ? 'checked' : '') + '> Mettre ce contenu en avant</label>' +
     '<p class="form-error" id="adminTitleError"></p><button class="button button-primary form-submit" id="adminSaveTitle">' + (editing ? 'Enregistrer les changements' : 'Ajouter au catalogue') + '</button></form>' +
     '<button class="text-button profile-cancel" id="adminEditorBack">Annuler</button></div>'
   );
+  const form = $("#adminTitleForm");
+  const seasonEditor = $("#adminSeasonEditor");
+  const singleVideoField = $("#adminSingleVideoField");
+  const renumberSeason = block => {
+    block.querySelectorAll("[data-episode-row]").forEach((row,index) => {
+      const number = index + 1;
+      row.querySelector(".admin-inline-source-heading strong").textContent = "Épisode " + number;
+      row.querySelector("[data-episode-name]").placeholder = "Épisode " + number;
+    });
+  };
+  const updateTypeFields = () => {
+    const episodic = isEpisodic(form.elements.type.value);
+    seasonEditor.hidden = !episodic;
+    singleVideoField.hidden = episodic;
+    form.elements.video_url.required = !episodic;
+    if (episodic && !seasonEditor.querySelector("[data-season-block]")) seasonEditor.insertAdjacentHTML("afterbegin", seasonBlock(1,[]));
+  };
+  form.elements.type.addEventListener("change", updateTypeFields);
+  seasonEditor.addEventListener("click", event => {
+    const addSource = event.target.closest("[data-add-source]");
+    if (addSource) {
+      const block = addSource.closest("[data-season-block]");
+      const rows = block.querySelectorAll("[data-episode-row]");
+      block.querySelector(".admin-inline-sources").insertAdjacentHTML("beforeend", sourceRow(Number(block.dataset.season),null,rows.length+1));
+      return;
+    }
+    const remove = event.target.closest("[data-remove-source]");
+    if (remove) {
+      const block = remove.closest("[data-season-block]");
+      remove.closest("[data-episode-row]").remove();
+      if (!block.querySelector("[data-episode-row]")) block.querySelector(".admin-inline-sources").insertAdjacentHTML("beforeend", sourceRow(Number(block.dataset.season),null,1));
+      renumberSeason(block);
+    }
+  });
+  $("#adminAddSeason").onclick = () => {
+    const seasons = [...seasonEditor.querySelectorAll("[data-season-block]")].map(b=>Number(b.dataset.season)||0);
+    const next = Math.max(0,...seasons)+1;
+    $("#adminAddSeason").insertAdjacentHTML("beforebegin",seasonBlock(next,[]));
+  };
   $("#adminEditorBack").onclick = openAdminContents;
-  $("#adminTitleForm").onsubmit = async event => {
+  form.onsubmit = async event => {
     event.preventDefault();
-    const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
     payload.featured = form.elements.featured.checked;
+    if (isEpisodic(payload.type)) payload.video_url = "";
     const error = $("#adminTitleError"), submit = $("#adminSaveTitle");
     submit.disabled = true;
     try {
@@ -1226,14 +1294,37 @@ function openAdminEditor(title) {
         method: editing ? "PATCH" : "POST",
         body: JSON.stringify(payload)
       });
+      const titleId = saved.title.id;
+      if (isEpisodic(payload.type)) {
+        const rows = [...seasonEditor.querySelectorAll("[data-episode-row]")];
+        const currentIds = new Set(rows.map(row=>row.dataset.episodeId).filter(Boolean));
+        for (const old of existingEpisodes) {
+          if (!currentIds.has(String(old.id))) await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes/"+encodeURIComponent(old.id),{method:"DELETE"});
+        }
+        const seasonBlocks = [...seasonEditor.querySelectorAll("[data-season-block]")];
+        for (const block of seasonBlocks) {
+          const seasonNumber = Number(block.dataset.season);
+          const seasonRows = [...block.querySelectorAll("[data-episode-row]")];
+          for (let index=0; index<seasonRows.length; index++) {
+            const row = seasonRows[index], episodeNumber = index+1;
+            const videoUrl = row.querySelector("[data-episode-url]").value.trim();
+            const enteredName = row.querySelector("[data-episode-name]").value.trim();
+            const episodePayload = {seasonNumber,episodeNumber,name:enteredName || "Épisode "+episodeNumber,videoUrl};
+            if (!videoUrl) throw new Error("Ajoute le lien vidéo de chaque épisode (saison "+seasonNumber+", épisode "+episodeNumber+").");
+            if (row.dataset.episodeId) {
+              await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes/"+encodeURIComponent(row.dataset.episodeId),{method:"PUT",body:JSON.stringify(episodePayload)});
+            } else {
+              await api("/api/admin/titles/"+encodeURIComponent(titleId)+"/episodes",{method:"POST",body:JSON.stringify(episodePayload)});
+            }
+          }
+        }
+      }
       await loadTitles();
       toast(editing ? "Contenu mis à jour." : "Contenu ajouté au catalogue.");
-      if (["serie","anime","dessin","jeunesse","kdrama"].includes(payload.type)) openAdminEpisodes(saved.title.id, payload.name);
-      else openAdminContents();
+      openAdminContents();
     } catch (e) { error.textContent = e.message; submit.disabled = false; }
   };
 }
-
 function openMySpace(updateUrl = true) {
   if (updateUrl) setRoute(ROUTES.space);
   if (!state.user) return openAuth("login");
