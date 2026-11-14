@@ -728,7 +728,18 @@ app.post("/api/profiles", requireAuth, async (req, res) => {
 function safeImageData(value) {
   if (value === null || value === "") return null;
   if (typeof value !== "string") return undefined;
-  if (value.length <= 2000 && /^https:\/\/upload\.wikimedia\.org\//.test(value)) return value;
+  if (value.length <= 2000 && (() => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && [
+        "upload.wikimedia.org",
+        "encrypted-tbn3.gstatic.com",
+        "wallpapers.com",
+        "popflix.fr",
+        "cbub.comicbookuniversebattles.com"
+      ].includes(url.hostname);
+    } catch { return false; }
+  })()) return value;
   if (value.length <= 420000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
   return undefined;
 }
