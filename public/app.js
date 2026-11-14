@@ -1421,10 +1421,10 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Spider-Man", image: "https://wallpapers.com/images/hd/spiderman-pfp-gazing-up-v5emtndp0vxgvpv5.jpg" },
   { name: "Lupin", image: "https://www.programme-tv.net/imgre/fit/~1~tel~2026~11~02~d90a0893-420a-4326-bcbb-038ad6ed6332.jpg/600x600/crop-from/top/quality/80/focus-point/575,202/lupin-la-version-de-la-serie-netflix-a-laquelle-vous-avez-echappe.jpg" },
   { name: "Nami", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6_8dOVrk-ydQNpmHUf_zuyYgP7wDbC9qrMw&s" },
-  { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
   { name: "Homer Simpson", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT75cfkDbWT7cplH3Wph5yyFKuOnYph3p_27-HfUdyPag&s=10" },
   { name: "Eren Jäger", image: "https://i.pinimg.com/736x/a3/79/88/a379880ce79bc1f4299a818d89555607.jpg" },
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" }
+  { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
 ];
 
 function openProfilePersonalization() {
