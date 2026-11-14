@@ -525,6 +525,14 @@ function isAdminSession(req) {
 }
 app.use("/api", async (req,res,next) => {
   if (req.path === "/health" || req.path.startsWith("/auth/") || req.path.startsWith("/access/") || req.path.startsWith("/admin/")) return next();
+  // Le catalogue et ses visuels restent consultables gratuitement, même sans compte.
+  const publicRead = req.method === "GET" && (
+    req.path === "/titles" ||
+    /^\\/titles\\/[^/]+$/.test(req.path) ||
+    /^\\/titles\\/[^/]+\\/(similar|episodes)$/.test(req.path) ||
+    ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search"].includes(req.path)
+  );
+  if (publicRead) return next();
   if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
   if (isAdminSession(req)) return next();
   try {
