@@ -1051,6 +1051,23 @@ app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Impossible d’ajouter cet épisode." });
   }
 });
+app.put("/api/admin/titles/:id/episodes/:episodeId", requireAdmin, async (req, res) => {
+  const titleId = Number(req.params.id), episodeId = Number(req.params.episodeId);
+  const season = Number(req.body?.seasonNumber), episode = Number(req.body?.episodeNumber);
+  const url = String(req.body?.videoUrl || "").trim();
+  const name = safeText(req.body?.name,180) || "Épisode " + episode;
+  if (!Number.isInteger(titleId) || titleId < 1 || !Number.isInteger(episodeId) || episodeId < 1 || !Number.isInteger(season) || season < 1 || season > 100 || !Number.isInteger(episode) || episode < 1 || episode > 1000) return res.status(400).json({error:"Saison ou numéro d’épisode invalide."});
+  if (!/^https:\/\//i.test(url)) return res.status(400).json({error:"Le lien vidéo doit commencer par https://."});
+  try {
+    const result = await pool.query('UPDATE title_episodes SET season_number=$1,episode_number=$2,name=$3,video_url=$4 WHERE id=$5 AND title_id=$6 RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name', [season,episode,name,url.slice(0,2000),episodeId,titleId]);
+    if (!result.rowCount) return res.status(404).json({error:"Épisode introuvable."});
+    res.json({episode:result.rows[0]});
+  } catch(err) {
+    if (err.code === "23505") return res.status(409).json({error:"Ce numéro d’épisode existe déjà dans cette saison."});
+    console.error("Modification épisode :",err);
+    res.status(500).json({error:"Impossible de modifier cet épisode."});
+  }
+});
 app.delete("/api/admin/titles/:id/episodes/:episodeId", requireAdmin, async (req, res) => {
   const titleId = Number(req.params.id), episodeId = Number(req.params.episodeId);
   if (!Number.isInteger(titleId) || !Number.isInteger(episodeId)) return res.status(400).json({ error: "Identifiant invalide." });
