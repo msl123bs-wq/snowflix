@@ -846,6 +846,38 @@ app.post("/api/requests/:id/vote", requireAuth, async (req,res) => {
     res.json({voted:!removed.rowCount,votes:count.rows[0].votes});
   }catch(err){console.error("Vote demande:",err);res.status(500).json({error:"Impossible d'enregistrer ton vote."});}
 });
+app.get("/api/admin/requests/:id/details", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Demande invalide."});
+  try {
+    const result=await pool.query("SELECT tmdb_id AS \"tmdbId\",name,type,year,poster FROM title_requests WHERE id=$1",[id]);
+    if(!result.rowCount)return res.status(404).json({error:"Demande introuvable."});
+    const request=result.rows[0];
+    if(!process.env.TMDB_API_KEY)return res.status(503).json({error:"TMDB n'est pas configuré."});
+    const preferred=request.type==="film"?"movie":"tv";
+    let details=null,mediaType=preferred;
+    try { details=await tmdbRequest(preferred+"/"+request.tmdbId); } catch {}
+    if(!details) {
+      mediaType=preferred==="movie"?"tv":"movie";
+      details=await tmdbRequest(mediaType+"/"+request.tmdbId);
+    }
+    if(!details)return res.status(404).json({error:"Fiche TMDB introuvable."});
+    const genres=(details.genres||[]).map(item=>item.name).filter(Boolean).join(", ");
+    res.json({
+      name:safeText(details.title||details.name||request.name,180),
+      type:request.type,
+      year:Number(String(details.release_date||details.first_air_date||request.year||"").slice(0,4))||request.year||"",
+      rating:details.vote_average?Number(details.vote_average).toFixed(1)+"/10":"",
+      description:safeText(details.overview,3000),
+      genre:safeText(genres,100),
+      poster:details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:request.poster||"",
+      backdrop:details.backdrop_path?"https://image.tmdb.org/t/p/original"+details.backdrop_path:""
+    });
+  } catch(err) {
+    console.error("Récupération fiche TMDB de la demande:",err);
+    res.status(502).json({error:"Impossible de récupérer la fiche TMDB."});
+  }
+});
 app.delete("/api/admin/requests/:id", requireAdmin, async (req,res) => {
   const id=Number(req.params.id);
   if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Demande invalide."});
