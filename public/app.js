@@ -1656,7 +1656,7 @@ async function openTitle(id) {
   }
 }
 
-async async function loadTitleEpisodes(title) {
+async function loadTitleEpisodes(title) {
   const section = $("#detailEpisodes");
   if (!section) return;
   try {
@@ -1688,7 +1688,7 @@ async async function loadTitleEpisodes(title) {
   }
 }
 
-function loadSimilarTitles(id) {
+async function loadSimilarTitles(id) {
   const selector = '.detail-screen[data-detail-title="' + String(id).replace(/[^0-9]/g, '') + '"]';
   if (!modalContent.querySelector(selector)) return;
   try {
