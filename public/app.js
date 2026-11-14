@@ -1165,6 +1165,12 @@ async function openAdminEpisodes(titleId, titleName) {
       (episodes.length ? episodes.map(e=>'<div class="admin-title-row"><div class="admin-title-meta"><strong>Saison '+e.seasonNumber+' · Épisode '+e.episodeNumber+'</strong><small>'+escapeHtml(e.name)+'</small></div><button class="button button-glass admin-delete" data-delete-episode="'+e.id+'" type="button">×</button></div>').join("") : '<p class="empty-state">Aucun épisode ajouté pour le moment.</p>') +
       '</div>');
     $("#adminEpisodesBack").onclick = openAdminContents;
+    const seasonInput = $("#adminEpisodeForm").elements.seasonNumber;
+    const episodeInput = $("#adminEpisodeForm").elements.episodeNumber;
+    seasonInput.addEventListener("change", () => {
+      const next = episodes.filter(item => Number(item.seasonNumber) === Number(seasonInput.value)).reduce((max,item) => Math.max(max,Number(item.episodeNumber)||0),0) + 1;
+      episodeInput.value = String(next);
+    });
     $("#adminEpisodeForm").onsubmit = async event => {
       event.preventDefault();
       const form=event.currentTarget, payload=Object.fromEntries(new FormData(form).entries());
