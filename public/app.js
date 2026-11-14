@@ -930,7 +930,7 @@ function openCreateProfile() {
       <p class="modal-lead">Un espace à part, avec ses propres favoris.</p>
       <label class="form-field"><span>Nom du profil</span><input id="profileNameInput" maxlength="24" minlength="2" placeholder="Ex. Alex" required></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      ${avatarPickerMarkup("createAvatarPicker")}
+      ${avatarPickerMarkup("createAvatarPicker", PROFILE_CHARACTER_OPTIONS[0].image)}
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="createProfileSubmit">Créer le profil</button>
       <button class="text-button profile-cancel" id="cancelProfile">Retour</button>
@@ -1421,9 +1421,10 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" },
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
 ];
-function avatarPickerMarkup(id) {
+function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
-    '<button type="button" class="avatar-library-open" data-avatar-library-open><span class="avatar-library-open-icon">✦</span><span><strong>Tout</strong><small>Ouvrir la bibliothèque d’avatars</small></span><b>›</b></button>' +
+    '<div class="avatar-picker-more-row"><button type="button" class="avatar-picker-more" data-avatar-library-open>＋ Plus</button></div>' +
+    '<div class="avatar-picker-inline">' + PROFILE_CHARACTER_OPTIONS.map(ch=>'<button type="button" class="avatar-picker-inline-item ' + (selectedPhoto===ch.image?'selected':'') + '" data-avatar-inline-pick="' + ch.image + '" title="' + ch.name + '" aria-label="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"></button>').join("") + '</div>' +
     '<div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars">' +
     '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
     '<div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div>' +
@@ -1452,10 +1453,17 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
     results.innerHTML = '<div class="avatar-library-section-title"><strong>' + escapeHtml(title) + '</strong><span>' + items.length + '</span></div>' +
       (items.length ? '<div class="avatar-library-grid">' + items.map(ch=>'<button type="button" class="avatar-library-tile ' + (pending?.image===ch.image?'selected':'') + '" data-avatar-pick="' + escapeHtml(ch.image) + '" data-avatar-name="' + escapeHtml(ch.name) + '"><img src="' + escapeHtml(ch.image) + '" alt="' + escapeHtml(ch.name) + '" loading="lazy"><span>' + escapeHtml(ch.name) + '</span></button>').join("") + '</div>' : '<p class="avatar-library-empty">Aucun personnage trouvé. Essaie un autre nom.</p>');
   };
+  root.querySelectorAll("[data-avatar-inline-pick]").forEach(tile=>{
+    tile.addEventListener("click",()=>{
+      const image=tile.dataset.avatarInlinePick;
+      onSelect(image);
+      root.querySelectorAll("[data-avatar-inline-pick]").forEach(item=>item.classList.toggle("selected",item===tile));
+    });
+  });
   root.querySelector("[data-avatar-library-open]").onclick = () => {
     overlay.hidden = false; document.body.style.overflow = "hidden";
     pending = null; confirm.disabled = true; search.value = "";
-    requestId++; render(PROFILE_CHARACTER_OPTIONS, "Avatars disponibles");
+    requestId++; render(PROFILE_CHARACTER_OPTIONS, "Tous les avatars ajoutés");
   };
   root.querySelectorAll("[data-avatar-library-close]").forEach(b=>b.onclick=close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
@@ -1503,7 +1511,7 @@ function openProfilePersonalization() {
     '<div class="profile-screen profile-edit-screen"><p class="section-overline">PERSONNALISATION</p><h2>Mon <span>profil</span></h2>' +
     '<div class="profile-banner-preview" id="profileBannerPreview"><span class="profile-photo-preview" id="profilePhotoPreview"></span></div>' +
     '<label class="form-field"><span>Nom affiché</span><input id="personalName" maxlength="24" value="' + escapeHtml(p.name || "") + '" required></label>' +
-    '<span class="profile-avatar-label">Choisis ton personnage</span>' + avatarPickerMarkup("personalAvatarPicker") +
+    '<span class="profile-avatar-label">Choisis ton personnage</span>' + avatarPickerMarkup("personalAvatarPicker", p.photoUrl || "") +
     '<label class="form-field"><span>Petite description</span><textarea id="personalBio" maxlength="160" rows="3" placeholder="Quelques mots pour te définir…">' + escapeHtml(p.bio || "") + '</textarea></label>' +
     '<div class="profile-upload-grid"><label class="profile-upload"><span>Photo de profil</span><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label>' +
     '<label class="profile-upload"><span>Bannière</span><input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG ou WebP · max. 300 Ko</small></label></div>' +
@@ -1616,7 +1624,7 @@ function editProfile(id) {
       <h2>Modifier le <span>profil</span></h2>
       <label class="form-field"><span>Nom</span><input id="editProfileName" maxlength="24" value="${escapeHtml(profile.name)}"></label>
       <span class="profile-avatar-label">Choisis ton personnage</span>
-      ${avatarPickerMarkup("editAvatarPicker")}
+      ${avatarPickerMarkup("editAvatarPicker", profile.photoUrl || PROFILE_CHARACTER_OPTIONS[0].image)}
       <p class="form-error" id="profileError"></p>
       <button class="button button-primary form-submit" id="saveProfile">Enregistrer</button>
       <button class="text-button profile-cancel" id="deleteProfile">Supprimer ce profil</button>
