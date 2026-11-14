@@ -738,7 +738,8 @@ function safeImageData(value) {
         "www.programme-tv.net",
         "wallpapers.com",
         "popflix.fr",
-        "cbub.comicbookuniversebattles.com"
+        "cbub.comicbookuniversebattles.com",
+        "cdn.myanimelist.net"
       ].includes(url.hostname);
     } catch { return false; }
   })()) return value;
