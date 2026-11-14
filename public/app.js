@@ -923,8 +923,8 @@ async function selectProfile(id) {
 
 function openCreateProfile() {
   const characters = [
-    { name: "Luffy", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
-    { name: "Batman", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" }
+    { name: "Luffy", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg/330px-Monkey_D._Luffy_%28One_Piece_Odyssey%29.jpg" },
+    { name: "Batman", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Batman_%28retouched%29.jpg/330px-Batman_%28retouched%29.jpg" }
   ];
   showModal(`
     <div class="profile-screen">
