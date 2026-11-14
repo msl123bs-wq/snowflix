@@ -1220,7 +1220,7 @@ async function openAdminEditor(title) {
     '</div>';
   const seasonBlock = (season, episodes = []) =>
     '<section class="admin-inline-season" data-season-block data-season="' + season + '">' +
-      '<div class="admin-inline-season-heading"><h3>Saison ' + season + '</h3><button type="button" class="button button-glass" data-add-source>＋ Source vidéo</button></div>' +
+      '<div class="admin-inline-season-heading"><h3>Saison ' + season + '</h3><div class="admin-inline-season-actions"><button type="button" class="text-button" data-remove-season>Retirer la saison</button><button type="button" class="button button-glass" data-add-source>＋ Source vidéo</button></div></div>' +
       '<div class="admin-inline-sources">' + (episodes.length ? episodes.map((ep,i)=>sourceRow(season,ep,i+1)).join("") : sourceRow(season,null,1)) + '</div>' +
     '</section>';
   const seasonMarkup = [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([season,eps])=>seasonBlock(season,eps)).join("");
@@ -1261,6 +1261,12 @@ async function openAdminEditor(title) {
   };
   form.elements.type.addEventListener("change", updateTypeFields);
   seasonEditor.addEventListener("click", event => {
+    const removeSeason = event.target.closest("[data-remove-season]");
+    if (removeSeason) {
+      const block = removeSeason.closest("[data-season-block]");
+      if (block) block.remove();
+      return;
+    }
     const addSource = event.target.closest("[data-add-source]");
     if (addSource) {
       const block = addSource.closest("[data-season-block]");
