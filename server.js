@@ -735,7 +735,8 @@ function safeImageData(value) {
         "upload.wikimedia.org",
         "popflix.fr",
         "cbub.comicbookuniversebattles.com",
-        "media.vogue.fr"
+        "media.vogue.fr",
+        "scontent-cdg4-1.xx.fbcdn.net"
       ];
       const allowedHost = allowedHosts.includes(host) ||
         host.endsWith(".gstatic.com") ||
