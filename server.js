@@ -1265,7 +1265,6 @@ app.post("/api/admin/titles/:id/sync-movie", requireAdmin, async (req,res) => {
     const found = await pool.query("SELECT id,name,year,type FROM titles WHERE id=$1", [titleId]);
     if (!found.rowCount) return res.status(404).json({error:"Film introuvable."});
     const title = found.rows[0];
-    if (title.type !== "film") return res.status(400).json({error:"Cette action est réservée aux films."});
     const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     const search = await tmdbRequest("search/movie?query="+encodeURIComponent(title.name)+"&include_adult=false&page=1");
     const wanted = normalize(title.name);
