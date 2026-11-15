@@ -1850,6 +1850,7 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
   { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
   { name: "Vice-Versa", image: "https://www.funny-learning.com/web/vert_funny_learning.jpg" },
+  { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
 ];
 const PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
