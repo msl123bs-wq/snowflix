@@ -3706,3 +3706,19 @@ body.hero-loading-lock {
   flex: 0 0 auto;
 }
 #heroExplore { display: inline-flex; align-items: center; justify-content: center; }
+
+ 
+/* Icônes de lecture sans emoji sur les affiches et le bouton Regarder */
+.poster-play { display: grid; place-items: center; }
+.poster-play-icon,
+.button-play-icon {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 10px solid currentColor;
+  vertical-align: -1px;
+  flex: 0 0 auto;
+}
+.button-play-icon { margin-right: 8px; }
