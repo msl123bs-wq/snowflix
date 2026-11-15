@@ -287,15 +287,9 @@ function closePosterPreview() {
     posterPreviewCloseTimer = null;
     if (activePosterCard === card) finishPosterPreviewClose(card);
   };
-  // La fiche d'origine et son image reviennent au moment réel de fin de la
-  // transition de largeur, avec un délai de secours si transitionend ne part pas.
-  const closingPoster = activePosterVisual;
-  if (closingPoster) {
-    closingPoster.addEventListener("transitionend", event => {
-      if (event.target === closingPoster && event.propertyName === "width") finishClose();
-    }, { once: false });
-  }
-  posterPreviewCloseTimer = setTimeout(finishClose, 430);
+  // Attendre la fin de toutes les transitions (position, largeur et hauteur)
+  // avant de remettre l'affiche dans la grille : évite le petit à-coup final.
+  posterPreviewCloseTimer = setTimeout(finishClose, 410);
 }
 async function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
