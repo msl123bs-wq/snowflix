@@ -11,6 +11,7 @@ const state = {
   trendingLoaded: false,
   filmsOfMoment: [],
   seriesOfMoment: [],
+  animeOfMoment: [],
   topRatedTitles: [],
   topRatedLoaded: false,
   recentTitles: [],
@@ -351,6 +352,15 @@ function renderSeriesOfMoment() {
   if (visible) grid.innerHTML = state.seriesOfMoment.map(card).join("");
 }
 
+function renderAnimeOfMoment() {
+  const section = $("#animeOfMomentSection");
+  const grid = $("#animeOfMomentGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.animeOfMoment.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.animeOfMoment.map(card).join("");
+}
+
 function renderTopRated() {
   const section = $("#topRatedSection");
   const grid = $("#topRatedGrid");
@@ -478,6 +488,26 @@ async function loadTrending() {
       }));
     }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderSeriesOfMoment();
+    const requestedAnimeOfMoment = [
+      ["Bleach"],
+      ["JoJo's Bizarre Adventure", "JoJo's Bizarre Adventure", "JoJo no Kimyou na Bouken", "JoJo's Bizarre Adventure"],
+      ["Dragon Ball Z", "Dragon Ball Z Kai", "Dragon Ball"],
+      ["Naruto Shippuden", "Naruto: Shippuden"],
+      ["One Piece"],
+      ["Jujutsu Kaisen", "JujutsuKaisen"],
+      ["Hunter x Hunter", "Hunter × Hunter"],
+      ["L'Attaque des Titans", "Attaque des Titans", "Attack on Titan", "Shingeki no Kyojin"],
+      ["Classroom of the Elite", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e"],
+      ["Baki", "Baki Hanma"]
+    ];
+    state.animeOfMoment = requestedAnimeOfMoment.map(aliases => {
+      const wanted = aliases.map(normalizeHeroName);
+      return availableTitles.find(item => item && item.name && wanted.some(alias => {
+        const name = normalizeHeroName(item.name);
+        return Boolean(name) && (name === alias || name.startsWith(alias));
+      }));
+    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    renderAnimeOfMoment();
     const requestedTrending = [
       ["Lupin"],
       ["Snowfall"],
@@ -922,6 +952,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderTrending();
   renderFilmsOfMoment();
   renderSeriesOfMoment();
+  renderAnimeOfMoment();
   renderTopRated();
   renderRecent();
   renderWeeklyPick();
@@ -1038,8 +1069,14 @@ function enableMouseDragScroll(selector) {
 }
 enableMouseDragScroll("#filmsOfMomentGrid");
 enableMouseDragScroll("#seriesOfMomentGrid");
+enableMouseDragScroll("#animeOfMomentGrid");
 enableMouseDragScroll("#trendingGrid");
 enableMouseDragScroll("#topRatedGrid");
+
+$("#animeOfMomentGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
 
 $("#seriesOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
