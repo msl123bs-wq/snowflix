@@ -1478,6 +1478,7 @@ app.delete("/api/favorites/:id", requireAuth, requireProfile, async (req, res) =
 
 
 app.get("/api/avatar-orders",async(_req,res)=>{
+  res.set("Cache-Control","no-store, no-cache, must-revalidate, private");
   try{const result=await pool.query('SELECT character_order AS "characterOrder",library_order AS "libraryOrder" FROM avatar_orders WHERE id=1');res.json(result.rows[0]||{characterOrder:[],libraryOrder:[]});}
   catch(err){console.error("Ordre avatars:",err);res.status(500).json({error:"Impossible de charger l’ordre des avatars."});}
 });
