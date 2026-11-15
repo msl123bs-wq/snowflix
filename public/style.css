@@ -3810,17 +3810,6 @@ body.hero-loading-lock {
 .drag-scroll-grid.is-dragging .title-card { pointer-events: none; }
 
 
-/* Sur mobile, masquer le bloc de recommandations du catalogue
-   (compteur, filtres et affiches), tout en gardant la recherche dédiée. */
-@media (max-width:700px) {
-  #catalogue > .section-heading,
-  #catalogue > .filter-chips,
-  #catalogue > #catalogGrid {
-    display: none !important;
-  }
-}
-
-
 /* Bannière promotionnelle du Passe PopCiné */
 .pass-promo {
   position: relative;
