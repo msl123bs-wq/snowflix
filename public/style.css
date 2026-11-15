@@ -3568,3 +3568,10 @@ body.view-requests .requests-page { display:block; }
 .signup-avatar-options .avatar-picker-inline-item { border-radius:50%; }
 .signup-avatar-options .avatar-picker-inline-item img { border-radius:50%; }
 @media (max-width:520px) { .signup-avatar-options { grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; } }
+
+.signup-avatar-card { display:flex; align-items:center; gap:12px; margin:12px 0 16px; padding:12px 14px; border:1px solid rgba(226,185,255,.18); border-radius:12px; background:rgba(255,255,255,.035); }
+.signup-avatar-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.signup-avatar-copy strong { color:#fff; font-size:13px; }
+.signup-avatar-copy span { color:#cbb6d8; font-size:11px; }
+.signup-avatar-preview { width:48px; height:48px; flex:0 0 48px; border-radius:50%; object-fit:cover; border:2px solid rgba(214,161,242,.55); }
+.signup-avatar-card .avatar-picker-more { flex:0 0 auto; padding:8px 12px; border:1px solid rgba(220,174,246,.3); border-radius:8px; color:#f1d8ff; background:rgba(186,111,224,.14); cursor:pointer; }
