@@ -214,6 +214,18 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   background: #110816;
+  isolation: isolate;
+}
+.hero:not(.is-ready)::after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.hero:not(.is-ready)::after {
+  animation: popcine-hero-loading .8s linear infinite;
+}
+@keyframes popcine-hero-loading {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 .hero:not(.is-ready) > * { visibility: hidden; }
 .hero:not(.is-ready)::after {
