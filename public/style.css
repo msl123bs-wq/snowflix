@@ -3771,24 +3771,4 @@ body.hero-loading-lock {
 
 
 /* Classement numéroté des Films du moment */
-.films-moment-grid { counter-reset: filmsMoment; }
-.films-moment-grid .title-card { position: relative; }
-.films-moment-grid .title-card::before {
-  counter-increment: filmsMoment;
-  content: counter(filmsMoment);
-  position: absolute;
-  z-index: 3;
-  top: 8px;
-  left: 8px;
-  min-width: 27px;
-  height: 27px;
-  padding: 0 5px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: rgba(12, 8, 18, .88);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 2px 10px rgba(0,0,0,.35);
-}
+
