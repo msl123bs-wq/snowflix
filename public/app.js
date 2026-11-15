@@ -898,6 +898,61 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderRequests();
 }
 
+// Navigation de la sélection À la une par maintien et glissement horizontal.
+{
+  const hero = $("#hero");
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let heroDragging = false;
+  let heroMoved = false;
+  let activePointerId = null;
+  hero.addEventListener("pointerdown", event => {
+    if (event.target.closest("button, a, input, [data-hero-index]")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    heroDragging = true;
+    heroMoved = false;
+    activePointerId = event.pointerId;
+    if (state.heroTimer) clearTimeout(state.heroTimer);
+    state.heroTimer = null;
+    hero.classList.add("hero-grabbing");
+    hero.setPointerCapture(event.pointerId);
+  });
+  hero.addEventListener("pointermove", event => {
+    if (!heroDragging || event.pointerId !== activePointerId) return;
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) heroMoved = true;
+  });
+  const finishHeroDrag = event => {
+    if (!heroDragging || (event && event.pointerId !== activePointerId)) return;
+    const dx = (event?.clientX ?? pointerStartX) - pointerStartX;
+    const dy = (event?.clientY ?? pointerStartY) - pointerStartY;
+    const shouldChange = heroMoved && Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy);
+    heroDragging = false;
+    activePointerId = null;
+    hero.classList.remove("hero-grabbing");
+    if (shouldChange && state.heroTitles.length > 1) {
+      renderFeaturedHero(state.heroIndex + (dx < 0 ? 1 : -1));
+      hero.dataset.dragged = "true";
+    } else {
+      startHeroRotation();
+    }
+  };
+  hero.addEventListener("pointerup", finishHeroDrag);
+  hero.addEventListener("pointercancel", finishHeroDrag);
+  hero.addEventListener("lostpointercapture", () => {
+    if (heroDragging) finishHeroDrag();
+  });
+  hero.addEventListener("click", event => {
+    if (hero.dataset.dragged !== "true") return;
+    delete hero.dataset.dragged;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+}
+
 $("#heroDots").addEventListener("click", e => {
   const dot = e.target.closest("[data-hero-index]");
   if (dot) renderFeaturedHero(Number(dot.dataset.heroIndex));
