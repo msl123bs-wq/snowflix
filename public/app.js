@@ -1850,7 +1850,6 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
   { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
   { name: "Vice-Versa", image: "https://www.funny-learning.com/web/vert_funny_learning.jpg" },
-  { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
 ];
 const PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
@@ -1862,6 +1861,7 @@ const PROFILE_LIBRARY_OPTIONS = [
   { name: "Harry Potter", image: "https://i.pinimg.com/736x/4a/2d/3d/4a2d3da0273730b9e8d93ca20745708a.jpg" },
   { name: "Beerus", image: "https://media.discordapp.net/attachments/1549064165816016907/1571314558612799508/image.jpg?ex=6afa4838&is=6af8f6b8&hm=9348e78940743531fd91d152658b33616a872d2d9de44d417bf8f87e9505a19f&format=webp" },
   { name: "Mikasa Ackerman", image: "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS2DWvALFOyuQ81zLvETsSJC3AGmHr8s_PJj36jXL0d29h1pmb3" },
+  { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
