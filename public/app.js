@@ -1736,13 +1736,6 @@ function openAuth(mode = "login") {
 
     <form id="authForm">
       ${register ? `
-        <div class="form-field signup-avatar-field">
-          <span>Choisis ta photo de profil</span>
-          <div class="avatar-picker-inline signup-avatar-options">
-            ${PROFILE_LIBRARY_OPTIONS.map((ch,i)=>`<button type="button" class="avatar-picker-inline-item ${i===0?"selected":""}" data-signup-avatar="${escapeHtml(ch.image)}" title="${escapeHtml(ch.name)}" aria-label="${escapeHtml(ch.name)}"><img src="${escapeHtml(ch.image)}" alt="${escapeHtml(ch.name)}" loading="lazy"></button>`).join("")}
-          </div>
-          <input type="hidden" name="photoUrl" value="${escapeHtml(PROFILE_LIBRARY_OPTIONS[0].image)}">
-        </div>
         <label class="form-field">
           <span>Votre prénom</span>
           <input
@@ -1753,6 +1746,10 @@ function openAuth(mode = "login") {
             autocomplete="name"
           >
         </label>
+        ${(() => {
+          const signupAvatar = PROFILE_LIBRARY_OPTIONS[Math.floor(Math.random() * PROFILE_LIBRARY_OPTIONS.length)];
+          return '<div class="signup-avatar-card" id="signupAvatarPicker"><div class="signup-avatar-copy"><strong>Photo de profil</strong><span>Choisis l’icône qui te représente</span></div><img class="signup-avatar-preview" data-avatar-preview src="' + escapeHtml(signupAvatar.image) + '" alt="Photo de profil"><button type="button" class="avatar-picker-more" data-avatar-library-open>Modifier</button><div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars"><header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header><div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div><div class="avatar-library-results" data-avatar-results></div><footer class="avatar-library-footer"><button type="button" class="button button-glass" data-avatar-library-close>Annuler</button><button type="button" class="button button-primary" data-avatar-library-confirm disabled>✓ Valider</button></footer></section></div></div><input type="hidden" name="photoUrl" value="' + escapeHtml(signupAvatar.image) + '">';
+        })()}
       ` : ""}
 
       <label class="form-field">
@@ -1797,12 +1794,33 @@ function openAuth(mode = "login") {
   };
 
   if (register) {
-    modalContent.querySelectorAll("[data-signup-avatar]").forEach(button => {
-      button.onclick = () => {
-        modalContent.querySelectorAll("[data-signup-avatar]").forEach(item => item.classList.toggle("selected", item === button));
-        $("#authForm").elements.photoUrl.value = button.dataset.signupAvatar;
-      };
+    const root = $("#signupAvatarPicker");
+    const photoInput = $("#authForm").elements.photoUrl;
+    const overlay = root.querySelector("[data-avatar-library]");
+    const results = root.querySelector("[data-avatar-results]");
+    const search = root.querySelector("[data-avatar-search]");
+    const confirm = root.querySelector("[data-avatar-library-confirm]");
+    let pending = null;
+    root.querySelector("[data-avatar-library-open]").onclick = () => {
+      overlay.hidden = false; document.body.style.overflow = "hidden";
+      pending = null; confirm.disabled = true; search.value = "";
+      results.innerHTML = '<div class="avatar-library-section-title"><strong>Tous les avatars ajoutés</strong><span>' + PROFILE_LIBRARY_OPTIONS.length + '</span></div><div class="avatar-library-grid">' + PROFILE_LIBRARY_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + escapeHtml(ch.image) + '" data-avatar-name="' + escapeHtml(ch.name) + '"><img src="' + escapeHtml(ch.image) + '" alt="' + escapeHtml(ch.name) + '" loading="lazy"><span>' + escapeHtml(ch.name) + '</span></button>').join("") + '</div>';
+    };
+    results.addEventListener("click", e => {
+      const tile = e.target.closest("[data-avatar-pick]");
+      if (!tile) return;
+      pending = tile.dataset.avatarPick;
+      results.querySelectorAll("[data-avatar-pick]").forEach(item => item.classList.toggle("selected", item === tile));
+      confirm.disabled = false;
     });
+    root.querySelectorAll("[data-avatar-library-close]").forEach(button => button.onclick = () => { overlay.hidden = true; document.body.style.overflow = ""; });
+    overlay.addEventListener("click", e => { if (e.target === overlay) { overlay.hidden = true; document.body.style.overflow = ""; } });
+    confirm.onclick = () => {
+      if (!pending) return;
+      photoInput.value = pending;
+      root.querySelector("[data-avatar-preview]").src = pending;
+      overlay.hidden = true; document.body.style.overflow = "";
+    };
   }
 
   $("#authForm").onsubmit = async e => {
