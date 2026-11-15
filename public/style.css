@@ -3949,3 +3949,11 @@ body.hero-loading-lock {
 body:not(.view-home) #passPromo {
   display: none !important;
 }
+
+
+/* Sécurité : le Passe PopCiné ne s'affiche jamais dans Ma liste. */
+body.view-favorites #passPromo,
+body.mobile-favorites #passPromo,
+#passPromo[hidden] {
+  display: none !important;
+}
