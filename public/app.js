@@ -205,19 +205,33 @@ function showPosterPreview(card) {
   card.classList.add("is-previewing");
   const panel = document.createElement("div");
   panel.className = "poster-description-popover";
-  panel.innerHTML = '<strong class="poster-description-title"></strong><div class="poster-description-meta"></div><p class="poster-description-text"></p>';
+  panel.innerHTML = '<div class="poster-preview-image-wrap"><img class="poster-preview-image" alt=""></div><div class="poster-preview-copy"><strong class="poster-description-title"></strong><div class="poster-description-meta"></div><p class="poster-description-text"></p></div>';
   panel.querySelector(".poster-description-title").textContent = card.dataset.previewName || "";
   panel.querySelector(".poster-description-meta").textContent = [card.dataset.previewType, card.dataset.previewYear, card.dataset.previewRating].filter(Boolean).join(" · ");
   panel.querySelector(".poster-description-text").textContent = card.dataset.previewDescription || "";
+  const poster = card.querySelector(".poster");
+  const posterImage = poster && poster.querySelector("img");
+  const imageUrl = posterImage ? posterImage.currentSrc || posterImage.src : "";
+  const previewImage = panel.querySelector(".poster-preview-image");
+  if (imageUrl) {
+    previewImage.src = imageUrl;
+    panel.querySelector(".poster-preview-copy").style.backgroundImage = 'linear-gradient(90deg,rgba(8,8,8,.82),rgba(8,8,8,.94)),url("' + imageUrl.replace(/"/g, '%22') + '")';
+  } else if (poster) {
+    const posterBg = getComputedStyle(poster).backgroundImage;
+    if (posterBg && posterBg !== "none") {
+      panel.querySelector(".poster-preview-image-wrap").style.backgroundImage = posterBg;
+      panel.querySelector(".poster-preview-copy").style.backgroundImage = 'linear-gradient(90deg,rgba(8,8,8,.78),rgba(8,8,8,.94)),' + posterBg;
+    }
+  }
   document.body.appendChild(panel);
   posterPreviewPanel = panel;
-  const poster = card.querySelector(".poster");
   const rect = (poster || card).getBoundingClientRect();
-  const width = Math.min(270, Math.max(220, rect.width + 34));
-  const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
-  panel.style.width = width + "px";
-  panel.style.left = left + "px";
-  panel.style.top = Math.min(window.innerHeight - 160, rect.bottom + 8) + "px";
+  const panelWidth = Math.min(460, Math.max(390, rect.width * 2.65));
+  const imageWidth = Math.min(190, Math.max(155, rect.width * 1.08));
+  panel.style.width = panelWidth + "px";
+  panel.style.left = Math.max(8, rect.left - 10) + "px";
+  panel.style.top = Math.max(8, rect.top - 12) + "px";
+  panel.style.setProperty("--preview-image-width", imageWidth + "px");
   panel.addEventListener("pointerenter", () => {
     if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
     posterPreviewTimer = null;
