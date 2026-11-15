@@ -565,6 +565,12 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY(profile_id, title_id)
     );
+    CREATE TABLE IF NOT EXISTS avatar_orders (
+      id SMALLINT PRIMARY KEY CHECK (id = 1),
+      character_order JSONB NOT NULL DEFAULT '[]'::jsonb,
+      library_order JSONB NOT NULL DEFAULT '[]'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS weekly_pick (
       id SMALLINT PRIMARY KEY CHECK (id = 1),
       title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
@@ -1470,6 +1476,18 @@ app.delete("/api/favorites/:id", requireAuth, requireProfile, async (req, res) =
   res.json({ ok: true });
 });
 
+
+app.get("/api/avatar-orders",async(_req,res)=>{
+  try{const result=await pool.query('SELECT character_order AS "characterOrder",library_order AS "libraryOrder" FROM avatar_orders WHERE id=1');res.json(result.rows[0]||{characterOrder:[],libraryOrder:[]});}
+  catch(err){console.error("Ordre avatars:",err);res.status(500).json({error:"Impossible de charger l’ordre des avatars."});}
+});
+app.put("/api/admin/avatar-orders",requireAdmin,async(req,res)=>{
+  const clean=value=>Array.isArray(value)?[...new Set(value.filter(item=>typeof item==="string"&&/^https:\/\//i.test(item)&&item.length<=2000))].slice(0,250):[];
+  const characterOrder=clean(req.body?.characterOrder),libraryOrder=clean(req.body?.libraryOrder);
+  if(!characterOrder.length||!libraryOrder.length)return res.status(400).json({error:"Les deux listes d’avatars doivent être renseignées."});
+  try{await pool.query("INSERT INTO avatar_orders(id,character_order,library_order,updated_at) VALUES(1,$1::jsonb,$2::jsonb,NOW()) ON CONFLICT(id) DO UPDATE SET character_order=EXCLUDED.character_order,library_order=EXCLUDED.library_order,updated_at=NOW()",[JSON.stringify(characterOrder),JSON.stringify(libraryOrder)]);res.json({ok:true,characterOrder,libraryOrder});}
+  catch(err){console.error("Enregistrement ordre avatars:",err);res.status(500).json({error:"Impossible d’enregistrer l’ordre des avatars."});}
+});
 app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
   try {
     const result=await pool.query("SELECT (SELECT COUNT(*)::int FROM titles) AS titles,(SELECT COUNT(*)::int FROM users) AS users,(SELECT COUNT(*)::int FROM profiles) AS profiles,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url)<>'') AS videos,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NULL OR BTRIM(video_url)='') AS \"withoutVideos\"");
