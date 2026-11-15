@@ -15,6 +15,9 @@ const state = {
   recentLoaded: false,
   weeklyPick: null,
   weeklyPickLoaded: false,
+  heroTitles: [],
+  heroIndex: 0,
+  heroTimer: null,
   requests: [],
   requestSearchResults: [],
   requestSearchTimer: null,
@@ -271,6 +274,44 @@ function removeUnavailableWatchHistory(availableTitles) {
   const cleaned = history.filter(item => item && availableIds.has(String(item.id)));
   if (cleaned.length !== history.length) writeWatchHistory(cleaned);
 }
+function renderFeaturedHero(index = state.heroIndex) {
+  const hero = $("#hero");
+  const image = $("#heroImage");
+  const titleEl = $("#heroTitle");
+  const descriptionEl = $("#heroDescription");
+  const metaEl = $("#heroMeta");
+  const dotsEl = $("#heroDots");
+  if (!hero || !image || !titleEl || !descriptionEl || !metaEl) return;
+
+  const titles = state.heroTitles.length ? state.heroTitles : state.trendingTitles.filter(item => item && (item.backdrop || item.poster));
+  if (!titles.length) return;
+  state.heroTitles = titles.slice(0, 5);
+  state.heroIndex = ((index % state.heroTitles.length) + state.heroTitles.length) % state.heroTitles.length;
+  const title = state.heroTitles[state.heroIndex];
+  const imageUrl = typeof (title.backdrop || title.poster) === "string" ? (title.backdrop || title.poster).trim() : "";
+  if (imageUrl.startsWith("https://")) image.style.backgroundImage = 'url("' + imageUrl.replace(/["\\]/g, "") + '")';
+  hero.dataset.featuredTitle = String(title.id);
+  titleEl.textContent = title.name || "À découvrir sur PopCiné";
+  descriptionEl.textContent = title.description || "Découvre ce film ou cette série parmi les pépites du catalogue PopCiné.";
+  metaEl.innerHTML = [typeLabel(title.type), title.year, title.rating ? "★ " + title.rating : "", title.genre]
+    .filter(Boolean).map(value => '<span>' + escapeHtml(value) + '</span>').join('<i aria-hidden="true">•</i>');
+  if (dotsEl) {
+    dotsEl.innerHTML = state.heroTitles.map((item, i) =>
+      '<button type="button" class="hero-dot' + (i === state.heroIndex ? ' active' : '') + '" data-hero-index="' + i + '" aria-label="Afficher ' + escapeHtml(item.name || "le contenu") + '" aria-pressed="' + (i === state.heroIndex) + '"></button>'
+    ).join("");
+  }
+  const counter = $("#heroCounter");
+  if (counter) counter.textContent = String(state.heroIndex + 1).padStart(2, "0") + " / " + String(state.heroTitles.length).padStart(2, "0");
+}
+function startHeroRotation() {
+  if (state.heroTimer) clearInterval(state.heroTimer);
+  state.heroTimer = null;
+  if (state.heroTitles.length < 2) return;
+  state.heroTimer = setInterval(() => {
+    if (state.view === "home" && !state.search) renderFeaturedHero(state.heroIndex + 1);
+  }, 8500);
+}
+
 function renderTrending() {
   const section = $("#trendingSection");
   const grid = $("#trendingGrid");
@@ -278,6 +319,11 @@ function renderTrending() {
   const visible = state.view === "home" && !state.search && state.trendingTitles.length > 0;
   section.hidden = !visible;
   if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
+  if (state.trendingTitles.length) {
+    state.heroTitles = state.trendingTitles.filter(item => item && (item.backdrop || item.poster)).slice(0, 5);
+    renderFeaturedHero(state.heroIndex);
+    startHeroRotation();
+  }
 }
 
 function renderTopRated() {
@@ -767,6 +813,10 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderRequests();
 }
 
+$("#heroDots").addEventListener("click", e => {
+  const dot = e.target.closest("[data-hero-index]");
+  if (dot) renderFeaturedHero(Number(dot.dataset.heroIndex));
+});
 $("#weeklyPickCard").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
   if (item) openTitle(item.dataset.title);
@@ -2206,27 +2256,28 @@ $("#bannerAccount").onclick = () => {
 
 // Boutons de la page d'accueil
 
-$("#heroExplore").onclick = () => goToView("catalogue");
-
-$("#heroInfo").onclick = () => {
-  showModal(
-    '<div class="profile-screen snowflix-about">' +
-      '<p class="section-overline">L’EXPÉRIENCE POPCINÉ</p>' +
-      '<h2>Le prochain coup de cœur <span>est ici.</span></h2>' +
-      '<p class="modal-lead">PopCiné rassemble tes films, séries, animes et dessins animés dans un espace simple à explorer.</p>' +
-      '<p class="modal-lead tmdb-credit">Données et affiches fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. Ce produit utilise l’API TMDB sans être approuvé ni certifié par TMDB.</p>' +
-      '<div class="space-actions">' +
-        '<div class="space-action"><span class="space-action-icon">⌕</span><span><strong>Explore à ton rythme</strong><small>Parcours le catalogue et retrouve tes prochaines découvertes.</small></span></div>' +
-        '<div class="space-action"><span class="space-action-icon">♡</span><span><strong>Garde tes favoris</strong><small>Ajoute les contenus qui te plaisent à Ma liste.</small></span></div>' +
-        '<div class="space-action"><span class="space-action-icon">♙</span><span><strong>Un espace à toi</strong><small>Crée ton profil et retrouve tes préférences.</small></span></div>' +
-      '</div>' +
-      '<button class="button button-primary form-submit" id="aboutExplore">Explorer le catalogue</button>' +
-    '</div>'
-  );
-  $("#aboutExplore").onclick = () => {
-    closeModal();
-    goToView("catalogue");
-  };
+$("#heroExplore").onclick = () => {
+  const id = $("#hero")?.dataset.featuredTitle;
+  if (id) openTitle(id);
+  else goToView("catalogue");
+};
+$("#heroInfo").onclick = async () => {
+  const id = $("#hero")?.dataset.featuredTitle;
+  if (!id) return goToView("catalogue");
+  if (!state.user) return openAuth("login");
+  const button = $("#heroInfo");
+  button.disabled = true;
+  try {
+    await api("/api/favorites/" + encodeURIComponent(id), { method: "POST" });
+    await refreshFavorites();
+    render();
+    toast("Ajouté à ta liste !");
+  } catch (e) {
+    if (/déjà|existe/i.test(e.message)) toast("Ce contenu est déjà dans ta liste.");
+    else toast(e.message);
+  } finally {
+    button.disabled = false;
+  }
 };
 
 // Réinitialisation de la recherche et des filtres
