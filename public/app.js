@@ -921,6 +921,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderContinueWatching();
   renderTrending();
   renderFilmsOfMoment();
+  renderSeriesOfMoment();
   renderTopRated();
   renderRecent();
   renderWeeklyPick();
