@@ -4069,9 +4069,9 @@ body.mobile-favorites #passPromo,
 .avatar-order-section{margin:22px 0;padding:16px;border:1px solid rgba(249,231,191,.14);border-radius:14px;background:rgba(255,255,255,.025)}
 .avatar-order-section h3{margin:0 0 5px;color:#f9e7bf;font-size:16px}
 .avatar-order-section p{margin:0 0 14px;color:#aaa398;font-size:12px}
-.avatar-order-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;touch-action:pan-y}
-.avatar-order-tile{min-width:0;padding:5px;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#eee8dc;background:rgba(255,255,255,.045);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
-.avatar-order-tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;pointer-events:none}
+.avatar-order-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;touch-action:none}
+.avatar-order-tile{min-width:0;padding:5px;-webkit-user-drag:none;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#eee8dc;background:rgba(255,255,255,.045);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.avatar-order-tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .avatar-order-tile span{display:block;overflow:hidden;margin-top:5px;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .avatar-order-tile small{display:block;margin-top:3px;color:#9b927f;font-size:9px}
 .avatar-order-tile.is-avatar-dragging{opacity:.55;transform:scale(.96);border-color:#f9e7bf;cursor:grabbing}
