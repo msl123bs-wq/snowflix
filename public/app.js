@@ -10,6 +10,7 @@ const state = {
   trendingTitles: [],
   trendingLoaded: false,
   filmsOfMoment: [],
+  seriesOfMoment: [],
   topRatedTitles: [],
   topRatedLoaded: false,
   recentTitles: [],
@@ -341,6 +342,15 @@ function renderFilmsOfMoment() {
   if (visible) grid.innerHTML = state.filmsOfMoment.map(card).join("");
 }
 
+function renderSeriesOfMoment() {
+  const section = $("#seriesOfMomentSection");
+  const grid = $("#seriesOfMomentGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.seriesOfMoment.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.seriesOfMoment.map(card).join("");
+}
+
 function renderTopRated() {
   const section = $("#topRatedSection");
   const grid = $("#topRatedGrid");
@@ -448,6 +458,26 @@ async function loadTrending() {
       }));
     }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderFilmsOfMoment();
+    const requestedSeriesOfMoment = [
+      ["VisionQuest", "Vision Quest"],
+      ["Le Seigneur des anneaux", "Le Seigneur des anneaux", "The Lord of the Rings", "Lord of the Rings"],
+      ["12 12 12", "12.12.12", "12-12-12"],
+      ["The Body"],
+      ["MobLand", "Mob Land"],
+      ["Dexter: Resurrection", "Dexter Resurrection"],
+      ["L'Institut", "L’Institut", "The Institute", "Institut"],
+      ["The Chosen"],
+      ["Tulsa King", "TulsaKing"],
+      ["Lupin"]
+    ];
+    state.seriesOfMoment = requestedSeriesOfMoment.map(aliases => {
+      const wanted = aliases.map(normalizeHeroName);
+      return availableTitles.find(item => item && item.name && wanted.some(alias => {
+        const name = normalizeHeroName(item.name);
+        return Boolean(name) && (name === alias || name.startsWith(alias));
+      }));
+    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    renderSeriesOfMoment();
     const requestedTrending = [
       ["Lupin"],
       ["Snowfall"],
@@ -1006,8 +1036,14 @@ function enableMouseDragScroll(selector) {
   }, true);
 }
 enableMouseDragScroll("#filmsOfMomentGrid");
+enableMouseDragScroll("#seriesOfMomentGrid");
 enableMouseDragScroll("#trendingGrid");
 enableMouseDragScroll("#topRatedGrid");
+
+$("#seriesOfMomentGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
 
 $("#filmsOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
