@@ -3963,93 +3963,86 @@ body.mobile-favorites #passPromo,
 
 
 
-/* Aperçu au survol : affiche en haut, description en dessous avec halo flou de ses couleurs. */
-.title-card.is-previewing { position: relative; z-index: 8; }
+/* Aperçu au survol : l'affiche prend un peu de largeur, les voisines se resserrent,
+   et la description apparaît dans le flux juste sous l'affiche. */
+.title-card.is-previewing { position:relative; z-index:8; }
 .title-card.is-previewing .poster {
-  transform: translateY(-5px) scale(1.035);
-  box-shadow: 0 20px 46px rgba(0,0,0,.58);
+  transform:translateY(-4px);
+  box-shadow:0 20px 46px rgba(0,0,0,.58),0 0 0 1px rgba(242,207,125,.24);
 }
+.title-card.is-previewing .card-info { display:none; }
 .poster-description-popover {
-  position: fixed;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: min(420px, 68vh);
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 13px;
-  background: #101010;
-  box-shadow: 0 22px 58px rgba(0,0,0,.72);
-  color: #fff;
-  pointer-events: auto;
-  animation: posterPreviewExpand .22s ease-out both;
+  position:relative;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:13px 14px 15px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.12);
+  border-top:0;
+  border-radius:0 0 12px 12px;
+  color:#fff;
+  background:#151515;
+  box-shadow:0 16px 34px rgba(0,0,0,.36);
+  animation:posterPreviewExpand .2s ease-out both;
 }
-.poster-preview-image-wrap {
-  flex: 0 0 auto;
-  width: 100%;
-  max-height: 245px;
-  overflow: hidden;
-  background: #161616;
+.poster-description-popover::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:-28px;
+  background-image:var(--poster-color-wash,radial-gradient(ellipse at 10% 10%,#344b70 0%,transparent 62%),radial-gradient(ellipse at 90% 30%,#694047 0%,transparent 60%));
+  filter:blur(28px) saturate(1.35);
+  opacity:.82;
+  pointer-events:none;
 }
-.poster-preview-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 245px;
-  object-fit: cover;
-  object-position: center 25%;
+.poster-description-popover::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  background:rgba(8,8,8,.48);
+  pointer-events:none;
 }
-.poster-preview-copy {
-  position: relative;
-  isolation: isolate;
-  flex: 1 1 auto;
-  min-height: 112px;
-  overflow: auto;
-  padding: 15px 16px 17px;
-  background: #151515;
-}
-.poster-preview-copy::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: -28px;
-  background-image: var(--poster-color-wash, radial-gradient(ellipse at 10% 10%,#344b70 0%,transparent 62%),radial-gradient(ellipse at 90% 30%,#694047 0%,transparent 60%));
-  filter: blur(28px) saturate(1.35);
-  opacity: .82;
-}
-.poster-preview-copy::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: rgba(8,8,8,.48);
-}
+.poster-description-popover > * { position:relative; z-index:1; }
 .poster-description-title {
-  display: block;
-  margin-bottom: 7px;
-  color: #fff;
-  font-family: var(--display);
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.2;
+  display:block;
+  margin-bottom:7px;
+  color:#fff;
+  font-family:var(--display);
+  font-size:16px;
+  font-weight:800;
+  line-height:1.2;
 }
 .poster-description-meta {
-  margin-bottom: 10px;
-  color: rgba(255,255,255,.84);
-  font-size: 10px;
-  font-weight: 700;
+  margin-bottom:9px;
+  color:rgba(255,255,255,.84);
+  font-size:10px;
+  font-weight:700;
 }
 .poster-description-text {
-  margin: 0;
-  color: rgba(255,255,255,.94);
-  font-size: 11px;
-  line-height: 1.55;
+  margin:0;
+  color:rgba(255,255,255,.94);
+  font-size:11px;
+  line-height:1.5;
 }
 @keyframes posterPreviewExpand {
-  from { opacity: 0; transform: translateY(5px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+/* Dans les rangées horizontales, la carte survolée gagne de la place et les autres se resserrent. */
+.trending-grid:has(.title-card.is-previewing) .title-card:not(.is-previewing) {
+  flex:1 1 132px;
+  min-width:112px;
+}
+.trending-grid .title-card.is-previewing { flex:0 0 218px; }
+@media (min-width:701px) {
+  .catalog-grid:has(> .title-card:nth-child(4n+1).is-previewing) { grid-template-columns:1.22fr repeat(3,minmax(0,1fr)); }
+  .catalog-grid:has(> .title-card:nth-child(4n+2).is-previewing) { grid-template-columns:minmax(0,1fr) 1.22fr repeat(2,minmax(0,1fr)); }
+  .catalog-grid:has(> .title-card:nth-child(4n+3).is-previewing) { grid-template-columns:repeat(2,minmax(0,1fr)) 1.22fr minmax(0,1fr); }
+  .catalog-grid:has(> .title-card:nth-child(4n).is-previewing) { grid-template-columns:repeat(3,minmax(0,1fr)) 1.22fr; }
 }
 @media (max-width:700px), (hover:none) {
-  .poster-description-popover { display: none !important; }
-  .title-card.is-previewing .poster { transform: none; }
+  .poster-description-popover { display:none !important; }
+  .title-card.is-previewing .poster { transform:none; }
 }
