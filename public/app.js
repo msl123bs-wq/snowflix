@@ -302,14 +302,16 @@ function renderFeaturedHero(index = state.heroIndex) {
   }
   const counter = $("#heroCounter");
   if (counter) counter.textContent = String(state.heroIndex + 1).padStart(2, "0") + " / " + String(state.heroTitles.length).padStart(2, "0");
+  startHeroRotation();
 }
 function startHeroRotation() {
-  if (state.heroTimer) clearInterval(state.heroTimer);
+  if (state.heroTimer) clearTimeout(state.heroTimer);
   state.heroTimer = null;
   if (state.heroTitles.length < 2) return;
-  state.heroTimer = setInterval(() => {
+  state.heroTimer = setTimeout(() => {
     if (state.view === "home" && !state.search) renderFeaturedHero(state.heroIndex + 1);
-  }, 8500);
+    else startHeroRotation();
+  }, 10000);
 }
 
 function renderTrending() {
@@ -320,9 +322,7 @@ function renderTrending() {
   section.hidden = !visible;
   if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
   if (state.trendingTitles.length) {
-    state.heroTitles = state.trendingTitles.filter(item => item && (item.backdrop || item.poster)).slice(0, 5);
     renderFeaturedHero(state.heroIndex);
-    startHeroRotation();
   }
 }
 
@@ -398,6 +398,26 @@ async function loadTrending() {
     const data = await api("/api/trending");
     state.trendingTitles = Array.isArray(data.titles) ? data.titles : [];
     renderTrending();
+    const normalizeHeroName = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const findCatalogTitle = (items, terms) => items.find(item => item && (item.backdrop || item.poster) && terms.some(term => normalizeHeroName(item.name).includes(normalizeHeroName(term))));
+    const searches = await Promise.all(["Lupin", "Spider-Man", "Arène", "Surveillant", "Odyssée"].map(q =>
+      api("/api/titles?q=" + encodeURIComponent(q)).catch(() => ({ titles: [] }))
+    ));
+    const lists = searches.map(result => Array.isArray(result.titles) ? result.titles : []);
+    const spiderMan = findCatalogTitle(state.trendingTitles, ["Spider-Man", "Spiderman"])
+      || findCatalogTitle(lists[1], ["Spider-Man", "Spiderman"]);
+    const ordered = [
+      findCatalogTitle(lists[0], ["Lupin"]),
+      spiderMan,
+      findCatalogTitle(lists[2], ["Arène", "Arene"]),
+      findCatalogTitle(lists[3], ["Surveillant"]),
+      findCatalogTitle(lists[4], ["Odyssée", "Odyssee"])
+    ].filter(Boolean);
+    if (ordered.length) {
+      state.heroTitles = ordered;
+      state.heroIndex = 0;
+      renderFeaturedHero(0);
+    }
   } catch (e) {
     console.warn("Tendances PopCiné indisponibles :", e.message);
   }
