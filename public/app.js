@@ -215,7 +215,7 @@ function showPosterPreview(card) {
   preview.className = "poster-hover-preview";
   const width = Math.min(430, window.innerWidth - 16);
   const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
-  const top = Math.max(8, Math.min(rect.top, window.innerHeight - 430));
+  const top = Math.max(8, rect.top);
   preview.style.width = width + "px";
   preview.style.left = left + "px";
   preview.style.top = top + "px";
