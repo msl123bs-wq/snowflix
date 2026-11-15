@@ -1940,6 +1940,8 @@ let PROFILE_CHARACTER_OPTIONS = [
 ];
 let PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
+  { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
+  { name: "Vice-Versa", image: "https://www.funny-learning.com/web/vert_funny_learning.jpg" },
   { name: "Oggy", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTaWrziaTfbw4a00wUSPWMY6aTSRmBsJTr5Sc0C0eU-g&s=10" },
   { name: "Batman", image: "https://media.vogue.fr/photos/621f567e42cb113ca47921d9/1:1/w_1999,h_1999,c_limit/MCDBATM_WB060.jpg" },
   { name: "Shaun le mouton", image: "https://scontent-cdg4-1.xx.fbcdn.net/v/t39.30808-6/481284231_671556001895849_7997900021839631723_n.jpg?stp=dst-jpg_tt6&cstp=mx1080x1080&ctp=s1080x1080&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=yBlk9jxm_n8Q7kNvwHq7lIt&_nc_oc=AdpvnwtPAveOG68NiR0nWLUaoinu17NWtowsxQNnr8mDwjca2URXgJGau72Mnlq36mkEApj-vTgGhX8NCkqy1TQV&_nc_zt=23&_nc_ht=scontent-cdg4-1.xx&_nc_gid=S8scafvZrU0zihpDxEWuUQ&_nc_ss=7b289&oh=00_AQTSInGHIVprOWTJ379WPTJO12qwNisEjvjC1RCfS_EAIA&oe=6AFED53B" },
