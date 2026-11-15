@@ -2464,14 +2464,14 @@ async function openLifetimeAccess() {
   const amount=quote?Number(quote.amount).toFixed(8):"";
   const wallet="LUtbSCLVSNxxj39yAY1ahGqCcy2zLQJAbt";
   const paypalUrl="https://paypal.me/MazuuBS/4.99EUR";
-  showModal('<div class="profile-screen" id="lifetimeAccessScreen"><p class="section-overline">POPCINÉ · ACCÈS À VIE</p><h2>Débloque tout <span>PopCiné.</span></h2><p class="modal-lead">Paiement unique de 4,99 €, sans abonnement. Ton accès sera activé après vérification du paiement.</p><h3>Choisis ton moyen de paiement</h3><button type="button" id="choosePaypal" class="button button-primary form-submit">Payer avec PayPal · 4,99 €</button><button type="button" id="chooseLtc" class="button button-glass form-submit">Payer avec Litecoin (LTC)</button><p id="accessRequestStatus" class="modal-lead" aria-live="polite"></p><button type="button" id="accessLater" class="button button-glass form-submit">Plus tard</button></div>');
+  showModal('<div class="profile-screen" id="lifetimeAccessScreen"><p class="section-overline">POPCINÉ · ACCÈS À VIE</p><h2>Débloque tout <span>PopCiné.</span></h2><p class="modal-lead">Paiement unique de 4,99 €, sans abonnement. Ton accès sera activé après vérification du paiement.</p><h3>Choisis ton moyen de paiement</h3><button type="button" id="choosePaypal" class="button button-primary form-submit">Payer avec PayPal · 4,99 €</button><button type="button" id="chooseLtc" class="button button-glass form-submit">Payer avec Litecoin (LTC)</button><p id="accessRequestStatus" class="modal-lead" aria-live="polite"></p><button type="button" id="accessLater" class="text-button access-later">Plus tard</button></div>');
   const screen=$("#lifetimeAccessScreen");
   function addLaterButton(){
     if(!screen.querySelector("#accessLater")){
       const later=document.createElement("button");
       later.type="button";
       later.id="accessLater";
-      later.className="button button-glass form-submit";
+      later.className="text-button access-later";
       later.textContent="Plus tard";
       later.addEventListener("click",closeModal);
       screen.appendChild(later);
