@@ -191,29 +191,14 @@ let posterPreviewTimer = null;
 let posterPreviewCloseTimer = null;
 let activePosterCard = null;
 let posterPreviewRequest = 0;
+let activePosterVisual = null;
+let activePosterInfo = null;
 function finishPosterPreviewClose(card) {
-  const poster = card.querySelector(".poster");
-  const image = poster && poster.querySelector("img");
-  if (image && image.dataset.originalPreviewSrc) {
-    image.src = image.dataset.originalPreviewSrc;
-    image.removeAttribute("data-original-preview-src");
-    image.style.objectFit = "cover";
-  }
-  if (poster && poster.dataset.originalPreviewBackground !== undefined) {
-    poster.style.backgroundImage = poster.dataset.originalPreviewBackground;
-    delete poster.dataset.originalPreviewBackground;
-  }
-  const panel = document.querySelector(".poster-hover-preview-info");
-  if (panel) panel.remove();
-  if (card.dataset.previewOriginalMinHeight !== undefined) {
-    card.style.minHeight = card.dataset.previewOriginalMinHeight;
-    delete card.dataset.previewOriginalMinHeight;
-  }
-  if (card.dataset.previewOriginalZIndex !== undefined) {
-    card.style.zIndex = card.dataset.previewOriginalZIndex;
-    delete card.dataset.previewOriginalZIndex;
-  }
-  card.classList.remove("is-previewing", "is-preview-closing");
+  if (activePosterVisual) activePosterVisual.remove();
+  if (activePosterInfo) activePosterInfo.remove();
+  activePosterVisual = null;
+  activePosterInfo = null;
+  if (card) card.classList.remove("is-previewing", "is-preview-closing");
   if (activePosterCard === card) activePosterCard = null;
 }
 function closePosterPreview() {
@@ -224,15 +209,16 @@ function closePosterPreview() {
   const card = activePosterCard;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
-  const panel = document.querySelector(".poster-hover-preview-info");
-  if (panel) {
-    panel.style.opacity = "0";
-    panel.style.transform = "translateY(7px)";
-  }
+  [activePosterVisual, activePosterInfo].forEach(node => {
+    if (node) {
+      node.style.opacity = "0";
+      node.style.transform = "translateY(8px)";
+    }
+  });
   posterPreviewCloseTimer = setTimeout(() => {
     finishPosterPreviewClose(card);
     posterPreviewCloseTimer = null;
-  }, 380);
+  }, 320);
 }
 async function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
@@ -240,44 +226,33 @@ async function showPosterPreview(card) {
     if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
     posterPreviewCloseTimer = null;
     card.classList.remove("is-preview-closing");
+    [activePosterVisual, activePosterInfo].forEach(node => {
+      if (node) { node.style.opacity = "1"; node.style.transform = "translateY(0)"; }
+    });
     return;
   }
-  closePosterPreview();
+  if (activePosterCard) finishPosterPreviewClose(activePosterCard);
+  if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+  posterPreviewCloseTimer = null;
   const requestId = ++posterPreviewRequest;
   const poster = card.querySelector(".poster");
   if (!poster) return;
-  const image = poster.querySelector("img");
   const backdropUrl = card.dataset.previewBackdrop || "";
-
-  // Charger/décoder le backdrop avant d'élargir la carte : les deux changements sont synchronisés.
   if (backdropUrl) {
     const preload = new Image();
     preload.src = backdropUrl;
     try {
       if (preload.decode) await preload.decode();
-      else await new Promise((resolve, reject) => {
-        preload.onload = resolve;
-        preload.onerror = reject;
-      });
-    } catch {
-      // Si le backdrop est indisponible, on garde l'affiche d'origine.
-    }
+      else await new Promise((resolve, reject) => { preload.onload = resolve; preload.onerror = reject; });
+    } catch {}
   }
   if (requestId !== posterPreviewRequest || !card.isConnected || !card.matches(":hover")) return;
 
-  activePosterCard = card;
-  card.dataset.previewOriginalMinHeight = card.style.minHeight || "";
-  card.dataset.previewOriginalZIndex = card.style.zIndex || "";
-  card.style.minHeight = card.offsetHeight + "px";
-  card.style.zIndex = "50";
-  if (image && backdropUrl) {
-    image.dataset.originalPreviewSrc = image.currentSrc || image.src;
-    image.src = backdropUrl;
-    image.style.objectFit = "cover";
-  } else if (!image && backdropUrl) {
-    poster.dataset.originalPreviewBackground = poster.style.backgroundImage;
-    poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\]/g, "") + '")';
-  }
+  const rect = poster.getBoundingClientRect();
+  const width = Math.min(360, Math.max(260, window.innerWidth - 24));
+  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+  const visualHeight = Math.round(width * 9 / 16);
+  let top = Math.max(12, Math.min(rect.top, window.innerHeight - visualHeight - 170));
   const info = document.createElement("div");
   info.className = "poster-hover-preview-info";
   const title = document.createElement("strong");
@@ -292,29 +267,53 @@ async function showPosterPreview(card) {
   });
   const description = document.createElement("p");
   description.className = "poster-hover-preview-description";
-  description.textContent = card.dataset.previewDescription || "";
+  description.textContent = card.dataset.previewDescription || "Découvre ce contenu sur PopCiné.";
   info.append(title, meta, description);
-  card.classList.add("is-previewing");
-  const posterRect = poster.getBoundingClientRect();
-  info.style.cssText = [
-    "position:fixed",
-    "top:" + Math.round(posterRect.bottom) + "px",
-    "left:" + Math.round(posterRect.left) + "px",
-    "width:" + Math.round(posterRect.width) + "px",
-    "box-sizing:border-box",
-    "z-index:2147483000",
-    "display:block",
-    "padding:14px 16px 16px",
-    "border-radius:0 0 14px 14px",
-    "color:#fff",
-    "background:#4a4c45",
-    "box-shadow:0 12px 28px rgba(0,0,0,.3)",
-    "opacity:1",
-    "transform:translateY(0)",
-    "transition:opacity .32s ease, transform .38s cubic-bezier(.22,.75,.25,1)",
+
+  const visual = poster.cloneNode(true);
+  visual.classList.add("poster-hover-preview-visual");
+  visual.style.cssText = [
+    "position:fixed", "top:" + Math.round(top) + "px", "left:" + Math.round(left) + "px",
+    "width:" + width + "px", "height:" + visualHeight + "px", "aspect-ratio:16/9",
+    "margin:0", "z-index:2147483001", "overflow:hidden", "border-radius:14px 14px 0 0",
+    "background-size:cover", "background-position:center", "box-shadow:0 12px 28px rgba(0,0,0,.34)",
+    "opacity:0", "transform:translateY(8px)", "transition:opacity .28s ease,transform .32s cubic-bezier(.22,.75,.25,1)",
     "pointer-events:none"
   ].join(";");
-  document.body.appendChild(info);
+  const visualImage = visual.querySelector("img");
+  if (visualImage) {
+    if (backdropUrl) visualImage.src = backdropUrl;
+    visualImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0";
+  } else if (backdropUrl) {
+    visual.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\\\]/g, "") + '")';
+  }
+  info.style.cssText = [
+    "position:fixed", "top:" + Math.round(top + visualHeight) + "px", "left:" + Math.round(left) + "px",
+    "width:" + width + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
+    "padding:15px 17px 17px", "border-radius:0 0 14px 14px", "color:#fff",
+    "background:#292a27", "box-shadow:0 14px 30px rgba(0,0,0,.38)",
+    "opacity:0", "transform:translateY(8px)",
+    "transition:opacity .28s ease,transform .32s cubic-bezier(.22,.75,.25,1)", "pointer-events:none"
+  ].join(";");
+  title.style.cssText = "display:block;margin:0 0 11px;color:#fff;font-size:20px;line-height:1.2;font-weight:800";
+  meta.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px";
+  Array.from(meta.children).forEach(chip => {
+    chip.style.cssText = "display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600";
+  });
+  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:4.5em;white-space:normal;overflow-wrap:anywhere";
+  document.body.append(visual, info);
+  activePosterCard = card;
+  activePosterVisual = visual;
+  activePosterInfo = info;
+  card.classList.add("is-previewing");
+  requestAnimationFrame(() => {
+    if (activePosterCard === card) {
+      visual.style.opacity = "1";
+      visual.style.transform = "translateY(0)";
+      info.style.opacity = "1";
+      info.style.transform = "translateY(0)";
+    }
+  });
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
