@@ -1257,6 +1257,45 @@ app.post("/api/admin/titles/:id/sync-episodes", requireAdmin, async (req,res) =>
     res.status(502).json({error:"Impossible de récupérer les épisodes depuis TMDB : " + err.message});
   }
 });
+app.post("/api/admin/titles/:id/sync-movie", requireAdmin, async (req,res) => {
+  const titleId = Number(req.params.id);
+  if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
+  try {
+    if (!process.env.TMDB_API_KEY) return res.status(503).json({error:"La clé TMDB n’est pas configurée."});
+    const found = await pool.query("SELECT id,name,year,type FROM titles WHERE id=$1", [titleId]);
+    if (!found.rowCount) return res.status(404).json({error:"Film introuvable."});
+    const title = found.rows[0];
+    if (title.type !== "film") return res.status(400).json({error:"Cette action est réservée aux films."});
+    const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const search = await tmdbRequest("search/movie?query="+encodeURIComponent(title.name)+"&include_adult=false&page=1");
+    const wanted = normalize(title.name);
+    const exact = (search?.results||[]).filter(item =>
+      [item.title,item.original_title].some(value => normalize(value)===wanted)
+    );
+    const match = exact.find(item => !title.year || !item.release_date || Number(String(item.release_date).slice(0,4))===Number(title.year)) || exact[0];
+    if (!match) return res.status(404).json({error:"Aucune correspondance exacte trouvée sur TMDB. Aucune donnée n’a été modifiée."});
+    let details = await tmdbRequest("movie/"+encodeURIComponent(match.id));
+    if (!String(details?.overview||"").trim()) {
+      try { const english = await tmdbRequest("movie/"+encodeURIComponent(match.id),"en-US"); if (english) details={...details,...english}; } catch (_) {}
+    }
+    const genres = (details.genres||[]).map(item=>item.name).filter(Boolean).join(", ");
+    const poster = details.poster_path ? "https://image.tmdb.org/t/p/w500"+details.poster_path : null;
+    const backdrop = details.backdrop_path ? "https://image.tmdb.org/t/p/original"+details.backdrop_path : poster;
+    const year = Number(String(details.release_date||"").slice(0,4)) || null;
+    const updated = await pool.query(
+      `UPDATE titles SET tmdb_id=$1,tmdb_media_type='movie',type='film',type_override=FALSE,
+       name=$2,year=$3,rating=$4,description=$5,genre=$6,poster=$7,backdrop=$8,
+       poster_override=FALSE,backdrop_override=FALSE WHERE id=$9 RETURNING *`,
+      [Number(details.id||match.id),safeText(details.title||match.title||title.name,180),year,
+       details.vote_average ? Number(details.vote_average).toFixed(1)+"/10" : null,
+       safeText(details.overview||match.overview||"",3000),safeText(genres,100),poster,backdrop,titleId]
+    );
+    res.json({ok:true,count:1,title:updated.rows[0]});
+  } catch(err) {
+    console.error("Remplacement du film par TMDB :",err);
+    res.status(502).json({error:"Impossible de récupérer la fiche du film depuis TMDB : "+err.message});
+  }
+});
 app.get("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   const titleId = Number(req.params.id);
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
