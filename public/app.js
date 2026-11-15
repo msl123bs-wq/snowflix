@@ -188,6 +188,7 @@ function card(title) {
 
 // Aperçu au survol : la carte reste dans le flux et laisse la place aux voisines.
 let posterPreviewTimer = null;
+let posterPreviewClickTitle = null;
 let posterPreviewPendingCard = null;
 let posterPreviewCloseTimer = null;
 let activePosterCard = null;
@@ -436,8 +437,11 @@ async function showPosterPreview(card) {
 // Un clic doit toujours ouvrir la fiche normalement : on annule immédiatement
 // tout aperçu en attente ou en cours dès l'appui, avant que le clic soit distribué.
 document.addEventListener("pointerdown", event => {
-  const card = event.target.closest && event.target.closest(".title-card[data-preview-name]");
+  const card = event.target.closest && event.target.closest(".title-card[data-preview-name][data-title]");
   if (!card) return;
+  // Mémorise le titre avant de restaurer le poster : la cible physique du clic
+  // peut être déplacée pendant la fermeture de l'aperçu.
+  posterPreviewClickTitle = card.dataset.title;
   posterPreviewRequest++;
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
@@ -445,6 +449,17 @@ document.addEventListener("pointerdown", event => {
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   posterPreviewCloseTimer = null;
   if (activePosterCard) finishPosterPreviewClose(activePosterCard);
+}, true);
+
+// Après la restauration du poster, relaie le clic capturé vers la fiche du titre.
+// On intercepte uniquement les clics qui viennent d'interrompre un aperçu.
+document.addEventListener("click", event => {
+  if (!posterPreviewClickTitle) return;
+  const titleId = posterPreviewClickTitle;
+  posterPreviewClickTitle = null;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  openTitle(titleId);
 }, true);
 
 function schedulePosterPreview(card) {
