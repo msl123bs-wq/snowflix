@@ -193,12 +193,38 @@ let activePosterCard = null;
 let posterPreviewRequest = 0;
 let activePosterVisual = null;
 let activePosterInfo = null;
+let activePosterPlaceholder = null;
+let activePosterOriginalStyle = "";
+let activePosterOriginalImage = null;
+let activePosterOriginalCardMinHeight = "";
 function finishPosterPreviewClose(card) {
-  if (activePosterVisual) activePosterVisual.remove();
+  const poster = activePosterVisual;
+  if (poster && activePosterPlaceholder && activePosterPlaceholder.parentNode) {
+    activePosterPlaceholder.parentNode.insertBefore(poster, activePosterPlaceholder);
+    activePosterPlaceholder.remove();
+    poster.style.cssText = activePosterOriginalStyle;
+    if (activePosterOriginalImage) {
+      const image = poster.querySelector("img");
+      if (image) {
+        if (activePosterOriginalImage.src === null) image.removeAttribute("src");
+        else image.setAttribute("src", activePosterOriginalImage.src);
+        image.style.cssText = activePosterOriginalImage.style;
+      }
+    }
+  } else if (poster) {
+    poster.remove();
+  }
   if (activePosterInfo) activePosterInfo.remove();
+  if (card) {
+    card.style.minHeight = activePosterOriginalCardMinHeight;
+    card.classList.remove("is-previewing", "is-preview-closing");
+  }
   activePosterVisual = null;
   activePosterInfo = null;
-  if (card) card.classList.remove("is-previewing", "is-preview-closing");
+  activePosterPlaceholder = null;
+  activePosterOriginalStyle = "";
+  activePosterOriginalImage = null;
+  activePosterOriginalCardMinHeight = "";
   if (activePosterCard === card) activePosterCard = null;
 }
 function closePosterPreview() {
@@ -251,8 +277,40 @@ async function showPosterPreview(card) {
   const rect = poster.getBoundingClientRect();
   const width = Math.min(360, Math.max(260, window.innerWidth - 24));
   const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-  const visualHeight = Math.round(width * 9 / 16);
-  let top = Math.max(12, Math.min(rect.top, window.innerHeight - visualHeight - 170));
+  const height = Math.round(width * 9 / 16);
+  const top = Math.max(12, Math.min(rect.top, window.innerHeight - height - 170));
+
+  // On déplace l'affiche DOM originale dans une couche fixe : c'est bien elle qui s'agrandit.
+  activePosterPlaceholder = document.createComment("poster-original-position");
+  poster.parentNode.insertBefore(activePosterPlaceholder, poster);
+  activePosterOriginalStyle = poster.style.cssText;
+  const originalImage = poster.querySelector("img");
+  activePosterOriginalImage = originalImage ? {
+    src: originalImage.getAttribute("src"),
+    style: originalImage.style.cssText
+  } : null;
+  activePosterOriginalCardMinHeight = card.style.minHeight;
+  card.style.minHeight = card.offsetHeight + "px";
+  poster.style.cssText = [
+    "position:fixed", "top:" + Math.round(rect.top) + "px", "left:" + Math.round(rect.left) + "px",
+    "width:" + Math.round(rect.width) + "px", "height:" + Math.round(rect.height) + "px",
+    "margin:0", "z-index:2147483001", "overflow:hidden", "border-radius:14px",
+    "background-size:cover", "background-position:center", "box-shadow:0 12px 28px rgba(0,0,0,.34)",
+    "transition:top .34s cubic-bezier(.22,.75,.25,1),left .34s cubic-bezier(.22,.75,.25,1),width .34s cubic-bezier(.22,.75,.25,1),height .34s cubic-bezier(.22,.75,.25,1),border-radius .34s ease,opacity .28s ease,transform .32s ease",
+    "opacity:0", "transform:translateY(8px)", "pointer-events:none"
+  ].join(";");
+  document.body.appendChild(poster);
+  if (originalImage) {
+    originalImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0";
+    if (backdropUrl) originalImage.src = backdropUrl;
+  } else if (backdropUrl) {
+    poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\\\]/g, "") + '")';
+  }
+  const badge = poster.querySelector(".poster-badge");
+  if (badge) badge.style.zIndex = "2";
+  const play = poster.querySelector(".poster-play");
+  if (play) play.style.display = "none";
+
   const info = document.createElement("div");
   info.className = "poster-hover-preview-info";
   const title = document.createElement("strong");
@@ -269,31 +327,14 @@ async function showPosterPreview(card) {
   description.className = "poster-hover-preview-description";
   description.textContent = card.dataset.previewDescription || "Découvre ce contenu sur PopCiné.";
   info.append(title, meta, description);
-
-  const visual = poster.cloneNode(true);
-  visual.classList.add("poster-hover-preview-visual");
-  visual.style.cssText = [
-    "position:fixed", "top:" + Math.round(top) + "px", "left:" + Math.round(left) + "px",
-    "width:" + width + "px", "height:" + visualHeight + "px", "aspect-ratio:16/9",
-    "margin:0", "z-index:2147483001", "overflow:hidden", "border-radius:14px 14px 0 0",
-    "background-size:cover", "background-position:center", "box-shadow:0 12px 28px rgba(0,0,0,.34)",
-    "opacity:0", "transform:translateY(8px)", "transition:opacity .28s ease,transform .32s cubic-bezier(.22,.75,.25,1)",
-    "pointer-events:none"
-  ].join(";");
-  const visualImage = visual.querySelector("img");
-  if (visualImage) {
-    if (backdropUrl) visualImage.src = backdropUrl;
-    visualImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0";
-  } else if (backdropUrl) {
-    visual.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\\\]/g, "") + '")';
-  }
   info.style.cssText = [
-    "position:fixed", "top:" + Math.round(top + visualHeight) + "px", "left:" + Math.round(left) + "px",
+    "position:fixed", "top:" + Math.round(top + height) + "px", "left:" + Math.round(left) + "px",
     "width:" + width + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
     "padding:15px 17px 17px", "border-radius:0 0 14px 14px", "color:#fff",
     "background:#292a27", "box-shadow:0 14px 30px rgba(0,0,0,.38)",
     "opacity:0", "transform:translateY(8px)",
-    "transition:opacity .28s ease,transform .32s cubic-bezier(.22,.75,.25,1)", "pointer-events:none"
+    "transition:top .34s cubic-bezier(.22,.75,.25,1),left .34s cubic-bezier(.22,.75,.25,1),width .34s cubic-bezier(.22,.75,.25,1),opacity .28s ease,transform .32s ease",
+    "pointer-events:none"
   ].join(";");
   title.style.cssText = "display:block;margin:0 0 11px;color:#fff;font-size:20px;line-height:1.2;font-weight:800";
   meta.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px";
@@ -301,20 +342,26 @@ async function showPosterPreview(card) {
     chip.style.cssText = "display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600";
   });
   description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:4.5em;white-space:normal;overflow-wrap:anywhere";
-  document.body.append(visual, info);
+  document.body.appendChild(info);
   activePosterCard = card;
-  activePosterVisual = visual;
+  activePosterVisual = poster;
   activePosterInfo = info;
   card.classList.add("is-previewing");
   requestAnimationFrame(() => {
     if (activePosterCard === card) {
-      visual.style.opacity = "1";
-      visual.style.transform = "translateY(0)";
+      poster.style.top = Math.round(top) + "px";
+      poster.style.left = Math.round(left) + "px";
+      poster.style.width = width + "px";
+      poster.style.height = height + "px";
+      poster.style.borderRadius = "14px 14px 0 0";
+      poster.style.opacity = "1";
+      poster.style.transform = "translateY(0)";
       info.style.opacity = "1";
       info.style.transform = "translateY(0)";
     }
   });
 }
+
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
   const poster = event.target.closest && event.target.closest(".title-card .poster");
