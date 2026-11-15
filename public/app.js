@@ -444,7 +444,7 @@ async function loadTrending() {
       const wanted = aliases.map(normalizeHeroName);
       return availableTitles.find(item => item && item.name && wanted.some(alias => {
         const name = normalizeHeroName(item.name);
-        return name === alias || name.startsWith(alias) || alias.startsWith(name);
+        return Boolean(name) && (name === alias || name.startsWith(alias));
       }));
     }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderFilmsOfMoment();
