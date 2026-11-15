@@ -153,7 +153,7 @@ function card(title) {
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
     return `
-    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}">
+    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
         <span class="poster-badge">
@@ -186,10 +186,11 @@ function card(title) {
 }
 
 
-// Aperçu au survol : l'affiche s'élargit et la description reste collée juste dessous.
+// Aperçu au survol : une grande fiche horizontale flotte au-dessus de la grille.
 let posterPreviewTimer = null;
 let posterPreviewCloseTimer = null;
 let activePosterCard = null;
+let activePosterPreview = null;
 function closePosterPreview(immediate = true) {
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
@@ -197,63 +198,59 @@ function closePosterPreview(immediate = true) {
   posterPreviewCloseTimer = null;
   if (!activePosterCard) return;
   if (!immediate) {
-    const panel = activePosterCard.querySelector(".poster-description-popover");
-    activePosterCard.classList.add("is-preview-closing");
-    if (panel) panel.classList.add("is-closing");
-    posterPreviewCloseTimer = setTimeout(() => closePosterPreview(true), 1000);
+    if (activePosterPreview) activePosterPreview.classList.add("is-closing");
+    posterPreviewCloseTimer = setTimeout(() => closePosterPreview(true), 220);
     return;
   }
-  const panel = activePosterCard.querySelector(".poster-description-popover");
-  if (panel) panel.remove();
-  activePosterCard.classList.remove("is-previewing", "is-preview-closing");
+  if (activePosterPreview) activePosterPreview.remove();
+  activePosterPreview = null;
   activePosterCard = null;
-}
-function getPosterColorWash(image) {
-  const fallback = ["#243b65", "#713b43", "#344b49", "#493b62"];
-  try {
-    if (!image || !image.complete || !image.naturalWidth) return fallback;
-    const canvas = document.createElement("canvas");
-    canvas.width = 24;
-    canvas.height = 24;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    context.drawImage(image, 0, 0, 24, 24);
-    const pixels = context.getImageData(0, 0, 24, 24).data;
-    const samples = [];
-    for (let y = 2; y < 24; y += 5) {
-      for (let x = 2; x < 24; x += 5) {
-        const i = (y * 24 + x) * 4;
-        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        if (max - min < 22 && max > 205) continue;
-        samples.push({ r, g, b, saturation: max - min });
-      }
-    }
-    samples.sort((a, b) => b.saturation - a.saturation);
-    return samples.length ? samples.slice(0, 4).map(c => "rgb(" + c.r + "," + c.g + "," + c.b + ")") : fallback;
-  } catch (_) {
-    return fallback;
-  }
 }
 function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
   closePosterPreview();
   activePosterCard = card;
-  card.classList.add("is-previewing");
-  const panel = document.createElement("div");
-  panel.className = "poster-description-popover";
-  panel.innerHTML = '<strong class="poster-description-title"></strong><div class="poster-description-meta"></div><p class="poster-description-text"></p>';
-  panel.querySelector(".poster-description-title").textContent = card.dataset.previewName || "";
-  panel.querySelector(".poster-description-meta").textContent = [card.dataset.previewType, card.dataset.previewYear, card.dataset.previewRating].filter(Boolean).join(" · ");
-  panel.querySelector(".poster-description-text").textContent = card.dataset.previewDescription || "";
-  const posterImage = card.querySelector(".poster img");
-  const applyColorWash = () => {
-    const colors = getPosterColorWash(posterImage);
-    panel.style.setProperty("--poster-color-wash",
-      "radial-gradient(ellipse at 8% 18%," + colors[0] + " 0%,transparent 62%),radial-gradient(ellipse at 92% 22%," + colors[1] + " 0%,transparent 58%),radial-gradient(ellipse at 25% 100%," + colors[2] + " 0%,transparent 60%),radial-gradient(ellipse at 100% 100%," + colors[3] + " 0%,transparent 58%)");
-  };
-  if (posterImage && posterImage.complete) applyColorWash();
-  else if (posterImage) posterImage.addEventListener("load", applyColorWash, { once: true });
-  card.querySelector(".poster").insertAdjacentElement("afterend", panel);
+  const rect = card.getBoundingClientRect();
+  const preview = document.createElement("div");
+  preview.className = "poster-hover-preview";
+  const width = Math.min(430, window.innerWidth - 16);
+  const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
+  const top = Math.max(8, Math.min(rect.top, window.innerHeight - 430));
+  preview.style.width = width + "px";
+  preview.style.left = left + "px";
+  preview.style.top = top + "px";
+  const backdropUrl = card.dataset.previewBackdrop || "";
+  const poster = card.querySelector(".poster img");
+  const imageUrl = backdropUrl || (poster ? poster.currentSrc || poster.src : "");
+  const image = document.createElement("div");
+  image.className = "poster-hover-preview-image";
+  if (imageUrl) {
+    image.style.backgroundImage = 'linear-gradient(0deg,rgba(0,0,0,.24),transparent 55%),url("' + imageUrl.replace(/["\\\\]/g, "") + '")';
+  }
+  const badge = document.createElement("span");
+  badge.className = "poster-hover-preview-badge";
+  badge.textContent = card.dataset.previewType || "";
+  image.appendChild(badge);
+  const info = document.createElement("div");
+  info.className = "poster-hover-preview-info";
+  const title = document.createElement("strong");
+  title.className = "poster-hover-preview-title";
+  title.textContent = card.dataset.previewName || "";
+  const meta = document.createElement("div");
+  meta.className = "poster-hover-preview-meta";
+  [card.dataset.previewType, card.dataset.previewRating, card.dataset.previewYear].filter(Boolean).forEach(value => {
+    const chip = document.createElement("span");
+    chip.textContent = value;
+    meta.appendChild(chip);
+  });
+  const description = document.createElement("p");
+  description.className = "poster-hover-preview-description";
+  description.textContent = card.dataset.previewDescription || "";
+  info.append(title, meta, description);
+  preview.append(image, info);
+  document.body.appendChild(preview);
+  activePosterPreview = preview;
+  requestAnimationFrame(() => preview.classList.add("is-visible"));
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
@@ -263,13 +260,11 @@ document.addEventListener("pointerover", event => {
   if (card === activePosterCard) {
     if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
     posterPreviewCloseTimer = null;
-    card.classList.remove("is-preview-closing");
-    const panel = card.querySelector(".poster-description-popover");
-    if (panel) panel.classList.remove("is-closing");
+    if (activePosterPreview) activePosterPreview.classList.remove("is-closing");
     return;
   }
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
-  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 900);
+  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 650);
 });
 document.addEventListener("pointerout", event => {
   if (event.pointerType !== "mouse") return;
@@ -279,8 +274,8 @@ document.addEventListener("pointerout", event => {
   posterPreviewTimer = null;
   if (activePosterCard === card) closePosterPreview(false);
 });
-window.addEventListener("scroll", closePosterPreview, { passive: true });
-window.addEventListener("resize", closePosterPreview);
+window.addEventListener("scroll", () => closePosterPreview(), { passive: true });
+window.addEventListener("resize", () => closePosterPreview());
 
 function normalizeSearchText(value) {
   return String(value || "")
