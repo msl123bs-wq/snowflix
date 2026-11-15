@@ -291,7 +291,14 @@ async function showPosterPreview(card) {
   info.append(title, meta, description);
   card.appendChild(info);
   card.classList.add("is-previewing");
-  info.style.top = (poster.offsetTop + poster.offsetHeight) + "px";
+  const posterRect = poster.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  info.style.top = (posterRect.bottom - cardRect.top) + "px";
+  info.style.left = "0";
+  info.style.right = "0";
+  info.style.zIndex = "60";
+  info.style.backgroundColor = "#4a4c45";
+  info.style.color = "#ffffff";
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
