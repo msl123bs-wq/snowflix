@@ -297,7 +297,7 @@ function closePosterPreview() {
   // avant de remettre l'affiche dans la grille : évite le petit à-coup final.
   posterPreviewCloseTimer = setTimeout(finishClose, 390);
 }
-async function showPosterPreview(card) {
+function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
   if (activePosterCard === card) {
     if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
@@ -315,14 +315,9 @@ async function showPosterPreview(card) {
   const poster = card.querySelector(".poster");
   if (!poster) return;
   const backdropUrl = card.dataset.previewBackdrop || "";
-  if (backdropUrl) {
-    const preload = new Image();
-    preload.src = backdropUrl;
-    try {
-      if (preload.decode) await preload.decode();
-      else await new Promise((resolve, reject) => { preload.onload = resolve; preload.onerror = reject; });
-    } catch {}
-  }
+  // Ne bloque jamais l'aperçu sur le chargement du backdrop : certaines fiches
+  // (notamment les résultats de recherche) ont des images lentes ou non décodables.
+  // Le navigateur charge l'image en fond pendant que l'animation démarre.
   if (requestId !== posterPreviewRequest || !card.isConnected || !card.matches(":hover")) return;
 
   const rect = poster.getBoundingClientRect();
