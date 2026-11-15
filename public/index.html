@@ -31,9 +31,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=20261115-signup-avatar-card">
+  <link rel="stylesheet" href="/style.css?v=20261115-featured-home-hero">
 
-  <script src="/app.js?v=20261115-signup-avatar-card-final" defer></script>
+  <script src="/app.js?v=20261115-featured-home-hero" defer></script>
 </head>
 
 <body>
@@ -92,71 +92,25 @@
   <main>
 
     <!-- Hero -->
-    <section class="hero" id="hero">
-
-      <div class="hero-image" aria-hidden="true">
-        <div class="hero-landscape">
-          <span class="landscape-moon"></span>
-          <span class="landscape-peak landscape-peak-back"></span>
-          <span class="landscape-peak landscape-peak-front"></span>
-          <span class="landscape-glow"></span>
-        </div>
-      </div>
+    <section class="hero" id="hero" aria-label="À la une sur PopCiné">
+      <div class="hero-image" id="heroImage" aria-hidden="true"></div>
       <div class="hero-shade" aria-hidden="true"></div>
-
       <div class="hero-content">
-
-        <div class="eyebrow">
-          <span class="eyebrow-line"></span>
-          L'EXPÉRIENCE POPCINÉ
-        </div>
-
-        <p class="hero-kicker">
-          À LA UNE <span>✦</span> SÉLECTION ORIGINALE
-        </p>
-
-        <h1>
-          Des histoires
-          <br>
-          <em>qui restent.</em>
-        </h1>
-
-        <p class="hero-description">
-          Découvrez votre prochain coup de cœur parmi une
-          sélection de films, séries, animes et dessins animés.
-        </p>
-
+        <div class="eyebrow"><span class="eyebrow-line"></span> L'EXPÉRIENCE POPCINÉ</div>
+        <p class="hero-kicker">À LA UNE <span>✦</span> À DÉCOUVRIR</p>
+        <h1 id="heroTitle">Des histoires <em>qui restent.</em></h1>
+        <div class="hero-feature-meta" id="heroMeta"></div>
+        <p class="hero-description" id="heroDescription">Découvrez votre prochain coup de cœur parmi une sélection de films, séries, animes et dessins animés.</p>
         <div class="hero-buttons">
-
-          <button
-            class="button button-primary"
-            id="heroExplore"
-            type="button"
-          >
-            ▶ <span>Explorer le catalogue</span>
-          </button>
-
-          <button
-            class="button button-glass"
-            id="heroInfo"
-            type="button"
-          >
-            ＋ <span>En savoir plus</span>
-          </button>
-
+          <button class="button button-primary" id="heroExplore" type="button">▶ <span>Plus d'infos</span></button>
+          <button class="button button-glass" id="heroInfo" type="button">＋ <span>Ma liste</span></button>
         </div>
-
-        <div class="hero-meta">
-          <span class="meta-dot"></span>
-          VOTRE PROCHAINE HISTOIRE COMMENCE ICI
+        <div class="hero-footer">
+          <div class="hero-meta"><span class="meta-dot"></span> VOTRE PROCHAINE HISTOIRE COMMENCE ICI</div>
+          <div class="hero-dots" id="heroDots" aria-label="Choisir le contenu à la une"></div>
         </div>
-
       </div>
-
-      <div class="hero-index">
-        <span>01</span><i></i> 04
-      </div>
-
+      <div class="hero-index" id="heroCounter">01 / 05</div>
     </section>
 
     <!-- Reprendre la lecture : visible uniquement si le profil a un historique -->
