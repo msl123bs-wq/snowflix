@@ -1573,7 +1573,7 @@ function openProfilePersonalization() {
     try {
       const name=$("#personalName").value.trim();
       const data=await api("/api/profiles/" + p.id,{method:"PATCH",body:JSON.stringify({name,avatar:selectedAvatar,bio:$("#personalBio").value.trim(),photoUrl,bannerUrl})});
-      state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); openMySpace(); toast("Profil mis à jour.");
+      state.profiles=data.profiles; state.activeProfile=state.profiles.find(x=>String(x.id)===String(p.id))||null; updateAccount(); backdrop.classList.add("hidden"); document.body.style.overflow=""; toast("Profil mis à jour.");
     } catch(e) { error.textContent=e.message; btn.disabled=false; }
   };
 }
