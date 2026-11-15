@@ -3943,3 +3943,30 @@ body.hero-loading-lock {
   .pass-promo-benefits { grid-template-columns: 1fr; gap: 7px; }
   .pass-promo-benefits li { font-size: 11px; }
 }
+
+
+/* Aperçu temporaire : palette violette pour la bannière du Passe */
+.pass-promo {
+  border-color: rgba(194, 112, 255, .30);
+  background: #21102f;
+}
+.pass-promo-shade {
+  background: linear-gradient(90deg, rgba(25, 10, 42, .98) 0%, rgba(35, 13, 55, .94) 34%, rgba(48, 18, 73, .68) 56%, rgba(20, 8, 34, .10) 100%);
+}
+.pass-promo-kicker,
+.pass-promo-content h2 span,
+.pass-promo-benefits li::before {
+  color: #d59cff;
+}
+.pass-promo-description { color: rgba(246, 232, 255, .90); }
+.pass-promo-button {
+  color: #2a123b;
+  background: #f4e7ff;
+}
+.pass-promo-button:hover { background: #fff; }
+.pass-promo-note { color: rgba(235, 210, 255, .76); }
+@media (max-width: 700px) {
+  .pass-promo-shade {
+    background: linear-gradient(90deg, rgba(25, 10, 42, .98) 0%, rgba(35, 13, 55, .92) 55%, rgba(48, 18, 73, .62) 100%);
+  }
+}
