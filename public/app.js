@@ -196,6 +196,8 @@ let activePosterInfo = null;
 let activePosterPlaceholder = null;
 let activePosterOriginalStyle = "";
 let activePosterOriginalImage = null;
+let activePosterOriginalBadgeStyle = null;
+let activePosterOriginalPlayStyle = null;
 let activePosterOriginalCardMinHeight = "";
 function finishPosterPreviewClose(card) {
   const poster = activePosterVisual;
@@ -203,6 +205,10 @@ function finishPosterPreviewClose(card) {
     activePosterPlaceholder.parentNode.insertBefore(poster, activePosterPlaceholder);
     activePosterPlaceholder.remove();
     poster.style.cssText = activePosterOriginalStyle;
+    const restoredBadge = poster.querySelector(".poster-badge");
+    const restoredPlay = poster.querySelector(".poster-play");
+    if (restoredBadge && activePosterOriginalBadgeStyle !== null) restoredBadge.style.cssText = activePosterOriginalBadgeStyle;
+    if (restoredPlay && activePosterOriginalPlayStyle !== null) restoredPlay.style.cssText = activePosterOriginalPlayStyle;
     if (activePosterOriginalImage) {
       const image = poster.querySelector("img");
       if (image) {
@@ -224,6 +230,8 @@ function finishPosterPreviewClose(card) {
   activePosterPlaceholder = null;
   activePosterOriginalStyle = "";
   activePosterOriginalImage = null;
+  activePosterOriginalBadgeStyle = null;
+  activePosterOriginalPlayStyle = null;
   activePosterOriginalCardMinHeight = "";
   if (activePosterCard === card) activePosterCard = null;
 }
@@ -285,6 +293,10 @@ async function showPosterPreview(card) {
   poster.parentNode.insertBefore(activePosterPlaceholder, poster);
   activePosterOriginalStyle = poster.style.cssText;
   const originalImage = poster.querySelector("img");
+  const originalBadge = poster.querySelector(".poster-badge");
+  const originalPlay = poster.querySelector(".poster-play");
+  activePosterOriginalBadgeStyle = originalBadge ? originalBadge.style.cssText : null;
+  activePosterOriginalPlayStyle = originalPlay ? originalPlay.style.cssText : null;
   activePosterOriginalImage = originalImage ? {
     src: originalImage.getAttribute("src"),
     style: originalImage.style.cssText
