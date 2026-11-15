@@ -152,6 +152,12 @@ function card(title) {
   const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
+  const previewImage = typeof title.backdrop === "string" && /^https:\/\//i.test(title.backdrop.trim())
+    ? title.backdrop.trim()
+    : (typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim()) ? title.poster.trim() : "");
+  const previewStyle = previewImage
+    ? `background-image:linear-gradient(0deg,rgba(12,10,6,.98) 0%,rgba(12,10,6,.78) 48%,rgba(12,10,6,.12) 100%),url("${escapeHtml(previewImage)}")`
+    : "background:linear-gradient(145deg,#332b18,#110e08)";
   return `
     <article class="title-card" data-title="${escapeHtml(title.id)}">
       <div class="poster" style="${posterStyle(title)}">
@@ -159,8 +165,15 @@ function card(title) {
         <span class="poster-badge">
           ${escapeHtml(typeLabel(title.type))}
         </span>
-
         <span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span>
+        <span class="poster-hover-preview" style="${previewStyle}" aria-hidden="true">
+          <span class="poster-preview-content">
+            <strong class="poster-preview-title">${escapeHtml(title.name)}</strong>
+            <span class="poster-preview-meta">${[typeLabel(title.type), title.year, title.rating].filter(Boolean).map(escapeHtml).join(" · ")}</span>
+            <span class="poster-preview-description">${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}</span>
+            <span class="poster-preview-action">Voir la fiche <span aria-hidden="true">→</span></span>
+          </span>
+        </span>
       </div>
 
       <div class="card-info">
