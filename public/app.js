@@ -152,28 +152,15 @@ function card(title) {
   const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
-  const previewImage = typeof title.backdrop === "string" && /^https:\/\//i.test(title.backdrop.trim())
-    ? title.backdrop.trim()
-    : (typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim()) ? title.poster.trim() : "");
-  const previewStyle = previewImage
-    ? `background-image:linear-gradient(0deg,rgba(12,10,6,.98) 0%,rgba(12,10,6,.78) 48%,rgba(12,10,6,.12) 100%),url("${escapeHtml(previewImage)}")`
-    : "background:linear-gradient(145deg,#332b18,#110e08)";
-  return `
-    <article class="title-card" data-title="${escapeHtml(title.id)}">
+    return `
+    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
         <span class="poster-badge">
           ${escapeHtml(typeLabel(title.type))}
         </span>
         <span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span>
-        <span class="poster-hover-preview" style="${previewStyle}" aria-hidden="true">
-          <span class="poster-preview-content">
-            <strong class="poster-preview-title">${escapeHtml(title.name)}</strong>
-            <span class="poster-preview-meta">${[typeLabel(title.type), title.year, title.rating].filter(Boolean).map(escapeHtml).join(" · ")}</span>
-            <span class="poster-preview-description">${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}</span>
-            <span class="poster-preview-action">Voir la fiche <span aria-hidden="true">→</span></span>
-          </span>
-        </span>
+
       </div>
 
       <div class="card-info">
@@ -197,6 +184,69 @@ function card(title) {
     </article>
   `;
 }
+
+
+// Fiche de description séparée sous l'affiche, affichée après 2,5 secondes.
+let posterPreviewTimer = null;
+let activePosterCard = null;
+let posterPreviewPanel = null;
+function closePosterPreview() {
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewTimer = null;
+  if (posterPreviewPanel) posterPreviewPanel.remove();
+  posterPreviewPanel = null;
+  if (activePosterCard) activePosterCard.classList.remove("is-previewing");
+  activePosterCard = null;
+}
+function showPosterPreview(card) {
+  if (!card || !card.isConnected) return;
+  closePosterPreview();
+  activePosterCard = card;
+  card.classList.add("is-previewing");
+  const panel = document.createElement("div");
+  panel.className = "poster-description-popover";
+  panel.innerHTML = '<strong class="poster-description-title"></strong><div class="poster-description-meta"></div><p class="poster-description-text"></p>';
+  panel.querySelector(".poster-description-title").textContent = card.dataset.previewName || "";
+  panel.querySelector(".poster-description-meta").textContent = [card.dataset.previewType, card.dataset.previewYear, card.dataset.previewRating].filter(Boolean).join(" · ");
+  panel.querySelector(".poster-description-text").textContent = card.dataset.previewDescription || "";
+  document.body.appendChild(panel);
+  posterPreviewPanel = panel;
+  const poster = card.querySelector(".poster");
+  const rect = (poster || card).getBoundingClientRect();
+  const width = Math.min(270, Math.max(220, rect.width + 34));
+  const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
+  panel.style.width = width + "px";
+  panel.style.left = left + "px";
+  panel.style.top = Math.min(window.innerHeight - 160, rect.bottom + 8) + "px";
+  panel.addEventListener("pointerenter", () => {
+    if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+    posterPreviewTimer = null;
+  });
+  panel.addEventListener("pointerleave", closePosterPreview);
+}
+document.addEventListener("pointerover", event => {
+  if (event.pointerType !== "mouse") return;
+  const card = event.target.closest && event.target.closest(".title-card[data-preview-name]");
+  if (!card || card === activePosterCard || card.contains(event.relatedTarget)) return;
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 2500);
+});
+document.addEventListener("pointerout", event => {
+  if (event.pointerType !== "mouse") return;
+  const card = event.target.closest && event.target.closest(".title-card[data-preview-name]");
+  if (!card || card.contains(event.relatedTarget)) return;
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewTimer = null;
+  if (activePosterCard === card && posterPreviewPanel && !posterPreviewPanel.matches(":hover")) {
+    setTimeout(() => {
+      if (posterPreviewPanel && !posterPreviewPanel.matches(":hover")) closePosterPreview();
+    }, 120);
+  } else if (!activePosterCard) {
+    posterPreviewTimer = null;
+  }
+});
+window.addEventListener("scroll", closePosterPreview, { passive: true });
+window.addEventListener("resize", closePosterPreview);
 
 function normalizeSearchText(value) {
   return String(value || "")
