@@ -4016,12 +4016,6 @@ body.mobile-favorites #passPromo,
   overflow-wrap:anywhere;
 }
 
-@media (max-width:700px), (hover:none) {
-  .title-card.is-previewing { position:static !important; width:auto !important; }
-  .title-card.is-previewing .poster { height:auto; aspect-ratio:2/2.7; border-radius:13px; }
-  .title-card.is-previewing .poster-hover-preview-info { display:none; }
-}
-
 /* Organisation des avatars depuis le cockpit administrateur */
 .avatar-order-section{margin:22px 0;padding:16px;border:1px solid rgba(249,231,191,.14);border-radius:14px;background:rgba(255,255,255,.025)}
 .avatar-order-section h3{margin:0 0 5px;color:#f9e7bf;font-size:16px}
