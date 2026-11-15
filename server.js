@@ -1579,9 +1579,22 @@ app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
 });
 app.get("/api/admin/users", requireAdmin, async (_req,res) => {
   try {
-    const result=await pool.query("SELECT u.id,u.name,u.email,u.role,u.created_at AS \"createdAt\",(SELECT COUNT(*)::int FROM profiles p WHERE p.user_id=u.id) AS profiles,(SELECT COUNT(*)::int FROM profile_favorites f JOIN profiles p ON p.id=f.profile_id WHERE p.user_id=u.id) AS favorites FROM users u ORDER BY u.created_at DESC");
+    const result=await pool.query("SELECT u.id,u.name,u.email,u.role,u.has_lifetime_access AS \"hasPro\",u.created_at AS \"createdAt\",(SELECT COUNT(*)::int FROM profiles p WHERE p.user_id=u.id) AS profiles,(SELECT COUNT(*)::int FROM profile_favorites f JOIN profiles p ON p.id=f.profile_id WHERE p.user_id=u.id) AS favorites FROM users u ORDER BY u.created_at DESC");
     res.json({users:result.rows.map(user=>({...user,isAdmin:user.role==="admin" || String(user.email).toLowerCase()===ADMIN_EMAIL}))});
   }catch(err){console.error("Admin users:",err);res.status(500).json({error:"Impossible de charger les utilisateurs."});}
+});
+app.post("/api/admin/users/:id/pro", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  const enabled=req.body?.enabled;
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Identifiant invalide."});
+  if(typeof enabled!=="boolean")return res.status(400).json({error:"Statut PRO invalide."});
+  try{
+    const target=await pool.query("SELECT id,role,email FROM users WHERE id=$1",[id]);
+    if(!target.rowCount)return res.status(404).json({error:"Compte introuvable."});
+    if(target.rows[0].role==="admin"||String(target.rows[0].email).toLowerCase()===ADMIN_EMAIL)return res.status(403).json({error:"Le compte administrateur est protégé."});
+    await pool.query("UPDATE users SET has_lifetime_access=$1 WHERE id=$2",[enabled,id]);
+    res.json({ok:true,hasPro:enabled});
+  }catch(err){console.error("Admin PRO update:",err);res.status(500).json({error:"Impossible de modifier le statut PRO."});}
 });
 app.post("/api/admin/users/:id/reset-password", requireAdmin, async (req,res) => {
   const id=Number(req.params.id);
