@@ -3962,7 +3962,8 @@ body.mobile-favorites #passPromo,
 
 
 
-/* Aperçu étendu : affiche à gauche, description à droite dans les tons de l'image. */
+
+/* Aperçu au survol : affiche en haut, description en dessous avec halo flou de ses couleurs. */
 .title-card.is-previewing { position: relative; z-index: 8; }
 .title-card.is-previewing .poster {
   transform: translateY(-5px) scale(1.035);
@@ -3972,62 +3973,77 @@ body.mobile-favorites #passPromo,
   position: fixed;
   z-index: 9999;
   display: flex;
-  align-items: stretch;
-  min-height: 250px;
-  max-height: min(310px, 55vh);
+  flex-direction: column;
   overflow: hidden;
+  max-height: min(420px, 68vh);
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 13px;
-  background: #111;
+  background: #101010;
   box-shadow: 0 22px 58px rgba(0,0,0,.72);
   color: #fff;
   pointer-events: auto;
   animation: posterPreviewExpand .22s ease-out both;
 }
 .poster-preview-image-wrap {
-  flex: 0 0 var(--preview-image-width, 175px);
-  min-height: 250px;
+  flex: 0 0 auto;
+  width: 100%;
+  max-height: 245px;
   overflow: hidden;
-  background-size: cover;
-  background-position: center;
+  background: #161616;
 }
 .poster-preview-image {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 250px;
+  height: auto;
+  max-height: 245px;
   object-fit: cover;
+  object-position: center 25%;
 }
 .poster-preview-copy {
+  position: relative;
+  isolation: isolate;
   flex: 1 1 auto;
-  min-width: 0;
+  min-height: 112px;
   overflow: auto;
-  padding: 20px 19px;
-  background-color: #171717;
-  background-size: cover;
-  background-position: center;
-  background-blend-mode: normal;
+  padding: 15px 16px 17px;
+  background: #151515;
+}
+.poster-preview-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -28px;
+  background-image: var(--poster-color-wash, radial-gradient(ellipse at 10% 10%,#344b70 0%,transparent 62%),radial-gradient(ellipse at 90% 30%,#694047 0%,transparent 60%));
+  filter: blur(28px) saturate(1.35);
+  opacity: .82;
+}
+.poster-preview-copy::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgba(8,8,8,.48);
 }
 .poster-description-title {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   color: #fff;
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   line-height: 1.2;
 }
 .poster-description-meta {
-  margin-bottom: 12px;
-  color: rgba(255,255,255,.82);
-  font-size: 11px;
+  margin-bottom: 10px;
+  color: rgba(255,255,255,.84);
+  font-size: 10px;
   font-weight: 700;
 }
 .poster-description-text {
   margin: 0;
-  color: rgba(255,255,255,.92);
-  font-size: 12px;
-  line-height: 1.6;
+  color: rgba(255,255,255,.94);
+  font-size: 11px;
+  line-height: 1.55;
 }
 @keyframes posterPreviewExpand {
   from { opacity: 0; transform: translateY(5px) scale(.97); }
