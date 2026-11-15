@@ -4023,3 +4023,21 @@ body {
 @media (max-width:700px) {
   .pass-promo-shade { background:linear-gradient(90deg,rgba(54,18,9,.97) 0%,rgba(54,18,9,.90) 55%,rgba(54,18,9,.56) 100%); }
 }
+
+
+/* Aperçu orange et doré : harmonisation du footer */
+footer {
+  color: #d8b99a;
+  border-top-color: rgba(255,190,112,.24);
+  background: linear-gradient(180deg, rgba(53,29,14,.42), rgba(16,11,8,.96));
+}
+footer .footer-brand,
+footer a,
+footer button,
+footer strong {
+  color: #ffd18a;
+}
+footer a:hover,
+footer button:hover {
+  color: #fff0d8;
+}
