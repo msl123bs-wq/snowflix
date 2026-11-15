@@ -3772,3 +3772,11 @@ body.hero-loading-lock {
 
 /* Classement numéroté des Films du moment */
 
+/* Films du moment : défilement horizontal au doigt/souris sans barre visible */
+.films-moment-grid {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.films-moment-grid::-webkit-scrollbar {
+  display: none;
+}
