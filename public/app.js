@@ -2142,19 +2142,6 @@ async function loadTitleEpisodes(title) {
         const episode = list.find(item => String(item.id) === button.dataset.playEpisode);
         button.onclick = () => launchPlayback({...title,name:title.name + " · S" + episode.seasonNumber + " E" + episode.episodeNumber + " — " + episode.name},0,episode.id);
       });
-      $("#detailEpisodeList").querySelectorAll("[data-request-episode]").forEach(button => {
-        button.onclick = () => {
-          const requestName = button.dataset.requestEpisode;
-          closeModal();
-          goToView("requests");
-          const desktopInput = $("#requestSearchInput");
-          const mobileInput = $("#requestSearchMobileInput");
-          if (desktopInput) desktopInput.value = requestName;
-          if (mobileInput) mobileInput.value = requestName;
-          searchRequestTitles(requestName);
-          toast("Recherche de " + requestName + " pour faire une demande.");
-        };
-      });
     };
     $("#detailSeasonSelect").onchange = renderSeason;
     renderSeason();
