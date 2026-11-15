@@ -1434,6 +1434,8 @@ const PROFILE_LIBRARY_OPTIONS = [
   { name: "Squid Game", image: "https://occ-0-3005-55.1.nflxso.net/dnm/api/v6/SO2HoVCx33X8phZh2pZZmQ4QgNY/AAAABUE2vKE6efGl4Bc1Bk-Agp8x6a8jULgM7AI5jr7CC_NOQKl2DRANL9Sa5HDcidrwkmjMCLyGBdeYbrmYJqc6Z6coragUofqw1w.png?r=d38" },
   { name: "Mercredi", image: "https://occ-0-3005-55.1.nflxso.net/dnm/api/v6/SO2HoVCx33X8phZh2pZZmQ4QgNY/AAAABZ_TMx6olREWzBReMlyBEoDEpama5KX1BwjbwHh0H2Sa2sSgyfMASn6zHE4GjD1tmbdiPkPfTPYADwNwWgxttowcJFqgWDQELA.png?r=4a6" },
   { name: "Harry Potter", image: "https://i.pinimg.com/736x/4a/2d/3d/4a2d3da0273730b9e8d93ca20745708a.jpg" },
+  { name: "Beerus", image: "https://media.discordapp.net/attachments/1549064165816016907/1571314558612799508/image.jpg?ex=6afa4838&is=6af8f6b8&hm=9348e78940743531fd91d152658b33616a872d2d9de44d417bf8f87e9505a19f&format=webp" },
+  { name: "Mikasa Ackerman", image: "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS2DWvALFOyuQ81zLvETsSJC3AGmHr8s_PJj36jXL0d29h1pmb3" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
@@ -1442,7 +1444,7 @@ function avatarPickerMarkup(id, selectedPhoto = "") {
     '<div class="avatar-library-overlay" data-avatar-library hidden><section class="avatar-library-dialog" role="dialog" aria-modal="true" aria-label="Bibliothèque d’avatars">' +
     '<header class="avatar-library-head"><div class="avatar-library-title-row"><h2>Choisis ton <span>personnage</span></h2><p class="avatar-library-count">Personnages fictifs</p></div><button type="button" class="avatar-library-close" data-avatar-library-close aria-label="Fermer">×</button></header>' +
     '<div class="avatar-library-tools"><label class="avatar-library-search"><span>⌕</span><input type="search" data-avatar-search placeholder="Rechercher un personnage…"></label><button type="button" class="avatar-library-random" data-avatar-random title="Choisir au hasard">⤨</button></div>' +
-    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>11</span></div><div class="avatar-library-grid">' +
+    '<div class="avatar-library-results" data-avatar-results><div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>' + PROFILE_LIBRARY_OPTIONS.length + '</span></div><div class="avatar-library-grid">' +
     PROFILE_LIBRARY_OPTIONS.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + ch.image + '" data-avatar-name="' + ch.name + '"><img src="' + ch.image + '" alt="' + ch.name + '" loading="lazy"><span>' + ch.name + '</span></button>').join("") +
     '</div></div>' +
     '<footer class="avatar-library-footer"><button type="button" class="button button-glass" data-avatar-library-close>Annuler</button><button type="button" class="button button-primary" data-avatar-library-confirm disabled>✓ Valider</button></footer>' +
