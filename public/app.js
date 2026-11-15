@@ -2133,7 +2133,7 @@ async function loadTitleEpisodes(title) {
         const description = item.description ? '<p class="detail-episode-description">' + escapeHtml(item.description) + '</p>' : '';
         const name = escapeHtml(item.name);
         const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
-        const episodeMarkup = '<button class="detail-episode-main" type="button" ' + (item.hasVideo ? 'data-play-episode="' + item.id + '"' : 'data-request-episode="' + item.id + '"') + '>' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>';
+        const episodeMarkup = '<button class="detail-episode-main" type="button" ' + (item.hasVideo ? 'data-play-episode="' + item.id + '"' : 'data-request-episode="' + item.id + '"') + '>' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span></button>';
         const playControl = episodeMarkup;
         return '<article class="detail-episode-card">' + playControl + download + '</article>';
       }).join("");
