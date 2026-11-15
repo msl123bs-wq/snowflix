@@ -737,7 +737,8 @@ function safeImageData(value) {
         "cbub.comicbookuniversebattles.com",
         "media.vogue.fr",
         "scontent-cdg4-1.xx.fbcdn.net",
-        "occ-0-3005-55.1.nflxso.net"
+        "occ-0-3005-55.1.nflxso.net",
+        "media.discordapp.net"
       ];
       const allowedHost = allowedHosts.includes(host) ||
         host.endsWith(".gstatic.com") ||
