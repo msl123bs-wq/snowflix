@@ -4057,3 +4057,10 @@ body.mobile-favorites #passPromo,
 @media (min-width: 851px) and (max-width: 1150px) {
   .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* L'aperçu contient déjà le titre et les infos : masquer ceux de la carte d'origine pendant son affichage et sa fermeture. */
+.title-card.is-previewing > .card-info,
+.title-card.is-preview-closing > .card-info {
+  visibility: hidden !important;
+}
