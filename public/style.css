@@ -3819,3 +3819,127 @@ body.hero-loading-lock {
     display: none !important;
   }
 }
+
+
+/* Bannière promotionnelle du Passe PopCiné */
+.pass-promo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 300px;
+  margin: 42px clamp(18px, 4vw, 64px) 54px;
+  padding: clamp(26px, 4vw, 46px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 190, 112, .22);
+  border-radius: 22px;
+  background: #35180f;
+  box-shadow: 0 18px 54px rgba(0,0,0,.28);
+}
+.pass-promo-image,
+.pass-promo-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.pass-promo-image {
+  background-image: url("https://4kwallpapers.com/images/walls/thumbs_3t/26949.jpg");
+  background-position: center 42%;
+  background-size: cover;
+  opacity: .92;
+}
+.pass-promo-shade {
+  background: linear-gradient(90deg, rgba(69, 22, 10, .98) 0%, rgba(69, 22, 10, .94) 34%, rgba(69, 22, 10, .65) 56%, rgba(36, 13, 8, .08) 100%);
+}
+.pass-promo-content {
+  width: min(650px, 66%);
+  position: relative;
+  z-index: 1;
+}
+.pass-promo-kicker {
+  margin: 0 0 10px;
+  color: #ffd18a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.pass-promo-content h2 {
+  margin: 0 0 9px;
+  color: #fff8f0;
+  font-family: var(--display);
+  font-size: clamp(27px, 3.4vw, 42px);
+  line-height: 1.08;
+  font-weight: 800;
+}
+.pass-promo-content h2 span { color: #ffd18a; }
+.pass-promo-description {
+  max-width: 560px;
+  margin: 0 0 17px;
+  color: rgba(255,245,234,.88);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.pass-promo-description strong { color: #fff; }
+.pass-promo-benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 18px;
+  max-width: 600px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.pass-promo-benefits li {
+  position: relative;
+  padding-left: 19px;
+  color: rgba(255,248,240,.92);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.pass-promo-benefits li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ffd18a;
+  font-weight: 900;
+}
+.pass-promo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  color: #3b1b0e;
+  background: #fff4e7;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+  transition: transform .2s ease, background .2s ease;
+}
+.pass-promo-button:hover { transform: translateY(-2px); background: #fff; }
+.pass-promo-button span { font-size: 20px; line-height: 1; }
+.pass-promo-note {
+  margin: 9px 0 0;
+  color: rgba(255,235,214,.7);
+  font-size: 10px;
+}
+@media (max-width: 700px) {
+  .pass-promo {
+    min-height: 0;
+    margin: 28px 14px 38px;
+    padding: 25px 20px;
+    border-radius: 17px;
+  }
+  .pass-promo-image { background-position: 62% center; }
+  .pass-promo-shade {
+    background: linear-gradient(90deg, rgba(54,18,9,.97) 0%, rgba(54,18,9,.90) 55%, rgba(54,18,9,.56) 100%);
+  }
+  .pass-promo-content { width: 100%; }
+  .pass-promo-content h2 { font-size: 29px; }
+  .pass-promo-description { max-width: 390px; font-size: 12px; }
+  .pass-promo-benefits { grid-template-columns: 1fr; gap: 7px; }
+  .pass-promo-benefits li { font-size: 11px; }
+}
