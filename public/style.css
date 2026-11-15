@@ -3810,7 +3810,12 @@ body.hero-loading-lock {
 .drag-scroll-grid.is-dragging .title-card { pointer-events: none; }
 
 
-/* Sur mobile, le titre du catalogue est déjà affiché dans l'en-tête dédié. */
+/* Sur mobile, masquer le bloc de recommandations du catalogue
+   (compteur, filtres et affiches), tout en gardant la recherche dédiée. */
 @media (max-width:700px) {
-  .section-heading > div:first-child { display:none !important; }
+  #catalogue > .section-heading,
+  #catalogue > .filter-chips,
+  #catalogue > #catalogGrid {
+    display: none !important;
+  }
 }
