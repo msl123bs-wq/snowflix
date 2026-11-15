@@ -199,6 +199,8 @@ let activePosterOriginalImage = null;
 let activePosterOriginalBadgeStyle = null;
 let activePosterOriginalPlayStyle = null;
 let activePosterOriginalCardMinHeight = "";
+let activePosterOriginalRect = null;
+let activePosterOriginalBorderRadius = "";
 function finishPosterPreviewClose(card) {
   const poster = activePosterVisual;
   if (poster && activePosterPlaceholder && activePosterPlaceholder.parentNode) {
@@ -233,6 +235,8 @@ function finishPosterPreviewClose(card) {
   activePosterOriginalBadgeStyle = null;
   activePosterOriginalPlayStyle = null;
   activePosterOriginalCardMinHeight = "";
+  activePosterOriginalRect = null;
+  activePosterOriginalBorderRadius = "";
   if (activePosterCard === card) activePosterCard = null;
 }
 function closePosterPreview() {
@@ -243,16 +247,25 @@ function closePosterPreview() {
   const card = activePosterCard;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
-  [activePosterVisual, activePosterInfo].forEach(node => {
-    if (node) {
-      node.style.opacity = "0";
-      node.style.transform = "translateY(8px)";
-    }
-  });
+  // L'affiche agrandie revient visiblement à sa position et à sa taille d'origine.
+  if (activePosterVisual && activePosterOriginalRect) {
+    const rect = activePosterOriginalRect;
+    activePosterVisual.style.top = Math.round(rect.top) + "px";
+    activePosterVisual.style.left = Math.round(rect.left) + "px";
+    activePosterVisual.style.width = Math.round(rect.width) + "px";
+    activePosterVisual.style.height = Math.round(rect.height) + "px";
+    activePosterVisual.style.borderRadius = activePosterOriginalBorderRadius || "14px";
+    activePosterVisual.style.opacity = "1";
+    activePosterVisual.style.transform = "translateY(0)";
+  }
+  if (activePosterInfo) {
+    activePosterInfo.style.opacity = "0";
+    activePosterInfo.style.transform = "translateY(8px)";
+  }
   posterPreviewCloseTimer = setTimeout(() => {
     finishPosterPreviewClose(card);
     posterPreviewCloseTimer = null;
-  }, 320);
+  }, 360);
 }
 async function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
@@ -283,6 +296,8 @@ async function showPosterPreview(card) {
   if (requestId !== posterPreviewRequest || !card.isConnected || !card.matches(":hover")) return;
 
   const rect = poster.getBoundingClientRect();
+  activePosterOriginalRect = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+  activePosterOriginalBorderRadius = getComputedStyle(poster).borderRadius;
   const width = Math.min(360, Math.max(260, window.innerWidth - 24));
   const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
   const height = Math.round(width * 9 / 16);
@@ -389,6 +404,11 @@ document.addEventListener("pointerout", event => {
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
   if (activePosterCard === card) closePosterPreview();
+});
+// L'affiche déplacée hors de la carte ne doit pas empêcher la détection de sortie.
+document.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse" || !activePosterCard) return;
+  if (!activePosterCard.matches(":hover")) closePosterPreview();
 });
 window.addEventListener("scroll", closePosterPreview, { passive: true });
 window.addEventListener("resize", closePosterPreview);
