@@ -305,7 +305,7 @@ async function syncTitleEpisodesFromTmdb(titleId) {
   const found = await pool.query("SELECT id,name,year,type,tmdb_id,tmdb_media_type FROM titles WHERE id=$1", [titleId]);
   if (!found.rowCount) throw new Error("Contenu introuvable.");
   const title = found.rows[0];
-  if (!["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) return { synced: false, reason: "Ce contenu n'est pas épisodique." };
+  if (!["serie","anime","dessin","jeunesse","kdrama"].includes(title.type) && title.tmdb_media_type !== "tv") return { synced: false, reason: "Ce contenu n'est pas épisodique." };
   let tmdbId = title.tmdb_id;
   if (!tmdbId) {
     const search = await tmdbRequest("search/tv?query=" + encodeURIComponent(title.name) + (title.year ? "&first_air_date_year=" + encodeURIComponent(title.year) : ""));
@@ -1219,10 +1219,21 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
   const titleId = Number(req.params.id);
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
   try {
-    const result = await pool.query(
+    let result = await pool.query(
       `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
       [titleId]
     );
+    if (!result.rowCount && process.env.TMDB_API_KEY) {
+      try {
+        await syncTitleEpisodesFromTmdb(titleId);
+        result = await pool.query(
+          `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND length(trim(video_url)) > 0) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
+          [titleId]
+        );
+      } catch (syncError) {
+        console.warn("TMDB episode sync on detail open failed:", syncError.message);
+      }
+    }
     res.json({ episodes: result.rows });
   } catch (err) {
     console.error("Épisodes indisponibles :", err);
