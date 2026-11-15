@@ -1603,26 +1603,52 @@ async function openAdminAvatarOrder() {
       '<section class="avatar-order-section"><h3>Choisis ton personnage</h3><p>Ordre de la rangée visible dans les profils.</p><div class="avatar-order-grid" data-avatar-order-grid="characters">'+renderTiles(PROFILE_CHARACTER_OPTIONS)+'</div></section>'+
       '<section class="avatar-order-section"><h3>Toute la bibliothèque</h3><p>Ordre des avatars dans « Plus » et dans la bibliothèque complète.</p><div class="avatar-order-grid" data-avatar-order-grid="library">'+renderTiles(PROFILE_LIBRARY_OPTIONS)+'</div></section>'+
       '<button type="button" class="button button-primary form-submit" id="saveAvatarOrder">Enregistrer l’ordre pour tout le monde</button><p class="form-error" id="avatarOrderError" aria-live="polite"></p>');
-    let holdTimer=null, dragging=null, startX=0, startY=0, pointerId=null;
+    let holdTimer=null, dragging=null, startX=0, startY=0, activeGrid=null, activePointerId=null, holdCancelled=false;
+    modalContent.querySelectorAll("[data-avatar-order-tile]").forEach(tile=>{
+      tile.draggable=false;
+      const image=tile.querySelector("img"); if(image) image.draggable=false;
+    });
     modalContent.querySelectorAll("[data-avatar-order-grid]").forEach(grid=>{
       grid.addEventListener("pointerdown",event=>{
         const tile=event.target.closest("[data-avatar-order-tile]");
-        if(!tile||event.button===2)return;
-        startX=event.clientX;startY=event.clientY;pointerId=event.pointerId;
-        holdTimer=setTimeout(()=>{dragging=tile;tile.classList.add("is-avatar-dragging");grid.classList.add("is-avatar-reordering");try{tile.setPointerCapture(pointerId);}catch{}},280);
+        if(!tile || (event.pointerType==="mouse" && event.button!==0)) return;
+        clearTimeout(holdTimer); holdCancelled=false;
+        startX=event.clientX; startY=event.clientY; activeGrid=grid; activePointerId=event.pointerId;
+        try{grid.setPointerCapture(event.pointerId);}catch{}
+        event.preventDefault();
+        holdTimer=setTimeout(()=>{
+          if(activeGrid!==grid || holdCancelled) return;
+          dragging=tile;
+          tile.classList.add("is-avatar-dragging");
+          grid.classList.add("is-avatar-reordering");
+        },450);
       });
       grid.addEventListener("pointermove",event=>{
-        if(!holdTimer&&!dragging)return;
-        if(!dragging&&Math.hypot(event.clientX-startX,event.clientY-startY)>12){clearTimeout(holdTimer);holdTimer=null;return;}
-        if(!dragging)return;
+        if(activeGrid!==grid || event.pointerId!==activePointerId) return;
+        if(!dragging){
+          if(Math.hypot(event.clientX-startX,event.clientY-startY)>14){
+            holdCancelled=true; clearTimeout(holdTimer); holdTimer=null;
+          }
+          return;
+        }
         event.preventDefault();
         const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-avatar-order-tile]");
-        if(!target||target===dragging||target.parentElement!==grid)return;
-        const rect=target.getBoundingClientRect(), after=event.clientY>rect.top+rect.height/2;
+        if(!target || target===dragging || target.parentElement!==grid) return;
+        const rect=target.getBoundingClientRect();
+        const after=event.clientY>rect.top+rect.height/2 ||
+          (Math.abs(event.clientY-(rect.top+rect.height/2))<rect.height/2 && event.clientX>rect.left+rect.width/2);
         grid.insertBefore(dragging,after?target.nextSibling:target);
       });
-      const finish=()=>{clearTimeout(holdTimer);holdTimer=null;if(dragging){dragging.classList.remove("is-avatar-dragging");grid.classList.remove("is-avatar-reordering");dragging=null;}};
-      grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);grid.addEventListener("lostpointercapture",finish);
+      const finish=event=>{
+        if(event && activePointerId!==null && event.pointerId!==activePointerId) return;
+        clearTimeout(holdTimer); holdTimer=null;
+        if(dragging){dragging.classList.remove("is-avatar-dragging");grid.classList.remove("is-avatar-reordering");}
+        dragging=null; activeGrid=null; activePointerId=null; holdCancelled=false;
+      };
+      grid.addEventListener("pointerup",finish);
+      grid.addEventListener("pointercancel",finish);
+      grid.addEventListener("lostpointercapture",finish);
+      grid.addEventListener("click",event=>{if(holdCancelled || dragging) {event.preventDefault();event.stopPropagation();}},true);
     });
     $("#saveAvatarOrder").onclick=async()=>{
       const button=$("#saveAvatarOrder"),error=$("#avatarOrderError");
@@ -1911,8 +1937,6 @@ let PROFILE_CHARACTER_OPTIONS = [
   { name: "Eren Jäger", image: "https://i.pinimg.com/736x/a3/79/88/a379880ce79bc1f4299a818d89555607.jpg" },
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" },
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
-  { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
-  { name: "Vice-Versa", image: "https://www.funny-learning.com/web/vert_funny_learning.jpg" },
 ];
 let PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
