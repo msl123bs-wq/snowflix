@@ -397,23 +397,35 @@ async function loadTrending() {
     const data = await api("/api/trending");
     state.trendingTitles = Array.isArray(data.titles) ? data.titles : [];
     renderTrending();
-    const normalizeHeroName = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const findCatalogTitle = (items, terms) => items.find(item => item && (item.backdrop || item.poster) && terms.some(term => normalizeHeroName(item.name).includes(normalizeHeroName(term))));
-    // Charger le catalogue complet évite les ratés de recherche liés aux accents
-    // ou aux variantes d'écriture des titres.
+    const normalizeHeroName = value => String(value || "")
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    const findCatalogTitle = (items, aliases) => {
+      const wanted = aliases.map(normalizeHeroName);
+      return items.find(item =>
+        item && (item.backdrop || item.poster) &&
+        wanted.some(alias => normalizeHeroName(item.name).includes(alias))
+      );
+    };
     const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
     const catalog = Array.isArray(catalogResponse.titles) ? catalogResponse.titles : [];
-    const availableTitles = [...state.trendingTitles, ...catalog];
-    const spiderMan = findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]);
+    const availableTitles = [...catalog, ...state.trendingTitles];
     const ordered = [
       findCatalogTitle(availableTitles, ["Lupin"]),
-      spiderMan,
-      findCatalogTitle(availableTitles, ["Arène", "Arene"]),
+      findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]),
+      findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arène"]),
       findCatalogTitle(availableTitles, ["Surveillant"]),
-      findCatalogTitle(availableTitles, ["Odyssée", "Odyssee"])
-    ].filter(Boolean);
-    if (ordered.length) {
-      state.heroTitles = ordered;
+      findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssée"])
+    ];
+    // Ne jamais compléter avec des tendances : si un des 5 titres manque,
+    // on garde le loader plutôt que d'afficher un film non demandé.
+    const uniqueOrdered = ordered.filter((item, index) =>
+      item && ordered.findIndex(other => other && String(other.id) === String(item.id)) === index
+    );
+    if (uniqueOrdered.length === 5) {
+      state.heroTitles = uniqueOrdered;
       state.heroIndex = 0;
       renderFeaturedHero(0);
     }
