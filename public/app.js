@@ -389,8 +389,10 @@ async function showPosterPreview(card) {
   description.textContent = card.dataset.previewDescription || "Découvre ce contenu sur PopCiné.";
   info.append(title, meta, description);
   info.style.cssText = [
-    "position:fixed", "top:" + Math.round(top + height) + "px", "left:" + Math.round(left) + "px",
-    "width:" + width + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
+    // Le panneau démarre juste sous l'affiche à sa taille d'origine,
+    // puis accompagne son agrandissement au lieu d'apparaître déjà à destination.
+    "position:fixed", "top:" + Math.round(rect.top + rect.height) + "px", "left:" + Math.round(rect.left) + "px",
+    "width:" + Math.round(rect.width) + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
     "padding:15px 17px 17px", "border-radius:0 0 14px 14px", "color:#fff",
     "background:#292a27", "box-shadow:0 14px 30px rgba(0,0,0,.38)",
     "opacity:0", "transform:translateY(8px)",
@@ -422,6 +424,9 @@ async function showPosterPreview(card) {
       poster.style.opacity = "1";
       if (originalImage) originalImage.style.opacity = "0";
       poster.style.transform = "translateY(0)";
+      info.style.top = Math.round(top + height) + "px";
+      info.style.left = Math.round(left) + "px";
+      info.style.width = width + "px";
       info.style.opacity = "1";
       info.style.transform = "translateY(0)";
     }
