@@ -342,6 +342,30 @@ async function syncTitleEpisodesFromTmdb(titleId) {
   }
   return { synced: true, count, seasons: seasons.length, tmdbId };
 }
+async function syncMissingCatalogEpisodes() {
+  try {
+    const pending = await pool.query(
+      `SELECT t.id FROM titles t
+       WHERE t.type IN ('serie','anime','dessin','jeunesse','kdrama')
+         AND (t.tmdb_media_type = 'tv' OR t.tmdb_media_type IS NULL)
+         AND NOT EXISTS (SELECT 1 FROM title_episodes e WHERE e.title_id=t.id)
+       ORDER BY t.id`
+    );
+    let synced = 0;
+    for (const row of pending.rows) {
+      try {
+        const result = await syncTitleEpisodesFromTmdb(row.id);
+        if (result.synced && result.count > 0) synced++;
+        else if (result.reason) console.warn("Épisodes TMDB non synchronisés pour le contenu " + row.id + " :", result.reason);
+      } catch (err) {
+        console.warn("Synchronisation des épisodes du contenu " + row.id + " impossible :", err.message);
+      }
+    }
+    console.log("Synchronisation automatique des épisodes terminée : " + synced + "/" + pending.rowCount + " séries synchronisées.");
+  } catch (err) {
+    console.error("Synchronisation automatique des épisodes impossible :", err.message);
+  }
+}
 async function syncTmdbCatalog() {
   if (!process.env.TMDB_API_KEY) return { ok: false, error: 'La clé TMDB n’est pas configurée.' };
   if (tmdbSyncRunning) return { ok: false, error: 'Une synchronisation est déjà en cours.' };
@@ -389,6 +413,7 @@ async function syncTmdbCatalog() {
       count++;
     }
     console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
+    setImmediate(() => syncMissingCatalogEpisodes());
     return { ok: true, count };
   } catch (err) { console.error('Synchronisation TMDB impossible :',err.message); return { ok: false, error: err.message || 'La synchronisation a échoué.' }; }
   finally { tmdbSyncRunning = false; }
