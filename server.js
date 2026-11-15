@@ -316,7 +316,19 @@ async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
     if (!match) return { synced: false, reason: "Aucune correspondance exacte trouvée sur TMDB. Les épisodes existants ont été conservés." };
     tmdbId = Number(match.id);
   }
-  const details = await tmdbRequest("tv/" + encodeURIComponent(tmdbId));
+  let details;
+  try {
+    details = await tmdbRequest("tv/" + encodeURIComponent(tmdbId));
+  } catch (detailsError) {
+    if (!String(detailsError.message || "").includes("TMDB HTTP 404")) throw detailsError;
+    const search = await tmdbRequest("search/tv?query=" + encodeURIComponent(title.name) + (title.year ? "&first_air_date_year=" + encodeURIComponent(title.year) : ""));
+    const wanted = normalizeTmdbTitle(title.name);
+    const exact = (search?.results || []).filter(item => normalizeTmdbTitle(item.name) === wanted || normalizeTmdbTitle(item.original_name) === wanted);
+    const match = exact.find(item => !title.year || !item.first_air_date || Number(String(item.first_air_date).slice(0,4)) === Number(title.year)) || exact[0];
+    if (!match) return { synced: false, reason: "L'ancien identifiant TMDB n'existe plus et aucune correspondance exacte n'a été trouvée. Les épisodes existants ont été conservés." };
+    tmdbId = Number(match.id);
+    details = await tmdbRequest("tv/" + encodeURIComponent(tmdbId));
+  }
   if (!details || !Array.isArray(details.seasons)) throw new Error("TMDB n'a pas renvoyé les saisons de cette série.");
   const seasons = details.seasons.filter(item => Number(item.season_number) > 0);
   const imported = [];
