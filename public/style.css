@@ -208,6 +208,9 @@ button { cursor: pointer; }
   font-size: 22px;
 }
 
+/* Masquer le contenu HTML de secours tant que le vrai carrousel n'est pas prêt. */
+.hero:not(.is-ready) { visibility: hidden; }
+
 .hero {
   height: 570px;
   position: relative;
