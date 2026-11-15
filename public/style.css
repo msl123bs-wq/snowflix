@@ -3174,6 +3174,8 @@ body.view-requests .requests-page { display:block; }
 /* Cartes d'épisodes façon catalogue */
 .detail-episode-list { grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
 .detail-episode-card { min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.1); border-radius:14px; background:rgba(255,255,255,.045); }
+.episode-not-ready { cursor:default; opacity:.78; }
+.episode-not-ready .detail-episode-copy small { color:#c9a8e8; font-size:11px; font-weight:700; }
 .detail-episode-main { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; padding:0; text-align:left; color:#fff; background:transparent; border:0; cursor:pointer; }
 .detail-episode-thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#171d2a; }
 .episode-thumb-fallback { display:grid; place-items:center; color:#b8a2ff; font-size:28px; }
