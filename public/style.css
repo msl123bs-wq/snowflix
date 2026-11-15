@@ -3722,3 +3722,34 @@ body.hero-loading-lock {
   flex: 0 0 auto;
 }
 .button-play-icon { margin-right: 8px; }
+
+ 
+/* Flèche du bouton de réinitialisation des filtres : dessin CSS, sans emoji */
+.round-arrow { display: inline-grid; place-items: center; }
+.clear-filter-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.clear-filter-icon::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  top: 1px;
+  right: 1px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.clear-filter-icon::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 2px;
+  left: 1px;
+  bottom: 3px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  transform-origin: left center;
+}
