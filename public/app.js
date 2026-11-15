@@ -252,7 +252,7 @@ document.addEventListener("pointerover", event => {
   const card = poster && poster.closest(".title-card[data-preview-name]");
   if (!card || card === activePosterCard || card.contains(event.relatedTarget)) return;
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
-  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 2500);
+  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 3000);
 });
 document.addEventListener("pointerout", event => {
   if (event.pointerType !== "mouse") return;
