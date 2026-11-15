@@ -4053,12 +4053,16 @@ body.mobile-favorites #passPromo,
   font-weight:600;
 }
 .poster-hover-preview-description {
-  display:block;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-clamp:3;
   margin:0;
-  overflow:visible;
+  overflow:hidden;
   color:rgba(255,255,255,.86);
   font-size:12px;
   line-height:1.5;
+  max-height:4.5em;
   white-space:normal;
   overflow-wrap:anywhere;
 }
