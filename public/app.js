@@ -2672,6 +2672,16 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
 
+  // Afficher immédiatement un état stable : le carrousel ne doit jamais
+  // laisser son indicateur de chargement tourner si l'API tarde ou échoue.
+  const hero = $("#hero");
+  if (hero) {
+    $("#heroTitle").textContent = "Bienvenue sur PopCiné";
+    $("#heroDescription").textContent = "Découvre des films, des séries et des animés à regarder.";
+    hero.classList.add("is-ready");
+    releaseHeroLoadingLock();
+  }
+
   try {
     const data = await api("/api/auth/me");
     state.user = data.user || null;
