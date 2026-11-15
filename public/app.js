@@ -2713,4 +2713,7 @@ async function init() {
   if (!$("#hero")?.classList.contains("is-ready")) releaseHeroLoadingLock();
 }
 
+const discoverPassBanner = $("#discoverPassBanner");
+if (discoverPassBanner) discoverPassBanner.addEventListener("click", () => openLifetimeAccess());
+
 init();
