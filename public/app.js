@@ -257,6 +257,12 @@ function closePosterPreview() {
   card.classList.remove("is-previewing");
   // Garde le backdrop pendant toute la rétraction : l'affiche originale revient
   // uniquement quand le mouvement est terminé, pour éviter le changement d'image anticipé.
+  // L'image originale, déjà chargée sous le backdrop, réapparaît pendant
+  // la même durée que la réduction de l'affiche.
+  if (activePosterVisual && activePosterOriginalImage) {
+    const image = activePosterVisual.querySelector("img");
+    if (image) image.style.opacity = "1";
+  }
   // L'affiche agrandie revient visiblement à sa position et à sa taille d'origine.
   if (activePosterVisual && activePosterOriginalRect) {
     const rect = activePosterOriginalRect;
@@ -354,11 +360,12 @@ async function showPosterPreview(card) {
     "opacity:0", "transform:translateY(8px)", "pointer-events:none"
   ].join(";");
   document.body.appendChild(poster);
-  if (originalImage) {
-    originalImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0";
-    if (backdropUrl) originalImage.src = backdropUrl;
-  } else if (backdropUrl) {
+  if (backdropUrl) {
+    // Le backdrop reste en fond du même poster ; l'affiche originale demeure chargée.
     poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\\\]/g, "") + '")';
+  }
+  if (originalImage) {
+    originalImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .34s cubic-bezier(.22,.75,.25,1)";
   }
   const badge = poster.querySelector(".poster-badge");
   if (badge) badge.style.zIndex = "2";
