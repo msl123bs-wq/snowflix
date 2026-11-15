@@ -3691,3 +3691,18 @@ body.hero-loading-lock {
   overscroll-behavior: none;
   touch-action: none;
 }
+
+ 
+/* Icône lecture du bouton Plus d'infos : dessin CSS, pas de caractère emoji */
+.hero-buttons .hero-play-icon {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 8px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 9px solid currentColor;
+  vertical-align: -1px;
+  flex: 0 0 auto;
+}
+#heroExplore { display: inline-flex; align-items: center; justify-content: center; }
