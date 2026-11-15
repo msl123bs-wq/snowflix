@@ -2135,12 +2135,25 @@ async function loadTitleEpisodes(title) {
         const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
         const playControl = item.hasVideo
           ? '<button class="detail-episode-main" type="button" data-play-episode="' + item.id + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>'
-          : '<div class="detail-episode-main episode-not-ready">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '<small>Source vidéo bientôt disponible</small></span></div>';
+          : '<button class="detail-episode-main episode-not-ready" type="button" data-request-episode="' + escapeHtml(title.name) + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '<small>Faire une demande</small></span><span class="detail-episode-play">＋</span></button>';
         return '<article class="detail-episode-card">' + playControl + download + '</article>';
       }).join("");
       $("#detailEpisodeList").querySelectorAll("[data-play-episode]").forEach(button => {
         const episode = list.find(item => String(item.id) === button.dataset.playEpisode);
         button.onclick = () => launchPlayback({...title,name:title.name + " · S" + episode.seasonNumber + " E" + episode.episodeNumber + " — " + episode.name},0,episode.id);
+      });
+      $("#detailEpisodeList").querySelectorAll("[data-request-episode]").forEach(button => {
+        button.onclick = () => {
+          const requestName = button.dataset.requestEpisode;
+          closeModal();
+          goToView("requests");
+          const desktopInput = $("#requestSearchInput");
+          const mobileInput = $("#requestSearchMobileInput");
+          if (desktopInput) desktopInput.value = requestName;
+          if (mobileInput) mobileInput.value = requestName;
+          searchRequestTitles(requestName);
+          toast("Recherche de " + requestName + " pour faire une demande.");
+        };
       });
     };
     $("#detailSeasonSelect").onchange = renderSeason;
