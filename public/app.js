@@ -321,9 +321,7 @@ function renderTrending() {
   const visible = state.view === "home" && !state.search && state.trendingTitles.length > 0;
   section.hidden = !visible;
   if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
-  if (state.trendingTitles.length) {
-    renderFeaturedHero(state.heroIndex);
-  }
+  // Le hero est rendu uniquement après le chargement de la sélection ordonnée.
 }
 
 function renderTopRated() {
