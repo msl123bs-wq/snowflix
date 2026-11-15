@@ -4042,14 +4042,14 @@ body.mobile-favorites #passPromo,
   font-weight:600;
 }
 .poster-hover-preview-description {
-  display:-webkit-box;
+  display:block;
   margin:0;
-  overflow:hidden;
-  color:rgba(255,255,255,.84);
-  font-size:16px;
+  overflow:visible;
+  color:rgba(255,255,255,.86);
+  font-size:12px;
   line-height:1.5;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:3;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 @keyframes posterPreviewExpand {
   from { opacity:0; transform:translateY(7px); }
