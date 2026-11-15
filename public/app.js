@@ -398,18 +398,18 @@ async function loadTrending() {
     renderTrending();
     const normalizeHeroName = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const findCatalogTitle = (items, terms) => items.find(item => item && (item.backdrop || item.poster) && terms.some(term => normalizeHeroName(item.name).includes(normalizeHeroName(term))));
-    const searches = await Promise.all(["Lupin", "Spider-Man", "Arène", "Surveillant", "Odyssée"].map(q =>
-      api("/api/titles?q=" + encodeURIComponent(q)).catch(() => ({ titles: [] }))
-    ));
-    const lists = searches.map(result => Array.isArray(result.titles) ? result.titles : []);
-    const spiderMan = findCatalogTitle(state.trendingTitles, ["Spider-Man", "Spiderman"])
-      || findCatalogTitle(lists[1], ["Spider-Man", "Spiderman"]);
+    // Charger le catalogue complet évite les ratés de recherche liés aux accents
+    // ou aux variantes d'écriture des titres.
+    const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
+    const catalog = Array.isArray(catalogResponse.titles) ? catalogResponse.titles : [];
+    const availableTitles = [...state.trendingTitles, ...catalog];
+    const spiderMan = findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]);
     const ordered = [
-      findCatalogTitle(lists[0], ["Lupin"]),
+      findCatalogTitle(availableTitles, ["Lupin"]),
       spiderMan,
-      findCatalogTitle(lists[2], ["Arène", "Arene"]),
-      findCatalogTitle(lists[3], ["Surveillant"]),
-      findCatalogTitle(lists[4], ["Odyssée", "Odyssee"])
+      findCatalogTitle(availableTitles, ["Arène", "Arene"]),
+      findCatalogTitle(availableTitles, ["Surveillant"]),
+      findCatalogTitle(availableTitles, ["Odyssée", "Odyssee"])
     ].filter(Boolean);
     if (ordered.length) {
       state.heroTitles = ordered;
