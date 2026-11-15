@@ -489,6 +489,7 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE users ADD COLUMN IF NOT EXISTS has_lifetime_access BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_profile_id INTEGER;
     CREATE TABLE IF NOT EXISTS access_payment_requests (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -769,6 +770,7 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
       [result.rows[0].id, name.slice(0,24), photoUrl]
     );
     req.session.activeProfileId = profile.rows[0].id;
+    await pool.query("UPDATE users SET last_profile_id=$1 WHERE id=$2", [profile.rows[0].id, result.rows[0].id]);
     await new Promise((resolve, reject) => {
       req.session.save((saveErr) => saveErr ? reject(saveErr) : resolve());
     });
@@ -793,7 +795,11 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
       try {
         req.session.user = publicUser(user);
         const profiles = await getProfiles(user.id);
-        req.session.activeProfileId = profiles[0]?.id || null;
+        const savedProfile = profiles.find(profile => Number(profile.id) === Number(user.last_profile_id));
+        req.session.activeProfileId = savedProfile?.id || profiles[0]?.id || null;
+        if (req.session.activeProfileId && Number(req.session.activeProfileId) !== Number(user.last_profile_id)) {
+          await pool.query("UPDATE users SET last_profile_id=$1 WHERE id=$2", [req.session.activeProfileId, user.id]);
+        }
         req.session.save((saveErr) => {
           if (saveErr) return res.status(500).json({ error: "Impossible d'enregistrer la session." });
           res.json({ user: req.session.user, profiles });
@@ -835,14 +841,21 @@ app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
 app.get("/api/auth/me", async (req, res) => {
   if (!req.session.user) return res.json({ user: null, profiles: [] });
   // Le rôle en session peut être ancien : la base de données fait foi.
-  const account = await pool.query("SELECT id,name,email,role FROM users WHERE id=$1", [req.session.user.id]);
+  const account = await pool.query("SELECT id,name,email,role,last_profile_id FROM users WHERE id=$1", [req.session.user.id]);
   if (!account.rows[0]) {
     req.session.destroy(() => {});
     return res.json({ user: null, profiles: [] });
   }
   req.session.user = publicUser(account.rows[0]);
   const profiles = await getProfiles(req.session.user.id);
-  req.session.save(() => {});
+  const sessionProfile = profiles.find(profile => Number(profile.id) === Number(req.session.activeProfileId));
+  const savedProfile = profiles.find(profile => Number(profile.id) === Number(account.rows[0].last_profile_id));
+  const activeProfile = sessionProfile || savedProfile || null;
+  req.session.activeProfileId = activeProfile?.id || null;
+  if (activeProfile && Number(account.rows[0].last_profile_id) !== Number(activeProfile.id)) {
+    await pool.query("UPDATE users SET last_profile_id=$1 WHERE id=$2", [activeProfile.id, req.session.user.id]);
+  }
+  await new Promise((resolve, reject) => req.session.save(err => err ? reject(err) : resolve()));
   res.json({ user: req.session.user, profiles, activeProfileId: req.session.activeProfileId || null });
 });
 
@@ -918,6 +931,7 @@ app.delete("/api/profiles/:id", requireAuth, async (req, res) => {
   const count = await pool.query("SELECT COUNT(*)::int AS count FROM profiles WHERE user_id=$1", [req.session.user.id]);
   if (count.rows[0].count <= 1) return res.status(400).json({ error: "Garde au moins un profil sur ton compte." });
   await pool.query("DELETE FROM profiles WHERE id=$1", [id]);
+  await pool.query("UPDATE users SET last_profile_id=NULL WHERE id=$1 AND last_profile_id=$2", [req.session.user.id, id]);
   if (Number(req.session.activeProfileId) === id) req.session.activeProfileId = null;
   res.json({ profiles: await getProfiles(req.session.user.id) });
 });
@@ -925,7 +939,9 @@ app.post("/api/profiles/:id/select", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
   const owned = await pool.query("SELECT id FROM profiles WHERE id=$1 AND user_id=$2", [id, req.session.user.id]);
   if (!owned.rowCount) return res.status(404).json({ error: "Profil introuvable." });
+  await pool.query("UPDATE users SET last_profile_id=$1 WHERE id=$2", [id, req.session.user.id]);
   req.session.activeProfileId = id;
+  await new Promise((resolve, reject) => req.session.save(err => err ? reject(err) : resolve()));
   res.json({ ok: true, activeProfileId: id });
 });
 function requireProfile(req, res, next) {
