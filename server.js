@@ -1239,7 +1239,7 @@ app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   try {
     const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
     if (!exists.rowCount) return res.status(404).json({ error: "Série introuvable." });
-    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,download_url) VALUES($1,$2,$3,$4,NULLIF($5,''),$6,$7,$8) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl"', [titleId,season,episode,name,url.slice(0,2000),thumbnailUrl ? thumbnailUrl.slice(0,2000) : null,description,downloadUrl ? downloadUrl.slice(0,2000) : null]);
+    const result = await pool.query(`INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,download_url) VALUES($1,$2,$3,$4,NULLIF($5,''),$6,$7,$8) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl"`, [titleId,season,episode,name,(url || "").slice(0,2000),thumbnailUrl ? thumbnailUrl.slice(0,2000) : null,description,downloadUrl ? downloadUrl.slice(0,2000) : null]);
     res.status(201).json({ episode: result.rows[0] });
   } catch (err) {
     if (err.code === "23505") return res.status(409).json({ error: "Cet épisode existe déjà dans cette saison." });
