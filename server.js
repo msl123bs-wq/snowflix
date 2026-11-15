@@ -1040,7 +1040,20 @@ app.get("/api/trending", async (_req, res) => {
 app.get("/api/top-rated", async (_req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE CASE WHEN translate(split_part(rating,'/',1),'0123456789.','')='' AND split_part(rating,'/',1)<>'' THEN split_part(rating,'/',1)::numeric ELSE 0 END > 0 ORDER BY CASE WHEN translate(split_part(rating,'/',1),'0123456789.','')='' AND split_part(rating,'/',1)<>'' THEN split_part(rating,'/',1)::numeric ELSE 0 END DESC, name ASC LIMIT 10"
+      `WITH rated_titles AS (
+        SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured,
+          CASE
+            WHEN BTRIM(COALESCE(rating,'')) ~ '^[0-9]+(\\.[0-9]+)?[[:space:]]*(/[[:space:]]*10)?$'
+              THEN SPLIT_PART(BTRIM(rating), '/', 1)::numeric
+            ELSE NULL
+          END AS rating_score
+        FROM titles
+      )
+      SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured
+      FROM rated_titles
+      WHERE rating_score > 0 AND rating_score <= 10
+      ORDER BY rating_score DESC, featured DESC, name ASC
+      LIMIT 10`
     );
     res.json({ titles: result.rows });
   } catch (err) {
