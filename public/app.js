@@ -1297,7 +1297,7 @@ async function openAdminEpisodes(titleId, titleName) {
     const data = await api("/api/titles/" + encodeURIComponent(titleId) + "/episodes");
     const episodes = Array.isArray(data.episodes) ? data.episodes : [];
     adminShell("contents",'Gestion des <span>épisodes</span>',"Ajoute les épisodes de " + escapeHtml(titleName) + " saison par saison.",
-      '<div class="admin-content-toolbar"><button class="button button-glass" id="adminEpisodesBack">← Retour au catalogue</button></div>' +
+      '<div class="admin-content-toolbar"><button class="button button-glass" id="adminEpisodesBack">← Retour au catalogue</button><button class="button button-primary" id="adminEpisodesFromTmdb">Remplacer les épisodes par TMDB</button></div>' +
       '<form id="adminEpisodeForm" class="admin-episode-form">' +
       '<label class="form-field"><span>Saison</span><input name="seasonNumber" type="number" min="1" max="100" value="1" required></label>' +
       '<label class="form-field"><span>Numéro d’épisode</span><input name="episodeNumber" type="number" min="1" max="1000" value="' + (episodes.length ? Math.max(...episodes.map(e=>Number(e.episodeNumber)||0))+1 : 1) + '" required></label>' +
@@ -1311,6 +1311,21 @@ async function openAdminEpisodes(titleId, titleName) {
       (episodes.length ? episodes.map(e=>'<div class="admin-title-row"><div class="admin-title-meta"><strong>Saison '+e.seasonNumber+' · Épisode '+e.episodeNumber+'</strong><small>'+escapeHtml(e.name)+'</small></div><button class="button button-glass admin-delete" data-delete-episode="'+e.id+'" type="button">×</button></div>').join("") : '<p class="empty-state">Aucun épisode ajouté pour le moment.</p>') +
       '</div>');
     $("#adminEpisodesBack").onclick = openAdminContents;
+    $("#adminEpisodesFromTmdb").onclick = async () => {
+      if (!confirm("Remplacer tous les épisodes actuellement enregistrés pour " + titleName + " par ceux de TMDB ? Les anciennes sources vidéo et modifications manuelles de ces épisodes seront supprimées.")) return;
+      const button = $("#adminEpisodesFromTmdb");
+      button.disabled = true;
+      button.textContent = "Récupération TMDB…";
+      try {
+        const result = await api("/api/admin/titles/" + encodeURIComponent(titleId) + "/sync-episodes", {method:"POST",body:JSON.stringify({replace:true})});
+        toast(Number(result.count || 0) + " épisodes importés depuis TMDB.");
+        openAdminEpisodes(titleId,titleName);
+      } catch (e) {
+        toast(e.message);
+        button.disabled = false;
+        button.textContent = "Remplacer les épisodes par TMDB";
+      }
+    };
     const seasonInput = $("#adminEpisodeForm").elements.seasonNumber;
     const episodeInput = $("#adminEpisodeForm").elements.episodeNumber;
     seasonInput.addEventListener("change", () => {
