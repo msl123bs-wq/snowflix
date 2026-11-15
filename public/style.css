@@ -3916,11 +3916,6 @@ body.hero-loading-lock {
   color: rgba(255,235,214,.7);
   font-size: 10px;
 }
-@media (min-width:701px) and (max-width:1000px) and (hover:hover) {
-  .catalog-grid:has(.title-card.is-previewing) {
-    grid-template-columns:repeat(4,minmax(0,1fr));
-  }
-}
 @media (max-width: 700px) {
   .pass-promo {
     min-height: 0;
