@@ -199,6 +199,7 @@ let activePosterOriginalImage = null;
 let activePosterOriginalBadgeStyle = null;
 let activePosterOriginalPlayStyle = null;
 let activePosterOriginalCardMinHeight = "";
+let activePosterOriginalCardInfoStyle = "";
 let activePosterOriginalRect = null;
 let activePosterOriginalBorderRadius = "";
 function finishPosterPreviewClose(card) {
@@ -224,6 +225,8 @@ function finishPosterPreviewClose(card) {
   }
   if (activePosterInfo) activePosterInfo.remove();
   if (card) {
+    const restoredCardInfo = card.querySelector(":scope > .card-info");
+    if (restoredCardInfo) restoredCardInfo.style.cssText = activePosterOriginalCardInfoStyle;
     card.style.minHeight = activePosterOriginalCardMinHeight;
     card.classList.remove("is-previewing", "is-preview-closing");
   }
@@ -235,6 +238,7 @@ function finishPosterPreviewClose(card) {
   activePosterOriginalBadgeStyle = null;
   activePosterOriginalPlayStyle = null;
   activePosterOriginalCardMinHeight = "";
+  activePosterOriginalCardInfoStyle = "";
   activePosterOriginalRect = null;
   activePosterOriginalBorderRadius = "";
   if (activePosterCard === card) activePosterCard = null;
@@ -316,7 +320,7 @@ async function showPosterPreview(card) {
   // On déplace l'affiche DOM originale dans une couche fixe : c'est bien elle qui s'agrandit.
   activePosterPlaceholder = document.createElement("div");
   activePosterPlaceholder.className = "poster-preview-placeholder";
-  activePosterPlaceholder.style.cssText = "display:block;width:100%;aspect-ratio:" + (rect.width / Math.max(1, rect.height)) + ";flex:0 0 auto;pointer-events:none";
+  activePosterPlaceholder.style.cssText = "display:block;width:100%;height:" + Math.round(rect.height) + "px;flex:0 0 auto;pointer-events:none";
   poster.parentNode.insertBefore(activePosterPlaceholder, poster);
   activePosterOriginalStyle = poster.style.cssText;
   const originalImage = poster.querySelector("img");
@@ -328,8 +332,10 @@ async function showPosterPreview(card) {
     src: originalImage.getAttribute("src"),
     style: originalImage.style.cssText
   } : null;
+  const originalCardInfo = card.querySelector(":scope > .card-info");
+  activePosterOriginalCardInfoStyle = originalCardInfo ? originalCardInfo.style.cssText : "";
+  if (originalCardInfo) originalCardInfo.style.display = "none";
   activePosterOriginalCardMinHeight = card.style.minHeight;
-  card.style.minHeight = card.offsetHeight + "px";
   poster.style.cssText = [
     "position:fixed", "top:" + Math.round(rect.top) + "px", "left:" + Math.round(rect.left) + "px",
     "width:" + Math.round(rect.width) + "px", "height:" + Math.round(rect.height) + "px",
