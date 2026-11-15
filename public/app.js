@@ -186,7 +186,7 @@ function card(title) {
 }
 
 
-// Survol : c'est la carte originale qui se transforme, sans créer de doublon.
+// Aperçu au survol : la carte reste dans le flux et laisse la place aux voisines.
 let posterPreviewTimer = null;
 let activePosterCard = null;
 function closePosterPreview() {
@@ -201,14 +201,13 @@ function closePosterPreview() {
     image.removeAttribute("data-original-preview-src");
     image.style.objectFit = "cover";
   }
+  if (poster && poster.dataset.originalPreviewBackground !== undefined) {
+    poster.style.backgroundImage = poster.dataset.originalPreviewBackground;
+    delete poster.dataset.originalPreviewBackground;
+  }
   const panel = card.querySelector(".poster-hover-preview-info");
   if (panel) panel.remove();
   card.classList.remove("is-previewing");
-  card.style.removeProperty("position");
-  card.style.removeProperty("left");
-  card.style.removeProperty("top");
-  card.style.removeProperty("width");
-  card.style.removeProperty("z-index");
   activePosterCard = null;
 }
 function showPosterPreview(card) {
@@ -217,22 +216,14 @@ function showPosterPreview(card) {
   const poster = card.querySelector(".poster");
   if (!poster) return;
   activePosterCard = card;
-  const rect = card.getBoundingClientRect();
-  const width = Math.min(340, window.innerWidth - 20);
-  const left = Math.max(10, Math.min(window.innerWidth - width - 10, rect.left + rect.width / 2 - width / 2));
-  const top = Math.max(8, Math.min(rect.top, window.innerHeight - 490));
-  card.style.position = "fixed";
-  card.style.left = left + "px";
-  card.style.top = top + "px";
-  card.style.width = width + "px";
-  card.style.zIndex = "10050";
   const image = poster.querySelector("img");
   const backdropUrl = card.dataset.previewBackdrop || "";
   if (image && backdropUrl) {
     image.dataset.originalPreviewSrc = image.currentSrc || image.src;
     image.src = backdropUrl;
     image.style.objectFit = "cover";
-  } else if (backdropUrl) {
+  } else if (!image && backdropUrl) {
+    poster.dataset.originalPreviewBackground = poster.style.backgroundImage;
     poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\]/g, "") + '")';
   }
   const info = document.createElement("div");
