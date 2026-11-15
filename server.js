@@ -354,7 +354,7 @@ async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
           [titleId,episode.seasonNumber,episode.episodeNumber,episode.name,episode.still,episode.overview]
         );
       }
-      await client.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
+      await client.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM titles other WHERE other.tmdb_id=$1 AND other.id<>$2)", [tmdbId,titleId]);
       await client.query("COMMIT");
     } catch (err) {
       await client.query("ROLLBACK");
@@ -374,7 +374,7 @@ async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
         [titleId,episode.seasonNumber,episode.episodeNumber,episode.name,episode.still,episode.overview]
       );
     }
-    if (!title.tmdb_id) await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
+    if (!title.tmdb_id) await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM titles other WHERE other.tmdb_id=$1 AND other.id<>$2)", [tmdbId,titleId]);
   }
   return { synced: true, count: imported.length, seasons: seasons.length, tmdbId };
 }
@@ -449,7 +449,7 @@ async function syncTmdbCatalog() {
       count++;
     }
     console.log('Catalogue TMDB synchronisé : ' + count + ' fiches traitées.');
-    setImmediate(() => syncMissingCatalogEpisodes());
+    // Synchronisation des épisodes à la demande, pas des milliers d'appels au démarrage.
     return { ok: true, count };
   } catch (err) { console.error('Synchronisation TMDB impossible :',err.message); return { ok: false, error: err.message || 'La synchronisation a échoué.' }; }
   finally { tmdbSyncRunning = false; }
@@ -1017,7 +1017,7 @@ app.get("/api/trending", async (_req, res) => {
 app.get("/api/top-rated", async (_req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE rating IS NOT NULL AND rating > 0 ORDER BY rating DESC, name ASC LIMIT 10"
+      "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE CASE WHEN translate(split_part(rating,'/',1),'0123456789.','')='' AND split_part(rating,'/',1)<>'' THEN split_part(rating,'/',1)::numeric ELSE 0 END > 0 ORDER BY CASE WHEN translate(split_part(rating,'/',1),'0123456789.','')='' AND split_part(rating,'/',1)<>'' THEN split_part(rating,'/',1)::numeric ELSE 0 END DESC, name ASC LIMIT 10"
     );
     res.json({ titles: result.rows });
   } catch (err) {
