@@ -4048,3 +4048,12 @@ body.mobile-favorites #passPromo,
 .poster-preview-placeholder {
   visibility: hidden;
 }
+
+
+/* Catalogue : six affiches par ligne sur grand écran, grille adaptée aux écrans plus étroits. */
+@media (min-width: 1151px) {
+  .catalog-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
