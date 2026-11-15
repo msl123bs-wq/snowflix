@@ -3984,6 +3984,9 @@ body.mobile-favorites #passPromo,
   }
   /* Quand une carte s'ouvre, on ajoute une piste pour que les voisines
      se resserrent légèrement au lieu de passer à la ligne suivante. */
+  .catalog-grid {
+    transition:grid-template-columns .48s cubic-bezier(.22,.75,.25,1);
+  }
   .catalog-grid:has(.title-card.is-previewing) {
     grid-template-columns:repeat(6,minmax(0,1fr));
   }
@@ -3996,6 +3999,7 @@ body.mobile-favorites #passPromo,
     width:100%;
     height:auto;
     aspect-ratio:16/9;
+    transition:aspect-ratio .48s cubic-bezier(.22,.75,.25,1), border-radius .48s ease, box-shadow .48s ease;
     overflow:hidden;
     border-radius:16px 16px 0 0;
     transform:none;
@@ -4023,7 +4027,13 @@ body.mobile-favorites #passPromo,
     color:#fff;
     background:#4a4c45;
     box-shadow:0 12px 28px rgba(0,0,0,.3);
-    animation:posterPreviewExpand .28s ease-out both;
+    opacity:1;
+    transform:translateY(0);
+    transition:opacity .32s ease, transform .38s cubic-bezier(.22,.75,.25,1);
+  }
+  .title-card.is-previewing.is-preview-closing .poster-hover-preview-info {
+    opacity:0;
+    transform:translateY(7px);
   }
 }
 
@@ -4066,10 +4076,7 @@ body.mobile-favorites #passPromo,
   white-space:normal;
   overflow-wrap:anywhere;
 }
-@keyframes posterPreviewExpand {
-  from { opacity:0; transform:translateY(7px); }
-  to { opacity:1; transform:translateY(0); }
-}
+
 @media (max-width:700px), (hover:none) {
   .title-card.is-previewing { position:static !important; width:auto !important; }
   .title-card.is-previewing .poster { height:auto; aspect-ratio:2/2.7; border-radius:13px; }
