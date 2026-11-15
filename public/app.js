@@ -1848,6 +1848,7 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Eren Jäger", image: "https://i.pinimg.com/736x/a3/79/88/a379880ce79bc1f4299a818d89555607.jpg" },
   { name: "Son Goku", image: "https://cbub.comicbookuniversebattles.com/static/images/cbub/cbub_contender_image/2/222/20818.jpg" },
   { name: "Sakura", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREP7-5U4idBGSgwhoNkS3g1UYvDDKIW46w59ZTxTb8_g&s=10" },
+  { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
 ];
 const PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
