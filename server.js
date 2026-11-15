@@ -668,6 +668,7 @@ app.use("/api", async (req,res,next) => {
     titlePathParts.length === 3 && titlePathParts[0] === "titles" && ["similar", "episodes"].includes(titlePathParts[2]);
   const publicRead = req.method === "GET" && (
     req.path === "/titles" ||
+    req.path === "/avatar-orders" ||
     isPublicTitleRead ||
     ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search"].includes(req.path)
   );
