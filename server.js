@@ -669,6 +669,7 @@ app.use("/api", async (req,res,next) => {
   const publicRead = req.method === "GET" && (
     req.path === "/titles" ||
     req.path === "/avatar-orders" ||
+    req.path === "/avatar-characters" ||
     isPublicTitleRead ||
     ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search"].includes(req.path)
   );
@@ -931,6 +932,44 @@ function requireProfile(req, res, next) {
   if (!req.session.activeProfileId) return res.status(409).json({ error: "Choisis un profil pour continuer." });
   next();
 }
+
+const avatarCharacterSearchCache = new Map();
+app.get("/api/avatar-characters", async (req, res) => {
+  const query = safeText(req.query.q, 80);
+  if (query.length < 2) return res.json({ characters: [] });
+  const cacheKey = query.toLocaleLowerCase("fr");
+  const cached = avatarCharacterSearchCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return res.json({ characters: cached.characters });
+  try {
+    const url = new URL("https://api.jikan.moe/v4/characters");
+    url.searchParams.set("q", query);
+    url.searchParams.set("limit", "24");
+    url.searchParams.set("order_by", "favorites");
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!response.ok) {
+      const error = new Error("Jikan HTTP " + response.status);
+      error.status = response.status;
+      throw error;
+    }
+    const payload = await response.json();
+    const characters = (payload.data || []).map(character => ({
+      name: character.name,
+      image: character.images?.webp?.image_url || character.images?.jpg?.image_url || null
+    })).filter(character => character.name && character.image);
+    avatarCharacterSearchCache.set(cacheKey, { characters, expiresAt: Date.now() + 5 * 60 * 1000 });
+    if (avatarCharacterSearchCache.size > 100) {
+      const oldestKey = avatarCharacterSearchCache.keys().next().value;
+      avatarCharacterSearchCache.delete(oldestKey);
+    }
+    res.set("Cache-Control", "private, max-age=60");
+    res.json({ characters });
+  } catch (error) {
+    console.error("Recherche de personnages indisponible :", error.message);
+    res.status(error.status === 429 ? 503 : 502).json({
+      error: error.status === 429 ? "La recherche est temporairement limitée. Réessaie dans un instant." : "Le service de recherche de personnages est momentanément indisponible."
+    });
+  }
+});
 
 app.get("/api/titles", async (req, res) => {
   try {
