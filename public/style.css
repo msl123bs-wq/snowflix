@@ -3974,7 +3974,8 @@ body.mobile-favorites #passPromo,
     min-width:0;
   }
   .catalog-grid .title-card.is-previewing {
-    grid-column:span 2;
+    grid-column:span 1;
+    min-width:0;
   }
   .trending-grid .title-card.is-previewing {
     flex:0 0 340px;
