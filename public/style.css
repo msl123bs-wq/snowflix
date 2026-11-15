@@ -4023,3 +4023,28 @@ body.mobile-favorites #passPromo,
 .avatar-order-tile.is-avatar-dragging{opacity:.55;transform:scale(.96);border-color:#f9e7bf;cursor:grabbing}
 .avatar-order-grid.is-avatar-reordering{user-select:none;-webkit-user-select:none}
 @media(max-width:700px){.avatar-order-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.avatar-order-tile{padding:4px}.avatar-order-tile small{font-size:8px}}
+
+
+/* Le voisinage suit la fermeture de l'aperçu sans déplacer les autres rangées brutalement. */
+.catalog-grid {
+  transition: grid-template-columns .36s cubic-bezier(.22,.75,.25,1);
+}
+.catalog-grid .title-card {
+  transition: grid-column .36s cubic-bezier(.22,.75,.25,1);
+}
+.catalog-grid .title-card.is-previewing {
+  grid-column: span 2;
+}
+.catalog-grid:has(.title-card.is-previewing) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.trending-grid .title-card {
+  transition: flex-basis .36s cubic-bezier(.22,.75,.25,1), width .36s cubic-bezier(.22,.75,.25,1);
+}
+.trending-grid .title-card.is-previewing {
+  flex: 0 0 340px;
+  width: 340px;
+}
+.poster-preview-placeholder {
+  visibility: hidden;
+}
