@@ -940,22 +940,51 @@ app.get("/api/avatar-characters", async (req, res) => {
   const cacheKey = query.toLocaleLowerCase("fr");
   const cached = avatarCharacterSearchCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return res.json({ characters: cached.characters });
-  try {
+
+  const fetchJikan = async () => {
     const url = new URL("https://api.jikan.moe/v4/characters");
     url.searchParams.set("q", query);
     url.searchParams.set("limit", "24");
     url.searchParams.set("order_by", "favorites");
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!response.ok) {
-      const error = new Error("Jikan HTTP " + response.status);
-      error.status = response.status;
-      throw error;
-    }
+    const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(7000) });
+    if (!response.ok) throw new Error("Jikan HTTP " + response.status);
     const payload = await response.json();
-    const characters = (payload.data || []).map(character => ({
+    return (payload.data || []).map(character => ({
       name: character.name,
       image: character.images?.webp?.image_url || character.images?.jpg?.image_url || null
     })).filter(character => character.name && character.image);
+  };
+  const fetchKitsu = async () => {
+    const url = new URL("https://kitsu.io/api/edge/characters");
+    url.searchParams.set("filter[name]", query);
+    url.searchParams.set("page[limit]", "24");
+    const response = await fetch(url, {
+      headers: { Accept: "application/vnd.api+json", "User-Agent": "PopCine/1.0" },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!response.ok) throw new Error("Kitsu HTTP " + response.status);
+    const payload = await response.json();
+    return (payload.data || []).map(character => ({
+      name: character.attributes?.name,
+      image: character.attributes?.image?.original || character.attributes?.image?.large || character.attributes?.image?.small || null
+    })).filter(character => character.name && character.image);
+  };
+
+  try {
+    let characters = [];
+    let primaryError = null;
+    try { characters = await fetchJikan(); }
+    catch (error) {
+      primaryError = error;
+      console.warn("Recherche Jikan indisponible, essai Kitsu :", error.message);
+    }
+    if (!characters.length) {
+      try { characters = await fetchKitsu(); }
+      catch (fallbackError) {
+        console.error("Recherche de personnages indisponible :", primaryError?.message || "aucun résultat", fallbackError.message);
+        throw fallbackError;
+      }
+    }
     avatarCharacterSearchCache.set(cacheKey, { characters, expiresAt: Date.now() + 5 * 60 * 1000 });
     if (avatarCharacterSearchCache.size > 100) {
       const oldestKey = avatarCharacterSearchCache.keys().next().value;
@@ -964,10 +993,7 @@ app.get("/api/avatar-characters", async (req, res) => {
     res.set("Cache-Control", "private, max-age=60");
     res.json({ characters });
   } catch (error) {
-    console.error("Recherche de personnages indisponible :", error.message);
-    res.status(error.status === 429 ? 503 : 502).json({
-      error: error.status === 429 ? "La recherche est temporairement limitée. Réessaie dans un instant." : "Le service de recherche de personnages est momentanément indisponible."
-    });
+    res.status(502).json({ error: "Les sources de recherche de personnages sont momentanément indisponibles." });
   }
 });
 
