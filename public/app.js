@@ -2143,17 +2143,7 @@ async function loadTitleEpisodes(title) {
         button.onclick = () => launchPlayback({...title,name:title.name + " · S" + episode.seasonNumber + " E" + episode.episodeNumber + " — " + episode.name},0,episode.id);
       });
       $("#detailEpisodeList").querySelectorAll("[data-request-episode]").forEach(button => {
-        button.onclick = async () => {
-          if (!state.user) return openAuth("login");
-          if (!(await checkLifetimeAccess())) return;
-          closeModal();
-          goToView("requests");
-          const desktopInput = $("#requestSearchInput");
-          const mobileInput = $("#requestSearchMobileInput");
-          if (desktopInput) desktopInput.value = title.name;
-          if (mobileInput) mobileInput.value = title.name;
-          searchRequestTitles(title.name);
-        };
+        button.onclick = () => launchPlayback(title, 0, button.dataset.requestEpisode);
       });
     };
     $("#detailSeasonSelect").onchange = renderSeason;
