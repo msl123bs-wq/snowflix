@@ -404,6 +404,10 @@ async function showPosterPreview(card) {
   });
   description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:4.5em;white-space:normal;overflow-wrap:anywhere";
   document.body.appendChild(info);
+  // Force le navigateur à peindre les dimensions initiales avant de lancer
+  // les transitions : garantit la même ouverture douce en haut et en bas.
+  poster.getBoundingClientRect();
+  info.getBoundingClientRect();
   activePosterCard = card;
   activePosterVisual = poster;
   activePosterInfo = info;
