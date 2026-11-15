@@ -302,6 +302,7 @@ function renderFeaturedHero(index = state.heroIndex) {
   }
   const counter = $("#heroCounter");
   if (counter) counter.textContent = String(state.heroIndex + 1).padStart(2, "0") + " / " + String(state.heroTitles.length).padStart(2, "0");
+  hero.classList.add("is-ready");
   startHeroRotation();
 }
 function startHeroRotation() {
