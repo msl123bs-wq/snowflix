@@ -1583,26 +1583,21 @@ function applyAvatarOrder(order) {
   PROFILE_LIBRARY_OPTIONS.forEach(item=>{if(!used.has(item.image))ordered.push(item);});
   PROFILE_LIBRARY_OPTIONS=ordered;
 }
-function applyCharacterOrder(order) {
-  if (!Array.isArray(order)) return;
-  const byImage=new Map(PROFILE_CHARACTER_OPTIONS.map(item=>[item.image,item]));
-  const ordered=order.map(image=>byImage.get(image)).filter(Boolean), used=new Set(ordered.map(item=>item.image));
-  PROFILE_CHARACTER_OPTIONS.forEach(item=>{if(!used.has(item.image))ordered.push(item);});
-  PROFILE_CHARACTER_OPTIONS=ordered;
+function applyCharacterOrder() {
+  PROFILE_CHARACTER_OPTIONS = PROFILE_LIBRARY_OPTIONS.slice(0, 8);
 }
 async function loadAvatarOrders() {
-  try { const data=await api("/api/avatar-orders",{cache:"no-store"}); applyCharacterOrder(data.characterOrder); applyAvatarOrder(data.libraryOrder); }
+  try { const data=await api("/api/avatar-orders",{cache:"no-store"}); applyAvatarOrder(data.libraryOrder); applyCharacterOrder(); }
   catch(error) { console.warn("Ordre des avatars indisponible :",error.message); }
 }
 async function openAdminAvatarOrder() {
   try {
     const data=await api("/api/avatar-orders",{cache:"no-store"});
-    if(Array.isArray(data.characterOrder))applyCharacterOrder(data.characterOrder);
     if(Array.isArray(data.libraryOrder))applyAvatarOrder(data.libraryOrder);
+    applyCharacterOrder();
     const renderTiles=items=>items.map(item=>'<button type="button" class="avatar-order-tile" data-avatar-order-tile data-image="'+escapeHtml(item.image)+'" title="Maintiens puis déplace '+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.image)+'" alt=""><span>'+escapeHtml(item.name)+'</span><small>Maintenir pour déplacer</small></button>').join("");
-    adminShell("avatars",'Organisation des <span>avatars</span>',"Maintiens une image pour la déplacer. Enregistre pour appliquer le nouvel ordre à tous les utilisateurs.",
-      '<section class="avatar-order-section"><h3>Choisis ton personnage</h3><p>Ordre de la rangée visible dans les profils.</p><div class="avatar-order-grid" data-avatar-order-grid="characters">'+renderTiles(PROFILE_CHARACTER_OPTIONS)+'</div></section>'+
-      '<section class="avatar-order-section"><h3>Toute la bibliothèque</h3><p>Ordre des avatars dans « Plus » et dans la bibliothèque complète.</p><div class="avatar-order-grid" data-avatar-order-grid="library">'+renderTiles(PROFILE_LIBRARY_OPTIONS)+'</div></section>'+
+    adminShell("avatars",'Organisation des <span>avatars</span>',"Déplace les avatars dans l’ordre souhaité. Les 8 premiers seront automatiquement affichés dans la rangée des profils.",
+      '<section class="avatar-order-section"><h3>Toute la bibliothèque</h3><p>Les 8 premiers avatars de cette liste seront visibles dans les profils.</p><div class="avatar-order-grid" data-avatar-order-grid="library">'+renderTiles(PROFILE_LIBRARY_OPTIONS)+'</div></section>'+
       '<button type="button" class="button button-primary form-submit" id="saveAvatarOrder">Enregistrer l’ordre pour tout le monde</button><p class="form-error" id="avatarOrderError" aria-live="polite"></p>');
     let holdTimer=null, dragging=null, startX=0, startY=0, activeGrid=null, activePointerId=null, holdCancelled=false;
     modalContent.querySelectorAll("[data-avatar-order-tile]").forEach(tile=>{
@@ -1654,9 +1649,10 @@ async function openAdminAvatarOrder() {
     $("#saveAvatarOrder").onclick=async()=>{
       const button=$("#saveAvatarOrder"),error=$("#avatarOrderError");
       const readOrder=key=>Array.from(modalContent.querySelector('[data-avatar-order-grid="'+key+'"]').querySelectorAll("[data-avatar-order-tile]")).map(tile=>tile.dataset.image);
-      const payload={characterOrder:readOrder("characters"),libraryOrder:readOrder("library")};
+      const libraryOrder=readOrder("library");
+      const payload={characterOrder:libraryOrder.slice(0,8),libraryOrder};
       button.disabled=true;button.textContent="Enregistrement…";error.textContent="";
-      try{await api("/api/admin/avatar-orders",{method:"PUT",body:JSON.stringify(payload)});applyCharacterOrder(payload.characterOrder);applyAvatarOrder(payload.libraryOrder);toast("Ordre des avatars enregistré pour tout le monde.");button.textContent="Ordre enregistré ✓";}
+      try{await api("/api/admin/avatar-orders",{method:"PUT",body:JSON.stringify(payload)});applyAvatarOrder(payload.libraryOrder);applyCharacterOrder();toast("Ordre des avatars enregistré pour tout le monde.");button.textContent="Ordre enregistré ✓";}
       catch(e){error.textContent=e.message;button.disabled=false;button.textContent="Enregistrer l’ordre pour tout le monde";}
     };
   }catch(e){adminShell("avatars",'Organisation des <span>avatars</span>',"Impossible de charger les avatars.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary" id="retryAvatarOrder">Réessayer</button>');$("#retryAvatarOrder").onclick=openAdminAvatarOrder;}
