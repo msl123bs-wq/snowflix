@@ -255,14 +255,8 @@ function closePosterPreview() {
   card.classList.add("is-preview-closing");
   // Déclenche le retour de la grille : les cartes voisines glissent en même temps.
   card.classList.remove("is-previewing");
-  // Recharge immédiatement l'affiche d'origine pendant la rétraction, sans attendre la fin.
-  if (activePosterVisual && activePosterOriginalImage) {
-    const image = activePosterVisual.querySelector("img");
-    if (image) {
-      if (activePosterOriginalImage.src === null) image.removeAttribute("src");
-      else image.setAttribute("src", activePosterOriginalImage.src);
-    }
-  }
+  // Garde le backdrop pendant toute la rétraction : l'affiche originale revient
+  // uniquement quand le mouvement est terminé, pour éviter le changement d'image anticipé.
   // L'affiche agrandie revient visiblement à sa position et à sa taille d'origine.
   if (activePosterVisual && activePosterOriginalRect) {
     const rect = activePosterOriginalRect;
@@ -278,10 +272,23 @@ function closePosterPreview() {
     activePosterInfo.style.opacity = "0";
     activePosterInfo.style.transform = "translateY(8px)";
   }
-  posterPreviewCloseTimer = setTimeout(() => {
-    finishPosterPreviewClose(card);
+  let closeFinished = false;
+  const finishClose = () => {
+    if (closeFinished) return;
+    closeFinished = true;
+    if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
     posterPreviewCloseTimer = null;
-  }, 360);
+    if (activePosterCard === card) finishPosterPreviewClose(card);
+  };
+  // La fiche d'origine et son image reviennent au moment réel de fin de la
+  // transition de largeur, avec un délai de secours si transitionend ne part pas.
+  const closingPoster = activePosterVisual;
+  if (closingPoster) {
+    closingPoster.addEventListener("transitionend", event => {
+      if (event.target === closingPoster && event.propertyName === "width") finishClose();
+    }, { once: false });
+  }
+  posterPreviewCloseTimer = setTimeout(finishClose, 430);
 }
 async function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
