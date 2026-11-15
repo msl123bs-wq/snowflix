@@ -241,6 +241,7 @@ function showPosterPreview(card) {
   const imageUrl = posterImage ? posterImage.currentSrc || posterImage.src : "";
   const previewImage = panel.querySelector(".poster-preview-image");
   if (imageUrl) {
+    previewImage.crossOrigin = "anonymous";
     previewImage.src = imageUrl;
     const applyColorWash = () => {
       const colors = getPosterColorWash(previewImage);
