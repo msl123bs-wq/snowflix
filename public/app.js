@@ -365,7 +365,7 @@ async function showPosterPreview(card) {
     poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\\\]/g, "") + '")';
   }
   if (originalImage) {
-    originalImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .34s cubic-bezier(.22,.75,.25,1)";
+    originalImage.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:1;transition:opacity .34s cubic-bezier(.22,.75,.25,1)";
   }
   const badge = poster.querySelector(".poster-badge");
   if (badge) badge.style.zIndex = "2";
@@ -416,6 +416,7 @@ async function showPosterPreview(card) {
       poster.style.height = height + "px";
       poster.style.borderRadius = "14px 14px 0 0";
       poster.style.opacity = "1";
+      if (originalImage) originalImage.style.opacity = "0";
       poster.style.transform = "translateY(0)";
       info.style.opacity = "1";
       info.style.transform = "translateY(0)";
