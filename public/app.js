@@ -405,7 +405,7 @@ async function loadTrending() {
     const findCatalogTitle = (items, aliases) => {
       const wanted = aliases.map(normalizeHeroName);
       return items.find(item =>
-        item && (item.backdrop || item.poster) &&
+        item &&
         wanted.some(alias => normalizeHeroName(item.name).includes(alias))
       );
     };
@@ -418,11 +418,11 @@ async function loadTrending() {
       findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"]),
       findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
     ];
-    // Sélection stricte : uniquement les quatre titres demandés, dans cet ordre.
+    // Afficher les titres demandés qui existent dans le catalogue, sans jamais ajouter de tendance non demandée.
     const uniqueOrdered = ordered.filter((item, index) =>
       item && ordered.findIndex(other => other && String(other.id) === String(item.id)) === index
     );
-    if (uniqueOrdered.length === 4) {
+    if (uniqueOrdered.length > 0) {
       state.heroTitles = uniqueOrdered;
       state.heroIndex = 0;
       renderFeaturedHero(0);
