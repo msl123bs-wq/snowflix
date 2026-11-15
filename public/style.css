@@ -3785,6 +3785,14 @@ body.hero-loading-lock {
 .films-moment-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .films-moment-grid.is-dragging .title-card { pointer-events: none; }
 
+/* À la une : le texte se comporte comme une partie de l'affiche pendant le glissement */
+.hero,
+.hero * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 /* À la une : navigation horizontale par maintien et glissement */
 .hero { touch-action: pan-y; cursor: grab; }
 .hero.hero-grabbing { cursor: grabbing; }
