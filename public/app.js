@@ -189,7 +189,9 @@ function card(title) {
 // Aperçu au survol : la carte reste dans le flux et laisse la place aux voisines.
 let posterPreviewTimer = null;
 let activePosterCard = null;
+let posterPreviewRequest = 0;
 function closePosterPreview() {
+  posterPreviewRequest++;
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
   if (!activePosterCard) return;
@@ -210,14 +212,32 @@ function closePosterPreview() {
   card.classList.remove("is-previewing");
   activePosterCard = null;
 }
-function showPosterPreview(card) {
+async function showPosterPreview(card) {
   if (!card || !card.isConnected || activePosterCard === card) return;
   closePosterPreview();
+  const requestId = ++posterPreviewRequest;
   const poster = card.querySelector(".poster");
   if (!poster) return;
-  activePosterCard = card;
   const image = poster.querySelector("img");
   const backdropUrl = card.dataset.previewBackdrop || "";
+
+  // Charger/décoder le backdrop avant d'élargir la carte : les deux changements sont synchronisés.
+  if (backdropUrl) {
+    const preload = new Image();
+    preload.src = backdropUrl;
+    try {
+      if (preload.decode) await preload.decode();
+      else await new Promise((resolve, reject) => {
+        preload.onload = resolve;
+        preload.onerror = reject;
+      });
+    } catch {
+      // Si le backdrop est indisponible, on garde l'affiche d'origine.
+    }
+  }
+  if (requestId !== posterPreviewRequest || !card.isConnected || !card.matches(":hover")) return;
+
+  activePosterCard = card;
   if (image && backdropUrl) {
     image.dataset.originalPreviewSrc = image.currentSrc || image.src;
     image.src = backdropUrl;
