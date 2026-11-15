@@ -300,7 +300,8 @@ async function tmdbRequest(endpoint, language = "fr-FR") {
 function normalizeTmdbTitle(value) {
   return String(value || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
-async function syncTitleEpisodesFromTmdb(titleId) {
+async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
+  const replace = options.replace === true;
   if (!process.env.TMDB_API_KEY) return { synced: false, reason: "TMDB_API_KEY absente." };
   const found = await pool.query("SELECT id,name,year,type,tmdb_id,tmdb_media_type FROM titles WHERE id=$1", [titleId]);
   if (!found.rowCount) throw new Error("Contenu introuvable.");
@@ -312,13 +313,13 @@ async function syncTitleEpisodesFromTmdb(titleId) {
     const wanted = normalizeTmdbTitle(title.name);
     const exact = (search?.results || []).filter(item => normalizeTmdbTitle(item.name) === wanted || normalizeTmdbTitle(item.original_name) === wanted);
     const match = exact.find(item => !title.year || !item.first_air_date || Number(String(item.first_air_date).slice(0,4)) === Number(title.year)) || exact[0];
-    if (!match) return { synced: false, reason: "Aucune correspondance exacte trouvée sur TMDB." };
+    if (!match) return { synced: false, reason: "Aucune correspondance exacte trouvée sur TMDB. Les épisodes existants ont été conservés." };
     tmdbId = Number(match.id);
-    await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
   }
   const details = await tmdbRequest("tv/" + encodeURIComponent(tmdbId));
-  const seasons = (details?.seasons || []).filter(item => Number(item.season_number) > 0);
-  let count = 0;
+  if (!details || !Array.isArray(details.seasons)) throw new Error("TMDB n'a pas renvoyé les saisons de cette série.");
+  const seasons = details.seasons.filter(item => Number(item.season_number) > 0);
+  const imported = [];
   for (let offset = 0; offset < seasons.length; offset += 4) {
     const batch = seasons.slice(offset, offset + 4);
     const seasonDetails = await Promise.all(batch.map(season => tmdbRequest("tv/" + encodeURIComponent(tmdbId) + "/season/" + Number(season.season_number))));
@@ -327,20 +328,55 @@ async function syncTitleEpisodesFromTmdb(titleId) {
         const seasonNumber = Number(episode.season_number), episodeNumber = Number(episode.episode_number);
         if (!Number.isInteger(seasonNumber) || seasonNumber < 1 || !Number.isInteger(episodeNumber) || episodeNumber < 1) continue;
         const still = episode.still_path ? "https://image.tmdb.org/t/p/w500" + episode.still_path : null;
-        await pool.query(
-          `INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description)
-           VALUES($1,$2,$3,$4,NULL,$5,$6)
-           ON CONFLICT(title_id,season_number,episode_number) DO UPDATE SET
-             name=EXCLUDED.name,
-             thumbnail_url=COALESCE(title_episodes.thumbnail_url,EXCLUDED.thumbnail_url),
-             description=CASE WHEN COALESCE(title_episodes.description,'')='' THEN EXCLUDED.description ELSE title_episodes.description END`,
-          [titleId,seasonNumber,episodeNumber,safeText(episode.name || ("Épisode " + episodeNumber),180),still,safeText(episode.overview,1500)]
-        );
-        count++;
+        imported.push({
+          seasonNumber, episodeNumber,
+          name: safeText(episode.name || ("Épisode " + episodeNumber),180),
+          still,
+          overview: safeText(episode.overview,1500)
+        });
       }
     }
   }
-  return { synced: true, count, seasons: seasons.length, tmdbId };
+  if (replace && imported.length === 0) {
+    return { synced: false, count: 0, reason: "TMDB n'a renvoyé aucun épisode. Les épisodes existants ont été conservés." };
+  }
+  if (!replace && !imported.length) return { synced: false, count: 0, reason: "Aucun épisode trouvé sur TMDB." };
+
+  if (replace) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("DELETE FROM title_episodes WHERE title_id=$1", [titleId]);
+      for (const episode of imported) {
+        await client.query(
+          `INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description)
+           VALUES($1,$2,$3,$4,NULL,$5,$6)`,
+          [titleId,episode.seasonNumber,episode.episodeNumber,episode.name,episode.still,episode.overview]
+        );
+      }
+      await client.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
+  } else {
+    for (const episode of imported) {
+      await pool.query(
+        `INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description)
+         VALUES($1,$2,$3,$4,NULL,$5,$6)
+         ON CONFLICT(title_id,season_number,episode_number) DO UPDATE SET
+           name=EXCLUDED.name,
+           thumbnail_url=COALESCE(title_episodes.thumbnail_url,EXCLUDED.thumbnail_url),
+           description=CASE WHEN COALESCE(title_episodes.description,'')='' THEN EXCLUDED.description ELSE title_episodes.description END`,
+        [titleId,episode.seasonNumber,episode.episodeNumber,episode.name,episode.still,episode.overview]
+      );
+    }
+    if (!title.tmdb_id) await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
+  }
+  return { synced: true, count: imported.length, seasons: seasons.length, tmdbId };
 }
 async function syncMissingCatalogEpisodes() {
   try {
@@ -1245,12 +1281,8 @@ app.post("/api/admin/titles/:id/sync-episodes", requireAdmin, async (req,res) =>
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
   try {
     if (!process.env.TMDB_API_KEY) return res.status(503).json({error:"La clé TMDB n’est pas configurée."});
-    if (req.body && req.body.replace === true) {
-      const check = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
-      if (!check.rowCount) return res.status(404).json({error:"Contenu introuvable."});
-      await pool.query("DELETE FROM title_episodes WHERE title_id=$1", [titleId]);
-    }
-    const result = await syncTitleEpisodesFromTmdb(titleId);
+    const result = await syncTitleEpisodesFromTmdb(titleId, {replace: Boolean(req.body && req.body.replace === true)});
+    if (!result.synced) return res.status(502).json({error: result.reason || "TMDB n'a pas pu importer les épisodes. Les épisodes existants ont été conservés."});
     res.json(result);
   } catch(err) {
     console.error("Synchronisation des épisodes TMDB :",err);
