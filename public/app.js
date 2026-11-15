@@ -907,6 +907,45 @@ $("#weeklyPickCard").addEventListener("click", e => {
   if (item) openTitle(item.dataset.title);
 });
 
+// Défilement des affiches par cliquer-glisser (souris), comme un carrousel.
+{
+  const strip = $("#filmsOfMomentGrid");
+  let dragging = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let moved = false;
+  strip.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    dragging = true;
+    moved = false;
+    startX = event.clientX;
+    startScrollLeft = strip.scrollLeft;
+    strip.classList.add("is-dragging");
+    strip.setPointerCapture(event.pointerId);
+  });
+  strip.addEventListener("pointermove", event => {
+    if (!dragging) return;
+    const delta = event.clientX - startX;
+    if (Math.abs(delta) > 5) moved = true;
+    strip.scrollLeft = startScrollLeft - delta;
+  });
+  const stopDragging = () => {
+    if (!dragging) return;
+    dragging = false;
+    strip.classList.remove("is-dragging");
+    if (moved) strip.dataset.dragged = "true";
+  };
+  strip.addEventListener("pointerup", stopDragging);
+  strip.addEventListener("pointercancel", stopDragging);
+  strip.addEventListener("lostpointercapture", stopDragging);
+  strip.addEventListener("click", event => {
+    if (strip.dataset.dragged !== "true") return;
+    delete strip.dataset.dragged;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+}
+
 $("#filmsOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
   if (item) openTitle(item.dataset.title);
