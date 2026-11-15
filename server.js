@@ -615,6 +615,8 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     const name = safeText(req.body.name, 60);
     const email = safeText(req.body.email, 180).toLowerCase();
     const password = String(req.body.password || "");
+    const photoUrl = req.body.photoUrl ? safeImageData(req.body.photoUrl) : null;
+    if (req.body.photoUrl && photoUrl === undefined) return res.status(400).json({ error: "Photo de profil invalide." });
     if (name.length < 2) return res.status(400).json({ error: "Ton prénom doit contenir au moins 2 caractères." });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Adresse e-mail invalide." });
     if (password.length < 10) return res.status(400).json({ error: "Choisis un mot de passe d'au moins 10 caractères." });
@@ -625,8 +627,8 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     );
     req.session.user = publicUser(result.rows[0]);
     const profile = await pool.query(
-      "INSERT INTO profiles(user_id,name,avatar) VALUES($1,$2,'S') RETURNING id",
-      [result.rows[0].id, name.slice(0,24)]
+      "INSERT INTO profiles(user_id,name,avatar,photo_url) VALUES($1,$2,'S',$3) RETURNING id",
+      [result.rows[0].id, name.slice(0,24), photoUrl]
     );
     req.session.activeProfileId = profile.rows[0].id;
     await new Promise((resolve, reject) => {
