@@ -1359,7 +1359,7 @@ async function openAdminEditor(title) {
   });
   if (!grouped.size && isEpisodic(title?.type || "serie")) grouped.set(1, title?.video_url ? [{seasonNumber:1,episodeNumber:1,name:"Épisode 1",videoUrl:title.video_url}] : []);
   const sourceRow = (season, ep = null, index = 1) =>
-    '<div class="admin-inline-source" data-episode-row data-episode-id="' + (ep?.id || '') + '" data-season="' + season + '">' +
+    '<div class="admin-inline-source" data-episode-row data-episode-id="' + (ep?.id || '') + '" data-season="' + season + '" data-episode-number="' + (ep?.episodeNumber || index) + '">' +
       '<div class="admin-inline-source-heading"><strong>Épisode ' + index + '</strong><button type="button" class="text-button admin-remove-source" data-remove-source>Retirer</button></div>' +
       '<label class="form-field"><span>Titre (facultatif)</span><input data-episode-name maxlength="180" value="' + escapeHtml(ep?.name || '') + '" placeholder="Épisode ' + index + '"></label>' +
       '<label class="form-field"><span>Source vidéo HTTPS (à renseigner)</span><input data-episode-url type="url" value="' + escapeHtml(ep?.videoUrl || '') + '" placeholder="https://..."></label>' +
@@ -1394,6 +1394,7 @@ async function openAdminEditor(title) {
   const renumberSeason = block => {
     block.querySelectorAll("[data-episode-row]").forEach((row,index) => {
       const number = index + 1;
+      row.dataset.episodeNumber = String(number);
       row.querySelector(".admin-inline-source-heading strong").textContent = "Épisode " + number;
       row.querySelector("[data-episode-name]").placeholder = "Épisode " + number;
     });
@@ -1458,7 +1459,7 @@ async function openAdminEditor(title) {
             const enteredName = row.querySelector("[data-episode-name]").value.trim();
             // Une ligne entièrement vide est ignorée : elle sert uniquement de brouillon.
             if (!videoUrl && !enteredName && !row.dataset.episodeId) continue;
-            episodeNumber++;
+            episodeNumber = Number(row.dataset.episodeNumber) || (episodeNumber + 1);
             pending.push({
               id: row.dataset.episodeId || "",
               payload: {
