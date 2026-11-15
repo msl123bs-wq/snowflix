@@ -1815,6 +1815,18 @@ function openAuth(mode = "login") {
     });
     root.querySelectorAll("[data-avatar-library-close]").forEach(button => button.onclick = () => { overlay.hidden = true; document.body.style.overflow = ""; });
     overlay.addEventListener("click", e => { if (e.target === overlay) { overlay.hidden = true; document.body.style.overflow = ""; } });
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLocaleLowerCase("fr");
+      const items = PROFILE_LIBRARY_OPTIONS.filter(ch => ch.name.toLocaleLowerCase("fr").includes(q));
+      results.innerHTML = '<div class="avatar-library-section-title"><strong>Avatars disponibles</strong><span>' + items.length + '</span></div>' + (items.length ? '<div class="avatar-library-grid">' + items.map(ch=>'<button type="button" class="avatar-library-tile" data-avatar-pick="' + escapeHtml(ch.image) + '" data-avatar-name="' + escapeHtml(ch.name) + '"><img src="' + escapeHtml(ch.image) + '" alt="' + escapeHtml(ch.name) + '" loading="lazy"><span>' + escapeHtml(ch.name) + '</span></button>').join("") + '</div>' : '<p class="avatar-library-empty">Aucun personnage trouvé.</p>');
+      pending = null; confirm.disabled = true;
+    });
+    root.querySelector("[data-avatar-random]").onclick = () => {
+      const item = PROFILE_LIBRARY_OPTIONS[Math.floor(Math.random() * PROFILE_LIBRARY_OPTIONS.length)];
+      pending = item.image;
+      results.querySelectorAll("[data-avatar-pick]").forEach(tile => tile.classList.toggle("selected", tile.dataset.avatarPick === pending));
+      confirm.disabled = false;
+    };
     confirm.onclick = () => {
       if (!pending) return;
       photoInput.value = pending;
