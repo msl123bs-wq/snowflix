@@ -188,14 +188,10 @@ function card(title) {
 
 // Aperçu au survol : la carte reste dans le flux et laisse la place aux voisines.
 let posterPreviewTimer = null;
+let posterPreviewCloseTimer = null;
 let activePosterCard = null;
 let posterPreviewRequest = 0;
-function closePosterPreview() {
-  posterPreviewRequest++;
-  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
-  posterPreviewTimer = null;
-  if (!activePosterCard) return;
-  const card = activePosterCard;
+function finishPosterPreviewClose(card) {
   const poster = card.querySelector(".poster");
   const image = poster && poster.querySelector("img");
   if (image && image.dataset.originalPreviewSrc) {
@@ -209,11 +205,30 @@ function closePosterPreview() {
   }
   const panel = card.querySelector(".poster-hover-preview-info");
   if (panel) panel.remove();
-  card.classList.remove("is-previewing");
-  activePosterCard = null;
+  card.classList.remove("is-previewing", "is-preview-closing");
+  if (activePosterCard === card) activePosterCard = null;
+}
+function closePosterPreview() {
+  posterPreviewRequest++;
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewTimer = null;
+  if (!activePosterCard) return;
+  const card = activePosterCard;
+  if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+  card.classList.add("is-preview-closing");
+  posterPreviewCloseTimer = setTimeout(() => {
+    finishPosterPreviewClose(card);
+    posterPreviewCloseTimer = null;
+  }, 380);
 }
 async function showPosterPreview(card) {
-  if (!card || !card.isConnected || activePosterCard === card) return;
+  if (!card || !card.isConnected) return;
+  if (activePosterCard === card) {
+    if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+    posterPreviewCloseTimer = null;
+    card.classList.remove("is-preview-closing");
+    return;
+  }
   closePosterPreview();
   const requestId = ++posterPreviewRequest;
   const poster = card.querySelector(".poster");
