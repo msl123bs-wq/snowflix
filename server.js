@@ -1244,6 +1244,12 @@ app.post("/api/admin/titles/:id/sync-episodes", requireAdmin, async (req,res) =>
   const titleId = Number(req.params.id);
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
   try {
+    if (!process.env.TMDB_API_KEY) return res.status(503).json({error:"La clé TMDB n’est pas configurée."});
+    if (req.body && req.body.replace === true) {
+      const check = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
+      if (!check.rowCount) return res.status(404).json({error:"Contenu introuvable."});
+      await pool.query("DELETE FROM title_episodes WHERE title_id=$1", [titleId]);
+    }
     const result = await syncTitleEpisodesFromTmdb(titleId);
     res.json(result);
   } catch(err) {
