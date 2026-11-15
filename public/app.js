@@ -188,15 +188,24 @@ function card(title) {
 
 // Aperçu au survol : l'affiche s'élargit et la description reste collée juste dessous.
 let posterPreviewTimer = null;
+let posterPreviewCloseTimer = null;
 let activePosterCard = null;
-function closePosterPreview() {
+function closePosterPreview(immediate = true) {
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
-  if (activePosterCard) {
+  if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+  posterPreviewCloseTimer = null;
+  if (!activePosterCard) return;
+  if (!immediate) {
     const panel = activePosterCard.querySelector(".poster-description-popover");
-    if (panel) panel.remove();
-    activePosterCard.classList.remove("is-previewing");
+    activePosterCard.classList.add("is-preview-closing");
+    if (panel) panel.classList.add("is-closing");
+    posterPreviewCloseTimer = setTimeout(() => closePosterPreview(true), 1000);
+    return;
   }
+  const panel = activePosterCard.querySelector(".poster-description-popover");
+  if (panel) panel.remove();
+  activePosterCard.classList.remove("is-previewing", "is-preview-closing");
   activePosterCard = null;
 }
 function getPosterColorWash(image) {
@@ -250,7 +259,15 @@ document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
   const poster = event.target.closest && event.target.closest(".title-card .poster");
   const card = poster && poster.closest(".title-card[data-preview-name]");
-  if (!card || card === activePosterCard || card.contains(event.relatedTarget)) return;
+  if (!card || card.contains(event.relatedTarget)) return;
+  if (card === activePosterCard) {
+    if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+    posterPreviewCloseTimer = null;
+    card.classList.remove("is-preview-closing");
+    const panel = card.querySelector(".poster-description-popover");
+    if (panel) panel.classList.remove("is-closing");
+    return;
+  }
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = setTimeout(() => showPosterPreview(card), 3000);
 });
@@ -260,7 +277,7 @@ document.addEventListener("pointerout", event => {
   if (!card || card.contains(event.relatedTarget)) return;
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
-  if (activePosterCard === card) closePosterPreview();
+  if (activePosterCard === card) closePosterPreview(false);
 });
 window.addEventListener("scroll", closePosterPreview, { passive: true });
 window.addEventListener("resize", closePosterPreview);
