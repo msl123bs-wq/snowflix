@@ -4030,17 +4030,18 @@ body.mobile-favorites #passPromo,
   from { opacity:0; transform:translateY(5px); }
   to { opacity:1; transform:translateY(0); }
 }
-/* Dans les rangées horizontales, la carte survolée gagne de la place et les autres se resserrent. */
-.trending-grid:has(.title-card.is-previewing) .title-card:not(.is-previewing) {
+/* L'aperçu pousse uniquement les cartes situées à droite : celles de gauche gardent leur largeur et leur position. */
+.trending-grid:has(.title-card.is-previewing) .title-card { flex-shrink:0; }
+.trending-grid:has(.title-card.is-previewing) .title-card.is-previewing { flex:0 0 218px; }
+.trending-grid:has(.title-card.is-previewing) .title-card.is-previewing ~ .title-card {
   flex:1 1 132px;
   min-width:112px;
 }
-.trending-grid .title-card.is-previewing { flex:0 0 218px; }
 @media (min-width:701px) {
-  .catalog-grid:has(> .title-card:nth-child(4n+1).is-previewing) { grid-template-columns:1.22fr repeat(3,minmax(0,1fr)); }
-  .catalog-grid:has(> .title-card:nth-child(4n+2).is-previewing) { grid-template-columns:minmax(0,1fr) 1.22fr repeat(2,minmax(0,1fr)); }
-  .catalog-grid:has(> .title-card:nth-child(4n+3).is-previewing) { grid-template-columns:repeat(2,minmax(0,1fr)) 1.22fr minmax(0,1fr); }
-  .catalog-grid:has(> .title-card:nth-child(4n).is-previewing) { grid-template-columns:repeat(3,minmax(0,1fr)) 1.22fr; }
+  .catalog-grid:has(> .title-card:nth-child(4n+1).is-previewing) { grid-template-columns:1.35fr repeat(3,minmax(0,.883fr)); }
+  .catalog-grid:has(> .title-card:nth-child(4n+2).is-previewing) { grid-template-columns:minmax(0,1fr) 1.35fr repeat(2,minmax(0,.825fr)); }
+  .catalog-grid:has(> .title-card:nth-child(4n+3).is-previewing) { grid-template-columns:repeat(2,minmax(0,1fr)) 1.35fr minmax(0,.65fr); }
+  .catalog-grid:has(> .title-card:nth-child(4n).is-previewing) { grid-template-columns:repeat(3,minmax(0,1fr)) 1.35fr; }
 }
 @media (max-width:700px), (hover:none) {
   .poster-description-popover { display:none !important; }
