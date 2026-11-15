@@ -3679,3 +3679,13 @@ body.view-requests .requests-page { display:block; }
   .hero-footer .hero-meta { max-width:190px; font-size:7px; }
   .hero-index { right:7%; bottom:22px; font-size:9px; }
 }
+
+
+/* Pendant le chargement initial du carrousel, empêcher tout défilement de la page. */
+html.hero-loading-lock,
+body.hero-loading-lock {
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
