@@ -1371,7 +1371,8 @@ function adminShell(active, title, subtitle, body) {
     ["contents","Contenus","clapperboard"],
     ["users","Utilisateurs","users"],
     ["payments","Paiements","wallet"],
-    ["tools","Outils du catalogue","database"]
+    ["tools","Outils du catalogue","database"],
+    ["avatars","Organisation des avatars","images"]
   ];
   showModal('<div class="profile-screen admin-screen admin-dashboard">' +
     '<div class="admin-brand-row"><div><p class="section-overline">POPCINÉ STUDIO · ADMINISTRATION</p><h2>' + title + '</h2><p class="modal-lead">' + subtitle + '</p></div><span class="admin-live-mark">ADMIN</span></div>' +
@@ -1389,6 +1390,7 @@ async function openAdminSection(section) {
   if (section === "users") return openAdminUsers();
   if (section === "payments") return openAdminPayments();
   if (section === "tools") return openAdminTools();
+  if (section === "avatars") return openAdminAvatarOrder();
   return openAdminDashboard();
 }
 
@@ -1570,6 +1572,67 @@ async function openAdminPayments() {
     adminShell("payments",'Validation des <span>paiements</span>',"Impossible de charger les demandes.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminPaymentsRetry">Réessayer</button>');
     $("#adminPaymentsRetry").onclick=openAdminPayments;
   }
+}
+
+
+function applyAvatarOrder(order) {
+  if (!Array.isArray(order)) return;
+  const byImage=new Map(PROFILE_LIBRARY_OPTIONS.map(item=>[item.image,item]));
+  const ordered=order.map(image=>byImage.get(image)).filter(Boolean), used=new Set(ordered.map(item=>item.image));
+  PROFILE_LIBRARY_OPTIONS.forEach(item=>{if(!used.has(item.image))ordered.push(item);});
+  PROFILE_LIBRARY_OPTIONS=ordered;
+}
+function applyCharacterOrder(order) {
+  if (!Array.isArray(order)) return;
+  const byImage=new Map(PROFILE_CHARACTER_OPTIONS.map(item=>[item.image,item]));
+  const ordered=order.map(image=>byImage.get(image)).filter(Boolean), used=new Set(ordered.map(item=>item.image));
+  PROFILE_CHARACTER_OPTIONS.forEach(item=>{if(!used.has(item.image))ordered.push(item);});
+  PROFILE_CHARACTER_OPTIONS=ordered;
+}
+async function loadAvatarOrders() {
+  try { const data=await api("/api/avatar-orders"); applyCharacterOrder(data.characterOrder); applyAvatarOrder(data.libraryOrder); }
+  catch(error) { console.warn("Ordre des avatars indisponible :",error.message); }
+}
+async function openAdminAvatarOrder() {
+  try {
+    const data=await api("/api/avatar-orders");
+    if(Array.isArray(data.characterOrder))applyCharacterOrder(data.characterOrder);
+    if(Array.isArray(data.libraryOrder))applyAvatarOrder(data.libraryOrder);
+    const renderTiles=items=>items.map(item=>'<button type="button" class="avatar-order-tile" data-avatar-order-tile data-image="'+escapeHtml(item.image)+'" title="Maintiens puis déplace '+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.image)+'" alt=""><span>'+escapeHtml(item.name)+'</span><small>Maintenir pour déplacer</small></button>').join("");
+    adminShell("avatars",'Organisation des <span>avatars</span>',"Maintiens une image pour la déplacer. Enregistre pour appliquer le nouvel ordre à tous les utilisateurs.",
+      '<section class="avatar-order-section"><h3>Choisis ton personnage</h3><p>Ordre de la rangée visible dans les profils.</p><div class="avatar-order-grid" data-avatar-order-grid="characters">'+renderTiles(PROFILE_CHARACTER_OPTIONS)+'</div></section>'+
+      '<section class="avatar-order-section"><h3>Toute la bibliothèque</h3><p>Ordre des avatars dans « Plus » et dans la bibliothèque complète.</p><div class="avatar-order-grid" data-avatar-order-grid="library">'+renderTiles(PROFILE_LIBRARY_OPTIONS)+'</div></section>'+
+      '<button type="button" class="button button-primary form-submit" id="saveAvatarOrder">Enregistrer l’ordre pour tout le monde</button><p class="form-error" id="avatarOrderError" aria-live="polite"></p>');
+    let holdTimer=null, dragging=null, startX=0, startY=0, pointerId=null;
+    modalContent.querySelectorAll("[data-avatar-order-grid]").forEach(grid=>{
+      grid.addEventListener("pointerdown",event=>{
+        const tile=event.target.closest("[data-avatar-order-tile]");
+        if(!tile||event.button===2)return;
+        startX=event.clientX;startY=event.clientY;pointerId=event.pointerId;
+        holdTimer=setTimeout(()=>{dragging=tile;tile.classList.add("is-avatar-dragging");grid.classList.add("is-avatar-reordering");try{tile.setPointerCapture(pointerId);}catch{}},280);
+      });
+      grid.addEventListener("pointermove",event=>{
+        if(!holdTimer&&!dragging)return;
+        if(!dragging&&Math.hypot(event.clientX-startX,event.clientY-startY)>12){clearTimeout(holdTimer);holdTimer=null;return;}
+        if(!dragging)return;
+        event.preventDefault();
+        const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-avatar-order-tile]");
+        if(!target||target===dragging||target.parentElement!==grid)return;
+        const rect=target.getBoundingClientRect(), after=event.clientY>rect.top+rect.height/2;
+        grid.insertBefore(dragging,after?target.nextSibling:target);
+      });
+      const finish=()=>{clearTimeout(holdTimer);holdTimer=null;if(dragging){dragging.classList.remove("is-avatar-dragging");grid.classList.remove("is-avatar-reordering");dragging=null;}};
+      grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);grid.addEventListener("lostpointercapture",finish);
+    });
+    $("#saveAvatarOrder").onclick=async()=>{
+      const button=$("#saveAvatarOrder"),error=$("#avatarOrderError");
+      const readOrder=key=>Array.from(modalContent.querySelector('[data-avatar-order-grid="'+key+'"]').querySelectorAll("[data-avatar-order-tile]")).map(tile=>tile.dataset.image);
+      const payload={characterOrder:readOrder("characters"),libraryOrder:readOrder("library")};
+      button.disabled=true;button.textContent="Enregistrement…";error.textContent="";
+      try{await api("/api/admin/avatar-orders",{method:"PUT",body:JSON.stringify(payload)});applyCharacterOrder(payload.characterOrder);applyAvatarOrder(payload.libraryOrder);toast("Ordre des avatars enregistré pour tout le monde.");button.textContent="Ordre enregistré ✓";}
+      catch(e){error.textContent=e.message;button.disabled=false;button.textContent="Enregistrer l’ordre pour tout le monde";}
+    };
+  }catch(e){adminShell("avatars",'Organisation des <span>avatars</span>',"Impossible de charger les avatars.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary" id="retryAvatarOrder">Réessayer</button>');$("#retryAvatarOrder").onclick=openAdminAvatarOrder;}
 }
 
 async function openAdminTools() {
@@ -1839,7 +1902,7 @@ function openMySpace(updateUrl = true) {
   $("#spaceClose").onclick = closeModal;
 }
 
-const PROFILE_CHARACTER_OPTIONS = [
+let PROFILE_CHARACTER_OPTIONS = [
   { name: "Luffy", image: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcR7ZIjZH4wMufXV4UaTPWeRkiZMADW1ojd61PcjJw93THabWebA" },
   { name: "Spider-Man", image: "https://wallpapers.com/images/hd/spiderman-pfp-gazing-up-v5emtndp0vxgvpv5.jpg" },
   { name: "Lupin", image: "https://www.programme-tv.net/imgre/fit/~1~tel~2026~11~02~d90a0893-420a-4326-bcbb-038ad6ed6332.jpg/600x600/crop-from/top/quality/80/focus-point/575,202/lupin-la-version-de-la-serie-netflix-a-laquelle-vous-avez-echappe.jpg" },
@@ -1851,7 +1914,7 @@ const PROFILE_CHARACTER_OPTIONS = [
   { name: "Winnie l’Ourson", image: "https://www.animaker.fr/blog/wp-content/uploads/2023/08/Profile_-_Winnie_the_Pooh-768x768-1-300x300.webp" },
   { name: "Vice-Versa", image: "https://www.funny-learning.com/web/vert_funny_learning.jpg" },
 ];
-const PROFILE_LIBRARY_OPTIONS = [
+let PROFILE_LIBRARY_OPTIONS = [
   ...PROFILE_CHARACTER_OPTIONS,
   { name: "Oggy", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTaWrziaTfbw4a00wUSPWMY6aTSRmBsJTr5Sc0C0eU-g&s=10" },
   { name: "Batman", image: "https://media.vogue.fr/photos/621f567e42cb113ca47921d9/1:1/w_1999,h_1999,c_limit/MCDBATM_WB060.jpg" },
@@ -2787,6 +2850,7 @@ async function init() {
   }
 
   updateAccount();
+  await loadAvatarOrders();
   // Catalogue, demandes et favoris accessibles sans paiement.
   await loadTitles();
   if (state.user && state.activeProfile) await refreshFavorites();
