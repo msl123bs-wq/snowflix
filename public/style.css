@@ -3788,3 +3788,15 @@ body.hero-loading-lock {
 /* À la une : navigation horizontale par maintien et glissement */
 .hero { touch-action: pan-y; cursor: grab; }
 .hero.hero-grabbing { cursor: grabbing; }
+
+
+/* Tendances et mieux notes : glissement souris, swipe mobile, sans barre de defilement visible */
+.drag-scroll-grid {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+}
+.drag-scroll-grid::-webkit-scrollbar { display: none; }
+.drag-scroll-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.drag-scroll-grid.is-dragging .title-card { pointer-events: none; }
