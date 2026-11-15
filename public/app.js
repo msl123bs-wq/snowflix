@@ -209,6 +209,10 @@ function finishPosterPreviewClose(card) {
     card.style.minHeight = card.dataset.previewOriginalMinHeight;
     delete card.dataset.previewOriginalMinHeight;
   }
+  if (card.dataset.previewOriginalZIndex !== undefined) {
+    card.style.zIndex = card.dataset.previewOriginalZIndex;
+    delete card.dataset.previewOriginalZIndex;
+  }
   card.classList.remove("is-previewing", "is-preview-closing");
   if (activePosterCard === card) activePosterCard = null;
 }
@@ -258,7 +262,9 @@ async function showPosterPreview(card) {
 
   activePosterCard = card;
   card.dataset.previewOriginalMinHeight = card.style.minHeight || "";
+  card.dataset.previewOriginalZIndex = card.style.zIndex || "";
   card.style.minHeight = card.offsetHeight + "px";
+  card.style.zIndex = "50";
   if (image && backdropUrl) {
     image.dataset.originalPreviewSrc = image.currentSrc || image.src;
     image.src = backdropUrl;
@@ -285,7 +291,7 @@ async function showPosterPreview(card) {
   info.append(title, meta, description);
   card.appendChild(info);
   card.classList.add("is-previewing");
-  info.style.top = poster.offsetHeight + "px";
+  info.style.top = (poster.offsetTop + poster.offsetHeight) + "px";
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
