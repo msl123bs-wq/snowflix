@@ -401,8 +401,7 @@ async function loadTrending() {
   state.trendingLoaded = true;
   try {
     const data = await api("/api/trending");
-    state.trendingTitles = Array.isArray(data.titles) ? data.titles : [];
-    renderTrending();
+    const trendingResponseTitles = Array.isArray(data.titles) ? data.titles : [];
     const normalizeHeroName = value => String(value || "")
       .normalize("NFD")
       .replace(/\p{Diacritic}/gu, "")
@@ -413,26 +412,43 @@ async function loadTrending() {
       return items.find(item => {
         if (!item || !item.name) return false;
         const name = normalizeHeroName(item.name);
-        // Correspondance sur le titre lui-même : ne jamais remplacer un titre absent
-        // par une tendance sans rapport (ex. Vendredi 13).
         return wanted.some(alias => name === alias || name.startsWith(alias));
       });
     };
     const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
     const catalog = Array.isArray(catalogResponse.titles) ? catalogResponse.titles : [];
-    const availableTitles = [...catalog, ...state.trendingTitles];
-    const ordered = [
+    const availableTitles = [...catalog, ...trendingResponseTitles];
+    const requestedTrending = [
+      ["Lupin"],
+      ["Snowfall"],
+      ["Game of Thrones"],
+      ["Desperate Housewives"],
+      ["The Rookie"],
+      ["The Mentalist", "Mentalist"],
+      ["Grey's Anatomy", "Greys Anatomy"],
+      ["Prison Break"],
+      ["The Vampire Diaries", "Vampire Diaries", "Vampires Diaries"]
+        .concat(["The Vampire Diaries"]),
+      ["Pretty Little Liars"]
+    ];
+    const orderedTrending = requestedTrending.map(aliases => findCatalogTitle(availableTitles, aliases));
+    state.trendingTitles = orderedTrending.filter((item, index) =>
+      item && orderedTrending.findIndex(other => other && String(other.id) === String(item.id)) === index
+    );
+    renderTrending();
+
+    // Le hero conserve sa sélection distincte, sans modifier les tendances ci-dessus.
+    const orderedHero = [
       findCatalogTitle(availableTitles, ["Lupin"]),
       findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]),
       findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"]),
       findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
     ];
-    // Afficher les titres demandés qui existent dans le catalogue, sans jamais ajouter de tendance non demandée.
-    const uniqueOrdered = ordered.filter((item, index) =>
-      item && ordered.findIndex(other => other && String(other.id) === String(item.id)) === index
+    const uniqueHero = orderedHero.filter((item, index) =>
+      item && orderedHero.findIndex(other => other && String(other.id) === String(item.id)) === index
     );
-    if (uniqueOrdered.length > 0) {
-      state.heroTitles = uniqueOrdered;
+    if (uniqueHero.length > 0) {
+      state.heroTitles = uniqueHero;
       state.heroIndex = 0;
       renderFeaturedHero(0);
     }
