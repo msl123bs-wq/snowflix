@@ -2129,7 +2129,7 @@ async function loadTitleEpisodes(title) {
       const list = episodes.filter(item => Number(item.seasonNumber) === season);
       $("#detailEpisodeList").innerHTML = list.map(item => {
         const thumb = item.thumbnailUrl || title.backdrop || title.poster || "";
-        const image = thumb ? '<img class="detail-episode-thumb" src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : '<span class="detail-episode-thumb episode-thumb-fallback">▶</span>';
+        const image = thumb ? '<img class="detail-episode-thumb" src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : '<span class="detail-episode-thumb episode-thumb-fallback" aria-hidden="true"></span>';
         const description = item.description ? '<p class="detail-episode-description">' + escapeHtml(item.description) + '</p>' : '';
         const name = escapeHtml(item.name);
         const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
