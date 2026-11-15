@@ -3968,78 +3968,14 @@ body.mobile-favorites #passPromo,
 
 
 
-/* La carte s'élargit dans la rangée : elle reste dans le flux et pousse les voisines. */
-@media (min-width:701px) and (hover:hover) {
-  .title-card.is-previewing {
-    display:block;
-    overflow:visible;
-    position:relative;
-    z-index:1;
-    cursor:pointer;
-    min-width:0;
-  }
-  .catalog-grid .title-card.is-previewing {
-    grid-column:span 2;
-    min-width:0;
-  }
-  /* Quand une carte s'ouvre, on ajoute une piste pour que les voisines
-     se resserrent légèrement au lieu de passer à la ligne suivante. */
-  .catalog-grid {
-    transition:grid-template-columns .48s cubic-bezier(.22,.75,.25,1);
-  }
-  .catalog-grid:has(.title-card.is-previewing) {
-    grid-template-columns:repeat(6,minmax(0,1fr));
-  }
-  .trending-grid .title-card.is-previewing {
-    flex:0 0 340px;
-    width:340px;
-    scroll-snap-align:start;
-  }
-  .title-card.is-previewing .poster {
-    width:100%;
-    height:auto;
-    aspect-ratio:16/9;
-    transition:aspect-ratio .48s cubic-bezier(.22,.75,.25,1), border-radius .48s ease, box-shadow .48s ease;
-    overflow:hidden;
-    border-radius:16px 16px 0 0;
-    transform:none;
-    background-size:cover;
-    background-position:center;
-    box-shadow:0 12px 28px rgba(0,0,0,.32);
-  }
-  .title-card.is-previewing .poster img { object-fit:cover !important; }
-  .title-card.is-previewing .poster:before { opacity:.12; }
-  .title-card.is-previewing .poster-badge {
-    top:12px;
-    left:12px;
-    padding:6px 10px;
-    border-radius:9px;
-    font-size:11px;
-  }
-  .title-card.is-previewing .poster-play,
-  .title-card.is-previewing .card-info { display:none !important; }
-  .title-card.is-previewing .poster-hover-preview-info {
-    display:block;
-    position:absolute;
-    left:0;
-    z-index:5;
-    width:100%;
-    box-sizing:border-box;
-    padding:14px 16px 16px;
-    border-radius:0 0 14px 14px;
-    color:#fff;
-    background:#4a4c45;
-    box-shadow:0 12px 28px rgba(0,0,0,.3);
-    opacity:1;
-    transform:translateY(0);
-    transition:opacity .32s ease, transform .38s cubic-bezier(.22,.75,.25,1);
-  }
-  .title-card.is-previewing.is-preview-closing .poster-hover-preview-info {
-    opacity:0;
-    transform:translateY(7px);
-  }
+/* L'aperçu est un clone fixe au-dessus de la page : aucune carte ne change de place. */
+.poster-hover-preview-visual .poster-play,
+.poster-hover-preview-visual .poster-play-icon {
+  display:none !important;
 }
-
+.poster-hover-preview-visual .poster-badge {
+  z-index:2;
+}
 .poster-hover-preview-title {
   display:block;
   margin:0 0 14px;
