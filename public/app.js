@@ -1952,6 +1952,7 @@ let PROFILE_LIBRARY_OPTIONS = [
   { name: "Chat Noir (Miraculous)", image: "https://i.pinimg.com/736x/53/0c/d3/530cd362858197da778c8ed47e5c601b.jpg" },
   { name: "Ladybug (Miraculous)", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0TR_Pv9NiMLZN4wwjBBQLKit0jKWYRjkrlesbAfyDaa1wQXNZvzud9moJ&s=10" },
   { name: "Deadpool", image: "https://i.pinimg.com/736x/5d/77/b2/5d77b29725434aa3a978387e132970e6.jpg" },
+  { name: "Minion", image: "https://i.pinimg.com/736x/37/1e/48/371e48f3ea1aee79614f0faaebed8cbf.jpg" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
