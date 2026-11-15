@@ -1925,6 +1925,8 @@ let PROFILE_LIBRARY_OPTIONS = [
   { name: "Beerus", image: "https://media.discordapp.net/attachments/1549064165816016907/1571314558612799508/image.jpg?ex=6afa4838&is=6af8f6b8&hm=9348e78940743531fd91d152658b33616a872d2d9de44d417bf8f87e9505a19f&format=webp" },
   { name: "Mikasa Ackerman", image: "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS2DWvALFOyuQ81zLvETsSJC3AGmHr8s_PJj36jXL0d29h1pmb3" },
   { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
+  { name: "Maurice (Les As de la jungle)", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_J3wW3QluvFSCCfBhMlT1sgjvfRx2U_X5hYLlNZs0NA&s=10" },
+  { name: "Chat Noir (Miraculous)", image: "https://i.pinimg.com/736x/53/0c/d3/530cd362858197da778c8ed47e5c601b.jpg" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
