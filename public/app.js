@@ -159,7 +159,7 @@ function card(title) {
           ${escapeHtml(typeLabel(title.type))}
         </span>
 
-        <span class="poster-play">▶</span>
+        <span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span>
       </div>
 
       <div class="card-info">
@@ -2068,7 +2068,7 @@ async function openTitle(id) {
             </div>
             ${title.genre ? `<p class="detail-genres">${escapeHtml(title.genre)}</p>` : ""}
             <div class="detail-actions">
-              <button class="button button-primary" id="playTitle">▶ Regarder</button>
+              <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Regarder</button>
               <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ajouter à ma liste"}</button>
             </div>
           </div>
