@@ -198,6 +198,33 @@ function closePosterPreview() {
   if (activePosterCard) activePosterCard.classList.remove("is-previewing");
   activePosterCard = null;
 }
+function getPosterColorWash(image) {
+  const fallback = ["#243b65", "#713b43", "#344b49", "#493b62"];
+  try {
+    if (!image || !image.complete || !image.naturalWidth) return fallback;
+    const canvas = document.createElement("canvas");
+    canvas.width = 24;
+    canvas.height = 24;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 0, 0, 24, 24);
+    const pixels = context.getImageData(0, 0, 24, 24).data;
+    const samples = [];
+    for (let y = 2; y < 24; y += 5) {
+      for (let x = 2; x < 24; x += 5) {
+        const i = (y * 24 + x) * 4;
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max - min < 22 && max > 205) continue;
+        samples.push({ r, g, b, saturation: max - min, brightness: (r + g + b) / 3 });
+      }
+    }
+    samples.sort((a, b) => b.saturation - a.saturation);
+    const chosen = samples.slice(0, 4);
+    return chosen.length ? chosen.map(c => "rgb(" + c.r + "," + c.g + "," + c.b + ")") : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
 function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
   closePosterPreview();
@@ -215,23 +242,21 @@ function showPosterPreview(card) {
   const previewImage = panel.querySelector(".poster-preview-image");
   if (imageUrl) {
     previewImage.src = imageUrl;
-    panel.querySelector(".poster-preview-copy").style.backgroundImage = 'linear-gradient(90deg,rgba(8,8,8,.82),rgba(8,8,8,.94)),url("' + imageUrl.replace(/"/g, '%22') + '")';
-  } else if (poster) {
-    const posterBg = getComputedStyle(poster).backgroundImage;
-    if (posterBg && posterBg !== "none") {
-      panel.querySelector(".poster-preview-image-wrap").style.backgroundImage = posterBg;
-      panel.querySelector(".poster-preview-copy").style.backgroundImage = 'linear-gradient(90deg,rgba(8,8,8,.78),rgba(8,8,8,.94)),' + posterBg;
-    }
+    const applyColorWash = () => {
+      const colors = getPosterColorWash(previewImage);
+      panel.querySelector(".poster-preview-copy").style.setProperty("--poster-color-wash",
+        "radial-gradient(ellipse at 8% 18%," + colors[0] + " 0%,transparent 62%),radial-gradient(ellipse at 92% 22%," + colors[1] + " 0%,transparent 58%),radial-gradient(ellipse at 25% 100%," + colors[2] + " 0%,transparent 60%),radial-gradient(ellipse at 100% 100%," + colors[3] + " 0%,transparent 58%)");
+    };
+    if (previewImage.complete) applyColorWash();
+    else previewImage.addEventListener("load", applyColorWash, { once: true });
   }
   document.body.appendChild(panel);
   posterPreviewPanel = panel;
   const rect = (poster || card).getBoundingClientRect();
-  const panelWidth = Math.min(460, Math.max(390, rect.width * 2.65));
-  const imageWidth = Math.min(190, Math.max(155, rect.width * 1.08));
+  const panelWidth = Math.min(320, Math.max(230, rect.width * 1.55));
   panel.style.width = panelWidth + "px";
-  panel.style.left = Math.max(8, rect.left - 10) + "px";
-  panel.style.top = Math.max(8, rect.top - 12) + "px";
-  panel.style.setProperty("--preview-image-width", imageWidth + "px");
+  panel.style.left = Math.max(8, Math.min(window.innerWidth - panelWidth - 8, rect.left - 8)) + "px";
+  panel.style.top = Math.max(8, rect.top - 10) + "px";
   panel.addEventListener("pointerenter", () => {
     if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
     posterPreviewTimer = null;
