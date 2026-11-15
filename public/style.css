@@ -3946,3 +3946,13 @@ body.mobile-favorites #passPromo,
 #passPromo[hidden] {
   display: none !important;
 }
+
+/* Compacte uniquement le bas de la fenêtre « Débloque tout PopCiné » sur mobile. */
+@media (max-width:700px) {
+  .modal-backdrop:has(#lifetimeAccessScreen) .modal {
+    padding-bottom: 12px;
+  }
+  #lifetimeAccessScreen {
+    min-height: 0;
+  }
+}
