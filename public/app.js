@@ -203,7 +203,7 @@ function finishPosterPreviewClose(card) {
     poster.style.backgroundImage = poster.dataset.originalPreviewBackground;
     delete poster.dataset.originalPreviewBackground;
   }
-  const panel = card.querySelector(".poster-hover-preview-info");
+  const panel = document.querySelector(".poster-hover-preview-info");
   if (panel) panel.remove();
   if (card.dataset.previewOriginalMinHeight !== undefined) {
     card.style.minHeight = card.dataset.previewOriginalMinHeight;
@@ -224,6 +224,11 @@ function closePosterPreview() {
   const card = activePosterCard;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
+  const panel = document.querySelector(".poster-hover-preview-info");
+  if (panel) {
+    panel.style.opacity = "0";
+    panel.style.transform = "translateY(7px)";
+  }
   posterPreviewCloseTimer = setTimeout(() => {
     finishPosterPreviewClose(card);
     posterPreviewCloseTimer = null;
@@ -289,16 +294,27 @@ async function showPosterPreview(card) {
   description.className = "poster-hover-preview-description";
   description.textContent = card.dataset.previewDescription || "";
   info.append(title, meta, description);
-  card.appendChild(info);
   card.classList.add("is-previewing");
   const posterRect = poster.getBoundingClientRect();
-  const cardRect = card.getBoundingClientRect();
-  info.style.top = (posterRect.bottom - cardRect.top) + "px";
-  info.style.left = "0";
-  info.style.right = "0";
-  info.style.zIndex = "60";
-  info.style.backgroundColor = "#4a4c45";
-  info.style.color = "#ffffff";
+  info.style.cssText = [
+    "position:fixed",
+    "top:" + Math.round(posterRect.bottom) + "px",
+    "left:" + Math.round(posterRect.left) + "px",
+    "width:" + Math.round(posterRect.width) + "px",
+    "box-sizing:border-box",
+    "z-index:2147483000",
+    "display:block",
+    "padding:14px 16px 16px",
+    "border-radius:0 0 14px 14px",
+    "color:#fff",
+    "background:#4a4c45",
+    "box-shadow:0 12px 28px rgba(0,0,0,.3)",
+    "opacity:1",
+    "transform:translateY(0)",
+    "transition:opacity .32s ease, transform .38s cubic-bezier(.22,.75,.25,1)",
+    "pointer-events:none"
+  ].join(";");
+  document.body.appendChild(info);
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
