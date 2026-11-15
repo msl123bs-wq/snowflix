@@ -2010,11 +2010,14 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
       const current=++requestId;
       results.innerHTML='<p class="avatar-library-loading">Recherche…</p>';
       try{
-        const response=await fetch('https://api.jikan.moe/v4/characters?q='+encodeURIComponent(q)+'&limit=24');
+        const response=await fetch('/api/avatar-characters?q='+encodeURIComponent(q),{cache:"no-store"});
         if(!response.ok)throw new Error("Recherche indisponible");
         const data=await response.json();
         if(current!==requestId)return;
-        const items=(data.data||[]).map(ch=>({name:ch.name,image:ch.images?.webp?.image_url||ch.images?.jpg?.image_url})).filter(x=>x.image);
+        const local=PROFILE_LIBRARY_OPTIONS.filter(ch=>ch.name.toLocaleLowerCase("fr").includes(q.toLocaleLowerCase("fr")));
+        const remote=(data.characters||[]).map(ch=>({name:ch.name,image:ch.image})).filter(x=>x.image);
+        const seen=new Set();
+        const items=[...local,...remote].filter(ch=>{const key=ch.image;if(seen.has(key))return false;seen.add(key);return true;});
         render(items,"Résultats");
       }catch(error){if(current===requestId)results.innerHTML='<p class="avatar-library-empty">Recherche indisponible. Réessaie.</p>';}
     },450);
