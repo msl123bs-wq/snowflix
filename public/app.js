@@ -2671,16 +2671,7 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
-
-  // Afficher immédiatement un état stable : le carrousel ne doit jamais
-  // laisser son indicateur de chargement tourner si l'API tarde ou échoue.
-  const hero = $("#hero");
-  if (hero) {
-    $("#heroTitle").textContent = "Bienvenue sur PopCiné";
-    $("#heroDescription").textContent = "Découvre des films, des séries et des animés à regarder.";
-    hero.classList.add("is-ready");
-    releaseHeroLoadingLock();
-  }
+  const heroLoadingStartedAt = Date.now();
 
   try {
     const data = await api("/api/auth/me");
@@ -2710,7 +2701,19 @@ async function init() {
     if (state.user && !state.activeProfile) showProfileChooser();
   }
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated()]);
-  if (!$("#hero")?.classList.contains("is-ready")) releaseHeroLoadingLock();
+  if (!$("#hero")?.classList.contains("is-ready")) {
+    // Si aucune sélection « À la une » n'est disponible, garder le loader
+    // visible au moins une seconde avant d'afficher le fallback.
+    const remaining = Math.max(0, 1000 - (Date.now() - heroLoadingStartedAt));
+    if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
+    const hero = $("#hero");
+    if (hero) {
+      $("#heroTitle").textContent = "Bienvenue sur PopCiné";
+      $("#heroDescription").textContent = "Découvre des films, des séries et des animés à regarder.";
+      hero.classList.add("is-ready");
+    }
+    releaseHeroLoadingLock();
+  }
 }
 
 const discoverPassBanner = $("#discoverPassBanner");
