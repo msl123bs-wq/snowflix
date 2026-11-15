@@ -283,9 +283,9 @@ function renderFeaturedHero(index = state.heroIndex) {
   const dotsEl = $("#heroDots");
   if (!hero || !image || !titleEl || !descriptionEl || !metaEl) return;
 
-  const titles = state.heroTitles.length ? state.heroTitles : state.trendingTitles.filter(item => item && (item.backdrop || item.poster));
+  const titles = state.heroTitles;
   if (!titles.length) return;
-  state.heroTitles = titles.slice(0, 5);
+  state.heroTitles = titles.slice(0, 4);
   state.heroIndex = ((index % state.heroTitles.length) + state.heroTitles.length) % state.heroTitles.length;
   const title = state.heroTitles[state.heroIndex];
   const imageUrl = typeof (title.backdrop || title.poster) === "string" ? (title.backdrop || title.poster).trim() : "";
@@ -415,16 +415,14 @@ async function loadTrending() {
     const ordered = [
       findCatalogTitle(availableTitles, ["Lupin"]),
       findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]),
-      findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arène"]),
-      findCatalogTitle(availableTitles, ["Surveillant"]),
-      findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssée"])
+      findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"]),
+      findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
     ];
-    // Ne jamais compléter avec des tendances : si un des 5 titres manque,
-    // on garde le loader plutôt que d'afficher un film non demandé.
+    // Sélection stricte : uniquement les quatre titres demandés, dans cet ordre.
     const uniqueOrdered = ordered.filter((item, index) =>
       item && ordered.findIndex(other => other && String(other.id) === String(item.id)) === index
     );
-    if (uniqueOrdered.length === 5) {
+    if (uniqueOrdered.length === 4) {
       state.heroTitles = uniqueOrdered;
       state.heroIndex = 0;
       renderFeaturedHero(0);
