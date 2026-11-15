@@ -433,6 +433,20 @@ async function showPosterPreview(card) {
   });
 }
 
+// Un clic doit toujours ouvrir la fiche normalement : on annule immédiatement
+// tout aperçu en attente ou en cours dès l'appui, avant que le clic soit distribué.
+document.addEventListener("pointerdown", event => {
+  const card = event.target.closest && event.target.closest(".title-card[data-preview-name]");
+  if (!card) return;
+  posterPreviewRequest++;
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewTimer = null;
+  posterPreviewPendingCard = null;
+  if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
+  posterPreviewCloseTimer = null;
+  if (activePosterCard) finishPosterPreviewClose(activePosterCard);
+}, true);
+
 function schedulePosterPreview(card) {
   if (!card || !card.isConnected || card === activePosterCard) return;
   if (posterPreviewPendingCard === card && posterPreviewTimer) return;
