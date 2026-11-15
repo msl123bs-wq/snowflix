@@ -3561,3 +3561,10 @@ body.view-requests .requests-page { display:block; }
     opacity:1 !important;
   }
 }
+
+
+/* Sélection d'avatar pendant la création du compte */
+.signup-avatar-options { grid-template-columns:repeat(6,minmax(0,1fr)); gap:9px; }
+.signup-avatar-options .avatar-picker-inline-item { border-radius:50%; }
+.signup-avatar-options .avatar-picker-inline-item img { border-radius:50%; }
+@media (max-width:520px) { .signup-avatar-options { grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; } }
