@@ -249,6 +249,8 @@ function closePosterPreview() {
   posterPreviewTimer = null;
   if (!activePosterCard) return;
   const card = activePosterCard;
+  // Ne relance pas la fermeture à chaque mouvement de souris : sinon le timer est repoussé sans fin.
+  if (card.classList.contains("is-preview-closing")) return;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
   // Déclenche le retour de la grille : les cartes voisines glissent en même temps.
