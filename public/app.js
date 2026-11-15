@@ -247,6 +247,16 @@ function closePosterPreview() {
   const card = activePosterCard;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
+  // Déclenche le retour de la grille : les cartes voisines glissent en même temps.
+  card.classList.remove("is-previewing");
+  // Recharge immédiatement l'affiche d'origine pendant la rétraction, sans attendre la fin.
+  if (activePosterVisual && activePosterOriginalImage) {
+    const image = activePosterVisual.querySelector("img");
+    if (image) {
+      if (activePosterOriginalImage.src === null) image.removeAttribute("src");
+      else image.setAttribute("src", activePosterOriginalImage.src);
+    }
+  }
   // L'affiche agrandie revient visiblement à sa position et à sa taille d'origine.
   if (activePosterVisual && activePosterOriginalRect) {
     const rect = activePosterOriginalRect;
@@ -304,7 +314,9 @@ async function showPosterPreview(card) {
   const top = Math.max(12, Math.min(rect.top, window.innerHeight - height - 170));
 
   // On déplace l'affiche DOM originale dans une couche fixe : c'est bien elle qui s'agrandit.
-  activePosterPlaceholder = document.createComment("poster-original-position");
+  activePosterPlaceholder = document.createElement("div");
+  activePosterPlaceholder.className = "poster-preview-placeholder";
+  activePosterPlaceholder.style.cssText = "display:block;width:100%;aspect-ratio:" + (rect.width / Math.max(1, rect.height)) + ";flex:0 0 auto;pointer-events:none";
   poster.parentNode.insertBefore(activePosterPlaceholder, poster);
   activePosterOriginalStyle = poster.style.cssText;
   const originalImage = poster.querySelector("img");
