@@ -186,51 +186,55 @@ function card(title) {
 }
 
 
-// Aperçu au survol : une grande fiche horizontale flotte au-dessus de la grille.
+// Survol : c'est la carte originale qui se transforme, sans créer de doublon.
 let posterPreviewTimer = null;
-let posterPreviewCloseTimer = null;
 let activePosterCard = null;
-let activePosterPreview = null;
-function closePosterPreview(immediate = true) {
+function closePosterPreview() {
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
-  if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
-  posterPreviewCloseTimer = null;
   if (!activePosterCard) return;
-  if (!immediate) {
-    if (activePosterPreview) activePosterPreview.classList.add("is-closing");
-    posterPreviewCloseTimer = setTimeout(() => closePosterPreview(true), 220);
-    return;
+  const card = activePosterCard;
+  const poster = card.querySelector(".poster");
+  const image = poster && poster.querySelector("img");
+  if (image && image.dataset.originalPreviewSrc) {
+    image.src = image.dataset.originalPreviewSrc;
+    image.removeAttribute("data-original-preview-src");
+    image.style.objectFit = "cover";
   }
-  if (activePosterPreview) activePosterPreview.remove();
-  activePosterPreview = null;
+  const panel = card.querySelector(".poster-hover-preview-info");
+  if (panel) panel.remove();
+  card.classList.remove("is-previewing");
+  card.style.removeProperty("position");
+  card.style.removeProperty("left");
+  card.style.removeProperty("top");
+  card.style.removeProperty("width");
+  card.style.removeProperty("z-index");
   activePosterCard = null;
 }
 function showPosterPreview(card) {
-  if (!card || !card.isConnected) return;
+  if (!card || !card.isConnected || activePosterCard === card) return;
   closePosterPreview();
+  const poster = card.querySelector(".poster");
+  if (!poster) return;
   activePosterCard = card;
   const rect = card.getBoundingClientRect();
-  const preview = document.createElement("div");
-  preview.className = "poster-hover-preview";
-  const width = Math.min(340, window.innerWidth - 16);
-  const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
-  const top = Math.max(8, rect.top);
-  preview.style.width = width + "px";
-  preview.style.left = left + "px";
-  preview.style.top = top + "px";
+  const width = Math.min(340, window.innerWidth - 20);
+  const left = Math.max(10, Math.min(window.innerWidth - width - 10, rect.left + rect.width / 2 - width / 2));
+  const top = Math.max(8, Math.min(rect.top, window.innerHeight - 490));
+  card.style.position = "fixed";
+  card.style.left = left + "px";
+  card.style.top = top + "px";
+  card.style.width = width + "px";
+  card.style.zIndex = "10050";
+  const image = poster.querySelector("img");
   const backdropUrl = card.dataset.previewBackdrop || "";
-  const poster = card.querySelector(".poster img");
-  const imageUrl = backdropUrl || (poster ? poster.currentSrc || poster.src : "");
-  const image = document.createElement("div");
-  image.className = "poster-hover-preview-image";
-  if (imageUrl) {
-    image.style.backgroundImage = 'linear-gradient(0deg,rgba(0,0,0,.24),transparent 55%),url("' + imageUrl.replace(/["\\\\]/g, "") + '")';
+  if (image && backdropUrl) {
+    image.dataset.originalPreviewSrc = image.currentSrc || image.src;
+    image.src = backdropUrl;
+    image.style.objectFit = "cover";
+  } else if (backdropUrl) {
+    poster.style.backgroundImage = 'url("' + backdropUrl.replace(/["\\]/g, "") + '")';
   }
-  const badge = document.createElement("span");
-  badge.className = "poster-hover-preview-badge";
-  badge.textContent = card.dataset.previewType || "";
-  image.appendChild(badge);
   const info = document.createElement("div");
   info.className = "poster-hover-preview-info";
   const title = document.createElement("strong");
@@ -247,22 +251,14 @@ function showPosterPreview(card) {
   description.className = "poster-hover-preview-description";
   description.textContent = card.dataset.previewDescription || "";
   info.append(title, meta, description);
-  preview.append(image, info);
-  document.body.appendChild(preview);
-  activePosterPreview = preview;
-  requestAnimationFrame(() => preview.classList.add("is-visible"));
+  card.appendChild(info);
+  card.classList.add("is-previewing");
 }
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
   const poster = event.target.closest && event.target.closest(".title-card .poster");
   const card = poster && poster.closest(".title-card[data-preview-name]");
   if (!card || card.contains(event.relatedTarget)) return;
-  if (card === activePosterCard) {
-    if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
-    posterPreviewCloseTimer = null;
-    if (activePosterPreview) activePosterPreview.classList.remove("is-closing");
-    return;
-  }
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = setTimeout(() => showPosterPreview(card), 650);
 });
@@ -272,10 +268,10 @@ document.addEventListener("pointerout", event => {
   if (!card || card.contains(event.relatedTarget)) return;
   if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
   posterPreviewTimer = null;
-  if (activePosterCard === card) closePosterPreview(false);
+  if (activePosterCard === card) closePosterPreview();
 });
-window.addEventListener("scroll", () => closePosterPreview(), { passive: true });
-window.addEventListener("resize", () => closePosterPreview());
+window.addEventListener("scroll", closePosterPreview, { passive: true });
+window.addEventListener("resize", closePosterPreview);
 
 function normalizeSearchText(value) {
   return String(value || "")
