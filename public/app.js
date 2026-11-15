@@ -254,23 +254,28 @@ function closePosterPreview() {
   if (card.classList.contains("is-preview-closing")) return;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   card.classList.add("is-preview-closing");
-  // Déclenche le retour de la grille : les cartes voisines glissent en même temps.
+  // La grille reprend d'abord sa vraie géométrie. On vise ensuite le placeholder
+  // dans sa position actuelle (qui peut avoir bougé avec le rééquilibrage des cartes),
+  // plutôt que l'ancien rectangle mémorisé : cela évite le petit saut au raccord final.
   card.classList.remove("is-previewing");
+  const destination = activePosterPlaceholder && activePosterPlaceholder.isConnected
+    ? activePosterPlaceholder.getBoundingClientRect()
+    : activePosterOriginalRect;
+  // Force le recalcul après le rééquilibrage de la grille avant de lancer le retour.
+  if (activePosterVisual) activePosterVisual.getBoundingClientRect();
   // Garde le backdrop pendant toute la rétraction : l'affiche originale revient
-  // uniquement quand le mouvement est terminé, pour éviter le changement d'image anticipé.
-  // L'image originale, déjà chargée sous le backdrop, réapparaît pendant
-  // la même durée que la réduction de l'affiche.
+  // progressivement pendant le même mouvement.
   if (activePosterVisual && activePosterOriginalImage) {
     const image = activePosterVisual.querySelector("img");
     if (image) image.style.opacity = "1";
   }
-  // L'affiche agrandie revient visiblement à sa position et à sa taille d'origine.
-  if (activePosterVisual && activePosterOriginalRect) {
-    const rect = activePosterOriginalRect;
-    activePosterVisual.style.top = Math.round(rect.top) + "px";
-    activePosterVisual.style.left = Math.round(rect.left) + "px";
-    activePosterVisual.style.width = Math.round(rect.width) + "px";
-    activePosterVisual.style.height = Math.round(rect.height) + "px";
+  // L'affiche suit exactement la place que le placeholder occupe maintenant.
+  if (activePosterVisual && destination) {
+    const rect = destination;
+    activePosterVisual.style.top = rect.top + "px";
+    activePosterVisual.style.left = rect.left + "px";
+    activePosterVisual.style.width = rect.width + "px";
+    activePosterVisual.style.height = rect.height + "px";
     activePosterVisual.style.borderRadius = activePosterOriginalBorderRadius || "14px";
     activePosterVisual.style.opacity = "1";
     activePosterVisual.style.transform = "translateY(0)";
@@ -289,7 +294,7 @@ function closePosterPreview() {
   };
   // Attendre la fin de toutes les transitions (position, largeur et hauteur)
   // avant de remettre l'affiche dans la grille : évite le petit à-coup final.
-  posterPreviewCloseTimer = setTimeout(finishClose, 410);
+  posterPreviewCloseTimer = setTimeout(finishClose, 390);
 }
 async function showPosterPreview(card) {
   if (!card || !card.isConnected) return;
