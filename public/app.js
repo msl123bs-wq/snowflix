@@ -1343,6 +1343,9 @@ async function openAdminEditor(title) {
   let existingEpisodes = [];
   if (editing) {
     try {
+      if (["serie","anime","dessin","jeunesse","kdrama"].includes(title?.type)) {
+        await api("/api/admin/titles/" + encodeURIComponent(title.id) + "/sync-episodes", {method:"POST",body:"{}"});
+      }
       const data = await api("/api/admin/titles/" + encodeURIComponent(title.id) + "/episodes");
       existingEpisodes = Array.isArray(data.episodes) ? data.episodes : [];
     } catch (e) { toast("Impossible de charger les épisodes : " + e.message); return; }
@@ -1359,7 +1362,7 @@ async function openAdminEditor(title) {
     '<div class="admin-inline-source" data-episode-row data-episode-id="' + (ep?.id || '') + '" data-season="' + season + '">' +
       '<div class="admin-inline-source-heading"><strong>Épisode ' + index + '</strong><button type="button" class="text-button admin-remove-source" data-remove-source>Retirer</button></div>' +
       '<label class="form-field"><span>Titre (facultatif)</span><input data-episode-name maxlength="180" value="' + escapeHtml(ep?.name || '') + '" placeholder="Épisode ' + index + '"></label>' +
-      '<label class="form-field"><span>Lien de la source vidéo HTTPS</span><input data-episode-url type="url" required value="' + escapeHtml(ep?.videoUrl || '') + '" placeholder="https://..."></label>' +
+      '<label class="form-field"><span>Source vidéo HTTPS (à renseigner)</span><input data-episode-url type="url" value="' + escapeHtml(ep?.videoUrl || '') + '" placeholder="https://..."></label>' +
     '</div>';
   const seasonBlock = (season, episodes = []) =>
     '<section class="admin-inline-season" data-season-block data-season="' + season + '">' +
@@ -1454,8 +1457,7 @@ async function openAdminEditor(title) {
             const videoUrl = row.querySelector("[data-episode-url]").value.trim();
             const enteredName = row.querySelector("[data-episode-name]").value.trim();
             // Une ligne entièrement vide est ignorée : elle sert uniquement de brouillon.
-            if (!videoUrl && !enteredName) continue;
-            if (!videoUrl) throw new Error("Ajoute le lien vidéo ou retire cette ligne (saison " + seasonNumber + ").");
+            if (!videoUrl && !enteredName && !row.dataset.episodeId) continue;
             episodeNumber++;
             pending.push({
               id: row.dataset.episodeId || "",
@@ -2096,7 +2098,10 @@ async function loadTitleEpisodes(title) {
         const description = item.description ? '<p class="detail-episode-description">' + escapeHtml(item.description) + '</p>' : '';
         const name = escapeHtml(item.name);
         const download = item.downloadUrl ? '<a class="detail-episode-download" href="' + escapeHtml(item.downloadUrl) + '" target="_blank" rel="noopener noreferrer" download>Télécharger ↓</a>' : '';
-        return '<article class="detail-episode-card"><button class="detail-episode-main" type="button" data-play-episode="' + item.id + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>' + download + '</article>';
+        const playControl = item.hasVideo
+          ? '<button class="detail-episode-main" type="button" data-play-episode="' + item.id + '">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '</span><span class="detail-episode-play">▶</span></button>'
+          : '<div class="detail-episode-main episode-not-ready">' + image + '<span class="detail-episode-copy"><span class="detail-episode-number">S' + String(item.seasonNumber).padStart(2,'0') + ' · E' + String(item.episodeNumber).padStart(2,'0') + '</span><strong>' + name + '</strong>' + description + '<small>Source vidéo bientôt disponible</small></span></div>';
+        return '<article class="detail-episode-card">' + playControl + download + '</article>';
       }).join("");
       $("#detailEpisodeList").querySelectorAll("[data-play-episode]").forEach(button => {
         const episode = list.find(item => String(item.id) === button.dataset.playEpisode);
