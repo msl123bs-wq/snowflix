@@ -274,6 +274,11 @@ function removeUnavailableWatchHistory(availableTitles) {
   const cleaned = history.filter(item => item && availableIds.has(String(item.id)));
   if (cleaned.length !== history.length) writeWatchHistory(cleaned);
 }
+function releaseHeroLoadingLock() {
+  document.documentElement.classList.remove("hero-loading-lock");
+  document.body.classList.remove("hero-loading-lock");
+}
+
 function renderFeaturedHero(index = state.heroIndex) {
   const hero = $("#hero");
   const image = $("#heroImage");
@@ -303,6 +308,7 @@ function renderFeaturedHero(index = state.heroIndex) {
   const counter = $("#heroCounter");
   if (counter) counter.textContent = String(state.heroIndex + 1).padStart(2, "0") + " / " + String(state.heroTitles.length).padStart(2, "0");
   hero.classList.add("is-ready");
+  releaseHeroLoadingLock();
   startHeroRotation();
 }
 function startHeroRotation() {
@@ -404,10 +410,13 @@ async function loadTrending() {
       .replace(/[^a-z0-9]/g, "");
     const findCatalogTitle = (items, aliases) => {
       const wanted = aliases.map(normalizeHeroName);
-      return items.find(item =>
-        item &&
-        wanted.some(alias => normalizeHeroName(item.name).includes(alias))
-      );
+      return items.find(item => {
+        if (!item || !item.name) return false;
+        const name = normalizeHeroName(item.name);
+        // Correspondance sur le titre lui-même : ne jamais remplacer un titre absent
+        // par une tendance sans rapport (ex. Vendredi 13).
+        return wanted.some(alias => name === alias || name.startsWith(alias));
+      });
     };
     const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
     const catalog = Array.isArray(catalogResponse.titles) ? catalogResponse.titles : [];
@@ -2438,6 +2447,7 @@ async function init() {
     if (state.user && !state.activeProfile) showProfileChooser();
   }
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated(), loadRecent()]);
+  if (!$("#hero")?.classList.contains("is-ready")) releaseHeroLoadingLock();
 }
 
 init();
