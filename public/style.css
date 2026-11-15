@@ -3963,17 +3963,25 @@ body.mobile-favorites #passPromo,
 
 
 
-/* Aperçu au survol : l'affiche prend un peu de largeur, les voisines se resserrent,
-   et la description apparaît dans le flux juste sous l'affiche. */
-.title-card.is-previewing { position:relative; z-index:8; }
+/* Aperçu au survol : la fiche se superpose aux affiches voisines sans modifier la grille. */
+.title-card.is-previewing {
+  position:relative;
+  z-index:40;
+  transform:scale(1.18);
+  transform-origin:center top;
+  transition:transform .45s cubic-bezier(.2,.75,.2,1);
+}
 .title-card.is-previewing .poster {
-  transform:translateY(-4px);
+  transform:none;
   box-shadow:0 20px 46px rgba(0,0,0,.58),0 0 0 1px rgba(242,207,125,.24);
 }
 .title-card.is-previewing .card-info { display:none; }
 .poster-description-popover {
-  position:relative;
-  width:100%;
+  position:absolute;
+  z-index:45;
+  top:calc(100% - 1px);
+  left:-14%;
+  width:128%;
   min-width:0;
   margin:0;
   padding:13px 14px 15px;
@@ -3983,7 +3991,7 @@ body.mobile-favorites #passPromo,
   border-radius:0 0 12px 12px;
   color:#fff;
   background:#151515;
-  box-shadow:0 16px 34px rgba(0,0,0,.36);
+  box-shadow:0 16px 34px rgba(0,0,0,.48);
   animation:posterPreviewExpand .45s cubic-bezier(.2,.75,.2,1) both;
 }
 .poster-description-popover::before {
@@ -4030,40 +4038,29 @@ body.mobile-favorites #passPromo,
   from { opacity:0; transform:translateY(12px) scale(.985); }
   to { opacity:1; transform:translateY(0) scale(1); }
 }
-/* Fermeture douce de l'aperçu sur une seconde au lieu d'une disparition instantanée. */
+/* Fermeture douce de l'aperçu sur une seconde. */
 .poster-description-popover.is-closing {
   animation:posterPreviewCollapse 1s ease-in both;
   pointer-events:none;
 }
-.title-card.is-preview-closing .poster {
-  transform:translateY(0) scale(1);
-  transition:transform 1s ease, box-shadow 1s ease;
+.title-card.is-preview-closing {
+  transform:scale(1);
+  transition:transform 1s ease;
 }
 @keyframes posterPreviewCollapse {
   from { opacity:1; transform:translateY(0); }
   to { opacity:0; transform:translateY(9px); }
 }
-/* L'aperçu pousse uniquement les cartes situées à droite : celles de gauche gardent leur largeur et leur position. */
-.trending-grid:has(.title-card.is-previewing) .title-card { flex-shrink:0; }
-.trending-grid:has(.title-card.is-previewing) .title-card.is-previewing { flex:0 0 218px; }
-.trending-grid:has(.title-card.is-previewing) .title-card.is-previewing ~ .title-card {
-  flex:1 1 132px;
-  min-width:112px;
-}
-@media (min-width:701px) {
-  .catalog-grid:has(> .title-card:nth-child(4n+1).is-previewing) { grid-template-columns:1.35fr repeat(3,minmax(0,.883fr)); }
-  .catalog-grid:has(> .title-card:nth-child(4n+2).is-previewing) { grid-template-columns:minmax(0,1fr) 1.35fr repeat(2,minmax(0,.825fr)); }
-  .catalog-grid:has(> .title-card:nth-child(4n+3).is-previewing) { grid-template-columns:repeat(2,minmax(0,1fr)) 1.35fr minmax(0,.65fr); }
-  .catalog-grid:has(> .title-card:nth-child(4n).is-previewing) { grid-template-columns:repeat(3,minmax(0,1fr)) 1.35fr; }
+/* La zone de débordement reste disponible sous les carrousels, sans pousser la section suivante. */
+.trending-grid {
+  padding-bottom:190px;
+  margin-bottom:-190px;
 }
 @media (max-width:700px), (hover:none) {
   .poster-description-popover { display:none !important; }
+  .title-card.is-previewing { transform:none; }
   .title-card.is-previewing .poster { transform:none; }
 }
-
-/* Entrée plus visible de l’aperçu au survol. */
-.title-card.is-previewing .poster { transition:transform .45s cubic-bezier(.2,.75,.2,1), box-shadow .45s ease; }
-
 
 /* Organisation des avatars depuis le cockpit administrateur */
 .avatar-order-section{margin:22px 0;padding:16px;border:1px solid rgba(249,231,191,.14);border-radius:14px;background:rgba(255,255,255,.025)}
