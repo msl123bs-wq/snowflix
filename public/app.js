@@ -1927,6 +1927,7 @@ let PROFILE_LIBRARY_OPTIONS = [
   { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
   { name: "Maurice (Les As de la jungle)", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_J3wW3QluvFSCCfBhMlT1sgjvfRx2U_X5hYLlNZs0NA&s=10" },
   { name: "Chat Noir (Miraculous)", image: "https://i.pinimg.com/736x/53/0c/d3/530cd362858197da778c8ed47e5c601b.jpg" },
+  { name: "Ladybug (Miraculous)", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0TR_Pv9NiMLZN4wwjBBQLKit0jKWYRjkrlesbAfyDaa1wQXNZvzud9moJ&s=10" },
 ];
 function avatarPickerMarkup(id, selectedPhoto = "") {
   return '<div class="avatar-picker-shell" id="' + id + '">' +
