@@ -5,6 +5,7 @@ const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 const { Pool } = require("pg");
 const crypto = require("crypto");
+const zlib = require("zlib");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 
@@ -56,17 +57,24 @@ async function createEncryptedBackup() {
       const result = await pool.query('SELECT * FROM "' + table + '"');
       tables[table] = result.rows;
     }
-    const payload = JSON.stringify({
+    // Compresse le JSON avant chiffrement : les tables d'épisodes peuvent être volumineuses.
+    // Cela réduit fortement la taille envoyée à GitHub et le pic mémoire de l'encodage base64.
+    let payload = JSON.stringify({
       format: "popcine-backup-v1",
       createdAt: new Date().toISOString(),
       tables
     });
+    for (const table of BACKUP_TABLES) tables[table] = null;
+    let compressed = zlib.gzipSync(payload, { level: 6 });
+    payload = null;
     const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-    const encrypted = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
+    const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
+    compressed = null;
     const backupFile = JSON.stringify({
       algorithm: "aes-256-gcm",
+      compression: "gzip",
       iv: iv.toString("base64"),
       tag: cipher.getAuthTag().toString("base64"),
       data: encrypted.toString("base64")
@@ -164,10 +172,13 @@ async function restoreEncryptedBackup() {
   const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
   decipher.setAuthTag(Buffer.from(encrypted.tag, "base64"));
-  const clear = Buffer.concat([
+  const decrypted = Buffer.concat([
     decipher.update(Buffer.from(encrypted.data, "base64")),
     decipher.final()
-  ]).toString("utf8");
+  ]);
+  const clear = encrypted.compression === "gzip"
+    ? zlib.gunzipSync(decrypted).toString("utf8")
+    : decrypted.toString("utf8");
   const payload = JSON.parse(clear);
   if (payload.format !== "popcine-backup-v1" || !payload.tables) throw new Error("La sauvegarde n'a pas le format PopCiné attendu.");
   for (const table of BACKUP_TABLES) {
