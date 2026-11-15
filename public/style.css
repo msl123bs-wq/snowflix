@@ -3963,61 +3963,51 @@ body.mobile-favorites #passPromo,
 
 
 
-/* Grande fiche de survol horizontale : indépendante de la grille, sans agrandir vers le haut. */
-.poster-hover-preview {
-  position:fixed;
-  z-index:10050;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  border-radius:20px;
-  background:#4a4c45;
-  color:#fff;
-  box-shadow:0 24px 60px rgba(0,0,0,.58);
-  opacity:0;
-  transform:translateY(10px) scale(.985);
-  transform-origin:top center;
-  transition:opacity .22s ease,transform .22s ease;
-  pointer-events:none;
+/* La carte originale s'élargit et affiche ses infos dans son propre bloc. */
+.title-card.is-previewing {
+  display:block;
+  overflow:visible;
+  cursor:pointer;
 }
-.poster-hover-preview.is-visible {
-  opacity:1;
-  transform:translateY(0) scale(1);
-}
-.poster-hover-preview.is-closing {
-  opacity:0;
-  transform:translateY(8px) scale(.99);
-}
-.poster-hover-preview-image {
-  position:relative;
+.title-card.is-previewing .poster {
   width:100%;
-  aspect-ratio:1.13 / 1;
-  flex:0 0 auto;
-  background-color:#171717;
-  background-position:center;
+  height:300px;
+  aspect-ratio:auto;
+  overflow:hidden;
+  border-radius:16px 16px 0 0;
+  transform:none;
   background-size:cover;
-  background-repeat:no-repeat;
+  background-position:center;
+  box-shadow:0 18px 42px rgba(0,0,0,.5);
 }
-.poster-hover-preview-badge {
-  position:absolute;
-  top:18px;
-  left:18px;
-  padding:8px 13px;
-  border-radius:12px;
+.title-card.is-previewing .poster img {
+  object-fit:cover !important;
+}
+.title-card.is-previewing .poster:before { opacity:.12; }
+.title-card.is-previewing .poster-badge {
+  top:16px;
+  left:16px;
+  padding:8px 12px;
+  border-radius:11px;
+  font-size:14px;
+}
+.title-card.is-previewing .poster-play,
+.title-card.is-previewing .card-info { display:none !important; }
+.title-card.is-previewing .poster-hover-preview-info {
+  display:block;
+  width:100%;
+  padding:18px 18px 20px;
+  border-radius:0 0 14px 14px;
   color:#fff;
-  background:#292929;
-  font-size:15px;
-  font-weight:700;
-}
-.poster-hover-preview-info {
-  padding:18px 20px 22px;
   background:#4a4c45;
+  box-shadow:0 20px 44px rgba(0,0,0,.48);
+  animation:posterPreviewExpand .28s ease-out both;
 }
 .poster-hover-preview-title {
   display:block;
   margin:0 0 14px;
   color:#fff;
-  font-size:21px;
+  font-size:20px;
   line-height:1.2;
   font-weight:800;
 }
@@ -4035,21 +4025,27 @@ body.mobile-favorites #passPromo,
   border-radius:10px;
   background:rgba(255,255,255,.10);
   color:#f3f0e9;
-  font-size:15px;
+  font-size:14px;
   font-weight:600;
 }
 .poster-hover-preview-description {
   display:-webkit-box;
   margin:0;
   overflow:hidden;
-  color:rgba(255,255,255,.82);
-  font-size:17px;
-  line-height:1.55;
+  color:rgba(255,255,255,.84);
+  font-size:16px;
+  line-height:1.5;
   -webkit-box-orient:vertical;
   -webkit-line-clamp:3;
 }
+@keyframes posterPreviewExpand {
+  from { opacity:0; transform:translateY(7px); }
+  to { opacity:1; transform:translateY(0); }
+}
 @media (max-width:700px), (hover:none) {
-  .poster-hover-preview { display:none !important; }
+  .title-card.is-previewing { position:static !important; width:auto !important; }
+  .title-card.is-previewing .poster { height:auto; aspect-ratio:2/2.7; border-radius:13px; }
+  .title-card.is-previewing .poster-hover-preview-info { display:none; }
 }
 
 /* Organisation des avatars depuis le cockpit administrateur */
