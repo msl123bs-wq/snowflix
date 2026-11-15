@@ -3164,6 +3164,8 @@ body.view-requests .requests-page { display:block; }
 .episode-not-ready .detail-episode-copy small { color:#c9a8e8; font-size:11px; font-weight:700; }
 .detail-episode-main { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; padding:0; text-align:left; color:#fff; background:transparent; border:0; cursor:pointer; }
 .detail-episode-thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#171d2a; }
+.detail-episode-thumb { transition: .3s; }
+.detail-episode-main:hover .detail-episode-thumb { transform: translateY(-7px) scale(1.015); box-shadow: 0 22px 48px rgba(0,0,0,.42),0 0 0 1px rgba(194,112,255,.20); }
 .episode-thumb-fallback { display:grid; place-items:center; color:#b8a2ff; font-size:28px; }
 .detail-episode-copy { display:grid; gap:7px; padding:12px 13px 6px; }
 .detail-episode-number { color:#b8a2ff; font-size:11px; font-weight:800; letter-spacing:.08em; }
