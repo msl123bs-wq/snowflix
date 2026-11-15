@@ -3963,46 +3963,59 @@ body.mobile-favorites #passPromo,
 
 
 
-/* La carte originale s'élargit et affiche ses infos dans son propre bloc. */
-.title-card.is-previewing {
-  display:block;
-  overflow:visible;
-  cursor:pointer;
+/* La carte s'élargit dans la rangée : elle reste dans le flux et pousse les voisines. */
+@media (min-width:701px) and (hover:hover) {
+  .title-card.is-previewing {
+    display:block;
+    overflow:visible;
+    position:relative;
+    z-index:1;
+    cursor:pointer;
+    min-width:0;
+  }
+  .catalog-grid .title-card.is-previewing {
+    grid-column:span 2;
+  }
+  .trending-grid .title-card.is-previewing {
+    flex:0 0 340px;
+    width:340px;
+    scroll-snap-align:start;
+  }
+  .title-card.is-previewing .poster {
+    width:100%;
+    height:auto;
+    aspect-ratio:16/9;
+    overflow:hidden;
+    border-radius:16px 16px 0 0;
+    transform:none;
+    background-size:cover;
+    background-position:center;
+    box-shadow:0 12px 28px rgba(0,0,0,.32);
+  }
+  .title-card.is-previewing .poster img { object-fit:cover !important; }
+  .title-card.is-previewing .poster:before { opacity:.12; }
+  .title-card.is-previewing .poster-badge {
+    top:12px;
+    left:12px;
+    padding:6px 10px;
+    border-radius:9px;
+    font-size:11px;
+  }
+  .title-card.is-previewing .poster-play,
+  .title-card.is-previewing .card-info { display:none !important; }
+  .title-card.is-previewing .poster-hover-preview-info {
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    padding:14px 16px 16px;
+    border-radius:0 0 14px 14px;
+    color:#fff;
+    background:#4a4c45;
+    box-shadow:0 12px 28px rgba(0,0,0,.3);
+    animation:posterPreviewExpand .28s ease-out both;
+  }
 }
-.title-card.is-previewing .poster {
-  width:100%;
-  height:300px;
-  aspect-ratio:auto;
-  overflow:hidden;
-  border-radius:16px 16px 0 0;
-  transform:none;
-  background-size:cover;
-  background-position:center;
-  box-shadow:0 18px 42px rgba(0,0,0,.5);
-}
-.title-card.is-previewing .poster img {
-  object-fit:cover !important;
-}
-.title-card.is-previewing .poster:before { opacity:.12; }
-.title-card.is-previewing .poster-badge {
-  top:16px;
-  left:16px;
-  padding:8px 12px;
-  border-radius:11px;
-  font-size:14px;
-}
-.title-card.is-previewing .poster-play,
-.title-card.is-previewing .card-info { display:none !important; }
-.title-card.is-previewing .poster-hover-preview-info {
-  display:block;
-  width:100%;
-  padding:18px 18px 20px;
-  border-radius:0 0 14px 14px;
-  color:#fff;
-  background:#4a4c45;
-  box-shadow:0 20px 44px rgba(0,0,0,.48);
-  animation:posterPreviewExpand .28s ease-out both;
-}
+
 .poster-hover-preview-title {
   display:block;
   margin:0 0 14px;
