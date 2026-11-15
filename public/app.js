@@ -1150,7 +1150,7 @@ async function openAdminContents() {
         '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
         '<select class="admin-category-select" data-admin-category="' + t.id + '" aria-label="Déplacer ' + escapeHtml(t.name) + ' vers une catégorie">' +
         [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type===value?'selected':'') + '>' + label + '</option>').join("") +
-        '</select><button class="button button-glass admin-weekly-pick ' + (weeklyPickId===String(t.id)?'selected':'') + '" data-admin-weekly-pick="' + t.id + '" type="button">' + (weeklyPickId===String(t.id)?'★ Choisi':'☆ Choisir semaine') + '</button><button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' + (t.type === "film" ? '<button class="button button-glass" data-admin-tmdb-movie="' + t.id + '" type="button">Remplacer par TMDB</button>' : '') + '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
+        '</select><button class="button button-glass admin-weekly-pick ' + (weeklyPickId===String(t.id)?'selected':'') + '" data-admin-weekly-pick="' + t.id + '" type="button">' + (weeklyPickId===String(t.id)?'★ Choisi':'☆ Choisir semaine') + '</button><button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' + (["serie","anime","dessin","jeunesse","kdrama"].includes(t.type) ? '<button class="button button-glass" data-admin-episodes="' + t.id + '" type="button">Gérer les épisodes / TMDB</button>' : '<button class="button button-glass" data-admin-tmdb-movie="' + t.id + '" type="button">Remplacer la fiche par TMDB</button>') + '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
       ).join("") : '<p class="empty-state">Aucun contenu trouvé.</p>';
       more.hidden = shown.length >= filteredTitles.length;
       more.textContent = "Afficher " + Math.min(40,filteredTitles.length-shown.length) + " contenus de plus";
@@ -1181,6 +1181,7 @@ async function openAdminContents() {
         };
       });
       list.querySelectorAll("[data-admin-edit]").forEach(button => button.onclick = () => openAdminEditor(titles.find(t => String(t.id)===button.dataset.adminEdit)));
+      list.querySelectorAll("[data-admin-episodes]").forEach(button => button.onclick = () => { const title=titles.find(t=>String(t.id)===button.dataset.adminEpisodes); if(title) openAdminEpisodes(title.id,title.name); });
       list.querySelectorAll("[data-admin-tmdb-movie]").forEach(button => {
         button.onclick = async () => {
           const title = titles.find(t => String(t.id) === button.dataset.adminTmdbMovie);
