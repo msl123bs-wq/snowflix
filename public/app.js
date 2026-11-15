@@ -9,6 +9,7 @@ const state = {
   favorites: [],
   trendingTitles: [],
   trendingLoaded: false,
+  filmsOfMoment: [],
   topRatedTitles: [],
   topRatedLoaded: false,
   recentTitles: [],
@@ -331,6 +332,15 @@ function renderTrending() {
   // Le hero est rendu uniquement après le chargement de la sélection ordonnée.
 }
 
+function renderFilmsOfMoment() {
+  const section = $("#filmsOfMomentSection");
+  const grid = $("#filmsOfMomentGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.filmsOfMoment.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.filmsOfMoment.map(card).join("");
+}
+
 function renderTopRated() {
   const section = $("#topRatedSection");
   const grid = $("#topRatedGrid");
@@ -418,6 +428,26 @@ async function loadTrending() {
     const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
     const catalog = Array.isArray(catalogResponse.titles) ? catalogResponse.titles : [];
     const availableTitles = [...catalog, ...trendingResponseTitles];
+    const requestedFilmsOfMoment = [
+      ["Odyssée", "L'Odyssée", "L’Odyssée", "The Odyssey"],
+      ["Malfaisante"],
+      ["The Beast"],
+      ["Resident Evil"],
+      ["Heart of the Beast"],
+      ["Spider-Man: Brand New Day", "Spiderman Brand New Day", "Spider-Man Brand NewDay"],
+      ["PrimeTime", "Prime Time"],
+      ["Fall 2: Deadpoint", "Fall 2 Deadpoint"],
+      ["Street Fighter"],
+      ["Comment braquer une banque"]
+    ];
+    state.filmsOfMoment = requestedFilmsOfMoment.map(aliases => {
+      const wanted = aliases.map(normalizeHeroName);
+      return availableTitles.find(item => item && item.name && wanted.some(alias => {
+        const name = normalizeHeroName(item.name);
+        return name === alias || name.startsWith(alias) || alias.startsWith(name);
+      }));
+    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    renderFilmsOfMoment();
     const requestedTrending = [
       ["Lupin"],
       ["Snowfall"],
@@ -860,6 +890,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   });
   renderContinueWatching();
   renderTrending();
+  renderFilmsOfMoment();
   renderTopRated();
   renderRecent();
   renderWeeklyPick();
@@ -872,6 +903,11 @@ $("#heroDots").addEventListener("click", e => {
   if (dot) renderFeaturedHero(Number(dot.dataset.heroIndex));
 });
 $("#weeklyPickCard").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
+
+$("#filmsOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
   if (item) openTitle(item.dataset.title);
 });
