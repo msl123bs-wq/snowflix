@@ -448,17 +448,19 @@ document.addEventListener("pointerdown", event => {
   posterPreviewPendingCard = null;
   if (posterPreviewCloseTimer) clearTimeout(posterPreviewCloseTimer);
   posterPreviewCloseTimer = null;
-  if (activePosterCard) finishPosterPreviewClose(activePosterCard);
+  // Ne restaure pas le poster pendant pointerdown : le navigateur doit encore
+  // pouvoir distribuer le clic sur sa cible d'origine.
 }, true);
 
-// Après la restauration du poster, relaie le clic capturé vers la fiche du titre.
-// On intercepte uniquement les clics qui viennent d'interrompre un aperçu.
+// Le clic est maintenant arrivé sur document : on peut restaurer l'aperçu,
+// puis ouvrir la fiche sans perdre l'événement parce que la carte a été déplacée.
 document.addEventListener("click", event => {
   if (!posterPreviewClickTitle) return;
   const titleId = posterPreviewClickTitle;
   posterPreviewClickTitle = null;
   event.preventDefault();
   event.stopImmediatePropagation();
+  if (activePosterCard) finishPosterPreviewClose(activePosterCard);
   openTitle(titleId);
 }, true);
 
