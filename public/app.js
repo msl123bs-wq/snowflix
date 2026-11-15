@@ -1307,7 +1307,8 @@ async function selectProfile(id) {
   } catch (e) { toast(e.message); }
 }
 
-function openCreateProfile() {
+async function openCreateProfile() {
+  await loadAvatarOrders();
   const characters = PROFILE_CHARACTER_OPTIONS;
   showModal(`
     <div class="profile-screen">
@@ -1590,12 +1591,12 @@ function applyCharacterOrder(order) {
   PROFILE_CHARACTER_OPTIONS=ordered;
 }
 async function loadAvatarOrders() {
-  try { const data=await api("/api/avatar-orders"); applyCharacterOrder(data.characterOrder); applyAvatarOrder(data.libraryOrder); }
+  try { const data=await api("/api/avatar-orders",{cache:"no-store"}); applyCharacterOrder(data.characterOrder); applyAvatarOrder(data.libraryOrder); }
   catch(error) { console.warn("Ordre des avatars indisponible :",error.message); }
 }
 async function openAdminAvatarOrder() {
   try {
-    const data=await api("/api/avatar-orders");
+    const data=await api("/api/avatar-orders",{cache:"no-store"});
     if(Array.isArray(data.characterOrder))applyCharacterOrder(data.characterOrder);
     if(Array.isArray(data.libraryOrder))applyAvatarOrder(data.libraryOrder);
     const renderTiles=items=>items.map(item=>'<button type="button" class="avatar-order-tile" data-avatar-order-tile data-image="'+escapeHtml(item.image)+'" title="Maintiens puis déplace '+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.image)+'" alt=""><span>'+escapeHtml(item.name)+'</span><small>Maintenir pour déplacer</small></button>').join("");
@@ -1995,7 +1996,8 @@ function initAvatarPicker(id, initialPhoto, onSelect) {
       root.querySelectorAll("[data-avatar-inline-pick]").forEach(item=>item.classList.toggle("selected",item===tile));
     });
   });
-  root.querySelector("[data-avatar-library-open]").onclick = () => {
+  root.querySelector("[data-avatar-library-open]").onclick = async () => {
+    await loadAvatarOrders();
     overlay.hidden = false; document.body.style.overflow = "hidden";
     pending = null; confirm.disabled = true; search.value = "";
     requestId++; render(PROFILE_LIBRARY_OPTIONS, "Tous les avatars ajoutés");
@@ -2156,7 +2158,8 @@ function openProfiles() {
   $("#backToActiveProfile").onclick = closeModal;
 }
 
-function editProfile(id) {
+async function editProfile(id) {
+  await loadAvatarOrders();
   const profile = state.profiles.find(p => String(p.id) === String(id));
   if (!profile) return;
   showModal(`
