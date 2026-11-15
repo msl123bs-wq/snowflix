@@ -188,6 +188,7 @@ function card(title) {
 
 // Aperçu au survol : la carte reste dans le flux et laisse la place aux voisines.
 let posterPreviewTimer = null;
+let posterPreviewPendingCard = null;
 let posterPreviewCloseTimer = null;
 let activePosterCard = null;
 let posterPreviewRequest = 0;
@@ -428,26 +429,47 @@ async function showPosterPreview(card) {
   });
 }
 
+function schedulePosterPreview(card) {
+  if (!card || !card.isConnected || card === activePosterCard) return;
+  if (posterPreviewPendingCard === card && posterPreviewTimer) return;
+  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+  posterPreviewPendingCard = card;
+  posterPreviewTimer = setTimeout(() => {
+    const pending = posterPreviewPendingCard;
+    posterPreviewTimer = null;
+    posterPreviewPendingCard = null;
+    if (pending && pending.isConnected && pending.matches(":hover")) showPosterPreview(pending);
+  }, 650);
+}
+
 document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
   const poster = event.target.closest && event.target.closest(".title-card .poster");
   const card = poster && poster.closest(".title-card[data-preview-name]");
   if (!card || card.contains(event.relatedTarget)) return;
-  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
-  posterPreviewTimer = setTimeout(() => showPosterPreview(card), 650);
+  schedulePosterPreview(card);
 });
 document.addEventListener("pointerout", event => {
   if (event.pointerType !== "mouse") return;
   const card = event.target.closest && event.target.closest(".title-card[data-preview-name]");
   if (!card || card.contains(event.relatedTarget)) return;
-  if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
-  posterPreviewTimer = null;
+  if (posterPreviewPendingCard === card) {
+    if (posterPreviewTimer) clearTimeout(posterPreviewTimer);
+    posterPreviewTimer = null;
+    posterPreviewPendingCard = null;
+  }
   if (activePosterCard === card) closePosterPreview();
 });
-// L'affiche déplacée hors de la carte ne doit pas empêcher la détection de sortie.
+// Le poster agrandi ignore la souris : on détecte donc la carte située dessous
+// à chaque déplacement, même si aucun nouvel événement pointerover ne survient.
 document.addEventListener("pointermove", event => {
-  if (event.pointerType !== "mouse" || !activePosterCard) return;
-  if (!activePosterCard.matches(":hover")) closePosterPreview();
+  if (event.pointerType !== "mouse") return;
+  const underPointer = document.elementFromPoint(event.clientX, event.clientY);
+  const nextCard = underPointer && underPointer.closest
+    ? underPointer.closest(".title-card[data-preview-name]")
+    : null;
+  if (nextCard && nextCard !== activePosterCard) schedulePosterPreview(nextCard);
+  if (activePosterCard && !activePosterCard.matches(":hover")) closePosterPreview();
 });
 window.addEventListener("scroll", closePosterPreview, { passive: true });
 window.addEventListener("resize", closePosterPreview);
