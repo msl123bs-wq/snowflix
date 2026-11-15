@@ -3632,8 +3632,10 @@ body.view-requests .requests-page { display:block; }
 .hero-footer { display:flex; align-items:center; justify-content:space-between; gap:22px; margin-top:45px; max-width:500px; }
 .hero-footer .hero-meta { margin:0; font-size:8px; line-height:1.6; }
 .hero-dots { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
-.hero-dot { width:7px; height:7px; padding:0; border:0; border-radius:50px; background:rgba(255,255,255,.38); cursor:pointer; transition:width .2s,background .2s; }
-.hero-dot.active { width:24px; background:#e5b8ff; }
+.hero-dot { position:relative; overflow:hidden; width:42px; height:4px; padding:0; border:0; border-radius:50px; background:rgba(255,255,255,.3); cursor:pointer; }
+.hero-dot::before { content:""; position:absolute; inset:0; border-radius:inherit; background:#e5b8ff; transform:scaleX(0); transform-origin:left center; }
+.hero-dot.active::before { animation:hero-progress-fill 10s linear forwards; }
+@keyframes hero-progress-fill { to { transform:scaleX(1); } }
 .hero-index { z-index:2; right:7%; bottom:36px; color:#e4c9f4; font-size:11px; letter-spacing:2px; }
 @media (max-width: 1000px) {
   .hero { min-height:580px; height:650px; }
