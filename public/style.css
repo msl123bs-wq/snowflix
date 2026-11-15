@@ -3984,7 +3984,7 @@ body.mobile-favorites #passPromo,
   color:#fff;
   background:#151515;
   box-shadow:0 16px 34px rgba(0,0,0,.36);
-  animation:posterPreviewExpand .2s ease-out both;
+  animation:posterPreviewExpand .45s cubic-bezier(.2,.75,.2,1) both;
 }
 .poster-description-popover::before {
   content:"";
@@ -4027,8 +4027,8 @@ body.mobile-favorites #passPromo,
   line-height:1.5;
 }
 @keyframes posterPreviewExpand {
-  from { opacity:0; transform:translateY(5px); }
-  to { opacity:1; transform:translateY(0); }
+  from { opacity:0; transform:translateY(12px) scale(.985); }
+  to { opacity:1; transform:translateY(0) scale(1); }
 }
 /* Fermeture douce de l'aperçu sur une seconde au lieu d'une disparition instantanée. */
 .poster-description-popover.is-closing {
@@ -4060,3 +4060,6 @@ body.mobile-favorites #passPromo,
   .poster-description-popover { display:none !important; }
   .title-card.is-previewing .poster { transform:none; }
 }
+
+/* Entrée plus visible de l’aperçu au survol. */
+.title-card.is-previewing .poster { transition:transform .45s cubic-bezier(.2,.75,.2,1), box-shadow .45s ease; }
