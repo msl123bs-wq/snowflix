@@ -297,6 +297,51 @@ async function tmdbRequest(endpoint, language = "fr-FR") {
   if (!response.ok) throw new Error('TMDB HTTP ' + response.status);
   return response.json();
 }
+function normalizeTmdbTitle(value) {
+  return String(value || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+async function syncTitleEpisodesFromTmdb(titleId) {
+  if (!process.env.TMDB_API_KEY) return { synced: false, reason: "TMDB_API_KEY absente." };
+  const found = await pool.query("SELECT id,name,year,type,tmdb_id,tmdb_media_type FROM titles WHERE id=$1", [titleId]);
+  if (!found.rowCount) throw new Error("Contenu introuvable.");
+  const title = found.rows[0];
+  if (!["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) return { synced: false, reason: "Ce contenu n'est pas épisodique." };
+  let tmdbId = title.tmdb_id;
+  if (!tmdbId) {
+    const search = await tmdbRequest("search/tv?query=" + encodeURIComponent(title.name) + (title.year ? "&first_air_date_year=" + encodeURIComponent(title.year) : ""));
+    const wanted = normalizeTmdbTitle(title.name);
+    const exact = (search?.results || []).filter(item => normalizeTmdbTitle(item.name) === wanted || normalizeTmdbTitle(item.original_name) === wanted);
+    const match = exact.find(item => !title.year || !item.first_air_date || Number(String(item.first_air_date).slice(0,4)) === Number(title.year)) || exact[0];
+    if (!match) return { synced: false, reason: "Aucune correspondance exacte trouvée sur TMDB." };
+    tmdbId = Number(match.id);
+    await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2", [tmdbId,titleId]);
+  }
+  const details = await tmdbRequest("tv/" + encodeURIComponent(tmdbId));
+  const seasons = (details?.seasons || []).filter(item => Number(item.season_number) > 0);
+  let count = 0;
+  for (let offset = 0; offset < seasons.length; offset += 4) {
+    const batch = seasons.slice(offset, offset + 4);
+    const seasonDetails = await Promise.all(batch.map(season => tmdbRequest("tv/" + encodeURIComponent(tmdbId) + "/season/" + Number(season.season_number))));
+    for (const season of seasonDetails) {
+      for (const episode of season?.episodes || []) {
+        const seasonNumber = Number(episode.season_number), episodeNumber = Number(episode.episode_number);
+        if (!Number.isInteger(seasonNumber) || seasonNumber < 1 || !Number.isInteger(episodeNumber) || episodeNumber < 1) continue;
+        const still = episode.still_path ? "https://image.tmdb.org/t/p/w500" + episode.still_path : null;
+        await pool.query(
+          `INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description)
+           VALUES($1,$2,$3,$4,NULL,$5,$6)
+           ON CONFLICT(title_id,season_number,episode_number) DO UPDATE SET
+             name=EXCLUDED.name,
+             thumbnail_url=COALESCE(title_episodes.thumbnail_url,EXCLUDED.thumbnail_url),
+             description=CASE WHEN COALESCE(title_episodes.description,'')='' THEN EXCLUDED.description ELSE title_episodes.description END`,
+          [titleId,seasonNumber,episodeNumber,safeText(episode.name || ("Épisode " + episodeNumber),180),still,safeText(episode.overview,1500)]
+        );
+        count++;
+      }
+    }
+  }
+  return { synced: true, count, seasons: seasons.length, tmdbId };
+}
 async function syncTmdbCatalog() {
   if (!process.env.TMDB_API_KEY) return { ok: false, error: 'La clé TMDB n’est pas configurée.' };
   if (tmdbSyncRunning) return { ok: false, error: 'Une synchronisation est déjà en cours.' };
@@ -400,7 +445,7 @@ async function initDb() {
       season_number INTEGER NOT NULL CHECK (season_number >= 1),
       episode_number INTEGER NOT NULL CHECK (episode_number >= 1),
       name VARCHAR(180) NOT NULL,
-      video_url TEXT NOT NULL,
+      video_url TEXT,
       thumbnail_url TEXT,
       description TEXT NOT NULL DEFAULT '',
       download_url TEXT,
@@ -408,6 +453,7 @@ async function initDb() {
       UNIQUE(title_id, season_number, episode_number)
     );
     CREATE INDEX IF NOT EXISTS title_episodes_title_idx ON title_episodes(title_id, season_number, episode_number);
+    ALTER TABLE title_episodes ALTER COLUMN video_url DROP NOT NULL;
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS download_url TEXT;
@@ -1158,11 +1204,22 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
     res.status(500).json({ error: "Impossible de charger les épisodes." });
   }
 });
+app.post("/api/admin/titles/:id/sync-episodes", requireAdmin, async (req,res) => {
+  const titleId = Number(req.params.id);
+  if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
+  try {
+    const result = await syncTitleEpisodesFromTmdb(titleId);
+    res.json(result);
+  } catch(err) {
+    console.error("Synchronisation des épisodes TMDB :",err);
+    res.status(502).json({error:"Impossible de récupérer les épisodes depuis TMDB : " + err.message});
+  }
+});
 app.get("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   const titleId = Number(req.params.id);
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({error:"Identifiant invalide."});
   try {
-    const result = await pool.query('SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,video_url AS "videoUrl" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',[titleId]);
+    const result = await pool.query('SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,video_url AS "videoUrl",thumbnail_url AS "thumbnailUrl",description FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number',[titleId]);
     res.json({episodes:result.rows});
   } catch(err) {
     console.error("Chargement admin des épisodes :",err);
@@ -1177,12 +1234,12 @@ app.post("/api/admin/titles/:id/episodes", requireAdmin, async (req, res) => {
   const downloadUrl = String(req.body?.downloadUrl || "").trim();
   const description = safeText(req.body?.description, 1500);
   if (!Number.isInteger(titleId) || titleId < 1 || !Number.isInteger(season) || season < 1 || season > 100 || !Number.isInteger(episode) || episode < 1 || episode > 1000 || !name) return res.status(400).json({ error: "Saison, numéro et titre de l’épisode sont obligatoires." });
-  if (!/^https:\/\//i.test(url)) return res.status(400).json({ error: "Le lien vidéo doit commencer par https://." });
+  if (url && !/^https:\/\//i.test(url)) return res.status(400).json({ error: "Le lien vidéo doit commencer par https://." });
   for (const value of [thumbnailUrl, downloadUrl]) if (value && !/^https:\/\//i.test(value)) return res.status(400).json({ error: "Les liens de miniature et de téléchargement doivent commencer par https://." });
   try {
     const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
     if (!exists.rowCount) return res.status(404).json({ error: "Série introuvable." });
-    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,download_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl"', [titleId,season,episode,name,url.slice(0,2000),thumbnailUrl ? thumbnailUrl.slice(0,2000) : null,description,downloadUrl ? downloadUrl.slice(0,2000) : null]);
+    const result = await pool.query('INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,download_url) VALUES($1,$2,$3,$4,NULLIF($5,''),$6,$7,$8) RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl"', [titleId,season,episode,name,url.slice(0,2000),thumbnailUrl ? thumbnailUrl.slice(0,2000) : null,description,downloadUrl ? downloadUrl.slice(0,2000) : null]);
     res.status(201).json({ episode: result.rows[0] });
   } catch (err) {
     if (err.code === "23505") return res.status(409).json({ error: "Cet épisode existe déjà dans cette saison." });
@@ -1196,9 +1253,9 @@ app.put("/api/admin/titles/:id/episodes/:episodeId", requireAdmin, async (req, r
   const url = String(req.body?.videoUrl || "").trim();
   const name = safeText(req.body?.name,180) || "Épisode " + episode;
   if (!Number.isInteger(titleId) || titleId < 1 || !Number.isInteger(episodeId) || episodeId < 1 || !Number.isInteger(season) || season < 1 || season > 100 || !Number.isInteger(episode) || episode < 1 || episode > 1000) return res.status(400).json({error:"Saison ou numéro d’épisode invalide."});
-  if (!/^https:\/\//i.test(url)) return res.status(400).json({error:"Le lien vidéo doit commencer par https://."});
+  if (url && !/^https:\/\//i.test(url)) return res.status(400).json({error:"Le lien vidéo doit commencer par https://."});
   try {
-    const result = await pool.query('UPDATE title_episodes SET season_number=$1,episode_number=$2,name=$3,video_url=$4 WHERE id=$5 AND title_id=$6 RETURNING id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name', [season,episode,name,url.slice(0,2000),episodeId,titleId]);
+    const result = await pool.query("UPDATE title_episodes SET season_number=$1,episode_number=$2,name=$3,video_url=NULLIF($4,'') WHERE id=$5 AND title_id=$6 RETURNING id,title_id AS \"titleId\",season_number AS \"seasonNumber\",episode_number AS \"episodeNumber\",name", [season,episode,name,url.slice(0,2000),episodeId,titleId]);
     if (!result.rowCount) return res.status(404).json({error:"Épisode introuvable."});
     res.json({episode:result.rows[0]});
   } catch(err) {
@@ -1343,7 +1400,12 @@ app.post("/api/admin/titles", requireAdmin, async (req, res) => {
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,TRUE) RETURNING *`,
     [safeText(name,180), type, Number(year)||null, safeText(rating,12), safeText(description,3000), safeText(genre,100), safeText(poster,1000) || null, safeText(backdrop,1000) || null, safeText(video_url,1000) || null, Boolean(featured)]
   );
-  res.status(201).json({ title: result.rows[0] });
+  const createdTitle = result.rows[0];
+  if (["serie","anime","dessin","jeunesse","kdrama"].includes(type)) {
+    try { await syncTitleEpisodesFromTmdb(createdTitle.id); }
+    catch (err) { console.warn("Création des épisodes TMDB :", err.message); }
+  }
+  res.status(201).json({ title: createdTitle });
 });
 app.patch("/api/admin/titles/:id", requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
