@@ -3808,3 +3808,9 @@ body.hero-loading-lock {
 .drag-scroll-grid::-webkit-scrollbar { display: none; }
 .drag-scroll-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .drag-scroll-grid.is-dragging .title-card { pointer-events: none; }
+
+
+/* Sur mobile, le titre du catalogue est déjà affiché dans l'en-tête dédié. */
+@media (max-width:700px) {
+  .section-heading > div:first-child { display:none !important; }
+}
