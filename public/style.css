@@ -3753,3 +3753,18 @@ body.hero-loading-lock {
   transform: rotate(-45deg);
   transform-origin: left center;
 }
+
+
+/* Simple, discreet link for postponing lifetime access */
+.access-later {
+  display: block;
+  margin: 10px auto 0;
+  padding: 3px 8px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  cursor: pointer;
+}
