@@ -962,31 +962,36 @@ $("#weeklyPickCard").addEventListener("click", e => {
   if (item) openTitle(item.dataset.title);
 });
 
-// Défilement des affiches par cliquer-glisser (souris), comme un carrousel.
-{
-  const strip = $("#filmsOfMomentGrid");
+// Défilement horizontal par maintien + glissement à la souris.
+function enableMouseDragScroll(selector) {
+  const strip = $(selector);
+  if (!strip) return;
   let dragging = false;
   let startX = 0;
   let startScrollLeft = 0;
   let moved = false;
+  let activePointerId = null;
   strip.addEventListener("pointerdown", event => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     dragging = true;
     moved = false;
+    activePointerId = event.pointerId;
     startX = event.clientX;
     startScrollLeft = strip.scrollLeft;
     strip.classList.add("is-dragging");
+    event.preventDefault();
     strip.setPointerCapture(event.pointerId);
   });
   strip.addEventListener("pointermove", event => {
-    if (!dragging) return;
+    if (!dragging || event.pointerId !== activePointerId) return;
     const delta = event.clientX - startX;
     if (Math.abs(delta) > 5) moved = true;
-    strip.scrollLeft = startScrollLeft - delta;
+    if (moved) strip.scrollLeft = startScrollLeft - delta;
   });
-  const stopDragging = () => {
-    if (!dragging) return;
+  const stopDragging = event => {
+    if (!dragging || (event && event.pointerId !== activePointerId)) return;
     dragging = false;
+    activePointerId = null;
     strip.classList.remove("is-dragging");
     if (moved) strip.dataset.dragged = "true";
   };
@@ -1000,6 +1005,9 @@ $("#weeklyPickCard").addEventListener("click", e => {
     event.stopImmediatePropagation();
   }, true);
 }
+enableMouseDragScroll("#filmsOfMomentGrid");
+enableMouseDragScroll("#trendingGrid");
+enableMouseDragScroll("#topRatedGrid");
 
 $("#filmsOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
