@@ -1736,6 +1736,13 @@ function openAuth(mode = "login") {
 
     <form id="authForm">
       ${register ? `
+        <div class="form-field signup-avatar-field">
+          <span>Choisis ta photo de profil</span>
+          <div class="avatar-picker-inline signup-avatar-options">
+            ${PROFILE_LIBRARY_OPTIONS.map((ch,i)=>`<button type="button" class="avatar-picker-inline-item ${i===0?"selected":""}" data-signup-avatar="${escapeHtml(ch.image)}" title="${escapeHtml(ch.name)}" aria-label="${escapeHtml(ch.name)}"><img src="${escapeHtml(ch.image)}" alt="${escapeHtml(ch.name)}" loading="lazy"></button>`).join("")}
+          </div>
+          <input type="hidden" name="photoUrl" value="${escapeHtml(PROFILE_LIBRARY_OPTIONS[0].image)}">
+        </div>
         <label class="form-field">
           <span>Votre prénom</span>
           <input
@@ -1788,6 +1795,15 @@ function openAuth(mode = "login") {
   $("#switchAuth").onclick = () => {
     openAuth(register ? "login" : "register");
   };
+
+  if (register) {
+    modalContent.querySelectorAll("[data-signup-avatar]").forEach(button => {
+      button.onclick = () => {
+        modalContent.querySelectorAll("[data-signup-avatar]").forEach(item => item.classList.toggle("selected", item === button));
+        $("#authForm").elements.photoUrl.value = button.dataset.signupAvatar;
+      };
+    });
+  }
 
   $("#authForm").onsubmit = async e => {
     e.preventDefault();
