@@ -3963,103 +3963,93 @@ body.mobile-favorites #passPromo,
 
 
 
-/* Aperçu au survol : la fiche se superpose aux affiches voisines sans modifier la grille. */
-.title-card.is-previewing {
-  position:relative;
-  z-index:40;
-  transform:scale(1.18);
-  transform-origin:center top;
-  transition:transform .45s cubic-bezier(.2,.75,.2,1);
-}
-.title-card.is-previewing .poster {
-  transform:none;
-  box-shadow:0 20px 46px rgba(0,0,0,.58),0 0 0 1px rgba(242,207,125,.24);
-}
-.title-card.is-previewing .card-info { visibility:hidden; }
-.poster-description-popover {
-  position:absolute;
-  z-index:45;
-  top:calc(100% - 46px);
-  left:-14%;
-  width:128%;
-  min-width:0;
-  margin:0;
-  padding:13px 14px 15px;
+/* Grande fiche de survol horizontale : indépendante de la grille, sans agrandir vers le haut. */
+.poster-hover-preview {
+  position:fixed;
+  z-index:10050;
+  display:flex;
+  flex-direction:column;
   overflow:hidden;
-  border:1px solid rgba(255,255,255,.12);
-  border-top:0;
-  border-radius:0 0 12px 12px;
+  border-radius:20px;
+  background:#4a4c45;
   color:#fff;
-  background:#151515;
-  box-shadow:0 16px 34px rgba(0,0,0,.48);
-  animation:posterPreviewExpand .45s cubic-bezier(.2,.75,.2,1) both;
-}
-.poster-description-popover::before {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset:-28px;
-  background-image:var(--poster-color-wash,radial-gradient(ellipse at 10% 10%,#344b70 0%,transparent 62%),radial-gradient(ellipse at 90% 30%,#694047 0%,transparent 60%));
-  filter:blur(28px) saturate(1.35);
-  opacity:.82;
+  box-shadow:0 24px 60px rgba(0,0,0,.58);
+  opacity:0;
+  transform:translateY(10px) scale(.985);
+  transform-origin:top center;
+  transition:opacity .22s ease,transform .22s ease;
   pointer-events:none;
 }
-.poster-description-popover::after {
-  content:"";
+.poster-hover-preview.is-visible {
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.poster-hover-preview.is-closing {
+  opacity:0;
+  transform:translateY(8px) scale(.99);
+}
+.poster-hover-preview-image {
+  position:relative;
+  width:100%;
+  aspect-ratio:1.13 / 1;
+  flex:0 0 auto;
+  background-color:#171717;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+.poster-hover-preview-badge {
   position:absolute;
-  z-index:0;
-  inset:0;
-  background:rgba(8,8,8,.48);
-  pointer-events:none;
-}
-.poster-description-popover > * { position:relative; z-index:1; }
-.poster-description-title {
-  display:block;
-  margin-bottom:7px;
+  top:18px;
+  left:18px;
+  padding:8px 13px;
+  border-radius:12px;
   color:#fff;
-  font-family:var(--display);
-  font-size:16px;
-  font-weight:800;
-  line-height:1.2;
-}
-.poster-description-meta {
-  margin-bottom:9px;
-  color:rgba(255,255,255,.84);
-  font-size:10px;
+  background:#292929;
+  font-size:15px;
   font-weight:700;
 }
-.poster-description-text {
+.poster-hover-preview-info {
+  padding:18px 20px 22px;
+  background:#4a4c45;
+}
+.poster-hover-preview-title {
+  display:block;
+  margin:0 0 14px;
+  color:#fff;
+  font-size:21px;
+  line-height:1.2;
+  font-weight:800;
+}
+.poster-hover-preview-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:14px;
+}
+.poster-hover-preview-meta span {
+  display:inline-flex;
+  align-items:center;
+  min-height:38px;
+  padding:0 12px;
+  border-radius:10px;
+  background:rgba(255,255,255,.10);
+  color:#f3f0e9;
+  font-size:15px;
+  font-weight:600;
+}
+.poster-hover-preview-description {
+  display:-webkit-box;
   margin:0;
-  color:rgba(255,255,255,.94);
-  font-size:11px;
-  line-height:1.5;
-}
-@keyframes posterPreviewExpand {
-  from { opacity:0; transform:translateY(12px) scale(.985); }
-  to { opacity:1; transform:translateY(0) scale(1); }
-}
-/* Fermeture douce de l'aperçu sur une seconde. */
-.poster-description-popover.is-closing {
-  animation:posterPreviewCollapse 1s ease-in both;
-  pointer-events:none;
-}
-.title-card.is-preview-closing {
-  transform:scale(1);
-  transition:transform 1s ease;
-}
-@keyframes posterPreviewCollapse {
-  from { opacity:1; transform:translateY(0); }
-  to { opacity:0; transform:translateY(9px); }
-}
-/* La zone de débordement reste disponible sous les carrousels, sans pousser la section suivante. */
-.trending-grid {
-  padding-bottom:190px;
-  margin-bottom:-190px;
+  overflow:hidden;
+  color:rgba(255,255,255,.82);
+  font-size:17px;
+  line-height:1.55;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
 }
 @media (max-width:700px), (hover:none) {
-  .poster-description-popover { display:none !important; }
-  .title-card.is-previewing { transform:none; }
-  .title-card.is-previewing .poster { transform:none; }
+  .poster-hover-preview { display:none !important; }
 }
 
 /* Organisation des avatars depuis le cockpit administrateur */
