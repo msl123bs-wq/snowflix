@@ -1051,6 +1051,16 @@ async function launchFluxoraPlayback(title, episodeId = null) {
     const titleLabel = title.name + (embedType === "tv" ? " · S" + params.get("season") + " E" + params.get("episode") : "");
     const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(titleLabel) + '" src="https://fluxora.sbs/embed/zenix?' + params.toString() + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
     showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(titleLabel) + '</h2>' + reader + '</div>');
+    // Masquer temporairement le bandeau promotionnel intégré à l'iframe Fluxora.
+    // L'iframe étant externe, on ne peut pas modifier son contenu directement.
+    const fluxoraFrame = document.querySelector(".fluxora-player-screen .player-video-frame");
+    if (fluxoraFrame) {
+      const introCover = document.createElement("div");
+      introCover.setAttribute("aria-hidden", "true");
+      introCover.style.cssText = "position:absolute;z-index:2;top:0;left:0;width:100%;height:56%;background:#0b0b12;pointer-events:none;";
+      fluxoraFrame.appendChild(introCover);
+      window.setTimeout(() => introCover.remove(), 4000);
+    }
   } catch (error) {
     console.error("Lecture Fluxora :", error);
     toast(error.message || "Impossible de lancer le lecteur Fluxora.");
