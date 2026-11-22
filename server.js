@@ -1071,9 +1071,15 @@ app.get("/api/titles", async (req, res) => {
 });
 
 app.get("/api/titles/:id", async (req, res) => {
+  try {
+    const requestedId = Number(req.params.id);
+    if (!Number.isSafeInteger(requestedId) || requestedId < 1) {
+      return res.status(400).json({ error: "Identifiant de contenu invalide." });
+    }
+
   const result = await pool.query(
     "SELECT id,name,type,tmdb_media_type,year,rating,description,genre,poster,backdrop,featured,tmdb_id FROM titles WHERE id=$1",
-    [Number(req.params.id)]
+    [requestedId]
   );
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
 
@@ -1145,7 +1151,10 @@ app.get("/api/titles/:id", async (req, res) => {
     }
   }
   // Conserve tmdb_id : le lecteur Fluxora en a besoin pour construire son URL.
-  res.json({ title });
+  } catch (err) {
+    console.error("Ouverture de la fiche impossible (ID " + req.params.id + ") :", err);
+    return res.status(500).json({ error: "Impossible de charger cette fiche pour le moment. Réessaie dans quelques instants." });
+  }
 });
 
 app.get("/api/trending", async (_req, res) => {
