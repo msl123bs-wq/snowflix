@@ -1073,7 +1073,7 @@ app.get("/api/titles/:id", async (req, res) => {
       console.warn("Détails TMDB indisponibles pour le titre", title.id, err.message);
     }
   }
-  delete title.tmdb_id;
+  // Conserve tmdb_id : le lecteur Fluxora en a besoin pour construire son URL.
   res.json({ title });
 });
 
