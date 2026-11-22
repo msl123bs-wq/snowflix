@@ -1036,6 +1036,16 @@ app.get("/api/titles/:id", async (req, res) => {
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
 
   const title = result.rows[0];
+  // Résout automatiquement l'identifiant TMDB des séries avant de renvoyer la fiche au lecteur.
+  if (!title.tmdb_id && process.env.TMDB_API_KEY && ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) {
+    try {
+      await syncTitleEpisodesFromTmdb(title.id);
+      const refreshed = await pool.query("SELECT tmdb_id,tmdb_media_type FROM titles WHERE id=$1", [title.id]);
+      if (refreshed.rowCount) Object.assign(title, refreshed.rows[0]);
+    } catch (syncError) {
+      console.warn("Résolution de l'identifiant TMDB pour le lecteur impossible :", syncError.message);
+    }
+  }
   if (title.tmdb_id && process.env.TMDB_API_KEY) {
     try {
       const mediaType = title.tmdb_media_type || (title.type === "film" ? "movie" : "tv");
