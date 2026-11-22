@@ -1015,7 +1015,7 @@ function renderContinueWatching() {
       '<small>' + Math.floor(progress) + ' % regardé</small></span></button>';
   }).join("");
 }
-const USE_FLUXORA_PLAYER = false;
+const USE_FLUXORA_PLAYER = true;
 
 async function launchFluxoraPlayback(title, episodeId = null) {
   try {
