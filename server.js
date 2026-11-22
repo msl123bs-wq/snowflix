@@ -1156,6 +1156,7 @@ app.get("/api/titles/:id", async (req, res) => {
     }
   }
   // Conserve tmdb_id : le lecteur Fluxora en a besoin pour construire son URL.
+  return res.json({ title });
   } catch (err) {
     console.error("Ouverture de la fiche impossible (ID " + req.params.id + ") :", err);
     return res.status(500).json({ error: "Impossible de charger cette fiche pour le moment. Réessaie dans quelques instants." });
