@@ -1036,6 +1036,13 @@ app.get("/api/titles/:id", async (req, res) => {
   if (!result.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
 
   const title = result.rows[0];
+  // Identifiant TMDB vérifié de la série française Lupin (2021).
+  // Ce secours fonctionne même si la clé API TMDB n'est pas configurée.
+  if (!title.tmdb_id && normalizeTmdbTitle(title.name) === "lupin" && ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) {
+    await pool.query("UPDATE titles SET tmdb_id=96677,tmdb_media_type='tv' WHERE id=$1 AND tmdb_id IS NULL", [title.id]);
+    title.tmdb_id = 96677;
+    title.tmdb_media_type = "tv";
+  }
   // Résout automatiquement l'identifiant TMDB des séries avant de renvoyer la fiche au lecteur.
   if (!title.tmdb_id && process.env.TMDB_API_KEY && ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) {
     try {
