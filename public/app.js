@@ -1019,13 +1019,15 @@ const USE_FLUXORA_PLAYER = false;
 
 async function launchFluxoraPlayback(title, episodeId = null) {
   try {
-    const details = await api("/api/titles/" + encodeURIComponent(title.id));
-    const tmdbId = Number(details.tmdb_id || title.tmdbId);
+    const response = await api("/api/titles/" + encodeURIComponent(title.id));
+    // L'API renvoie { title: {...} } et la colonne PostgreSQL s'appelle tmdb_id.
+    const details = response.title || response;
+    const tmdbId = Number(details.tmdb_id || details.tmdbId || title.tmdb_id || title.tmdbId);
     if (!Number.isInteger(tmdbId) || tmdbId < 1) {
       toast("Identifiant TMDB manquant pour ce contenu.");
       return;
     }
-    const mediaType = details.tmdb_media_type || (details.type === "film" ? "movie" : "tv");
+    const mediaType = details.tmdb_media_type || title.tmdb_media_type || ((details.type || title.type) === "film" ? "movie" : "tv");
     const embedType = mediaType === "movie" ? "movie" : "tv";
     const params = new URLSearchParams({ tmdb: String(tmdbId), type: embedType, lang: "vf" });
     if (embedType === "tv") {
