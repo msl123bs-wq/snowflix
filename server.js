@@ -259,7 +259,7 @@ app.use(helmet({
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "blob:"],
       connectSrc: ["'self'"],
-      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com"]
+      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://fluxora.sbs"]
     }
   }
 }));
