@@ -581,6 +581,10 @@ async function initDb() {
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS download_url TEXT;
+    -- Fluxora remplace les anciennes sources vidéo ajoutées manuellement.
+    -- On conserve les fiches, épisodes, miniatures et liens de téléchargement.
+    UPDATE titles SET video_url = NULL, video_added_at = NULL WHERE video_url IS NOT NULL;
+    UPDATE title_episodes SET video_url = NULL WHERE video_url IS NOT NULL;
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
