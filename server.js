@@ -312,6 +312,44 @@ async function tmdbRequest(endpoint, language = "fr-FR") {
 function normalizeTmdbTitle(value) {
   return String(value || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
+async function resolveTmdbTvId(title) {
+  if (!process.env.TMDB_API_KEY || !title?.name) return null;
+  const search = await tmdbRequest("search/tv?query=" + encodeURIComponent(title.name));
+  const wanted = normalizeTmdbTitle(title.name);
+  const results = search?.results || [];
+  const exact = results.filter(item =>
+    normalizeTmdbTitle(item.name) === wanted ||
+    normalizeTmdbTitle(item.original_name) === wanted
+  );
+  const yearMatches = items => items.filter(item =>
+    !title.year || !item.first_air_date ||
+    Number(String(item.first_air_date).slice(0, 4)) === Number(title.year)
+  );
+  let candidates = yearMatches(exact);
+  if (!candidates.length) candidates = exact;
+  if (!candidates.length) {
+    const tokens = wanted.match(/[a-z0-9]{3,}/g) || [];
+    const ranked = results.map(item => {
+      const candidate = normalizeTmdbTitle(item.name || item.original_name);
+      const shared = tokens.filter(token => candidate.includes(token)).length;
+      const score = tokens.length ? shared / tokens.length : 0;
+      const yearMatch = title.year && item.first_air_date &&
+        Number(String(item.first_air_date).slice(0, 4)) === Number(title.year);
+      return { item, score: score + (yearMatch ? 0.15 : 0) };
+    }).filter(entry => entry.score >= 0.85)
+      .sort((a, b) => b.score - a.score ||
+        Number(b.item.popularity || 0) - Number(a.item.popularity || 0));
+    candidates = ranked.length ? [ranked[0].item] : [];
+  }
+  candidates.sort((a, b) => {
+    const ay = title.year && a.first_air_date &&
+      Number(String(a.first_air_date).slice(0, 4)) === Number(title.year) ? 1 : 0;
+    const by = title.year && b.first_air_date &&
+      Number(String(b.first_air_date).slice(0, 4)) === Number(title.year) ? 1 : 0;
+    return by - ay || Number(b.popularity || 0) - Number(a.popularity || 0);
+  });
+  return candidates[0]?.id ? Number(candidates[0].id) : null;
+}
 async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
   const replace = options.replace === true;
   if (!process.env.TMDB_API_KEY) return { synced: false, reason: "TMDB_API_KEY absente." };
@@ -1043,12 +1081,23 @@ app.get("/api/titles/:id", async (req, res) => {
     title.tmdb_id = 96677;
     title.tmdb_media_type = "tv";
   }
-  // Résout automatiquement l'identifiant TMDB des séries avant de renvoyer la fiche au lecteur.
+  // Résout et enregistre l'identifiant TMDB même si les épisodes ne sont pas encore importés.
   if (!title.tmdb_id && process.env.TMDB_API_KEY && ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) {
     try {
-      await syncTitleEpisodesFromTmdb(title.id);
-      const refreshed = await pool.query("SELECT tmdb_id,tmdb_media_type FROM titles WHERE id=$1", [title.id]);
-      if (refreshed.rowCount) Object.assign(title, refreshed.rows[0]);
+      const tmdbId = await resolveTmdbTvId(title);
+      if (tmdbId) {
+        const saved = await pool.query(
+          "UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2 AND tmdb_id IS NULL AND NOT EXISTS (SELECT 1 FROM titles other WHERE other.tmdb_id=$1 AND other.id<>$2) RETURNING tmdb_id,tmdb_media_type",
+          [tmdbId, title.id]
+        );
+        if (saved.rowCount) Object.assign(title, saved.rows[0]);
+      }
+      if (title.tmdb_id) {
+        const episodeSync = await syncTitleEpisodesFromTmdb(title.id);
+        if (!episodeSync.synced && episodeSync.reason) {
+          console.warn("Épisodes TMDB non synchronisés pour " + title.name + " :", episodeSync.reason);
+        }
+      }
     } catch (syncError) {
       console.warn("Résolution de l'identifiant TMDB pour le lecteur impossible :", syncError.message);
     }
