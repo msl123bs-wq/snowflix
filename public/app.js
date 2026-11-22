@@ -2483,14 +2483,21 @@ async function editProfile(id) {
 }
 
 function closeModal() {
-  // Stopper toute lecture avant de masquer le lecteur.
-  const activeVideo = modalContent.querySelector("video");
-  if (activeVideo) {
-    activeVideo.pause();
-    activeVideo.removeAttribute("src");
-    activeVideo.querySelectorAll("source").forEach(source => source.removeAttribute("src"));
-    activeVideo.load();
-  }
+  // Arrêter les lecteurs natifs et détruire les iframes (notamment Fluxora)
+  // avant de masquer la fenêtre : cacher simplement le modal laisse le son actif.
+  modalContent.querySelectorAll("video, audio").forEach(media => {
+    try {
+      media.pause();
+      media.removeAttribute("src");
+      media.querySelectorAll("source").forEach(source => source.removeAttribute("src"));
+      media.load();
+    } catch (_) {}
+  });
+  modalContent.querySelectorAll("iframe").forEach(frame => {
+    try { frame.src = "about:blank"; } catch (_) {}
+    frame.remove();
+  });
+  modalContent.replaceChildren();
 
   backdrop.classList.add("hidden");
   document.body.style.overflow = "";
