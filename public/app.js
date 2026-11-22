@@ -1044,23 +1044,10 @@ async function launchFluxoraPlayback(title, episodeId = null) {
       params.set("episode", String(episode));
     }
 
-    const availabilityParams = new URLSearchParams(params);
-    const availabilityUrl = "https://fluxora.sbs/api/embed-player/availability?" + availabilityParams.toString();
-    let showReader = true;
-    try {
-      const response = await fetch(availabilityUrl);
-      if (response.ok) {
-        const data = await response.json();
-        showReader = data.available !== false && data.vf !== false;
-      }
-    } catch (_) {
-      // Une panne de l'API ne doit pas masquer le lecteur.
-    }
-
+    // Ouvrir directement le lecteur fourni par Fluxora.
+    // L'API de disponibilité peut répondre faux sans empêcher l'iframe de fonctionner.
     const titleLabel = title.name + (embedType === "tv" ? " · S" + params.get("season") + " E" + params.get("episode") : "");
-    const reader = showReader
-      ? '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(titleLabel) + '" src="https://fluxora.sbs/embed/zenix?' + params.toString() + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe></div>'
-      : '<div class="profile-screen"><h2>Pas encore disponible en VF</h2><p class="modal-lead">Fluxora confirme que ce contenu n’est pas disponible dans la langue choisie pour le moment.</p></div>';
+    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(titleLabel) + '" src="https://fluxora.sbs/embed/zenix?' + params.toString() + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe></div>';
     showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(titleLabel) + '</h2>' + reader + '</div>');
   } catch (error) {
     console.error("Lecture Fluxora :", error);
