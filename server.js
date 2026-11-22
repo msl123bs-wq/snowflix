@@ -1087,7 +1087,12 @@ app.get("/api/titles/:id", async (req, res) => {
   // Identifiant TMDB vérifié de la série française Lupin (2021).
   // Ce secours fonctionne même si la clé API TMDB n'est pas configurée.
   if (!title.tmdb_id && normalizeTmdbTitle(title.name) === "lupin" && ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type)) {
-    await pool.query("UPDATE titles SET tmdb_id=96677,tmdb_media_type='tv' WHERE id=$1 AND tmdb_id IS NULL", [title.id]);
+    // Ne pas faire échouer l'ouverture si l'ID TMDB est déjà associé à une autre fiche.
+    // L'identifiant reste utilisable pour cette réponse même si la contrainte UNIQUE empêche sa sauvegarde.
+    await pool.query(
+      "UPDATE titles SET tmdb_id=96677,tmdb_media_type='tv' WHERE id=$1 AND tmdb_id IS NULL AND NOT EXISTS (SELECT 1 FROM titles other WHERE other.tmdb_id=96677 AND other.id<>$1)",
+      [title.id]
+    );
     title.tmdb_id = 96677;
     title.tmdb_media_type = "tv";
   }
