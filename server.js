@@ -1176,6 +1176,7 @@ async function syncHeiwaCatalog() {
       groups[mediaType].add(id);
     }
     const totalIds = groups.movie.size + groups.tv.size;
+    const snapshotIds = [...new Set([...groups.movie, ...groups.tv])];
     if (totalIds < 1000) throw new Error("Synchronisation annulée : seulement " + totalIds + " identifiants TMDB trouvés. Vérification de sécurité requise.");
     const totalBatches = Math.ceil(groups.movie.size / 100) + Math.ceil(groups.tv.size / 100);
     heiwaSyncStatus.total = totalBatches;
@@ -1231,12 +1232,13 @@ async function syncHeiwaCatalog() {
              ((tmdb_media_type = 'tv' OR (tmdb_media_type IS NULL AND type <> 'film'))
                AND NOT (tmdb_id = ANY($2::bigint[])))
            )
+           AND tmdb_id = ANY($3::bigint[])
          RETURNING id`,
-        [[...availableIds.movie], [...availableIds.tv]]
+        [[...availableIds.movie], [...availableIds.tv], snapshotIds]
       );
       deleted = result.rowCount;
       await client.query(
-        "UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL WHERE tmdb_id IS NOT NULL"
+        "UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL WHERE tmdb_id = ANY($1::bigint[])", [snapshotIds]
       );
       for (const mediaType of ["movie", "tv"]) {
         for (const [tmdb, meta] of availableMeta[mediaType]) {
