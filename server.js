@@ -1179,10 +1179,19 @@ async function syncHeiwaCatalog() {
         const nested = payload.results || payload.items || payload.data || payload.titles;
         if (Array.isArray(nested)) items = nested;
         else if (nested && typeof nested === "object") {
-          items = Object.entries(nested).map(([key, value]) => ({ ...(value && typeof value === "object" ? value : {}), tmdb: value?.tmdb || value?.id || key }));
+          items = Object.entries(nested).map(([key, value]) => ({
+            ...(value && typeof value === "object" ? value : {}),
+            tmdb: value?.tmdb || value?.id || key,
+            available: typeof value === "boolean" ? value : value?.available
+          }));
         } else {
-          items = Object.entries(payload).filter(([key, value]) => /^\\d+$/.test(key) && value && typeof value === "object")
-            .map(([key, value]) => ({ ...value, tmdb: value.tmdb || value.id || key }));
+          // Certaines réponses de disponibilité sont indexées directement par identifiant TMDB.
+          items = Object.entries(payload).filter(([key, value]) => /^\d+$/.test(key))
+            .map(([key, value]) => ({
+              ...(value && typeof value === "object" ? value : {}),
+              tmdb: value?.tmdb || value?.id || key,
+              available: typeof value === "boolean" ? value : value?.available
+            }));
           if (!items.length && payload.available === true && ids.length === 1) items = [{ ...payload, tmdb: ids[0] }];
         }
       }
