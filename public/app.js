@@ -1086,8 +1086,17 @@ function showFluxoraAdGate(title, episodeId = null) {
   });
   adButton.onclick = () => {
     if (!preparedPlayback) return;
-    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(preparedPlayback.titleLabel) + '" src="' + escapeHtml(preparedPlayback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
-    showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(preparedPlayback.titleLabel) + '</h2>' + reader + '</div>');
+    // Le Smartlink partenaire doit être ouvert AVANT le lecteur.
+    // window.open est appelé directement dans le clic pour éviter le blocage popup.
+    const adTab = window.open("https://celyntor.xyz/go/UtZY4TA1vfQZJDcfF4IIZWwL", "_blank", "noopener");
+    if (!adTab) {
+      toast("Autorise les fenêtres pop-up pour ouvrir la publicité.");
+      return;
+    }
+    fluxoraPendingReturn = { title, episodeId };
+    fluxoraAdTabOpened = true;
+    fluxoraAdTabWindow = adTab;
+    toast("La publicité est ouverte. Reviens ici après l'avoir vue : la vidéo démarrera.");
   };
 }
 
