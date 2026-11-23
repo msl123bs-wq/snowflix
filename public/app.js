@@ -1056,7 +1056,7 @@ function showFluxoraAdGate(title, episodeId = null) {
       <p style="margin:0 auto 18px;color:#c2c2c2;font-size:19px;line-height:1.65">La publicité contribue à faire vivre PopCiné. Clique pour la voir, puis reviens sur cette page : la lecture démarrera automatiquement.</p>
       <div style="margin:0 0 24px;padding:18px 22px;border-radius:20px;background:#301d1d;color:#c9c9c9;text-align:left;font-size:17px;line-height:1.55"><span style="color:#f04a50;margin-right:14px">ⓘ</span>N’installe rien, n’ouvre rien d’autre et n’accepte aucune notification sur la page publicitaire.</div>
       <div style="display:flex;justify-content:center;gap:12px;margin:0 0 30px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#d92f32;color:white;font-weight:700">1</span></div>
-      <button type="button" id="popcineViewAd" class="button button-primary" style="width:100%;min-height:70px;border:0;border-radius:13px;background:#d92f32;color:#fff;font-size:20px;font-weight:700;cursor:pointer">Voir la publicité</button>
+      <button type="button" id="popcineViewAd" class="button button-primary" style="width:88%;min-height:54px;padding:12px 18px;border:0;border-radius:12px;background:#d92f32;color:#fff;font-size:17px;font-weight:700;cursor:pointer">Voir la publicité</button>
       <button type="button" id="popcineAdBack" style="display:block;margin:24px auto 0;padding:8px 12px;border:0;background:transparent;color:#888;font-size:17px;cursor:pointer">← Revenir à la fiche</button>
     </div>
   `);
