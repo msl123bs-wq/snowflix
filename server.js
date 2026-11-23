@@ -1226,8 +1226,14 @@ async function processHeiwaNews(items) {
   }
 }
 app.post("/api/heiwa/webhook", async (req, res) => {
-  const expected = process.env.HEIWA_API_KEY ? "Bearer " + process.env.HEIWA_API_KEY : "";
-  if (!expected || req.get("Authorization") !== expected) return res.sendStatus(401);
+  const apiKey = String(process.env.HEIWA_API_KEY || "").trim();
+  const authorization = String(req.get("Authorization") || "").trim();
+  const privateSecret = String(req.get("X-PopCine-Secret") || "").trim();
+  const authorized = Boolean(apiKey) && (
+    authorization === "Bearer " + apiKey ||
+    privateSecret === apiKey
+  );
+  if (!authorized) return res.sendStatus(401);
   const event = String(req.body?.event || req.get("X-Heiwa-Event") || "");
   if (event === "test") return res.sendStatus(200);
   if (event !== "news") return res.sendStatus(200);
