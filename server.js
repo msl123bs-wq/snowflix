@@ -1172,6 +1172,7 @@ async function syncHeiwaCatalog() {
     const totalBatches = Math.ceil(groups.movie.size / 100) + Math.ceil(groups.tv.size / 100);
     heiwaSyncStatus.total = totalBatches;
     const available = new Map();
+    let responsePreview = null;
     const readItems = (payload, ids, mediaType) => {
       let items = [];
       if (Array.isArray(payload)) items = payload;
@@ -1211,12 +1212,16 @@ async function syncHeiwaCatalog() {
       for (let offset = 0; offset < ids.length; offset += 100) {
         const batch = ids.slice(offset, offset + 100);
         const response = await heiwaApiGet("/available/" + mediaType + "/" + batch.join(","));
+        if (responsePreview === null) {
+          try { responsePreview = JSON.stringify(response).slice(0, 1800); }
+          catch { responsePreview = String(response).slice(0, 1800); }
+        }
         readItems(response, batch, mediaType);
         heiwaSyncStatus.processed++;
       }
     }
     if (available.size === 0) {
-      throw new Error("Heiwa n'a confirmé aucun titre disponible parmi les " + (groups.movie.size + groups.tv.size) + " identifiants TMDB PopCiné vérifiés. Aucune disponibilité n'a été modifiée.");
+      throw new Error("Heiwa n'a confirmé aucun titre disponible parmi les " + (groups.movie.size + groups.tv.size) + " identifiants TMDB PopCiné vérifiés. Aucune disponibilité n'a été modifiée. Réponse API (début) : " + (responsePreview || "réponse vide"));
     }
     const client = await pool.connect();
     let matched = 0;
