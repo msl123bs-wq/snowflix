@@ -1128,15 +1128,32 @@ app.get("/api/avatar-characters", async (req, res) => {
 
 let heiwaSyncRunning = false;
 let heiwaSyncStatus = { running: false, done: false, processed: 0, total: 0, error: null, startedAt: null, finishedAt: null };
+let heiwaLastRequestAt = 0;
 async function heiwaApiGet(route) {
   if (!process.env.HEIWA_API_KEY) throw new Error("HEIWA_API_KEY absente sur le serveur.");
-  const response = await fetch("https://heiwastream.fr/api/v1" + route, {
-    headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0", Accept: "application/json" },
-    signal: AbortSignal.timeout(20000)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error("Heiwa HTTP " + response.status + " sur " + route + (data.error ? " : " + data.error : ""));
-  return data;
+  const minIntervalMs = 1100; // Heiwa limite le catalogue à environ 60 requêtes par minute.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const waitMs = Math.max(0, minIntervalMs - (Date.now() - heiwaLastRequestAt));
+    if (waitMs) await new Promise(resolve => setTimeout(resolve, waitMs));
+    heiwaLastRequestAt = Date.now();
+    const response = await fetch("https://heiwastream.fr/api/v1" + route, {
+      headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0", Accept: "application/json" },
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 429 && attempt < 5) {
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const backoffMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(60000, retryAfter * 1000)
+        : Math.min(30000, 3000 * Math.pow(2, attempt));
+      console.warn("Limite Heiwa atteinte, nouvelle tentative dans " + Math.ceil(backoffMs / 1000) + " s.");
+      await new Promise(resolve => setTimeout(resolve, backoffMs));
+      continue;
+    }
+    if (!response.ok) throw new Error("Heiwa HTTP " + response.status + " sur " + route + (data.error ? " : " + data.error : ""));
+    return data;
+  }
+  throw new Error("Heiwa HTTP 429 sur " + route + " : limite de requêtes toujours atteinte après plusieurs tentatives.");
 }
 async function syncHeiwaCatalog() {
   if (heiwaSyncRunning) return;
