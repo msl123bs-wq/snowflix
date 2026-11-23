@@ -2218,7 +2218,7 @@ let PROFILE_LIBRARY_OPTIONS = [
   { name: "Squid Game", image: "https://occ-0-3005-55.1.nflxso.net/dnm/api/v6/SO2HoVCx33X8phZh2pZZmQ4QgNY/AAAABUE2vKE6efGl4Bc1Bk-Agp8x6a8jULgM7AI5jr7CC_NOQKl2DRANL9Sa5HDcidrwkmjMCLyGBdeYbrmYJqc6Z6coragUofqw1w.png?r=d38" },
   { name: "Mercredi", image: "https://occ-0-3005-55.1.nflxso.net/dnm/api/v6/SO2HoVCx33X8phZh2pZZmQ4QgNY/AAAABZ_TMx6olREWzBReMlyBEoDEpama5KX1BwjbwHh0H2Sa2sSgyfMASn6zHE4GjD1tmbdiPkPfTPYADwNwWgxttowcJFqgWDQELA.png?r=4a6" },
   { name: "Harry Potter", image: "https://i.pinimg.com/736x/4a/2d/3d/4a2d3da0273730b9e8d93ca20745708a.jpg" },
-  { name: "Beerus", image: "https://media.discordapp.net/attachments/1549064165816016907/1571314558612799508/image.jpg?ex=6afa4838&is=6af8f6b8&hm=9348e78940743531fd91d152658b33616a872d2d9de44d417bf8f87e9505a19f&format=webp" },
+  { name: "Beerus", image: "https://i.pinimg.com/736x/a0/4d/fd/a04dfd7bde13fcab98ed071e444d83bb.jpg" },
   { name: "Mikasa Ackerman", image: "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS2DWvALFOyuQ81zLvETsSJC3AGmHr8s_PJj36jXL0d29h1pmb3" },
   { name: "Tony Montana", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFZk9Zudx_-61P4OScfNNrDyjVADoMQohRfsg7fz8uyQ&s=10" },
   { name: "Maurice (Les As de la jungle)", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_J3wW3QluvFSCCfBhMlT1sgjvfRx2U_X5hYLlNZs0NA&s=10" },
