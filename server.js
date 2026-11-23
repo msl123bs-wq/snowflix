@@ -500,7 +500,7 @@ async function syncTmdbCatalog() {
       const year = date ? Number(date.slice(0,4)) || null : null;
       const isAnimation = (item.genre_ids || []).includes(16);
       const isYouth = (item.genre_ids || []).some(id => id === 10751 || id === 10762);
-       const type = entry.classic ? 'film' : (isAnimation ? (entry.mediaType === 'movie' ? 'film' : (item.original_language === 'ja' ? 'anime' : 'dessin')) : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
+       const type = entry.classic ? 'film' : (isAnimation ? (entry.mediaType === 'movie' ? 'film' : (['ja','zh'].includes(item.original_language) ? 'anime' : 'dessin')) : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genreNames = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3);
@@ -652,6 +652,23 @@ async function initDb() {
   // Les films animés déjà présents dans le catalogue doivent rester dans Film.
   // Les classements modifiés manuellement (type_override) sont conservés.
   await pool.query("UPDATE titles SET type = 'film' WHERE tmdb_media_type = 'movie' AND type IN ('anime', 'dessin') AND type_override = FALSE");
+  // Reclasse les donghua chinois déjà présents : TMDB conserve leur langue d'origine.
+  if (process.env.TMDB_API_KEY) {
+    const chineseCandidates = await pool.query("SELECT id,tmdb_id FROM titles WHERE type='dessin' AND tmdb_media_type='tv' AND tmdb_id IS NOT NULL AND type_override=FALSE");
+    for (let offset = 0; offset < chineseCandidates.rows.length; offset += 8) {
+      const batch = chineseCandidates.rows.slice(offset, offset + 8);
+      await Promise.all(batch.map(async title => {
+        try {
+          const details = await tmdbRequest("tv/" + encodeURIComponent(title.tmdb_id));
+          if (details?.original_language === "zh" && (details.genres || []).some(genre => genre.id === 16)) {
+            await pool.query("UPDATE titles SET type='anime' WHERE id=$1 AND type='dessin' AND type_override=FALSE", [title.id]);
+          }
+        } catch (err) {
+          console.warn("Classement donghua TMDB ignoré pour le titre " + title.id + " :", err.message);
+        }
+      }));
+    }
+  }
   await pool.query("UPDATE users SET role = CASE WHEN LOWER(email) = $1 THEN 'admin' ELSE 'user' END", [ADMIN_EMAIL]);
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
@@ -1341,7 +1358,7 @@ app.post("/api/requests", requireAuth, async (req,res) => {
     if(!name)return res.status(400).json({error:"Titre invalide."});
     const date=details.release_date||details.first_air_date||"";
     const isAnimation=(details.genres||[]).some(g=>g.id===16);
-    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
+    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":(isAnimation?(["ja","zh"].includes(details.original_language)?"anime":"dessin"):"serie"));
     const inserted=await pool.query(
       "INSERT INTO title_requests(tmdb_id,name,type,tmdb_media_type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
       [tmdbId,name,type,mediaType,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
