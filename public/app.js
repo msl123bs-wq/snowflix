@@ -3195,16 +3195,15 @@ async function init() {
   }
 }
 
-const discoverPassBanner = $("#discoverPassBanner");
-if (discoverPassBanner) {
-  discoverPassBanner.addEventListener("click", event => {
-    event.preventDefault();
-    event.stopPropagation();
-    openLifetimeAccess().catch(error => {
-      console.error("Ouverture du Passe PopCiné impossible :", error);
-      toast("Impossible d’ouvrir le Passe pour le moment. Réessaie dans un instant.");
-    });
+document.addEventListener("click", event => {
+  const discoverPassBanner = event.target.closest("#discoverPassBanner");
+  if (!discoverPassBanner) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openLifetimeAccess().catch(error => {
+    console.error("Ouverture du Passe PopCiné impossible :", error);
+    toast("Impossible d’ouvrir le Passe pour le moment. Réessaie dans un instant.");
   });
-}
+}, true);
 
 init();
