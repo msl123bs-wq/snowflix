@@ -432,6 +432,10 @@ function showPosterPreview(card) {
 // Un clic doit toujours ouvrir la fiche normalement : on annule immédiatement
 // tout aperçu en attente ou en cours dès l'appui, avant que le clic soit distribué.
 document.addEventListener("pointerdown", event => {
+  // Sur écran tactile, pointerdown peut simplement démarrer un défilement vertical.
+  // Ne mémoriser une affiche que pour la souris : sinon le clic suivant (ex. Accueil)
+  // peut être interprété à tort comme un clic sur le film survolé pendant le scroll.
+  if (event.pointerType !== "mouse") return;
   const card = event.target.closest && event.target.closest(".title-card[data-preview-name][data-title]");
   if (!card) return;
   // Mémorise le titre avant de restaurer le poster : la cible physique du clic
