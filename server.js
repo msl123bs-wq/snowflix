@@ -1839,7 +1839,7 @@ app.put("/api/admin/avatar-orders",requireAdmin,async(req,res)=>{
 app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
   try {
     const result=await pool.query("SELECT (SELECT COUNT(*)::int FROM titles) AS titles,(SELECT COUNT(*)::int FROM users) AS users,(SELECT COUNT(*)::int FROM profiles) AS profiles,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url)<>'') AS videos,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NULL OR BTRIM(video_url)='') AS \"withoutVideos\"");
-    res.json({...result.rows[0],tmdbEnabled:Boolean(process.env.TMDB_API_KEY)});
+    res.json({...result.rows[0],tmdbEnabled:Boolean(process.env.TMDB_API_KEY),heiwaEnabled:Boolean(process.env.HEIWA_API_KEY)});
   } catch(err){console.error("Admin overview:",err);res.status(500).json({error:"Impossible de charger les statistiques."});}
 });
 app.get("/api/admin/users", requireAdmin, async (_req,res) => {
