@@ -2003,7 +2003,7 @@ body {
   color:#fff;
   transform:translateY(-1px);
 }
-.footer-discord svg { width:19px; height:19px; flex:none; }
+.footer-column .footer-discord svg { display:block; width:18px !important; height:18px !important; min-width:18px; max-width:18px; flex:0 0 18px; }
 .footer-column .footer-discord-arrow { color:#c5caff; font-size:14px; }
 .footer-bottom {
   display:flex;
