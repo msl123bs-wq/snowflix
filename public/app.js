@@ -1018,6 +1018,7 @@ function renderContinueWatching() {
 const USE_FLUXORA_PLAYER = true;
 let fluxoraPendingReturn = null;
 let fluxoraAdTabOpened = false;
+let fluxoraAdTabWindow = null;
 
 async function buildFluxoraPlaybackUrl(title, episodeId = null) {
   const response = await api("/api/titles/" + encodeURIComponent(title.id));
@@ -1068,6 +1069,7 @@ function showFluxoraAdGate(title, episodeId = null) {
     }
     fluxoraPendingReturn = { title, episodeId };
     fluxoraAdTabOpened = true;
+    fluxoraAdTabWindow = adTab;
     adTab.document.title = "Publicité — PopCiné";
     adTab.document.body.innerHTML = '<p style="font:16px Arial,sans-serif;padding:24px;color:#333">Chargement de la publicité…</p>';
     try {
@@ -1077,6 +1079,7 @@ function showFluxoraAdGate(title, episodeId = null) {
     } catch (error) {
       fluxoraPendingReturn = null;
       fluxoraAdTabOpened = false;
+      fluxoraAdTabWindow = null;
       adTab.close();
       toast(error.message || "Impossible d’ouvrir la publicité.");
     }
@@ -1088,6 +1091,8 @@ document.addEventListener("visibilitychange", () => {
   const pending = fluxoraPendingReturn;
   fluxoraPendingReturn = null;
   fluxoraAdTabOpened = false;
+  if (fluxoraAdTabWindow && !fluxoraAdTabWindow.closed) fluxoraAdTabWindow.close();
+  fluxoraAdTabWindow = null;
   launchFluxoraPlayback(pending.title, pending.episodeId);
 });
 
