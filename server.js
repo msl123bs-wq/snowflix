@@ -1142,9 +1142,15 @@ async function heiwaApiGet(route) {
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 429 && attempt < 5) {
-      const retryAfter = Number(response.headers.get("retry-after"));
-      const backoffMs = Number.isFinite(retryAfter) && retryAfter > 0
-        ? Math.min(60000, retryAfter * 1000)
+      const retryAfterHeader = response.headers.get("retry-after");
+      const retryAfterSeconds = Number(retryAfterHeader);
+      const retryAfterDate = Date.parse(retryAfterHeader || "");
+      const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? retryAfterSeconds * 1000
+        : Number.isFinite(retryAfterDate) ? Math.max(0, retryAfterDate - Date.now()) : 0;
+      // Respecter intégralement Retry-After, qu'il soit en secondes ou au format date HTTP.
+      const backoffMs = retryAfterMs > 0
+        ? retryAfterMs
         : Math.min(30000, 3000 * Math.pow(2, attempt));
       console.warn("Limite Heiwa atteinte, nouvelle tentative dans " + Math.ceil(backoffMs / 1000) + " s.");
       await new Promise(resolve => setTimeout(resolve, backoffMs));
