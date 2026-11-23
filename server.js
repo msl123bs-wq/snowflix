@@ -744,7 +744,7 @@ function isAdminSession(req) {
   return Boolean(req.session.user && String(req.session.user.email || "").toLowerCase() === ADMIN_EMAIL);
 }
 app.use("/api", async (req,res,next) => {
-  if (req.path === "/health" || req.path.startsWith("/auth/") || req.path.startsWith("/access/") || req.path.startsWith("/admin/")) return next();
+  if (req.path === "/health" || req.path === "/heiwa/webhook" || req.path.startsWith("/auth/") || req.path.startsWith("/access/") || req.path.startsWith("/admin/")) return next();
   // Le catalogue et ses visuels restent consultables gratuitement, même sans compte.
   const titlePathParts = req.path.split("/").filter(Boolean);
   const isPublicTitleRead =
