@@ -1088,11 +1088,12 @@ function showFluxoraAdGate(title, episodeId = null) {
     if (!preparedPlayback) return;
     // Le Smartlink partenaire doit être ouvert AVANT le lecteur.
     // window.open est appelé directement dans le clic pour éviter le blocage popup.
-    const adTab = window.open("https://celyntor.xyz/go/UtZY4TA1vfQZJDcfF4IIZWwL", "_blank", "noopener");
+    const adTab = window.open("https://celyntor.xyz/go/UtZY4TA1vfQZJDcfF4IIZWwL", "_blank");
     if (!adTab) {
       toast("Autorise les fenêtres pop-up pour ouvrir la publicité.");
       return;
     }
+    try { adTab.opener = null; } catch (_) {}
     fluxoraPendingReturn = { title, episodeId };
     fluxoraAdTabOpened = true;
     fluxoraAdTabWindow = adTab;
