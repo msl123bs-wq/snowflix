@@ -1967,9 +1967,10 @@ app.get("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   } catch (err) { res.status(500).json({ error: "Impossible de lire l'état Heiwa." }); }
 });
 app.post("/api/admin/sync", requireAdmin, async (_req,res) => {
-  const result=await syncTmdbCatalog();
-  if(!result?.ok)return res.status(409).json({error:result?.error||"Synchronisation indisponible."});
-  res.json({ok:true,count:result.count});
+  if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
+  if (heiwaSyncRunning) return res.status(409).json({ error: "La synchronisation Heiwa est déjà en cours." });
+  setImmediate(() => syncHeiwaCatalog());
+  res.status(202).json({ ok: true, started: true, source: "Heiwa /available" });
 });
 
 app.put("/api/admin/weekly-pick/:id", requireAdmin, async (req, res) => {
