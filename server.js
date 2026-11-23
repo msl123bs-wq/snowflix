@@ -1186,6 +1186,9 @@ async function syncHeiwaCatalog() {
       }
     }
     const entries = [...found.values()];
+    if (entries.length === 0) {
+      throw new Error("Heiwa a répondu, mais aucun identifiant TMDB n'a été reconnu dans les résultats du catalogue. Aucune disponibilité PopCiné n'a été modifiée.");
+    }
     const client = await pool.connect();
     let matched = 0;
     try {
@@ -1200,6 +1203,9 @@ async function syncHeiwaCatalog() {
           );
           matched += result.rowCount;
         }
+      }
+      if (matched === 0) {
+        throw new Error("Heiwa a fourni " + entries.length + " titres, mais aucun ne correspond aux identifiants TMDB de PopCiné. Aucune disponibilité PopCiné n'a été modifiée.");
       }
       await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
       await client.query("COMMIT");
