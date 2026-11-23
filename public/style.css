@@ -1984,6 +1984,27 @@ body {
   font-weight:700;
 }
 .footer-explore span { color:#f7e2b1; font-size:15px; }
+.footer-column .footer-discord {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  margin-top:5px;
+  padding:9px 12px;
+  border:1px solid rgba(114,137,218,.32);
+  border-radius:9px;
+  background:rgba(88,101,242,.12);
+  color:#dfe2ff;
+  font-weight:700;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.footer-column .footer-discord:hover {
+  border-color:rgba(114,137,218,.7);
+  background:rgba(88,101,242,.22);
+  color:#fff;
+  transform:translateY(-1px);
+}
+.footer-discord svg { width:19px; height:19px; flex:none; }
+.footer-column .footer-discord-arrow { color:#c5caff; font-size:14px; }
 .footer-bottom {
   display:flex;
   justify-content:space-between;
