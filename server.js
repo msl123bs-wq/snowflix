@@ -1160,61 +1160,76 @@ async function syncHeiwaCatalog() {
   heiwaSyncRunning = true;
   heiwaSyncStatus = { running: true, done: false, processed: 0, total: 0, error: null, startedAt: new Date().toISOString(), finishedAt: null };
   try {
-    const found = new Map();
-    const currentYear = new Date().getFullYear();
-    // Les résultats sont découpés par année pour contourner la limite de 1 000 titres par recherche.
-    for (let year = 1900; year <= currentYear; year++) {
-      for (const type of ["movie", "tv", "anime"]) {
-        let first = await heiwaApiGet("/catalog/" + type + "?year=" + year + "&page=1");
-        const pages = Math.min(20, Math.max(1, Number(first.pages) || 1));
-        const consume = data => {
-          for (const item of (Array.isArray(data.results) ? data.results : [])) {
-            const tmdb = Number(item.tmdb || item.ids?.tmdb);
-            const mediaType = item.type === "movie" ? "movie" : "tv";
-            if (!Number.isSafeInteger(tmdb) || tmdb < 1) continue;
-            found.set(mediaType + ":" + tmdb, {
-              tmdb, mediaType, kind: item.kind || (type === "anime" ? "anime" : null),
-              languages: Array.isArray(item.languages) ? item.languages.filter(v => typeof v === "string").slice(0, 12) : [],
-              quality: safeText(item.quality, 20)
-            });
-          }
-        };
-        consume(first);
-        for (let page = 2; page <= pages; page++) consume(await heiwaApiGet("/catalog/" + type + "?year=" + year + "&page=" + page));
+    // Heiwa recommande /available/{movie|tv}/{ids TMDB}, par lots de 100.
+    const catalog = await pool.query("SELECT tmdb_id, tmdb_media_type, type FROM titles WHERE tmdb_id IS NOT NULL");
+    const groups = { movie: new Set(), tv: new Set() };
+    for (const row of catalog.rows) {
+      const id = Number(row.tmdb_id);
+      if (!Number.isSafeInteger(id) || id < 1) continue;
+      const mediaType = row.tmdb_media_type === "movie" || row.type === "film" ? "movie" : "tv";
+      groups[mediaType].add(id);
+    }
+    const totalBatches = Math.ceil(groups.movie.size / 100) + Math.ceil(groups.tv.size / 100);
+    heiwaSyncStatus.total = totalBatches;
+    const available = new Map();
+    const readItems = (payload, ids, mediaType) => {
+      let items = [];
+      if (Array.isArray(payload)) items = payload;
+      else if (payload && typeof payload === "object") {
+        const nested = payload.results || payload.items || payload.data || payload.titles;
+        if (Array.isArray(nested)) items = nested;
+        else if (nested && typeof nested === "object") {
+          items = Object.entries(nested).map(([key, value]) => ({ ...(value && typeof value === "object" ? value : {}), tmdb: value?.tmdb || value?.id || key }));
+        } else {
+          items = Object.entries(payload).filter(([key, value]) => /^\\d+$/.test(key) && value && typeof value === "object")
+            .map(([key, value]) => ({ ...value, tmdb: value.tmdb || value.id || key }));
+          if (!items.length && payload.available === true && ids.length === 1) items = [{ ...payload, tmdb: ids[0] }];
+        }
+      }
+      for (const item of items) {
+        const tmdb = Number(item.tmdb || item.tmdb_id || item.id || item.ids?.tmdb);
+        if (!Number.isSafeInteger(tmdb) || !ids.includes(tmdb) || item.available !== true) continue;
+        available.set(mediaType + ":" + tmdb, {
+          tmdb, mediaType,
+          languages: Array.isArray(item.languages) ? item.languages.filter(v => typeof v === "string").slice(0, 12) : [],
+          quality: safeText(item.quality, 20),
+          mobile: item.mobile !== false
+        });
+      }
+    };
+    for (const mediaType of ["movie", "tv"]) {
+      const ids = [...groups[mediaType]];
+      for (let offset = 0; offset < ids.length; offset += 100) {
+        const batch = ids.slice(offset, offset + 100);
+        const response = await heiwaApiGet("/available/" + mediaType + "/" + batch.join(","));
+        readItems(response, batch, mediaType);
         heiwaSyncStatus.processed++;
-        heiwaSyncStatus.total = currentYear - 1899;
       }
     }
-    const entries = [...found.values()];
-    if (entries.length === 0) {
-      throw new Error("Heiwa a répondu, mais aucun identifiant TMDB n'a été reconnu dans les résultats du catalogue. Aucune disponibilité PopCiné n'a été modifiée.");
+    if (available.size === 0) {
+      throw new Error("Heiwa n'a confirmé aucun titre disponible parmi les " + (groups.movie.size + groups.tv.size) + " identifiants TMDB PopCiné vérifiés. Aucune disponibilité n'a été modifiée.");
     }
     const client = await pool.connect();
     let matched = 0;
     try {
       await client.query("BEGIN");
       await client.query("UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL");
-      for (let offset = 0; offset < entries.length; offset += 250) {
-        const batch = entries.slice(offset, offset + 250);
-        for (const item of batch) {
-          const result = await client.query(
-            "UPDATE titles SET heiwa_available=TRUE, heiwa_languages=$1, heiwa_quality=$2, heiwa_last_seen_at=NOW(), tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
-            [item.languages, item.quality || null, item.mediaType, item.tmdb]
-          );
-          matched += result.rowCount;
-        }
+      for (const item of available.values()) {
+        const result = await client.query(
+          "UPDATE titles SET heiwa_available=TRUE, heiwa_languages=$1, heiwa_quality=$2, heiwa_last_seen_at=NOW(), tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
+          [item.languages, item.quality || null, item.mediaType, item.tmdb]
+        );
+        matched += result.rowCount;
       }
-      if (matched === 0) {
-        throw new Error("Heiwa a fourni " + entries.length + " titres, mais aucun ne correspond aux identifiants TMDB de PopCiné. Aucune disponibilité PopCiné n'a été modifiée.");
-      }
+      if (matched === 0) throw new Error("Heiwa a confirmé des titres, mais aucune fiche PopCiné correspondante n'a été mise à jour. Modifications annulées.");
       await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
       await client.query("COMMIT");
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;
     } finally { client.release(); }
-    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: true, processed: entries.length, total: entries.length, matched, finishedAt: new Date().toISOString() };
-    console.log("Synchronisation Heiwa terminée : " + entries.length + " contenus reçus, " + matched + " fiches PopCiné correspondantes.");
+    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: true, processed: totalBatches, total: totalBatches, matched, available: available.size, finishedAt: new Date().toISOString() };
+    console.log("Synchronisation Heiwa terminée : " + available.size + " disponibilités confirmées, " + matched + " fiches PopCiné mises à jour.");
   } catch (err) {
     heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: false, error: err.message, finishedAt: new Date().toISOString() };
     console.error("Synchronisation Heiwa impossible :", err.message);
