@@ -1089,16 +1089,6 @@ function showFluxoraAdGate(title, episodeId = null) {
   };
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible" || !fluxoraPendingReturn || !fluxoraAdTabOpened) return;
-  const pending = fluxoraPendingReturn;
-  fluxoraPendingReturn = null;
-  fluxoraAdTabOpened = false;
-  if (fluxoraAdTabWindow && !fluxoraAdTabWindow.closed) fluxoraAdTabWindow.close();
-  fluxoraAdTabWindow = null;
-  launchFluxoraPlayback(pending.title, pending.episodeId);
-});
-
 async function launchFluxoraPlayback(title, episodeId = null) {
   try {
     const playback = await buildFluxoraPlaybackUrl(title, episodeId);
