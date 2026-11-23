@@ -1940,6 +1940,7 @@ async function openAdminTools() {
     const data=await api("/api/admin/overview");
     adminShell("tools",'Outils du <span>catalogue</span>',"Les outils de maintenance et de mise à jour de PopCiné.",
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">↻</span><h3>Synchronisation TMDB</h3><p>Met à jour les fiches, les affiches, les notes et les catégories depuis TMDB. Les contenus déjà personnalisés gardent leurs affiches.</p></div><button class="button button-primary" id="adminSyncButton" '+(data.tmdbEnabled?'':'disabled')+'>Lancer la synchronisation</button><small id="adminSyncStatus">'+(data.tmdbEnabled?'Synchronisation automatique activée.':'Clé TMDB non configurée sur le serveur.')+'</small></div>' +
+      '<div class="admin-tool-card"><div><span class="admin-tool-icon">◉</span><h3>Disponibilité HeiwaStream</h3><p>Compare les titres PopCiné au catalogue réellement disponible sur HeiwaStream. Les favoris et les fiches personnalisées sont conservés.</p></div><button class="button button-primary" id="adminHeiwaSyncButton" '+(data.heiwaEnabled?'':'disabled')+'>Synchroniser Heiwa</button><small id="adminHeiwaSyncStatus">'+(data.heiwaEnabled?'Prêt à vérifier les disponibilités.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">▣</span><h3>État du catalogue</h3><p>'+Number(data.titles||0).toLocaleString("fr-FR")+' fiches · '+Number(data.videos||0).toLocaleString("fr-FR")+' sources vidéo renseignées · '+Number(data.withoutVideos||0).toLocaleString("fr-FR")+' sans source vidéo.</p></div><button class="button button-glass" id="adminRefreshStats">Actualiser les chiffres</button></div>' +
       '<p class="admin-safe-note">Les outils ne modifient pas les variables Railway ni les réglages de la base de données.</p>');
     const sync=$("#adminSyncButton");
@@ -1948,6 +1949,25 @@ async function openAdminTools() {
       try{const result=await api("/api/admin/sync",{method:"POST"});status.textContent="Synchronisation terminée : "+Number(result.count||0).toLocaleString("fr-FR")+" fiches traitées.";toast("Catalogue synchronisé.");await loadTitles();}
       catch(e){status.textContent=e.message;toast(e.message);}
       finally{sync.disabled=false;sync.textContent="Relancer la synchronisation";}
+    };
+    const heiwaButton=$("#adminHeiwaSyncButton");
+    if(heiwaButton)heiwaButton.onclick=async()=>{
+      const status=$("#adminHeiwaSyncStatus");heiwaButton.disabled=true;heiwaButton.textContent="Démarrage…";
+      try{
+        await api("/api/admin/heiwa-sync",{method:"POST"});
+        status.textContent="Synchronisation en cours. Cette première vérification peut prendre plusieurs minutes.";
+        heiwaButton.textContent="Synchronisation…";
+        const poll=async()=>{
+          try{
+            const current=await api("/api/admin/heiwa-sync");
+            if(current.running){status.textContent="Vérification du catalogue Heiwa en cours…";setTimeout(poll,5000);return;}
+            if(current.error){status.textContent="Erreur : "+current.error;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";return;}
+            status.textContent="Terminé : "+Number(current.matched||0).toLocaleString("fr-FR")+" fiches PopCiné disponibles sur Heiwa.";
+            heiwaButton.disabled=false;heiwaButton.textContent="Actualiser les disponibilités";toast("Disponibilités Heiwa mises à jour.");await loadTitles();
+          }catch(e){status.textContent=e.message;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";}
+        };
+        setTimeout(poll,5000);
+      }catch(e){status.textContent=e.message;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";toast(e.message);}
     };
     $("#adminRefreshStats").onclick=openAdminTools;
   }catch(e){
