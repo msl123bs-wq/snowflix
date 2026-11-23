@@ -1016,51 +1016,93 @@ function renderContinueWatching() {
   }).join("");
 }
 const USE_FLUXORA_PLAYER = true;
+let fluxoraPendingReturn = null;
+let fluxoraAdTabOpened = false;
+
+async function buildFluxoraPlaybackUrl(title, episodeId = null) {
+  const response = await api("/api/titles/" + encodeURIComponent(title.id));
+  const details = response.title || response;
+  const tmdbId = Number(details.tmdb_id || details.tmdbId || title.tmdb_id || title.tmdbId);
+  if (!Number.isInteger(tmdbId) || tmdbId < 1) throw new Error("Identifiant TMDB manquant pour ce contenu.");
+  const mediaType = details.tmdb_media_type || title.tmdb_media_type || ((details.type || title.type) === "film" ? "movie" : "tv");
+  const embedType = mediaType === "movie" ? "movie" : "tv";
+  const params = new URLSearchParams({ tmdb: String(tmdbId), type: embedType, lang: "vf" });
+  // Clé partenaire PK V2 fournie par Fluxora — conservée telle quelle.
+  params.set("pk", "B9ofVvWp2klNc56PRmuogpslPz4vy5");
+  if (embedType === "tv") {
+    let season = 1, episode = 1;
+    if (episodeId) {
+      const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
+      const selected = (data.episodes || []).find(item => String(item.id) === String(episodeId));
+      if (!selected) throw new Error("Impossible de retrouver cet épisode.");
+      season = Number(selected.seasonNumber) || 1;
+      episode = Number(selected.episodeNumber) || 1;
+    }
+    params.set("season", String(season));
+    params.set("episode", String(episode));
+  }
+  const titleLabel = title.name + (embedType === "tv" ? " · S" + params.get("season") + " E" + params.get("episode") : "");
+  return { url: "https://fluxora.sbs/embed/zenix?" + params.toString(), titleLabel };
+}
+
+function showFluxoraAdGate(title, episodeId = null) {
+  const titleLabel = title.name + (episodeId ? " · épisode sélectionné" : "");
+  showModal(`
+    <div class="popcine-ad-gate" style="box-sizing:border-box;width:min(100%,690px);margin:0 auto;padding:44px 34px 32px;background:#1b1b1b;border-radius:30px;text-align:center;color:#f5f5f5">
+      <div style="width:100px;height:100px;margin:0 auto 30px;border-radius:50%;background:#351c1d;display:grid;place-items:center;color:#ef454b;font-size:42px" aria-hidden="true">▤</div>
+      <h2 style="max-width:500px;margin:0 auto 20px;font-size:27px;line-height:1.35">Nous devons te dire quelque chose avant de lancer la lecture</h2>
+      <p style="margin:0 0 22px;color:#929292;font-size:17px">${escapeHtml(titleLabel)}</p>
+      <p style="margin:0 auto 18px;color:#c2c2c2;font-size:19px;line-height:1.65">La publicité contribue à faire vivre PopCiné. Clique pour la voir, puis reviens sur cette page : la lecture démarrera automatiquement.</p>
+      <div style="margin:0 0 24px;padding:18px 22px;border-radius:20px;background:#301d1d;color:#c9c9c9;text-align:left;font-size:17px;line-height:1.55"><span style="color:#f04a50;margin-right:14px">ⓘ</span>N’installe rien, n’ouvre rien d’autre et n’accepte aucune notification sur la page publicitaire.</div>
+      <div style="display:flex;justify-content:center;gap:12px;margin:0 0 30px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#d92f32;color:white;font-weight:700">1</span></div>
+      <button type="button" id="popcineViewAd" class="button button-primary" style="width:100%;min-height:70px;border:0;border-radius:13px;background:#d92f32;color:#fff;font-size:20px;font-weight:700;cursor:pointer">Voir la publicité</button>
+      <button type="button" id="popcineAdBack" style="display:block;margin:24px auto 0;padding:8px 12px;border:0;background:transparent;color:#888;font-size:17px;cursor:pointer">← Revenir à la fiche</button>
+    </div>
+  `);
+  $("#popcineAdBack").onclick = closeModal;
+  $("#popcineViewAd").onclick = async () => {
+    const adTab = window.open("about:blank", "_blank");
+    if (!adTab) {
+      toast("Autorise l’ouverture d’un nouvel onglet pour voir la publicité.");
+      return;
+    }
+    fluxoraPendingReturn = { title, episodeId };
+    fluxoraAdTabOpened = true;
+    adTab.document.title = "Publicité — PopCiné";
+    adTab.document.body.innerHTML = '<p style="font:16px Arial,sans-serif;padding:24px;color:#333">Chargement de la publicité…</p>';
+    try {
+      const playback = await buildFluxoraPlaybackUrl(title, episodeId);
+      adTab.location.replace(playback.url);
+      toast("Reviens sur PopCiné après la publicité : la lecture démarrera automatiquement.");
+    } catch (error) {
+      fluxoraPendingReturn = null;
+      fluxoraAdTabOpened = false;
+      adTab.close();
+      toast(error.message || "Impossible d’ouvrir la publicité.");
+    }
+  };
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !fluxoraPendingReturn || !fluxoraAdTabOpened) return;
+  const pending = fluxoraPendingReturn;
+  fluxoraPendingReturn = null;
+  fluxoraAdTabOpened = false;
+  launchFluxoraPlayback(pending.title, pending.episodeId);
+});
 
 async function launchFluxoraPlayback(title, episodeId = null) {
   try {
-    const response = await api("/api/titles/" + encodeURIComponent(title.id));
-    // L'API renvoie { title: {...} } et la colonne PostgreSQL s'appelle tmdb_id.
-    const details = response.title || response;
-    const tmdbId = Number(details.tmdb_id || details.tmdbId || title.tmdb_id || title.tmdbId);
-    if (!Number.isInteger(tmdbId) || tmdbId < 1) {
-      toast("Identifiant TMDB manquant pour ce contenu.");
-      return;
-    }
-    const mediaType = details.tmdb_media_type || title.tmdb_media_type || ((details.type || title.type) === "film" ? "movie" : "tv");
-    const embedType = mediaType === "movie" ? "movie" : "tv";
-    const params = new URLSearchParams({ tmdb: String(tmdbId), type: embedType, lang: "vf" });
-    // Clé PK V2 fournie par Fluxora pour cette intégration partenaire.
-    params.set("pk", "B9ofVvWp2klNc56PRmuogpslPz4vy5");
-    if (embedType === "tv") {
-      let season = 1, episode = 1;
-      if (episodeId) {
-        const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
-        const selected = (data.episodes || []).find(item => String(item.id) === String(episodeId));
-        if (!selected) {
-          toast("Impossible de retrouver cet épisode.");
-          return;
-        }
-        season = Number(selected.seasonNumber) || 1;
-        episode = Number(selected.episodeNumber) || 1;
-      }
-      params.set("season", String(season));
-      params.set("episode", String(episode));
-    }
-
-    // Ouvrir directement le lecteur fourni par Fluxora.
-    // L'API de disponibilité peut répondre faux sans empêcher l'iframe de fonctionner.
-    const titleLabel = title.name + (embedType === "tv" ? " · S" + params.get("season") + " E" + params.get("episode") : "");
-    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(titleLabel) + '" src="https://fluxora.sbs/embed/zenix?' + params.toString() + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
-    showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(titleLabel) + '</h2>' + reader + '</div>');
+    const playback = await buildFluxoraPlaybackUrl(title, episodeId);
+    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
+    showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(playback.titleLabel) + '</h2>' + reader + '</div>');
   } catch (error) {
     console.error("Lecture Fluxora :", error);
     toast(error.message || "Impossible de lancer le lecteur Fluxora.");
   }
 }
-
 async function launchPlayback(title, resumeAt = 0, episodeId = null) {
-  if (USE_FLUXORA_PLAYER) return launchFluxoraPlayback(title, episodeId);
+  if (USE_FLUXORA_PLAYER) return showFluxoraAdGate(title, episodeId);
   if (!state.user) return openAuth("login");
   if (!(await checkLifetimeAccess())) return;
   if (!state.activeProfile) return showProfileChooser();
