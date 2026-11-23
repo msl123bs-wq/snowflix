@@ -649,6 +649,9 @@ async function initDb() {
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
+  // Les films animés déjà présents dans le catalogue doivent rester dans Film.
+  // Les classements modifiés manuellement (type_override) sont conservés.
+  await pool.query("UPDATE titles SET type = 'film' WHERE tmdb_media_type = 'movie' AND type IN ('anime', 'dessin') AND type_override = FALSE");
   await pool.query("UPDATE users SET role = CASE WHEN LOWER(email) = $1 THEN 'admin' ELSE 'user' END", [ADMIN_EMAIL]);
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
