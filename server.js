@@ -260,7 +260,7 @@ app.use(helmet({
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "blob:"],
       connectSrc: ["'self'"],
-      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://fluxora.sbs"]
+      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://fluxora.sbs", "https://heiwastream.fr"]
     }
   }
 }));
@@ -787,6 +787,37 @@ app.post("/api/admin/access-requests/:id/review", requireAdmin, async (req,res) 
   finally{client.release();}
 });
 
+let heiwaAdFreeTokenCache = null;
+let heiwaAdFreeTokenExpiresAt = 0;
+
+app.get("/api/heiwa/ad-free", async (_req, res) => {
+  try {
+    if (!process.env.HEIWA_API_KEY) {
+      return res.status(503).json({ error: "La clé API Heiwa Stream n’est pas configurée sur le serveur." });
+    }
+    if (heiwaAdFreeTokenCache && Date.now() < heiwaAdFreeTokenExpiresAt) {
+      return res.json({ token: heiwaAdFreeTokenCache });
+    }
+    const response = await fetch("https://heiwastream.fr/api/v1/key/ad-free", {
+      headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.token) {
+      if (response.status === 409) return res.status(409).json({ error: "Aucun domaine n’est déclaré dans Heiwa Stream. Ajoute popcine.fr dans Mes sites." });
+      console.error("Heiwa ad-free token error:", response.status, data);
+      return res.status(502).json({ error: data.error || "Heiwa Stream n’a pas pu fournir le jeton sans publicité." });
+    }
+    heiwaAdFreeTokenCache = data.token;
+    const reportedExpiry = data.expires_at ? Date.parse(data.expires_at) : NaN;
+    heiwaAdFreeTokenExpiresAt = Number.isFinite(reportedExpiry) ? Math.max(Date.now() + 60000, reportedExpiry - 5 * 60 * 1000) : Date.now() + 5 * 60 * 60 * 1000;
+    res.set("Cache-Control", "no-store");
+    return res.json({ token: heiwaAdFreeTokenCache });
+  } catch (error) {
+    console.error("Heiwa ad-free token request failed:", error.message);
+    return res.status(502).json({ error: "Impossible de contacter Heiwa Stream pour obtenir le jeton sans publicité." });
+  }
+});
 app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ status: "ok", app: "Snowflix" }); }
   catch { res.status(503).json({ status: "database_unavailable" }); }
