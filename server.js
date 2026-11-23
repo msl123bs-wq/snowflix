@@ -1180,6 +1180,7 @@ async function syncHeiwaCatalog() {
     const totalBatches = Math.ceil(groups.movie.size / 100) + Math.ceil(groups.tv.size / 100);
     heiwaSyncStatus.total = totalBatches;
     const availableIds = { movie: new Set(), tv: new Set() };
+    const availableMeta = { movie: new Map(), tv: new Map() };
     let checkedIds = 0;
 
     for (const mediaType of ["movie", "tv"]) {
@@ -1196,7 +1197,13 @@ async function syncHeiwaCatalog() {
           if (!item || typeof item.available !== "boolean") {
             throw new Error("Réponse Heiwa incomplète : identifiant " + id + " absent ou sans booléen available. Aucune fiche supprimée.");
           }
-          if (item.available === true) availableIds[mediaType].add(id);
+          if (item.available === true) {
+            availableIds[mediaType].add(id);
+            availableMeta[mediaType].set(id, {
+              languages: Array.isArray(item.languages) ? item.languages.filter(value => typeof value === "string").slice(0, 12) : [],
+              quality: safeText(item.quality, 20) || null
+            });
+          }
           checkedIds++;
         }
         heiwaSyncStatus.processed++;
@@ -1229,17 +1236,16 @@ async function syncHeiwaCatalog() {
       );
       deleted = result.rowCount;
       await client.query(
-        "UPDATE titles SET heiwa_available=TRUE, heiwa_last_seen_at=NOW() WHERE (tmdb_media_type = 'movie' OR (tmdb_media_type IS NULL AND type = 'film')) AND tmdb_id = ANY($1::bigint[]) OR (tmdb_media_type = 'tv' OR (tmdb_media_type IS NULL AND type <> 'film')) AND tmdb_id = ANY($2::bigint[])",
-        [[...availableIds.movie], [...availableIds.tv]]
-      );
-      await client.query(
         "UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL WHERE tmdb_id IS NOT NULL"
       );
-      // Réappliquer les marqueurs disponibles après la remise à zéro des métadonnées.
-      await client.query(
-        "UPDATE titles SET heiwa_available=TRUE, heiwa_last_seen_at=NOW() WHERE ((tmdb_media_type = 'movie' OR (tmdb_media_type IS NULL AND type = 'film')) AND tmdb_id = ANY($1::bigint[])) OR ((tmdb_media_type = 'tv' OR (tmdb_media_type IS NULL AND type <> 'film')) AND tmdb_id = ANY($2::bigint[]))",
-        [[...availableIds.movie], [...availableIds.tv]]
-      );
+      for (const mediaType of ["movie", "tv"]) {
+        for (const [tmdb, meta] of availableMeta[mediaType]) {
+          await client.query(
+            "UPDATE titles SET heiwa_available=TRUE, heiwa_languages=$1, heiwa_quality=$2, heiwa_last_seen_at=NOW(), tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
+            [meta.languages, meta.quality, mediaType, tmdb]
+          );
+        }
+      }
       await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
       await client.query("COMMIT");
     } catch (err) {
