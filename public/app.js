@@ -1016,9 +1016,6 @@ function renderContinueWatching() {
   }).join("");
 }
 const USE_FLUXORA_PLAYER = true;
-let fluxoraPendingReturn = null;
-let fluxoraAdTabOpened = false;
-let fluxoraAdTabWindow = null;
 
 async function buildFluxoraPlaybackUrl(title, episodeId = null) {
   const response = await api("/api/titles/" + encodeURIComponent(title.id));
@@ -1086,18 +1083,9 @@ function showFluxoraAdGate(title, episodeId = null) {
   });
   adButton.onclick = () => {
     if (!preparedPlayback) return;
-    // Le Smartlink partenaire doit être ouvert AVANT le lecteur.
-    // window.open est appelé directement dans le clic pour éviter le blocage popup.
-    const adTab = window.open("https://celyntor.xyz/go/UtZY4TA1vfQZJDcfF4IIZWwL", "_blank");
-    if (!adTab) {
-      toast("Autorise les fenêtres pop-up pour ouvrir la publicité.");
-      return;
-    }
-    try { adTab.opener = null; } catch (_) {}
-    fluxoraPendingReturn = { title, episodeId };
-    fluxoraAdTabOpened = true;
-    fluxoraAdTabWindow = adTab;
-    toast("La publicité est ouverte. Reviens ici après l'avoir vue : la vidéo démarrera.");
+    // Le lecteur Fluxora gère son Smartlink : ne pas ouvrir le lien partenaire séparément.
+    closeModal();
+    launchFluxoraPlayback(title, episodeId);
   };
 }
 
