@@ -1056,7 +1056,6 @@ async function launchHeiwaPlayback(title, episodeId = null) {
 async function launchPlayback(title, resumeAt = 0, episodeId = null) {
   return launchHeiwaPlayback(title, episodeId);
   if (!state.user) return openAuth("login");
-  if (!(await checkLifetimeAccess())) return;
   if (!state.activeProfile) return showProfileChooser();
   try {
     const playback = await api('/api/titles/' + encodeURIComponent(title.id) + '/play' + (episodeId ? '?episodeId=' + encodeURIComponent(episodeId) : ''));
