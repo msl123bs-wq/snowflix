@@ -1046,15 +1046,14 @@ async function buildFluxoraPlaybackUrl(title, episodeId = null) {
 function showFluxoraAdGate(title, episodeId = null) {
   const titleLabel = title.name + (episodeId ? " · épisode sélectionné" : "");
   showModal(`
-    <div class="popcine-ad-gate" style="box-sizing:border-box;width:min(100%,690px);margin:0 auto;padding:44px 34px 32px;background:#1b1b1b;border-radius:30px;text-align:center;color:#f5f5f5">
-      <div style="width:100px;height:100px;margin:0 auto 30px;border-radius:50%;background:#351c1d;display:grid;place-items:center;color:#ef454b;font-size:42px" aria-hidden="true">▤</div>
-      <h2 style="max-width:500px;margin:0 auto 20px;font-size:27px;line-height:1.35">Nous devons te dire quelque chose avant de lancer la lecture</h2>
-      <p style="margin:0 0 22px;color:#929292;font-size:17px">${escapeHtml(titleLabel)}</p>
-      <p style="margin:0 auto 18px;color:#c2c2c2;font-size:19px;line-height:1.65">La publicité contribue à faire vivre PopCiné. Clique pour la voir, puis reviens sur cette page : la lecture démarrera automatiquement.</p>
-      <div style="margin:0 0 24px;padding:18px 22px;border-radius:20px;background:#301d1d;color:#c9c9c9;text-align:left;font-size:17px;line-height:1.55"><span style="color:#f04a50;margin-right:14px">ⓘ</span>N’installe rien, n’ouvre rien d’autre et n’accepte aucune notification sur la page publicitaire.</div>
-      <div style="display:flex;justify-content:center;gap:12px;margin:0 0 30px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#d92f32;color:white;font-weight:700">1</span></div>
-      <button type="button" id="popcineViewAd" class="button button-primary" style="width:88%;min-height:54px;padding:12px 18px;border:0;border-radius:12px;background:#d92f32;color:#fff;font-size:17px;font-weight:700;cursor:pointer">Voir la publicité</button>
-      <button type="button" id="popcineAdBack" style="display:block;margin:24px auto 0;padding:8px 12px;border:0;background:transparent;color:#888;font-size:17px;cursor:pointer">← Revenir à la fiche</button>
+    <div class="popcine-ad-gate" style="box-sizing:border-box;width:min(100%,690px);max-height:calc(100dvh - 28px);overflow-y:auto;margin:0 auto;padding:clamp(14px,3vh,24px) 22px 14px;background:#1b1b1b;border-radius:24px;text-align:center;color:#f5f5f5">
+      <div style="width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#351c1d;display:grid;place-items:center;color:#ef454b;font-size:29px" aria-hidden="true">▤</div>
+      <h2 style="max-width:500px;margin:0 auto 10px;font-size:clamp(19px,2.8vh,23px);line-height:1.25">Nous devons te dire quelque chose avant de lancer la lecture</h2>
+      <p style="margin:0 0 12px;color:#929292;font-size:14px">${escapeHtml(titleLabel)}</p>
+      <p style="margin:0 auto 12px;color:#c2c2c2;font-size:15px;line-height:1.4">La publicité contribue à faire vivre PopCiné. Clique pour la voir, puis reviens ici : la lecture démarrera automatiquement.</p>
+      <div style="margin:0 0 14px;padding:10px 13px;border-radius:14px;background:#301d1d;color:#c9c9c9;text-align:left;font-size:13px;line-height:1.4"><span style="color:#f04a50;margin-right:8px">ⓘ</span>N’installe rien et n’accepte aucune notification sur la page publicitaire.</div>
+      <button type="button" id="popcineViewAd" class="button button-primary" style="width:88%;min-height:48px;padding:10px 16px;border:0;border-radius:12px;background:#d92f32;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Voir la publicité</button>
+      <button type="button" id="popcineAdBack" style="display:block;margin:10px auto 0;padding:6px 12px;border:0;background:transparent;color:#888;font-size:14px;cursor:pointer">← Revenir à la fiche</button>
     </div>
   `);
   $("#popcineAdBack").onclick = closeModal;
