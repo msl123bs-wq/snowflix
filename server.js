@@ -1231,6 +1231,7 @@ app.post("/api/heiwa/webhook", async (req, res) => {
   const privateSecret = String(req.get("X-PopCine-Secret") || "").trim();
   const authorized = Boolean(apiKey) && (
     authorization === "Bearer " + apiKey ||
+    authorization === apiKey ||
     privateSecret === apiKey
   );
   if (!authorized) return res.sendStatus(401);
