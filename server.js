@@ -651,6 +651,11 @@ async function initDb() {
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_available BOOLEAN NOT NULL DEFAULT FALSE");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_languages TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_quality VARCHAR(20)");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_last_seen_at TIMESTAMPTZ");
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_catalog_state (id SMALLINT PRIMARY KEY CHECK (id=1), synced_at TIMESTAMPTZ NOT NULL)");
   // Les films animés déjà présents dans le catalogue doivent rester dans Film.
   // Les classements modifiés manuellement (type_override) sont conservés.
   await pool.query("UPDATE titles SET type = 'film' WHERE tmdb_media_type = 'movie' AND type IN ('anime', 'dessin') AND type_override = FALSE");
@@ -1120,12 +1125,122 @@ app.get("/api/avatar-characters", async (req, res) => {
   }
 });
 
+
+let heiwaSyncRunning = false;
+let heiwaSyncStatus = { running: false, done: false, processed: 0, total: 0, error: null, startedAt: null, finishedAt: null };
+async function heiwaApiGet(route) {
+  if (!process.env.HEIWA_API_KEY) throw new Error("HEIWA_API_KEY absente sur le serveur.");
+  const response = await fetch("https://heiwastream.fr/api/v1" + route, {
+    headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0", Accept: "application/json" },
+    signal: AbortSignal.timeout(20000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Heiwa HTTP " + response.status + " sur " + route + (data.error ? " : " + data.error : ""));
+  return data;
+}
+async function syncHeiwaCatalog() {
+  if (heiwaSyncRunning) return;
+  heiwaSyncRunning = true;
+  heiwaSyncStatus = { running: true, done: false, processed: 0, total: 0, error: null, startedAt: new Date().toISOString(), finishedAt: null };
+  try {
+    const found = new Map();
+    const currentYear = new Date().getFullYear();
+    // Les résultats sont découpés par année pour contourner la limite de 1 000 titres par recherche.
+    for (let year = 1900; year <= currentYear; year++) {
+      for (const type of ["movie", "tv", "anime"]) {
+        let first = await heiwaApiGet("/catalog/" + type + "?year=" + year + "&page=1");
+        const pages = Math.min(20, Math.max(1, Number(first.pages) || 1));
+        const consume = data => {
+          for (const item of (Array.isArray(data.results) ? data.results : [])) {
+            const tmdb = Number(item.tmdb || item.ids?.tmdb);
+            const mediaType = item.type === "movie" ? "movie" : "tv";
+            if (!Number.isSafeInteger(tmdb) || tmdb < 1) continue;
+            found.set(mediaType + ":" + tmdb, {
+              tmdb, mediaType, kind: item.kind || (type === "anime" ? "anime" : null),
+              languages: Array.isArray(item.languages) ? item.languages.filter(v => typeof v === "string").slice(0, 12) : [],
+              quality: safeText(item.quality, 20)
+            });
+          }
+        };
+        consume(first);
+        for (let page = 2; page <= pages; page++) consume(await heiwaApiGet("/catalog/" + type + "?year=" + year + "&page=" + page));
+        heiwaSyncStatus.processed++;
+        heiwaSyncStatus.total = currentYear - 1899;
+      }
+    }
+    const entries = [...found.values()];
+    const client = await pool.connect();
+    let matched = 0;
+    try {
+      await client.query("BEGIN");
+      await client.query("UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL");
+      for (let offset = 0; offset < entries.length; offset += 250) {
+        const batch = entries.slice(offset, offset + 250);
+        for (const item of batch) {
+          const result = await client.query(
+            "UPDATE titles SET heiwa_available=TRUE, heiwa_languages=$1, heiwa_quality=$2, heiwa_last_seen_at=NOW(), tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
+            [item.languages, item.quality || null, item.mediaType, item.tmdb]
+          );
+          matched += result.rowCount;
+        }
+      }
+      await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally { client.release(); }
+    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: true, processed: entries.length, total: entries.length, matched, finishedAt: new Date().toISOString() };
+    console.log("Synchronisation Heiwa terminée : " + entries.length + " contenus reçus, " + matched + " fiches PopCiné correspondantes.");
+  } catch (err) {
+    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: false, error: err.message, finishedAt: new Date().toISOString() };
+    console.error("Synchronisation Heiwa impossible :", err.message);
+  } finally { heiwaSyncRunning = false; }
+}
+async function processHeiwaNews(items) {
+  for (const item of (Array.isArray(items) ? items.slice(0, 50) : [])) {
+    const tmdb = Number(item.tmdb);
+    const mediaType = item.type === "movie" ? "movie" : item.type === "tv" ? "tv" : null;
+    if (!Number.isSafeInteger(tmdb) || tmdb < 1 || !mediaType) continue;
+    const languages = Array.isArray(item.languages) ? item.languages.filter(v => typeof v === "string").slice(0, 12) : [];
+    const existing = await pool.query("SELECT id FROM titles WHERE tmdb_id=$1", [tmdb]);
+    if (existing.rowCount) {
+      await pool.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$2) WHERE tmdb_id=$3", [languages, mediaType, tmdb]);
+      continue;
+    }
+    try {
+      const details = await heiwaApiGet("/title/" + mediaType + "/" + tmdb);
+      const poster = details.poster ? (/^https:\/\//i.test(details.poster) ? details.poster : "https://image.tmdb.org/t/p/w500" + details.poster) : null;
+      const backdrop = details.backdrop ? (/^https:\/\//i.test(details.backdrop) ? details.backdrop : "https://image.tmdb.org/t/p/w1280" + details.backdrop) : null;
+      const release = String(details.release_date || "");
+      const year = Number(release.slice(0,4)) || null;
+      const type = mediaType === "movie" ? "film" : "serie";
+      const genre = Array.isArray(details.genres) ? details.genres.slice(0,4).join(", ") : "";
+      await pool.query(
+        `INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,TRUE,$10,$11,NOW())
+         ON CONFLICT(tmdb_id) DO UPDATE SET heiwa_available=TRUE,heiwa_languages=EXCLUDED.heiwa_languages,heiwa_quality=EXCLUDED.heiwa_quality,heiwa_last_seen_at=NOW()`,
+        [safeText(details.title || item.title || "Sans titre",180),type,mediaType,tmdb,year,safeText(details.overview,5000),safeText(genre,100),poster,backdrop,languages,safeText(item.quality,20) || null]
+      );
+    } catch (err) { console.warn("Import de la nouveauté Heiwa " + tmdb + " impossible :", err.message); }
+  }
+}
+app.post("/api/heiwa/webhook", async (req, res) => {
+  const expected = process.env.HEIWA_API_KEY ? "Bearer " + process.env.HEIWA_API_KEY : "";
+  if (!expected || req.get("Authorization") !== expected) return res.sendStatus(401);
+  const event = String(req.body?.event || req.get("X-Heiwa-Event") || "");
+  if (event === "test") return res.sendStatus(200);
+  if (event !== "news") return res.sendStatus(200);
+  res.sendStatus(200);
+  setImmediate(() => processHeiwaNews(req.body?.items).catch(err => console.error("Webhook Heiwa :", err.message)));
+});
+
 app.get("/api/titles", async (req, res) => {
   try {
     const q = safeText(req.query.q, 100);
     const type = ["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(req.query.type) ? req.query.type : null;
     const params = [];
-    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE 1=1";
+    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE (NOT EXISTS (SELECT 1 FROM heiwa_catalog_state WHERE id=1) OR heiwa_available=TRUE)";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
     if (q) { params.push(`%${q}%`); sql += ` AND (name ILIKE $${params.length} OR genre ILIKE $${params.length})`; }
     sql += " ORDER BY featured DESC, created_at DESC";
@@ -1767,6 +1882,19 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req,res) => {
   const result=await pool.query("DELETE FROM users WHERE id=$1 AND LOWER(email)<>$2 RETURNING id",[id,ADMIN_EMAIL]);
   if(!result.rowCount)return res.status(404).json({error:"Compte introuvable ou protégé."});
   res.json({ok:true});
+});
+
+app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
+  if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
+  if (heiwaSyncRunning) return res.status(409).json({ error: "La synchronisation Heiwa est déjà en cours." });
+  setImmediate(() => syncHeiwaCatalog());
+  res.status(202).json({ ok: true, started: true });
+});
+app.get("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
+  try {
+    const state = await pool.query("SELECT synced_at AS \"syncedAt\" FROM heiwa_catalog_state WHERE id=1");
+    res.json({ ...heiwaSyncStatus, syncedAt: state.rows[0]?.syncedAt || null, configured: Boolean(process.env.HEIWA_API_KEY) });
+  } catch (err) { res.status(500).json({ error: "Impossible de lire l'état Heiwa." }); }
 });
 app.post("/api/admin/sync", requireAdmin, async (_req,res) => {
   const result=await syncTmdbCatalog();
