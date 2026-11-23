@@ -496,6 +496,8 @@ async function syncTmdbCatalog() {
       const item = entry.item;
       const name = item.title || item.name;
       if (!name || !item.id) continue;
+      // Écarte les fiches japonaises non traduites et totalement vides (sans affiche ni synopsis).
+      if (!item.poster_path && !String(item.overview || "").trim() && /[\\u3040-\\u30ff\\u31f0-\\u31ff]/u.test(name)) continue;
       const date = item.release_date || item.first_air_date || '';
       const year = date ? Number(date.slice(0,4)) || null : null;
       const isAnimation = (item.genre_ids || []).includes(16);
@@ -652,6 +654,19 @@ async function initDb() {
   // Les films animés déjà présents dans le catalogue doivent rester dans Film.
   // Les classements modifiés manuellement (type_override) sont conservés.
   await pool.query("UPDATE titles SET type = 'film' WHERE tmdb_media_type = 'movie' AND type IN ('anime', 'dessin') AND type_override = FALSE");
+  // Retire les fiches TMDB japonaises sans affiche ni description, si elles ne sont utilisées nulle part.
+  await pool.query(`
+    DELETE FROM titles t
+    WHERE t.tmdb_id IS NOT NULL
+      AND t.type_override = FALSE
+      AND (t.poster IS NULL OR BTRIM(t.poster) = '')
+      AND (t.description IS NULL OR BTRIM(t.description) = '')
+      AND t.name ~ '[ぁ-ゖァ-ヺー]'
+      AND NOT EXISTS (SELECT 1 FROM title_episodes e WHERE e.title_id = t.id)
+      AND NOT EXISTS (SELECT 1 FROM profile_favorites f WHERE f.title_id = t.id)
+      AND NOT EXISTS (SELECT 1 FROM favorites f WHERE f.title_id = t.id)
+      AND NOT EXISTS (SELECT 1 FROM weekly_pick w WHERE w.title_id = t.id)
+  `);
   // Reclasse les donghua chinois déjà présents : TMDB conserve leur langue d'origine.
   if (process.env.TMDB_API_KEY) {
     const chineseCandidates = await pool.query("SELECT id,tmdb_id FROM titles WHERE type='dessin' AND tmdb_media_type='tv' AND tmdb_id IS NOT NULL AND type_override=FALSE");
