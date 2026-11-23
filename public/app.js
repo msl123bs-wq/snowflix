@@ -1061,28 +1061,11 @@ function showFluxoraAdGate(title, episodeId = null) {
     </div>
   `);
   $("#popcineAdBack").onclick = closeModal;
-  $("#popcineViewAd").onclick = async () => {
-    const adTab = window.open("about:blank", "_blank");
-    if (!adTab) {
-      toast("Autorise l’ouverture d’un nouvel onglet pour voir la publicité.");
-      return;
-    }
-    fluxoraPendingReturn = { title, episodeId };
-    fluxoraAdTabOpened = true;
-    fluxoraAdTabWindow = adTab;
-    adTab.document.title = "Publicité — PopCiné";
-    adTab.document.body.innerHTML = '<p style="font:16px Arial,sans-serif;padding:24px;color:#333">Chargement de la publicité…</p>';
-    try {
-      const playback = await buildFluxoraPlaybackUrl(title, episodeId);
-      adTab.location.replace(playback.url);
-      toast("Reviens sur PopCiné après la publicité : la lecture démarrera automatiquement.");
-    } catch (error) {
-      fluxoraPendingReturn = null;
-      fluxoraAdTabOpened = false;
-      fluxoraAdTabWindow = null;
-      adTab.close();
-      toast(error.message || "Impossible d’ouvrir la publicité.");
-    }
+  $("#popcineViewAd").onclick = () => {
+    // La documentation partenaire indique que Smartlink est géré
+    // directement dans l'iframe sur une interaction réelle du lecteur.
+    // On ouvre donc le lecteur embarqué au clic, sans onglet intermédiaire.
+    launchFluxoraPlayback(title, episodeId);
   };
 }
 
