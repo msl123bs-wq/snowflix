@@ -500,7 +500,7 @@ async function syncTmdbCatalog() {
       const year = date ? Number(date.slice(0,4)) || null : null;
       const isAnimation = (item.genre_ids || []).includes(16);
       const isYouth = (item.genre_ids || []).some(id => id === 10751 || id === 10762);
-       const type = entry.classic ? 'film' : (isAnimation ? (item.original_language === 'ja' ? 'anime' : 'dessin') : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
+       const type = entry.classic ? 'film' : (isAnimation ? (entry.mediaType === 'movie' ? 'film' : (item.original_language === 'ja' ? 'anime' : 'dessin')) : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genreNames = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3);
@@ -1338,7 +1338,7 @@ app.post("/api/requests", requireAuth, async (req,res) => {
     if(!name)return res.status(400).json({error:"Titre invalide."});
     const date=details.release_date||details.first_air_date||"";
     const isAnimation=(details.genres||[]).some(g=>g.id===16);
-    const type=mediaType==="movie"?(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"film"):(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
+    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
     const inserted=await pool.query(
       "INSERT INTO title_requests(tmdb_id,name,type,tmdb_media_type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
       [tmdbId,name,type,mediaType,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
