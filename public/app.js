@@ -3196,6 +3196,6 @@ async function init() {
 }
 
 const discoverPassBanner = $("#discoverPassBanner");
-if (discoverPassBanner) discoverPassBanner.hidden = true;
+if (discoverPassBanner) discoverPassBanner.addEventListener("click", openLifetimeAccess);
 
 init();
