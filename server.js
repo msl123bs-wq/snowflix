@@ -725,9 +725,7 @@ app.use("/api", async (req,res,next) => {
   if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
   if (isAdminSession(req)) return next();
   try {
-    const result=await pool.query("SELECT has_lifetime_access FROM users WHERE id=$1",[req.session.user.id]);
-    if (!result.rowCount) return res.status(401).json({error:"Compte introuvable."});
-    if (!result.rows[0].has_lifetime_access) return res.status(402).json({error:"Un accès à vie est nécessaire pour utiliser PopCiné.",code:"PAYMENT_REQUIRED"});
+    // L’accès aux fonctionnalités ne dépend plus d’un achat à vie.
     next();
   } catch(err) {
     console.error("Vérification de l'accès PopCiné:",err);
