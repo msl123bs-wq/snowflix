@@ -1061,11 +1061,33 @@ function showFluxoraAdGate(title, episodeId = null) {
     </div>
   `);
   $("#popcineAdBack").onclick = closeModal;
-  $("#popcineViewAd").onclick = () => {
-    // La documentation partenaire indique que Smartlink est géré
-    // directement dans l'iframe sur une interaction réelle du lecteur.
-    // On ouvre donc le lecteur embarqué au clic, sans onglet intermédiaire.
-    launchFluxoraPlayback(title, episodeId);
+
+  // Préparer l'URL avant le clic : si on attend une requête réseau après
+  // le clic, le navigateur peut perdre l'activation utilisateur temporaire.
+  // L'iframe doit être créée directement dans le gestionnaire du clic pour
+  // que Fluxora reçoive cette interaction réelle et déclenche son Smartlink.
+  const adButton = $("#popcineViewAd");
+  let preparedPlayback = null;
+  adButton.disabled = true;
+  adButton.textContent = "Préparation…";
+  adButton.style.opacity = "0.7";
+  buildFluxoraPlaybackUrl(title, episodeId).then((playback) => {
+    preparedPlayback = playback;
+    adButton.disabled = false;
+    adButton.textContent = "Voir la publicité";
+    adButton.style.opacity = "1";
+  }).catch((error) => {
+    adButton.textContent = "Réessayer";
+    adButton.disabled = false;
+    adButton.style.opacity = "1";
+    adButton.onclick = () => showFluxoraAdGate(title, episodeId);
+    console.error("Préparation Fluxora :", error);
+    toast(error.message || "Impossible de préparer le lecteur Fluxora.");
+  });
+  adButton.onclick = () => {
+    if (!preparedPlayback) return;
+    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(preparedPlayback.titleLabel) + '" src="' + escapeHtml(preparedPlayback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
+    showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(preparedPlayback.titleLabel) + '</h2>' + reader + '</div>');
   };
 }
 
