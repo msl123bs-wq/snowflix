@@ -1015,18 +1015,16 @@ function renderContinueWatching() {
       '<small>' + Math.floor(progress) + ' % regardé</small></span></button>';
   }).join("");
 }
-const USE_FLUXORA_PLAYER = true;
+const HEIWA_SITE_ID = "pk_sz8TnAtO88Nn31mu";
 
-async function buildFluxoraPlaybackUrl(title, episodeId = null) {
+async function buildHeiwaPlayback(title, episodeId = null) {
   const response = await api("/api/titles/" + encodeURIComponent(title.id));
   const details = response.title || response;
   const tmdbId = Number(details.tmdb_id || details.tmdbId || title.tmdb_id || title.tmdbId);
   if (!Number.isInteger(tmdbId) || tmdbId < 1) throw new Error("Identifiant TMDB manquant pour ce contenu.");
   const mediaType = details.tmdb_media_type || title.tmdb_media_type || ((details.type || title.type) === "film" ? "movie" : "tv");
   const embedType = mediaType === "movie" ? "movie" : "tv";
-  const params = new URLSearchParams({ tmdb: String(tmdbId), type: embedType, lang: "vf" });
-  // Clé partenaire PK V2 fournie par Fluxora — conservée telle quelle.
-  params.set("pk", "B9ofVvWp2klNc56PRmuogpslPz4vy5");
+  let path = "/embed/" + embedType + "/" + tmdbId;
   if (embedType === "tv") {
     let season = 1, episode = 1;
     if (episodeId) {
@@ -1036,70 +1034,27 @@ async function buildFluxoraPlaybackUrl(title, episodeId = null) {
       season = Number(selected.seasonNumber) || 1;
       episode = Number(selected.episodeNumber) || 1;
     }
-    params.set("season", String(season));
-    params.set("episode", String(episode));
+    path += "/" + season + "/" + episode;
   }
-  const titleLabel = title.name + (embedType === "tv" ? " · S" + params.get("season") + " E" + params.get("episode") : "");
-  return { url: "https://fluxora.sbs/embed/zenix?" + params.toString(), titleLabel };
+  const tokenData = await api("/api/heiwa/ad-free");
+  if (!tokenData.token) throw new Error("Heiwa Stream n’a pas fourni le jeton sans publicité.");
+  const params = new URLSearchParams({ site: HEIWA_SITE_ID, ad_free: tokenData.token, lang: "vf", autoplay: "1" });
+  const titleLabel = title.name + (embedType === "tv" ? " · S" + (episodeId ? path.split("/").slice(-2)[0] : "1") + " E" + (episodeId ? path.split("/").slice(-1)[0] : "1") : "");
+  return { url: "https://heiwastream.fr" + path + "?" + params.toString(), titleLabel };
 }
 
-function showFluxoraAdGate(title, episodeId = null) {
-  const titleLabel = title.name + (episodeId ? " · épisode sélectionné" : "");
-  showModal(`
-    <div class="popcine-ad-gate" style="box-sizing:border-box;width:min(100%,690px);max-height:calc(100dvh - 28px);overflow-y:auto;margin:0 auto;padding:clamp(14px,3vh,24px) 22px 14px;background:#1b1b1b;border-radius:24px;text-align:center;color:#f5f5f5">
-      <div style="width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#351c1d;display:grid;place-items:center;color:#ef454b;font-size:29px" aria-hidden="true">▤</div>
-      <h2 style="max-width:500px;margin:0 auto 10px;font-size:clamp(19px,2.8vh,23px);line-height:1.25">Nous devons te dire quelque chose avant de lancer la lecture</h2>
-      <p style="margin:0 0 12px;color:#929292;font-size:14px">${escapeHtml(titleLabel)}</p>
-      <p style="margin:0 auto 12px;color:#c2c2c2;font-size:15px;line-height:1.4">La publicité contribue à faire vivre PopCiné. Clique pour la voir, puis reviens ici : la lecture démarrera automatiquement.</p>
-      <div style="margin:0 0 14px;padding:10px 13px;border-radius:14px;background:#301d1d;color:#c9c9c9;text-align:left;font-size:13px;line-height:1.4"><span style="color:#f04a50;margin-right:8px">ⓘ</span>N’installe rien et n’accepte aucune notification sur la page publicitaire.</div>
-      <button type="button" id="popcineViewAd" class="button button-primary" style="width:88%;min-height:48px;padding:10px 16px;border:0;border-radius:12px;background:#d92f32;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Voir la publicité</button>
-      <button type="button" id="popcineAdBack" style="display:block;margin:10px auto 0;padding:6px 12px;border:0;background:transparent;color:#888;font-size:14px;cursor:pointer">← Revenir à la fiche</button>
-    </div>
-  `);
-  $("#popcineAdBack").onclick = closeModal;
-
-  // Préparer l'URL avant le clic : si on attend une requête réseau après
-  // le clic, le navigateur peut perdre l'activation utilisateur temporaire.
-  // L'iframe doit être créée directement dans le gestionnaire du clic pour
-  // que Fluxora reçoive cette interaction réelle et déclenche son Smartlink.
-  const adButton = $("#popcineViewAd");
-  let preparedPlayback = null;
-  adButton.disabled = true;
-  adButton.textContent = "Préparation…";
-  adButton.style.opacity = "0.7";
-  buildFluxoraPlaybackUrl(title, episodeId).then((playback) => {
-    preparedPlayback = playback;
-    adButton.disabled = false;
-    adButton.textContent = "Voir la publicité";
-    adButton.style.opacity = "1";
-  }).catch((error) => {
-    adButton.textContent = "Réessayer";
-    adButton.disabled = false;
-    adButton.style.opacity = "1";
-    adButton.onclick = () => showFluxoraAdGate(title, episodeId);
-    console.error("Préparation Fluxora :", error);
-    toast(error.message || "Impossible de préparer le lecteur Fluxora.");
-  });
-  adButton.onclick = () => {
-    if (!preparedPlayback) return;
-    // Le lecteur Fluxora gère son Smartlink : ne pas ouvrir le lien partenaire séparément.
-    closeModal();
-    launchFluxoraPlayback(title, episodeId);
-  };
-}
-
-async function launchFluxoraPlayback(title, episodeId = null) {
+async function launchHeiwaPlayback(title, episodeId = null) {
   try {
-    const playback = await buildFluxoraPlaybackUrl(title, episodeId);
-    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Fluxora — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>';
-    showModal('<div class="player-screen fluxora-player-screen"><h2>' + escapeHtml(playback.titleLabel) + '</h2>' + reader + '</div>');
+    const playback = await buildHeiwaPlayback(title, episodeId);
+    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Heiwa Stream — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+    showModal('<div class="player-screen heiwa-player-screen"><h2>' + escapeHtml(playback.titleLabel) + '</h2>' + reader + '</div>');
   } catch (error) {
-    console.error("Lecture Fluxora :", error);
-    toast(error.message || "Impossible de lancer le lecteur Fluxora.");
+    console.error("Lecture Heiwa Stream :", error);
+    toast(error.message || "Impossible de lancer le lecteur Heiwa Stream.");
   }
 }
 async function launchPlayback(title, resumeAt = 0, episodeId = null) {
-  if (USE_FLUXORA_PLAYER) return showFluxoraAdGate(title, episodeId);
+  return launchHeiwaPlayback(title, episodeId);
   if (!state.user) return openAuth("login");
   if (!(await checkLifetimeAccess())) return;
   if (!state.activeProfile) return showProfileChooser();
