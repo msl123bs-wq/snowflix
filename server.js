@@ -1240,14 +1240,22 @@ async function importHeiwaCatalog() {
       const mediaType=mediaTypes[mediaIndex];
       const filter=(genreIndex===0?"year="+year:"year="+year+"&genre="+encodeURIComponent(HEIWA_IMPORT_GENRES[genreIndex-1]));
       const first=await heiwaApiGet("/catalog/"+mediaType+"?"+filter+"&page=1");
-      if(!Array.isArray(first.results)||!Number.isFinite(Number(first.pages))||Number(first.pages)<1) throw new Error("Réponse catalogue invalide pour "+mediaType+" "+filter);
+      if(!Array.isArray(first.results)||!Number.isFinite(Number(first.pages))||Number(first.pages)<0) throw new Error("Réponse catalogue invalide pour "+mediaType+" "+filter);
+      if(Number(first.total)===0||Number(first.pages)===0){
+        page=1;
+        if(genreIndex>0&&genreIndex<HEIWA_IMPORT_GENRES.length)genreIndex++;
+        else{genreIndex=0;if(mediaIndex===0)mediaIndex=1;else{mediaIndex=0;year++;}}
+        await pool.query("UPDATE heiwa_import_jobs SET year_index=$1,media_index=$2,genre_index=$3,page=1 WHERE id=1",[year,mediaIndex,genreIndex]);
+        continue;
+      }
       if(genreIndex===0 && Number(first.total)>1000) {
         genreIndex=1; page=1;
         await pool.query("UPDATE heiwa_import_jobs SET genre_index=$1,page=1 WHERE id=1",[genreIndex]);
         continue;
       }
       if(genreIndex>0 && Number(first.total)>1000) throw new Error("Découpage insuffisant pour "+mediaType+" "+filter+" ("+first.total+" résultats, limite de 1 000). Import arrêté sans déclarer le catalogue complet.");
-      const pages=Math.min(20,Number(first.pages));
+      if(Number(first.pages)>20) throw new Error("Heiwa annonce plus de 20 pages pour "+mediaType+" "+filter+" malgré le découpage. Import arrêté pour éviter des fiches manquantes.");
+      const pages=Number(first.pages);
       for(let p=page;p<=pages;p++) {
         const data=p===1?first:await heiwaApiGet("/catalog/"+mediaType+"?"+filter+"&page="+p);
         if(!Array.isArray(data.results)) throw new Error("Page catalogue invalide : "+mediaType+" "+filter+" page "+p);
