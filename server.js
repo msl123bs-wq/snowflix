@@ -656,6 +656,15 @@ async function initDb() {
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_quality VARCHAR(20)");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_last_seen_at TIMESTAMPTZ");
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_catalog_state (id SMALLINT PRIMARY KEY CHECK (id=1), synced_at TIMESTAMPTZ NOT NULL)");
+  await pool.query(`CREATE TABLE IF NOT EXISTS heiwa_sync_jobs (
+    id SMALLINT PRIMARY KEY CHECK (id=1), status VARCHAR(16) NOT NULL DEFAULT 'idle',
+    started_at TIMESTAMPTZ, finished_at TIMESTAMPTZ, processed INTEGER NOT NULL DEFAULT 0,
+    total INTEGER NOT NULL DEFAULT 0, checked BIGINT NOT NULL DEFAULT 0, available BIGINT NOT NULL DEFAULT 0,
+    deleted BIGINT NOT NULL DEFAULT 0, error TEXT, batches JSONB NOT NULL DEFAULT '[]'::jsonb,
+    next_batch INTEGER NOT NULL DEFAULT 0, snapshot_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+    available_movie JSONB NOT NULL DEFAULT '[]'::jsonb, available_tv JSONB NOT NULL DEFAULT '[]'::jsonb,
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+  )`);
   // Les films animés déjà présents dans le catalogue doivent rester dans Film.
   // Les classements modifiés manuellement (type_override) sont conservés.
   await pool.query("UPDATE titles SET type = 'film' WHERE tmdb_media_type = 'movie' AND type IN ('anime', 'dessin') AND type_override = FALSE");
@@ -1164,103 +1173,77 @@ async function heiwaApiGet(route) {
 async function syncHeiwaCatalog() {
   if (heiwaSyncRunning) return;
   heiwaSyncRunning = true;
-  heiwaSyncStatus = { running: true, done: false, processed: 0, total: 0, error: null, startedAt: new Date().toISOString(), finishedAt: null };
+  const lockClient = await pool.connect();
+  let locked = false;
   try {
-    // Vérification de toutes les fiches TMDB existantes par lots de 100.
-    const catalog = await pool.query("SELECT tmdb_id, tmdb_media_type, type FROM titles WHERE tmdb_id IS NOT NULL");
-    const groups = { movie: new Set(), tv: new Set() };
-    for (const row of catalog.rows) {
-      const id = Number(row.tmdb_id);
-      if (!Number.isSafeInteger(id) || id < 1) continue;
-      const mediaType = row.tmdb_media_type === "movie" || (!row.tmdb_media_type && row.type === "film") ? "movie" : "tv";
-      groups[mediaType].add(id);
+    locked = Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192851) AS locked")).rows[0]?.locked);
+    if (!locked) return;
+    let job = (await pool.query("SELECT * FROM heiwa_sync_jobs WHERE id=1")).rows[0];
+    if (!job || ["idle","done"].includes(job.status)) {
+      const catalog = await pool.query("SELECT tmdb_id,tmdb_media_type,type FROM titles WHERE tmdb_id IS NOT NULL");
+      const groups={movie:new Set(),tv:new Set()};
+      for(const row of catalog.rows){const id=Number(row.tmdb_id);if(Number.isSafeInteger(id)&&id>0)groups[row.tmdb_media_type==="movie"||(!row.tmdb_media_type&&row.type==="film")?"movie":"tv"].add(id);}
+      const snapshot=[...new Set([...groups.movie,...groups.tv])];
+      if(snapshot.length<1000) throw new Error("Synchronisation annulée : seulement "+snapshot.length+" identifiants TMDB trouvés. Vérification de sécurité requise.");
+      const batches=[];
+      for(const type of ["movie","tv"]){const ids=[...groups[type]];for(let i=0;i<ids.length;i+=100)batches.push({type,ids:ids.slice(i,i+100)});}
+      await pool.query(`INSERT INTO heiwa_sync_jobs(id,status,started_at,processed,total,checked,available,deleted,batches,next_batch,snapshot_ids,available_movie,available_tv,metadata)
+        VALUES(1,'running',NOW(),0,$1,0,0,0,$2::jsonb,0,$3::jsonb,'[]'::jsonb,'[]'::jsonb,'{}'::jsonb)
+        ON CONFLICT(id) DO UPDATE SET status='running',started_at=NOW(),finished_at=NULL,processed=0,total=EXCLUDED.total,checked=0,available=0,deleted=0,error=NULL,batches=EXCLUDED.batches,next_batch=0,snapshot_ids=EXCLUDED.snapshot_ids,available_movie='[]'::jsonb,available_tv='[]'::jsonb,metadata='{}'::jsonb`,
+        [batches.length,JSON.stringify(batches),JSON.stringify(snapshot)]);
+      job=(await pool.query("SELECT * FROM heiwa_sync_jobs WHERE id=1")).rows[0];
+    } else {
+      await pool.query("UPDATE heiwa_sync_jobs SET status='running',error=NULL,finished_at=NULL WHERE id=1");
     }
-    const totalIds = groups.movie.size + groups.tv.size;
-    const snapshotIds = [...new Set([...groups.movie, ...groups.tv])];
-    if (totalIds < 1000) throw new Error("Synchronisation annulée : seulement " + totalIds + " identifiants TMDB trouvés. Vérification de sécurité requise.");
-    const totalBatches = Math.ceil(groups.movie.size / 100) + Math.ceil(groups.tv.size / 100);
-    heiwaSyncStatus.total = totalBatches;
-    const availableIds = { movie: new Set(), tv: new Set() };
-    const availableMeta = { movie: new Map(), tv: new Map() };
-    let checkedIds = 0;
-
-    for (const mediaType of ["movie", "tv"]) {
-      const ids = [...groups[mediaType]];
-      for (let offset = 0; offset < ids.length; offset += 100) {
-        const batch = ids.slice(offset, offset + 100);
-        const response = await heiwaApiGet("/available/" + mediaType + "/" + batch.join(","));
-        if (!response || response.type !== mediaType || !response.results || typeof response.results !== "object" || Array.isArray(response.results)) {
-          throw new Error("Réponse Heiwa invalide pour le lot " + mediaType + " : structure results/type inattendue. Aucune fiche supprimée.");
-        }
-        // Heiwa indexe explicitement chaque résultat par son identifiant TMDB.
-        for (const id of batch) {
-          const item = response.results[String(id)];
-          if (!item || typeof item.available !== "boolean") {
-            throw new Error("Réponse Heiwa incomplète : identifiant " + id + " absent ou sans booléen available. Aucune fiche supprimée.");
-          }
-          if (item.available === true) {
-            availableIds[mediaType].add(id);
-            availableMeta[mediaType].set(id, {
-              languages: Array.isArray(item.languages) ? item.languages.filter(value => typeof value === "string").slice(0, 12) : [],
-              quality: safeText(item.quality, 20) || null
-            });
-          }
-          checkedIds++;
-        }
-        heiwaSyncStatus.processed++;
+    const batches=job.batches||[];
+    const available={movie:new Set((job.available_movie||[]).map(Number)),tv:new Set((job.available_tv||[]).map(Number))};
+    const metadata=job.metadata||{};
+    let checked=Number(job.checked||0),processed=Number(job.processed||0);
+    heiwaSyncStatus={running:true,done:false,processed,total:batches.length,checked,available:available.movie.size+available.tv.size,error:null,startedAt:job.started_at,finishedAt:null};
+    for(let i=Number(job.next_batch||0);i<batches.length;i++){
+      const batch=batches[i],response=await heiwaApiGet("/available/"+batch.type+"/"+batch.ids.join(","));
+      if(!response||response.type!==batch.type||!response.results||typeof response.results!=="object"||Array.isArray(response.results))throw new Error("Réponse Heiwa invalide pour le lot "+batch.type+". Aucune fiche supprimée.");
+      for(const id of batch.ids){
+        const item=response.results[String(id)];
+        if(!item||typeof item.available!=="boolean")throw new Error("Réponse Heiwa incomplète : identifiant "+id+" absent ou sans booléen available. Aucune fiche supprimée.");
+        if(item.available){available[batch.type].add(id);metadata[String(id)]={type:batch.type,languages:Array.isArray(item.languages)?item.languages.filter(v=>typeof v==="string").slice(0,12):[],quality:safeText(item.quality,20)||null};}
+        checked++;
       }
+      processed++;
+      await pool.query("UPDATE heiwa_sync_jobs SET processed=$1,checked=$2,available=$3,available_movie=$4::jsonb,available_tv=$5::jsonb,metadata=$6::jsonb,next_batch=$7 WHERE id=1",
+        [processed,checked,available.movie.size+available.tv.size,JSON.stringify([...available.movie]),JSON.stringify([...available.tv]),JSON.stringify(metadata),i+1]);
+      heiwaSyncStatus={...heiwaSyncStatus,processed,checked,available:available.movie.size+available.tv.size};
     }
-
-    const availableCount = availableIds.movie.size + availableIds.tv.size;
-    const minimumExpected = Math.min(1000, Math.ceil(totalIds * 0.1));
-    if (checkedIds !== totalIds || availableCount < minimumExpected) {
-      throw new Error("Synchronisation annulée par sécurité : " + checkedIds + "/" + totalIds + " identifiants vérifiés, " + availableCount + " disponibles (minimum attendu : " + minimumExpected + "). Aucune fiche supprimée.");
-    }
-
-    // Suppression atomique seulement après réponses HTTP 200 et validation de TOUS les lots.
-    const client = await pool.connect();
-    let deleted = 0;
-    try {
+    const availableCount=available.movie.size+available.tv.size,totalIds=(job.snapshot_ids||[]).length,minimum=Math.min(1000,Math.ceil(totalIds*.1));
+    if(checked!==totalIds||availableCount<minimum)throw new Error("Synchronisation annulée par sécurité : "+checked+"/"+totalIds+" identifiants vérifiés, "+availableCount+" disponibles (minimum attendu : "+minimum+"). Aucune fiche supprimée.");
+    const client=await pool.connect();let deleted=0;
+    try{
       await client.query("BEGIN");
-      const result = await client.query(
-        `DELETE FROM titles
-         WHERE tmdb_id IS NOT NULL
-           AND (
-             ((tmdb_media_type = 'movie' OR (tmdb_media_type IS NULL AND type = 'film'))
-               AND NOT (tmdb_id = ANY($1::bigint[])))
-             OR
-             ((tmdb_media_type = 'tv' OR (tmdb_media_type IS NULL AND type <> 'film'))
-               AND NOT (tmdb_id = ANY($2::bigint[])))
-           )
-           AND tmdb_id = ANY($3::bigint[])
-         RETURNING id`,
-        [[...availableIds.movie], [...availableIds.tv], snapshotIds]
-      );
-      deleted = result.rowCount;
-      await client.query(
-        "UPDATE titles SET heiwa_available=FALSE, heiwa_languages=ARRAY[]::TEXT[], heiwa_quality=NULL WHERE tmdb_id = ANY($1::bigint[])", [snapshotIds]
-      );
-      for (const mediaType of ["movie", "tv"]) {
-        for (const [tmdb, meta] of availableMeta[mediaType]) {
-          await client.query(
-            "UPDATE titles SET heiwa_available=TRUE, heiwa_languages=$1, heiwa_quality=$2, heiwa_last_seen_at=NOW(), tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
-            [meta.languages, meta.quality, mediaType, tmdb]
-          );
-        }
-      }
+      const result=await client.query(`DELETE FROM titles WHERE tmdb_id IS NOT NULL AND (
+        ((tmdb_media_type='movie' OR (tmdb_media_type IS NULL AND type='film')) AND NOT (tmdb_id=ANY($1::bigint[])))
+        OR ((tmdb_media_type='tv' OR (tmdb_media_type IS NULL AND type<>'film')) AND NOT (tmdb_id=ANY($2::bigint[])))
+        ) AND tmdb_id=ANY($3::bigint[]) RETURNING id`,[[...available.movie],[...available.tv],job.snapshot_ids]);
+      deleted=result.rowCount;
+      await client.query("UPDATE titles SET heiwa_available=FALSE,heiwa_languages=ARRAY[]::TEXT[],heiwa_quality=NULL WHERE tmdb_id=ANY($1::bigint[])",[job.snapshot_ids]);
+      for(const [tmdb,meta] of Object.entries(metadata))await client.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_quality=$2,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",[meta.languages||[],meta.quality||null,meta.type,Number(tmdb)]);
       await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
       await client.query("COMMIT");
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally { client.release(); }
-
-    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: true, processed: totalBatches, total: totalBatches, checked: checkedIds, available: availableCount, deleted, finishedAt: new Date().toISOString() };
-    console.log("Synchronisation Heiwa terminée : " + checkedIds + " identifiants vérifiés, " + availableCount + " disponibles, " + deleted + " fiches supprimées.");
-  } catch (err) {
-    heiwaSyncStatus = { ...heiwaSyncStatus, running: false, done: false, error: err.message, finishedAt: new Date().toISOString() };
-    console.error("Synchronisation Heiwa impossible :", err.message);
-  } finally { heiwaSyncRunning = false; }
+    }catch(err){await client.query("ROLLBACK");throw err;}finally{client.release();}
+    const finishedAt=new Date().toISOString();
+    await pool.query("UPDATE heiwa_sync_jobs SET status='done',finished_at=$1,deleted=$2,error=NULL WHERE id=1",[finishedAt,deleted]);
+    heiwaSyncStatus={running:false,done:true,processed:batches.length,total:batches.length,checked,available:availableCount,deleted,startedAt:job.started_at,finishedAt,error:null};
+    console.log("Synchronisation Heiwa terminée : "+checked+" identifiants vérifiés, "+availableCount+" disponibles, "+deleted+" fiches supprimées.");
+  }catch(err){
+    try{
+      await pool.query("UPDATE heiwa_sync_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]);
+      const p=(await pool.query("SELECT started_at,processed,total,checked,available FROM heiwa_sync_jobs WHERE id=1")).rows[0];
+      heiwaSyncStatus={...heiwaSyncStatus,running:false,done:false,error:err.message,finishedAt:new Date().toISOString(),...(p?{startedAt:p.started_at,processed:Number(p.processed),total:Number(p.total),checked:Number(p.checked),available:Number(p.available)}:{})};
+    }catch(e){console.error("État Heiwa non sauvegardé :",e.message);}
+    console.error("Synchronisation Heiwa impossible :",err.message);
+  }finally{
+    if(locked)try{await lockClient.query("SELECT pg_advisory_unlock(74192851)");}catch{}
+    lockClient.release();heiwaSyncRunning=false;
+  }
 }
 async function processHeiwaNews(items) {
   for (const item of (Array.isArray(items) ? items.slice(0, 50) : [])) {
@@ -1958,21 +1941,25 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req,res) => {
 
 app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
-  if (heiwaSyncRunning) return res.status(409).json({ error: "La synchronisation Heiwa est déjà en cours." });
-  setImmediate(() => syncHeiwaCatalog());
-  res.status(202).json({ ok: true, started: true });
+  const current=(await pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1")).rows[0];
+  if(current?.status==="running")return res.status(409).json({error:"La synchronisation Heiwa est déjà en cours."});
+  setImmediate(()=>syncHeiwaCatalog());
+  res.status(202).json({ok:true,started:true,resumed:current?.status==="error"});
 });
-app.get("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
-  try {
-    const state = await pool.query("SELECT synced_at AS \"syncedAt\" FROM heiwa_catalog_state WHERE id=1");
-    res.json({ ...heiwaSyncStatus, syncedAt: state.rows[0]?.syncedAt || null, configured: Boolean(process.env.HEIWA_API_KEY) });
-  } catch (err) { res.status(500).json({ error: "Impossible de lire l'état Heiwa." }); }
+app.get("/api/admin/heiwa-sync", requireAdmin, async (_req,res)=>{
+  try{
+    const result=await pool.query(`SELECT status AS state,started_at AS "startedAt",finished_at AS "finishedAt",processed,total,checked,available,deleted,error FROM heiwa_sync_jobs WHERE id=1`);
+    const state=await pool.query("SELECT synced_at AS \"syncedAt\" FROM heiwa_catalog_state WHERE id=1");
+    const j=result.rows[0];
+    res.json({... (j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),total:Number(j.total),checked:Number(j.checked),available:Number(j.available),deleted:Number(j.deleted)}:heiwaSyncStatus),syncedAt:state.rows[0]?.syncedAt||null,configured:Boolean(process.env.HEIWA_API_KEY)});
+  }catch(err){res.status(500).json({error:"Impossible de lire l'état Heiwa."});}
 });
-app.post("/api/admin/sync", requireAdmin, async (_req,res) => {
-  if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
-  if (heiwaSyncRunning) return res.status(409).json({ error: "La synchronisation Heiwa est déjà en cours." });
-  setImmediate(() => syncHeiwaCatalog());
-  res.status(202).json({ ok: true, started: true, source: "Heiwa /available" });
+app.post("/api/admin/sync",requireAdmin,async(_req,res)=>{
+  if(!process.env.HEIWA_API_KEY)return res.status(503).json({error:"La clé API Heiwa n'est pas configurée."});
+  const current=(await pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1")).rows[0];
+  if(current?.status==="running")return res.status(409).json({error:"La synchronisation Heiwa est déjà en cours."});
+  setImmediate(()=>syncHeiwaCatalog());
+  res.status(202).json({ok:true,started:true,resumed:current?.status==="error",source:"Heiwa /available"});
 });
 
 app.put("/api/admin/weekly-pick/:id", requireAdmin, async (req, res) => {
@@ -2076,6 +2063,12 @@ initDb().then(() => {
   // et peut dépasser la mémoire disponible du conteneur Railway.
   // On conserve le catalogue existant et on évite de lancer ce traitement au démarrage.
   console.log("Synchronisation automatique complète TMDB désactivée pour protéger la mémoire du serveur.");
+  pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1").then(({rows})=>{
+    if(rows[0]?.status==="running"){
+      console.log("Reprise de la synchronisation Heiwa persistée dans PostgreSQL.");
+      setImmediate(()=>syncHeiwaCatalog());
+    }
+  }).catch(err=>console.error("Lecture du job Heiwa au démarrage :",err.message));
 }).catch((err) => {
   console.error("Échec initialisation base de données :", err);
   process.exit(1);
