@@ -2205,6 +2205,12 @@ initDb().then(() => {
       setImmediate(()=>syncHeiwaCatalog());
     }
   }).catch(err=>console.error("Lecture du job Heiwa au démarrage :",err.message));
+  pool.query("SELECT status FROM heiwa_import_jobs WHERE id=1").then(({rows})=>{
+    if(rows[0]?.status==="running"){
+      console.log("Reprise de l'import Heiwa persisté dans PostgreSQL.");
+      setTimeout(()=>importHeiwaCatalog(),1500);
+    }
+  }).catch(err=>console.error("Lecture de l'import Heiwa au démarrage :",err.message));
 }).catch((err) => {
   console.error("Échec initialisation base de données :", err);
   process.exit(1);
