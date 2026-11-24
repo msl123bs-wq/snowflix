@@ -1951,25 +1951,52 @@ async function openAdminTools() {
       finally{sync.disabled=false;sync.textContent="Relancer la synchronisation";}
     };
     const heiwaButton=$("#adminHeiwaSyncButton");
-    if(heiwaButton)heiwaButton.onclick=async()=>{
-      const status=$("#adminHeiwaSyncStatus");heiwaButton.disabled=true;heiwaButton.textContent="Démarrage…";
-      try{
-        await api("/api/admin/heiwa-sync",{method:"POST"});
-        status.textContent="Synchronisation en cours. Cette première vérification peut prendre plusieurs minutes.";
-        heiwaButton.textContent="Synchronisation…";
-        const poll=async()=>{
-          try{
-            const current=await api("/api/admin/heiwa-sync");
-            if(current.running){status.textContent="Vérification du catalogue Heiwa en cours…";setTimeout(poll,5000);return;}
-            if(current.error){status.textContent="Erreur : "+current.error;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";return;}
-            if(current.done !== true){status.textContent="État non confirmé : le serveur ne signale aucune synchronisation terminée. Aucune suppression confirmée.";heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";return;}
-            status.textContent="Terminé : "+Number(current.available??current.matched??0).toLocaleString("fr-FR")+" fiches PopCiné disponibles sur Heiwa.";
-            heiwaButton.disabled=false;heiwaButton.textContent="Actualiser les disponibilités";toast("Disponibilités Heiwa mises à jour.");await loadTitles();
-          }catch(e){status.textContent=e.message;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";}
-        };
-        setTimeout(poll,5000);
-      }catch(e){status.textContent=e.message;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";toast(e.message);}
+    const heiwaStatus=$("#adminHeiwaSyncStatus");
+    const showHeiwaProgress=current=>{
+      const processed=Number(current.processed||0),total=Number(current.total||0);
+      const checked=Number(current.checked||0),available=Number(current.available||0);
+      const progress=total?Math.min(100,Math.round(processed/total*100)):0;
+      if(current.running){
+        heiwaStatus.textContent="Synchronisation en cours : "+processed+" / "+total+" lots ("+progress+" %) · "+checked.toLocaleString("fr-FR")+" identifiants vérifiés · "+available.toLocaleString("fr-FR")+" disponibles.";
+        heiwaButton.disabled=true;heiwaButton.textContent="Synchronisation…";
+        return true;
+      }
+      if(current.error){
+        heiwaStatus.textContent="Erreur : "+current.error+" · Progression sauvegardée : "+processed+" / "+total+" lots. Tu peux réessayer.";
+        heiwaButton.disabled=false;heiwaButton.textContent="Reprendre la synchronisation";
+        return false;
+      }
+      if(current.done===true){
+        heiwaStatus.textContent="Terminé : "+available.toLocaleString("fr-FR")+" fiches disponibles · "+Number(current.deleted||0).toLocaleString("fr-FR")+" fiches indisponibles retirées.";
+        heiwaButton.disabled=false;heiwaButton.textContent="Actualiser les disponibilités";
+        return false;
+      }
+      heiwaStatus.textContent="Aucune synchronisation active. Clique pour démarrer.";
+      heiwaButton.disabled=false;heiwaButton.textContent="Lancer la synchronisation";
+      return false;
     };
+    const pollHeiwaStatus=async()=>{
+      try{
+        const current=await api("/api/admin/heiwa-sync");
+        if(showHeiwaProgress(current))setTimeout(pollHeiwaStatus,5000);
+      }catch(e){heiwaStatus.textContent="Impossible de lire la progression : "+e.message;}
+    };
+    if(heiwaButton){
+      heiwaButton.onclick=async()=>{
+        heiwaButton.disabled=true;heiwaButton.textContent="Démarrage…";
+        try{
+          await api("/api/admin/heiwa-sync",{method:"POST"});
+          heiwaStatus.textContent="Démarrage de la synchronisation…";
+          setTimeout(pollHeiwaStatus,1500);
+        }catch(e){
+          heiwaStatus.textContent=e.message;
+          heiwaButton.disabled=false;heiwaButton.textContent="Reprendre la synchronisation";
+          if(e.message.includes("déjà en cours"))setTimeout(pollHeiwaStatus,1000);
+          toast(e.message);
+        }
+      };
+      pollHeiwaStatus();
+    }
     $("#adminRefreshStats").onclick=openAdminTools;
   }catch(e){
     adminShell("tools",'Outils du <span>catalogue</span>',"Impossible de charger les outils.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminToolsRetry">Réessayer</button>');
