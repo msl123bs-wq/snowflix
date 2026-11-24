@@ -1222,8 +1222,11 @@ async function importHeiwaCatalog() {
   const lockClient = await pool.connect();
   let locked = false;
   try {
-    locked = Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192852) AS locked")).rows[0]?.locked);
-    if (!locked) return;
+    locked = Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192851) AS locked")).rows[0]?.locked);
+    if (!locked) {
+      setTimeout(()=>pool.query("SELECT status FROM heiwa_import_jobs WHERE id=1").then(({rows})=>{if(rows[0]?.status==="running")importHeiwaCatalog();}).catch(()=>{}),5000);
+      return;
+    }
     let job = (await pool.query("SELECT * FROM heiwa_import_jobs WHERE id=1")).rows[0];
     if (!job || ["idle","done"].includes(job.status)) {
       await pool.query(`INSERT INTO heiwa_import_jobs(id,status,started_at,year_index,media_index,genre_index,page,processed,inserted,skipped)
@@ -1299,7 +1302,10 @@ async function syncHeiwaCatalog() {
   let locked = false;
   try {
     locked = Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192851) AS locked")).rows[0]?.locked);
-    if (!locked) return;
+    if (!locked) {
+      setTimeout(()=>pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1").then(({rows})=>{if(rows[0]?.status==="running")syncHeiwaCatalog();}).catch(()=>{}),5000);
+      return;
+    }
     let job = (await pool.query("SELECT * FROM heiwa_sync_jobs WHERE id=1")).rows[0];
     if (!job || ["idle","done"].includes(job.status)) {
       const catalog = await pool.query("SELECT tmdb_id,tmdb_media_type,type FROM titles WHERE tmdb_id IS NOT NULL");
