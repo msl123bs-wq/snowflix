@@ -1941,6 +1941,7 @@ async function openAdminTools() {
     adminShell("tools",'Outils du <span>catalogue</span>',"Les outils de maintenance et de mise à jour de PopCiné.",
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">↻</span><h3>Synchronisation TMDB</h3><p>Met à jour les fiches, les affiches, les notes et les catégories depuis TMDB. Les contenus déjà personnalisés gardent leurs affiches.</p></div><button class="button button-primary" id="adminSyncButton" '+(data.tmdbEnabled?'':'disabled')+'>Lancer la synchronisation</button><small id="adminSyncStatus">'+(data.tmdbEnabled?'Synchronisation automatique activée.':'Clé TMDB non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">◉</span><h3>Disponibilité HeiwaStream</h3><p>Compare les titres PopCiné au catalogue réellement disponible sur HeiwaStream. Les favoris et les fiches personnalisées sont conservés.</p></div><button class="button button-primary" id="adminHeiwaSyncButton" '+(data.heiwaEnabled?'':'disabled')+'>Synchroniser Heiwa</button><small id="adminHeiwaSyncStatus">'+(data.heiwaEnabled?'Prêt à vérifier les disponibilités.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
+      '<div class="admin-tool-card"><div><span class="admin-tool-icon">＋</span><h3>Importer le catalogue HeiwaStream</h3><p>Ajoute toutes les fiches absentes (films, séries et animés), en parcourant les années et les genres pour contourner la limite de 1 000 résultats. Les fiches existantes ne sont pas écrasées.</p></div><button class="button button-primary" id="adminHeiwaImportButton" '+(data.heiwaEnabled?'':'disabled')+'>Importer les contenus manquants</button><small id="adminHeiwaImportStatus">'+(data.heiwaEnabled?'Prêt à importer le catalogue complet.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">▣</span><h3>État du catalogue</h3><p>'+Number(data.titles||0).toLocaleString("fr-FR")+' fiches · '+Number(data.videos||0).toLocaleString("fr-FR")+' sources vidéo renseignées · '+Number(data.withoutVideos||0).toLocaleString("fr-FR")+' sans source vidéo.</p></div><button class="button button-glass" id="adminRefreshStats">Actualiser les chiffres</button></div>' +
       '<p class="admin-safe-note">Les outils ne modifient pas les variables Railway ni les réglages de la base de données.</p>');
     const sync=$("#adminSyncButton");
@@ -1996,6 +1997,37 @@ async function openAdminTools() {
         }
       };
       pollHeiwaStatus();
+    }
+
+    const heiwaImportButton=$("#adminHeiwaImportButton");
+    const heiwaImportStatus=$("#adminHeiwaImportStatus");
+    const showHeiwaImportProgress=current=>{
+      const processed=Number(current.processed||0),inserted=Number(current.inserted||0),skipped=Number(current.skipped||0);
+      if(current.running){
+        heiwaImportStatus.textContent="Import en cours · "+processed.toLocaleString("fr-FR")+" contenus parcourus · "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes · année "+Number(current.year||1900)+".";
+        heiwaImportButton.disabled=true;heiwaImportButton.textContent="Import en cours…";return true;
+      }
+      if(current.error){
+        heiwaImportStatus.textContent="Erreur : "+current.error+" Progression sauvegardée : "+processed.toLocaleString("fr-FR")+" parcourus, "+inserted.toLocaleString("fr-FR")+" ajoutés. Tu peux reprendre.";
+        heiwaImportButton.disabled=false;heiwaImportButton.textContent="Reprendre l’import";return false;
+      }
+      if(current.done){
+        heiwaImportStatus.textContent="Import terminé : "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes.";
+        heiwaImportButton.disabled=false;heiwaImportButton.textContent="Relancer l’import";return false;
+      }
+      heiwaImportStatus.textContent="Prêt à importer le catalogue complet.";heiwaImportButton.disabled=false;heiwaImportButton.textContent="Importer les contenus manquants";return false;
+    };
+    const pollHeiwaImport=async()=>{
+      try{const current=await api("/api/admin/heiwa-import");if(showHeiwaImportProgress(current))setTimeout(pollHeiwaImport,5000);}
+      catch(e){heiwaImportStatus.textContent="Impossible de lire la progression : "+e.message;}
+    };
+    if(heiwaImportButton){
+      heiwaImportButton.onclick=async()=>{
+        heiwaImportButton.disabled=true;heiwaImportButton.textContent="Démarrage…";
+        try{await api("/api/admin/heiwa-import",{method:"POST"});heiwaImportStatus.textContent="Démarrage de l’import complet…";setTimeout(pollHeiwaImport,1500);}
+        catch(e){heiwaImportStatus.textContent=e.message;heiwaImportButton.disabled=false;heiwaImportButton.textContent="Reprendre l’import";if(e.message.includes("déjà en cours"))setTimeout(pollHeiwaImport,1000);toast(e.message);}
+      };
+      pollHeiwaImport();
     }
     $("#adminRefreshStats").onclick=openAdminTools;
   }catch(e){
