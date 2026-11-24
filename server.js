@@ -655,6 +655,13 @@ async function initDb() {
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_languages TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_quality VARCHAR(20)");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_last_seen_at TIMESTAMPTZ");
+  await pool.query(`CREATE TABLE IF NOT EXISTS heiwa_import_jobs (
+    id SMALLINT PRIMARY KEY CHECK (id=1), status VARCHAR(16) NOT NULL DEFAULT 'idle',
+    started_at TIMESTAMPTZ, finished_at TIMESTAMPTZ, year_index INTEGER NOT NULL DEFAULT 1900,
+    media_index SMALLINT NOT NULL DEFAULT 0, genre_index SMALLINT NOT NULL DEFAULT 0,
+    page INTEGER NOT NULL DEFAULT 1, processed BIGINT NOT NULL DEFAULT 0,
+    inserted BIGINT NOT NULL DEFAULT 0, skipped BIGINT NOT NULL DEFAULT 0, error TEXT
+  )`);
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_catalog_state (id SMALLINT PRIMARY KEY CHECK (id=1), synced_at TIMESTAMPTZ NOT NULL)");
   await pool.query(`CREATE TABLE IF NOT EXISTS heiwa_sync_jobs (
     id SMALLINT PRIMARY KEY CHECK (id=1), status VARCHAR(16) NOT NULL DEFAULT 'idle',
@@ -1170,6 +1177,113 @@ async function heiwaApiGet(route) {
   }
   throw new Error("Heiwa HTTP 429 sur " + route + " : limite de requêtes toujours atteinte après plusieurs tentatives.");
 }
+
+const HEIWA_IMPORT_GENRES = ["Action","Aventure","Animation","Comédie","Crime","Documentaire","Drame","Familial","Fantastique","Histoire","Horreur","Musique","Mystère","Romance","Science-Fiction","Téléfilm","Thriller","Guerre","Western"];
+let heiwaImportRunning = false;
+
+function heiwaCatalogTitleType(item, mediaType) {
+  const kind = String(item?.kind || "").toLowerCase();
+  if (mediaType === "movie") return kind === "anime" ? "anime" : "film";
+  if (kind === "anime") return "anime";
+  if (["cartoon","animation","dessin"].includes(kind)) return "dessin";
+  return "serie";
+}
+
+async function importHeiwaCatalogItem(item, mediaType) {
+  const tmdb = Number(item?.tmdb);
+  if (!Number.isSafeInteger(tmdb) || tmdb < 1) return { inserted: false, skipped: true };
+  const existing = await pool.query("SELECT id FROM titles WHERE tmdb_id=$1", [tmdb]);
+  const languages = Array.isArray(item.languages) ? item.languages.filter(v => typeof v === "string").slice(0,12) : [];
+  if (existing.rowCount) {
+    await pool.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_quality=$2,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",
+      [languages,safeText(item.quality,20)||null,mediaType,tmdb]);
+    return { inserted: false, skipped: true };
+  }
+  const details = await heiwaApiGet("/title/" + mediaType + "/" + tmdb);
+  if (!details || Number(details.tmdb) !== tmdb || !details.title) throw new Error("Détails Heiwa invalides pour TMDB " + tmdb);
+  const poster = details.poster ? (/^https:\/\//i.test(details.poster) ? details.poster : "https://image.tmdb.org/t/p/w500" + details.poster) : null;
+  const backdrop = details.backdrop ? (/^https:\/\//i.test(details.backdrop) ? details.backdrop : "https://image.tmdb.org/t/p/w1280" + details.backdrop) : null;
+  const release = String(details.release_date || "");
+  const year = Number(release.slice(0,4)) || Number(item.year) || null;
+  const genres = Array.isArray(details.genres) ? details.genres.filter(v=>typeof v==="string").slice(0,5) : [];
+  const type = heiwaCatalogTitleType(item,mediaType);
+  const result = await pool.query(
+    `INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,TRUE,$10,$11,NOW())
+     ON CONFLICT(tmdb_id) DO NOTHING RETURNING id`,
+    [safeText(details.title || item.title,180),type,mediaType,tmdb,year,safeText(details.overview,5000),safeText(genres.join(", "),100),poster,backdrop,languages,safeText(item.quality,20)||null]
+  );
+  return { inserted: result.rowCount > 0, skipped: result.rowCount === 0 };
+}
+
+async function importHeiwaCatalog() {
+  if (heiwaImportRunning) return;
+  heiwaImportRunning = true;
+  const lockClient = await pool.connect();
+  let locked = false;
+  try {
+    locked = Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192852) AS locked")).rows[0]?.locked);
+    if (!locked) return;
+    let job = (await pool.query("SELECT * FROM heiwa_import_jobs WHERE id=1")).rows[0];
+    if (!job || ["idle","done"].includes(job.status)) {
+      await pool.query(`INSERT INTO heiwa_import_jobs(id,status,started_at,year_index,media_index,genre_index,page,processed,inserted,skipped)
+        VALUES(1,'running',NOW(),1900,0,0,1,0,0,0)
+        ON CONFLICT(id) DO UPDATE SET status='running',started_at=NOW(),finished_at=NULL,year_index=1900,media_index=0,genre_index=0,page=1,processed=0,inserted=0,skipped=0,error=NULL`);
+      job = (await pool.query("SELECT * FROM heiwa_import_jobs WHERE id=1")).rows[0];
+    } else {
+      await pool.query("UPDATE heiwa_import_jobs SET status='running',error=NULL,finished_at=NULL WHERE id=1");
+    }
+    let year=Number(job.year_index), mediaIndex=Number(job.media_index), genreIndex=Number(job.genre_index), page=Number(job.page);
+    let processed=Number(job.processed), inserted=Number(job.inserted), skipped=Number(job.skipped);
+    const mediaTypes=["movie","tv"], lastYear=new Date().getFullYear()+1;
+    while(year<=lastYear) {
+      const mediaType=mediaTypes[mediaIndex];
+      const filter=(genreIndex===0?"year="+year:"year="+year+"&genre="+encodeURIComponent(HEIWA_IMPORT_GENRES[genreIndex-1]));
+      const first=await heiwaApiGet("/catalog/"+mediaType+"?"+filter+"&page=1");
+      if(!Array.isArray(first.results)||!Number.isFinite(Number(first.pages))||Number(first.pages)<1) throw new Error("Réponse catalogue invalide pour "+mediaType+" "+filter);
+      if(genreIndex===0 && Number(first.total)>1000) {
+        genreIndex=1; page=1;
+        await pool.query("UPDATE heiwa_import_jobs SET genre_index=$1,page=1 WHERE id=1",[genreIndex]);
+        continue;
+      }
+      if(genreIndex>0 && Number(first.total)>1000) throw new Error("Découpage insuffisant pour "+mediaType+" "+filter+" ("+first.total+" résultats, limite de 1 000). Import arrêté sans déclarer le catalogue complet.");
+      const pages=Math.min(20,Number(first.pages));
+      for(let p=page;p<=pages;p++) {
+        const data=p===1?first:await heiwaApiGet("/catalog/"+mediaType+"?"+filter+"&page="+p);
+        if(!Array.isArray(data.results)) throw new Error("Page catalogue invalide : "+mediaType+" "+filter+" page "+p);
+        for(const item of data.results) {
+          try {
+            const result=await importHeiwaCatalogItem(item,mediaType);
+            processed++; if(result.inserted)inserted++; else skipped++;
+          } catch(err) {
+            throw new Error("Import interrompu sur "+mediaType+" TMDB "+item?.tmdb+" : "+err.message);
+          }
+          await pool.query("UPDATE heiwa_import_jobs SET processed=$1,inserted=$2,skipped=$3,year_index=$4,media_index=$5,genre_index=$6,page=$7 WHERE id=1",
+            [processed,inserted,skipped,year,mediaIndex,genreIndex,p]);
+        }
+        page=p+1;
+        await pool.query("UPDATE heiwa_import_jobs SET page=$1 WHERE id=1",[page]);
+      }
+      page=1;
+      if(genreIndex>0 && genreIndex<HEIWA_IMPORT_GENRES.length) genreIndex++;
+      else {
+        genreIndex=0;
+        if(mediaIndex===0)mediaIndex=1;
+        else {mediaIndex=0;year++;}
+      }
+      await pool.query("UPDATE heiwa_import_jobs SET year_index=$1,media_index=$2,genre_index=$3,page=1 WHERE id=1",[year,mediaIndex,genreIndex]);
+    }
+    await pool.query("UPDATE heiwa_import_jobs SET status='done',finished_at=NOW(),error=NULL,year_index=$1,media_index=0,genre_index=0,page=1 WHERE id=1",[year]);
+    console.log("Import du catalogue Heiwa terminé : "+inserted+" nouvelles fiches, "+skipped+" déjà présentes.");
+  } catch(err) {
+    try { await pool.query("UPDATE heiwa_import_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]); } catch(e) { console.error("État import Heiwa non sauvegardé :",e.message); }
+    console.error("Import du catalogue Heiwa impossible :",err.message);
+  } finally {
+    if(locked)try{await lockClient.query("SELECT pg_advisory_unlock(74192852)");}catch{}
+    lockClient.release(); heiwaImportRunning=false;
+  }
+}
+
 async function syncHeiwaCatalog() {
   if (heiwaSyncRunning) return;
   heiwaSyncRunning = true;
@@ -1939,6 +2053,20 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req,res) => {
   res.json({ok:true});
 });
 
+app.post("/api/admin/heiwa-import", requireAdmin, async (_req,res)=>{
+  if(!process.env.HEIWA_API_KEY)return res.status(503).json({error:"La clé API Heiwa n'est pas configurée."});
+  const current=(await pool.query("SELECT status FROM heiwa_import_jobs WHERE id=1")).rows[0];
+  if(current?.status==="running")return res.status(409).json({error:"L'import du catalogue Heiwa est déjà en cours."});
+  setImmediate(()=>importHeiwaCatalog());
+  res.status(202).json({ok:true,started:true,resumed:current?.status==="error"});
+});
+app.get("/api/admin/heiwa-import", requireAdmin, async (_req,res)=>{
+  try{
+    const result=await pool.query(`SELECT status AS state,started_at AS "startedAt",finished_at AS "finishedAt",year_index AS year,"media_index" AS "mediaIndex",genre_index AS "genreIndex",page,processed,inserted,skipped,error FROM heiwa_import_jobs WHERE id=1`);
+    const j=result.rows[0];
+    res.json(j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),inserted:Number(j.inserted),skipped:Number(j.skipped)}:{state:"idle",running:false,done:false,processed:0,inserted:0,skipped:0});
+  }catch(err){res.status(500).json({error:"Impossible de lire l'état de l'import Heiwa."});}
+});
 app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
   const current=(await pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1")).rows[0];
