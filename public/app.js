@@ -1962,6 +1962,7 @@ async function openAdminTools() {
             const current=await api("/api/admin/heiwa-sync");
             if(current.running){status.textContent="Vérification du catalogue Heiwa en cours…";setTimeout(poll,5000);return;}
             if(current.error){status.textContent="Erreur : "+current.error;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";return;}
+            if(current.done !== true){status.textContent="État non confirmé : le serveur ne signale aucune synchronisation terminée. Aucune suppression confirmée.";heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";return;}
             status.textContent="Terminé : "+Number(current.available??current.matched??0).toLocaleString("fr-FR")+" fiches PopCiné disponibles sur Heiwa.";
             heiwaButton.disabled=false;heiwaButton.textContent="Actualiser les disponibilités";toast("Disponibilités Heiwa mises à jour.");await loadTitles();
           }catch(e){status.textContent=e.message;heiwaButton.disabled=false;heiwaButton.textContent="Réessayer";}
