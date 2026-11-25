@@ -4471,3 +4471,25 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .settings-subscription-note{margin:22px 0 14px;color:#a8a8b3;font-size:12px;line-height:1.65}
 .settings-subscription-offer{padding:5px 0;color:#e7d39c}
 @media(max-width:560px){.settings-subscription-durations{gap:6px}.settings-subscription-durations>div{padding:11px 8px}.settings-subscription-durations strong{font-size:12px}.settings-subscription-durations span{font-size:10px}}
+
+
+/* Notifications clients et publication admin */
+.settings-notification-list{display:grid;gap:12px}
+.settings-notification-card{padding:16px 17px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.035)}
+.settings-notification-card.is-unread{border-color:rgba(255,190,90,.38);background:rgba(255,190,90,.055)}
+.settings-notification-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-notification-top strong{font-size:15px;color:#fff}
+.settings-notification-top span{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.settings-notification-card.is-unread .settings-notification-top span{color:#ffc56b}
+.settings-notification-card p,.admin-notification-row p{white-space:pre-wrap;overflow-wrap:anywhere;color:rgba(255,255,255,.78);line-height:1.6;margin:10px 0}
+.settings-notification-card>small,.admin-notification-row small{font-size:11px;color:rgba(255,255,255,.45)}
+.settings-notification-read{display:block;margin-top:12px}
+.settings-notification-empty{padding:28px 16px;text-align:center;border:1px dashed rgba(255,255,255,.16);border-radius:13px}
+.settings-notification-empty strong{color:#fff}
+.settings-notification-empty p{color:rgba(255,255,255,.55);margin-bottom:0}
+.admin-notification-form{max-width:720px;padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.025)}
+.admin-notification-form textarea{width:100%;resize:vertical}
+.admin-notification-list{display:grid;gap:10px}
+.admin-notification-row{padding:15px 16px;border:1px solid rgba(255,255,255,.09);border-radius:12px}
+.admin-notification-row>strong{color:#fff}
+.admin-notification-row p{margin:8px 0}
