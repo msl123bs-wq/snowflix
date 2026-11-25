@@ -3438,6 +3438,8 @@ async function openLifetimeAccess() {
 }
 async function checkLifetimeAccess(){if(!state.user)return false;try{const d=await api("/api/access/status");if(d.isAdmin||d.hasAccess)return true;openLifetimeAccess();return false;}catch{return false;}}
 
+function hideStartupScreen(){const screen=$("#startupScreen");if(screen){screen.classList.add("is-hidden");setTimeout(()=>screen.remove(),350);}}
+
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
   // Initialize the active view from the URL before cache restoration/rendering.
@@ -3494,6 +3496,7 @@ async function init() {
     if (state.user && !state.activeProfile) showProfileChooser();
   }
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated()]);
+  hideStartupScreen();
   if (!$("#hero")?.classList.contains("is-ready")) {
     // Si aucune sélection « À la une » n'est disponible, garder le loader
     // visible au moins une seconde avant d'afficher le fallback.
