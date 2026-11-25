@@ -4302,3 +4302,11 @@ body.view-favorites .favorites-title-card .favorites-added-date {
 
 
 
+
+/* État vide de Ma liste */
+body.view-favorites .empty-state{padding:70px 24px;}
+.favorites-empty-content{max-width:560px;margin:0 auto;text-align:center;}
+.favorites-empty-content h2{margin:0 0 14px;color:#f4ead5;font-size:clamp(25px,4vw,34px);font-weight:800;letter-spacing:-.04em;}
+.favorites-empty-content p{max-width:490px;margin:0 auto;color:#b9b1a3;font-size:14px;line-height:1.8;}
+.favorites-empty-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin-top:26px;}
+@media(max-width:600px){body.view-favorites .empty-state{padding:46px 18px}.favorites-empty-content p{font-size:13px}.favorites-empty-actions{gap:9px}.favorites-empty-actions .button{width:100%;justify-content:center}}
