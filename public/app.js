@@ -705,7 +705,7 @@ function saveCatalogCache(titles) {
   }
 }
 
-const HOME_CACHE_KEY = "popcine.homeSections.v1";
+const HOME_CACHE_KEY = "popcine.homeSections.v2";
 
 function saveHomeSectionsCache() {
   try {
