@@ -4273,3 +4273,28 @@ body.view-favorites #catalogue { padding-bottom: 40px; }
   .favorites-sort-icon { width: 17px; height: 17px; flex-basis: 17px; }
   .favorites-sort-options button { padding: 10px 11px; font-size: 11px; }
 }
+
+
+/* Ma liste : titre sobre et date d’ajout sous chaque affiche */
+body.view-favorites .favorites-title-card .card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 9px 2px 0;
+}
+body.view-favorites .favorites-title-card .favorites-card-title {
+  display: block;
+  width: 100%;
+  color: #f5f2ec;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+body.view-favorites .favorites-title-card .favorites-added-date {
+  display: block;
+  color: #aaa39a;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+}
