@@ -1767,11 +1767,12 @@ function adminShell(active, title, subtitle, body) {
     ["users","Utilisateurs","users"],
     ["payments","Paiements","wallet"],
     ["tools","Outils du catalogue","database"],
-    ["avatars","Organisation des avatars","images"]
+    ["avatars","Organisation des avatars","images"],
+    ["notifications","Notifications clients","bell"]
   ];
   showModal('<div class="profile-screen admin-screen admin-dashboard">' +
     '<div class="admin-brand-row"><div><p class="section-overline">POPCINÉ STUDIO · ADMINISTRATION</p><h2>' + title + '</h2><p class="modal-lead">' + subtitle + '</p></div><span class="admin-live-mark">ADMIN</span></div>' +
-    '<nav class="admin-nav" aria-label="Rubriques administration">' + items.map(([key,label,ico]) => '<button type="button" class="admin-nav-button ' + (active===key?'active':'') + '" data-admin-section="' + key + '"><span>' + ({dashboard:"⌂",contents:"▣",users:"♙",payments:"€",tools:"⚙"}[key]) + '</span>' + label + '</button>').join("") + '</nav>' +
+    '<nav class="admin-nav" aria-label="Rubriques administration">' + items.map(([key,label,ico]) => '<button type="button" class="admin-nav-button ' + (active===key?'active':'') + '" data-admin-section="' + key + '"><span>' + ({dashboard:"⌂",contents:"▣",users:"♙",payments:"€",tools:"⚙",notifications:"♢"}[key]) + '</span>' + label + '</button>').join("") + '</nav>' +
     body + '<button class="text-button profile-cancel admin-exit" id="adminExit">← Retour à PopCiné</button></div>');
   modalContent.querySelectorAll("[data-admin-section]").forEach(button => {
     button.onclick = () => openAdminSection(button.dataset.adminSection);
@@ -1786,6 +1787,7 @@ async function openAdminSection(section) {
   if (section === "payments") return openAdminPayments();
   if (section === "tools") return openAdminTools();
   if (section === "avatars") return openAdminAvatarOrder();
+  if (section === "notifications") return openAdminNotifications();
   return openAdminDashboard();
 }
 
@@ -1807,6 +1809,23 @@ async function openAdminDashboard() {
     adminShell("dashboard", 'Le cockpit <span>PopCiné</span>', "Les statistiques n’ont pas pu être chargées.", '<p class="form-error">' + escapeHtml(e.message) + '</p><button class="button button-primary form-submit" id="adminOverviewRetry">Réessayer</button>');
     $("#adminOverviewRetry").onclick = openAdminDashboard;
   }
+}
+
+async function openAdminNotifications(){
+  try{
+    const data=await api("/api/admin/notifications");
+    const notifications=Array.isArray(data.notifications)?data.notifications:[];
+    adminShell("notifications",'Notifications <span>clients</span>',"Publie une annonce qui sera visible par tous les comptes PopCiné.",
+      '<form id="adminNotificationForm" class="admin-notification-form"><label class="form-field"><span>Titre de l’annonce</span><input name="title" maxlength="100" minlength="3" placeholder="Ex. Maintenance prévue" required></label><label class="form-field"><span>Ton message</span><textarea name="message" maxlength="3000" minlength="3" rows="5" placeholder="Écris ton message pour les clients..." required></textarea></label><p class="form-error" id="adminNotificationError" aria-live="polite"></p><button class="button button-primary form-submit" type="submit">Publier la notification</button></form><h3 class="admin-block-title">Annonces publiées</h3><div class="admin-notification-list">'+(notifications.length?notifications.map(item=>'<article class="admin-notification-row"><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.message)+'</p><small>Publiée le '+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"")+' · Visible par tous les clients</small></article>').join(""):'<p class="empty-state">Tu n’as encore publié aucune annonce.</p>')+'</div>');
+    $("#adminNotificationForm").onsubmit=async e=>{
+      e.preventDefault();
+      const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),error=$("#adminNotificationError");
+      const values=Object.fromEntries(new FormData(form));
+      button.disabled=true;error.textContent="";
+      try{await api("/api/admin/notifications",{method:"POST",body:JSON.stringify(values)});toast("Notification publiée pour tous les clients.");openAdminNotifications();}
+      catch(err){error.textContent=err.message;button.disabled=false;}
+    };
+  }catch(err){adminShell("notifications",'Notifications <span>clients</span>',"Impossible de charger les annonces.",'<p class="form-error">'+escapeHtml(err.message)+'</p><button class="button button-primary form-submit" id="adminNotificationsRetry">Réessayer</button>');$("#adminNotificationsRetry").onclick=openAdminNotifications;}
 }
 
 async function openAdminContents() {
@@ -2619,12 +2638,12 @@ function readSettingsHistory(){try{const x=JSON.parse(localStorage.getItem(setti
 function recordSettingsPlay(title,episodeId=null){if(!state.user||!title)return;const h=readSettingsHistory();h.unshift({id:String(title.id),name:title.name||"Titre",type:episodeId?"episode":(title.type||"film"),episodeId:episodeId||null,poster:title.poster||"",at:Date.now()});try{localStorage.setItem(settingsHistoryKey(),JSON.stringify(h.slice(0,100)));}catch{}}
 function settingsDate(t){return new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" · "+new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
 
-function settingsLayout(active,content){const item=(id,label)=>'<button class="settings-side-link '+(active===id?'active':'')+'" data-settings-nav="'+id+'">'+label+'</button>';return '<div class="settings-layout"><aside class="settings-sidebar"><div class="settings-sidebar-title">PARAMÈTRES</div>'+item("account","Compte")+item("subscription","Abonnement")+item("security","Sécurité")+item("devices","Appareils")+'<div class="settings-sidebar-group">CONTENU</div>'+item("history","Historique")+item("playback","Lecture")+'</aside><section class="settings-main">'+content+'</section></div>';}
+function settingsLayout(active,content){const item=(id,label)=>'<button class="settings-side-link '+(active===id?'active':'')+'" data-settings-nav="'+id+'">'+label+'</button>';return '<div class="settings-layout"><aside class="settings-sidebar"><div class="settings-sidebar-title">PARAMÈTRES</div>'+item("account","Compte")+item("subscription","Abonnement")+item("notifications","Notifications")+item("security","Sécurité")+item("devices","Appareils")+'<div class="settings-sidebar-group">CONTENU</div>'+item("history","Historique")+item("playback","Lecture")+'</aside><section class="settings-main">'+content+'</section></div>';}
 function bindSettingsNav(){
   document.querySelectorAll("[data-settings-nav]").forEach(button=>{
     button.type="button";
     button.onclick=()=>{
-      const routes={account:openAccountSettings,subscription:openSettingsSubscription,security:openSettingsSecurity,devices:openSettingsDevices,history:openSettingsHistory,playback:openSettingsPlayback};
+      const routes={account:openAccountSettings,subscription:openSettingsSubscription,notifications:openSettingsNotifications,security:openSettingsSecurity,devices:openSettingsDevices,history:openSettingsHistory,playback:openSettingsPlayback};
       const action=routes[button.dataset.settingsNav];
       if(typeof action==="function") action();
     };
@@ -2632,6 +2651,22 @@ function bindSettingsNav(){
 }
 function openSettingsHistory(){const h=readSettingsHistory();const content='<p class="section-overline">TON ACTIVITÉ</p><h2>Historique de <span>lecture</span></h2><p class="modal-lead">Titres lancés depuis ce profil sur cet appareil.</p>'+(h.length?'<div class="settings-history-list">'+h.map(x=>'<div class="settings-history-row"><span class="settings-history-poster">'+(x.poster?'<img src="'+escapeHtml(x.poster)+'" alt="">':'▶')+'</span><span class="settings-history-info"><strong>'+escapeHtml(x.name)+(x.type==="episode"?" · Épisode":"")+'</strong><small>'+escapeHtml(settingsDate(x.at))+'</small></span></div>').join("")+'</div>':'<div class="settings-empty"><h3>Ton historique est vide</h3><p>Lance un film ou un épisode : il apparaîtra ici.</p></div>')+'<button class="text-button profile-cancel" id="settingsClearHistory" '+(!h.length?'disabled':'')+'>Effacer l’historique local</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("history",content)+'</div>');bindSettingsNav();$("#settingsClearHistory").onclick=()=>{if(confirm("Effacer l’historique local de ce profil ?")){localStorage.removeItem(settingsHistoryKey());openSettingsHistory();}};}
 function openSettingsPlayback(){const h=readSettingsHistory(),month=new Date();month.setDate(1);month.setHours(0,0,0,0);const m=h.filter(x=>x.at>=month.getTime()),films=h.filter(x=>x.type==="film"),eps=h.filter(x=>x.type==="episode"),days=new Set(h.map(x=>new Date(x.at).toDateString())).size;const stat=(v,l)=>'<div class="settings-stat"><strong>'+v+'</strong><small>'+l+'</small></div>';const content='<p class="section-overline">TES HABITUDES</p><h2>Statistiques de <span>lecture</span></h2><p class="modal-lead">Comptage des titres lancés sur cet appareil. Le lecteur intégré ne transmet pas la durée ni la progression.</p><div class="settings-stats-grid">'+stat(h.length,"Lectures lancées")+stat(films.length,"Films")+stat(eps.length,"Épisodes")+stat(days,"Jours actifs")+stat("—","Temps regardé")+stat("—","Complétion")+'</div><h3 class="settings-subtitle">Ce mois</h3><div class="settings-stats-grid">'+stat(m.length,"Lectures")+stat(m.filter(x=>x.type==="film").length,"Films")+stat(m.filter(x=>x.type==="episode").length,"Épisodes")+'</div><button class="text-button profile-cancel" id="settingsStatsHistory">Voir l’historique</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("playback",content)+'</div>');bindSettingsNav();$("#settingsStatsHistory").onclick=openSettingsHistory;}
+async function openSettingsNotifications(){
+  showModal('<div class="profile-screen settings-screen"><div class="settings-layout"><aside class="settings-sidebar"><div class="settings-sidebar-title">PARAMÈTRES</div><button class="settings-side-link" data-settings-nav="account" type="button">Compte</button><button class="settings-side-link" data-settings-nav="subscription" type="button">Abonnement</button><button class="settings-side-link active" data-settings-nav="notifications" type="button">Notifications</button><button class="settings-side-link" data-settings-nav="security" type="button">Sécurité</button><button class="settings-side-link" data-settings-nav="devices" type="button">Appareils</button><div class="settings-sidebar-group">CONTENU</div><button class="settings-side-link" data-settings-nav="history" type="button">Historique</button><button class="settings-side-link" data-settings-nav="playback" type="button">Lecture</button></aside><section class="settings-main"><p class="section-overline">LES INFOS DE POPCINÉ</p><h2>Notifications</h2><p class="modal-lead">Retrouve ici les annonces et les informations importantes de PopCiné.</p><div id="settingsNotificationsList"><div class="loading-state">Chargement des notifications...</div></div></section></div></div>');
+  bindSettingsNav();
+  const list=$("#settingsNotificationsList");
+  try{
+    const data=await api("/api/notifications");
+    const notifications=Array.isArray(data.notifications)?data.notifications:[];
+    list.innerHTML=notifications.length?'<div class="settings-notification-list">'+notifications.map(item=>'<article class="settings-notification-card '+(item.isRead?'is-read':'is-unread')+'"><div class="settings-notification-top"><strong>'+escapeHtml(item.title)+'</strong><span>'+(item.isRead?'Lue':'Nouvelle')+'</span></div><p>'+escapeHtml(item.message).replace(/\\n/g,'<br>')+'</p><small>'+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"")+'</small>'+(item.isRead?'':'<button type="button" class="text-button settings-notification-read" data-notification-read="'+item.id+'">Marquer comme lue</button>')+'</article>').join("")+'</div>':'<div class="settings-notification-empty"><strong>Aucune notification pour le moment</strong><p>Les annonces de PopCiné apparaîtront ici.</p></div>';
+    list.querySelectorAll("[data-notification-read]").forEach(button=>button.onclick=async()=>{
+      button.disabled=true;
+      try{await api("/api/notifications/"+encodeURIComponent(button.dataset.notificationRead)+"/read",{method:"POST"});openSettingsNotifications();}
+      catch(err){button.disabled=false;toast(err.message);}
+    });
+  }catch(err){list.innerHTML='<p class="form-error">'+escapeHtml(err.message)+'</p><button class="button button-glass" id="settingsNotificationsRetry" type="button">Réessayer</button>';$("#settingsNotificationsRetry").onclick=openSettingsNotifications;}
+}
+
 function openSettingsSubscription(){
   const content='<p class="section-overline">TON ACCÈS POPCINÉ</p><h2>Abonnement</h2>'+
     '<div class="settings-subscription-status"><span class="settings-subscription-status-dot"></span><strong>Aucun abonnement</strong></div>'+
