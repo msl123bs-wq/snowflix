@@ -2659,19 +2659,13 @@ function openProfiles() {
       <h2>Mes <span>profils</span></h2>
       <p class="modal-lead">Chaque profil conserve sa propre liste de favoris.</p>
       <div class="profile-grid profile-grid-manage">${state.profiles.map(p => profileTile(p, "edit")).join("")}</div>
-      <button class="button button-glass profile-add" id="manageAddProfile" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
-      <button class="text-button profile-cancel" id="switchProfileButton">Changer de profil</button>
-      <p class="profile-account-email">${escapeHtml(state.user?.email || "")}</p>
-      <button class="text-button profile-logout" id="logoutButton">Se déconnecter</button>
-      <button class="text-button profile-cancel" id="backToActiveProfile">Retour à PopCiné</button>
+      <button class="button button-glass profile-add" id="switchProfileButton" ${state.profiles.length >= 5 ? "disabled" : ""}>＋ Ajouter un profil <small>${state.profiles.length}/5</small></button>
     </div>
   `);
   modalContent.querySelectorAll("[data-profile-action='edit']").forEach(button => {
     button.onclick = () => editProfile(button.dataset.profileId);
   });
-  $("#manageAddProfile").onclick = openCreateProfile;
-  $("#switchProfileButton").onclick = showProfileChooser;
-  $("#backToActiveProfile").onclick = closeModal;
+  $("#switchProfileButton").onclick = openCreateProfile;
 }
 
 async function editProfile(id) {
@@ -3110,7 +3104,7 @@ function updateAccount() {
   if (menuName) menuName.textContent = state.user ? (state.activeProfile?.name || state.user.name || "Mon compte") : "Bienvenue sur PopCiné";
   if (menuEmail) menuEmail.textContent = state.user ? (state.user.email || "Compte PopCiné") : "Connecte-toi pour accéder à ton espace";
   if (menu) {
-    menu.querySelectorAll('[data-account-action="space"],[data-account-action="profile"],[data-account-action="profiles"],[data-account-action="settings"]').forEach(item => item.hidden = !state.user);
+    menu.querySelectorAll('[data-account-action="profile"],[data-account-action="profiles"],[data-account-action="settings"]').forEach(item => item.hidden = !state.user);
     const adminItem = menu.querySelector('[data-account-action="admin"]');
     if (adminItem) adminItem.hidden = state.user?.role !== "admin";
     menu.querySelectorAll(".account-menu-auth").forEach(item => item.hidden = Boolean(state.user));
@@ -3338,7 +3332,6 @@ accountMenu?.addEventListener("click", event => {
   if (!item || item.hidden) return;
   const action = item.dataset.accountAction;
   closeAccountMenu();
-  if (action === "space") return openMySpace();
   if (action === "profile") return openProfilePersonalization();
   if (action === "profiles") return openProfiles();
   if (action === "settings") return openAccountSettings();
