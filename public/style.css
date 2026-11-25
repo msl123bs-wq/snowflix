@@ -4301,3 +4301,9 @@ body.view-favorites .favorites-title-card .favorites-added-date {
 }
 
 
+
+/* Bref flash au rafraîchissement, comme une confirmation visuelle */
+.refresh-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease;pointer-events:none}
+.refresh-splash img{display:block;width:42px;height:42px;object-fit:contain}
+.refresh-splash.is-gone{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.refresh-splash{transition:none}}
