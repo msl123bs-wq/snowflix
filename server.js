@@ -28,7 +28,7 @@ const pool = new Pool({
 });
 
 // Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
-const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes"];
+const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads"];
 let backupTimer = null;
 let backupRunning = false;
 let backupPending = false;
@@ -716,6 +716,19 @@ async function initDb() {
       PRIMARY KEY(request_id,user_id)
     );
     CREATE INDEX IF NOT EXISTS title_request_votes_request_idx ON title_request_votes(request_id);
+    CREATE TABLE IF NOT EXISTS notifications (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR(100) NOT NULL,
+      message TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS notifications_created_at_idx ON notifications(created_at DESC);
+    CREATE TABLE IF NOT EXISTS notification_reads (
+      notification_id INTEGER NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(notification_id,user_id)
+    );
 
   `);
 
@@ -2136,6 +2149,61 @@ app.put("/api/admin/avatar-orders",requireAdmin,async(req,res)=>{
   if(!characterOrder.length||!libraryOrder.length)return res.status(400).json({error:"Les deux listes d’avatars doivent être renseignées."});
   try{await pool.query("INSERT INTO avatar_orders(id,character_order,library_order,updated_at) VALUES(1,$1::jsonb,$2::jsonb,NOW()) ON CONFLICT(id) DO UPDATE SET character_order=EXCLUDED.character_order,library_order=EXCLUDED.library_order,updated_at=NOW()",[JSON.stringify(characterOrder),JSON.stringify(libraryOrder)]);res.json({ok:true,characterOrder,libraryOrder});}
   catch(err){console.error("Enregistrement ordre avatars:",err);res.status(500).json({error:"Impossible d’enregistrer l’ordre des avatars."});}
+});
+app.get("/api/notifications", requireAuth, async (req,res) => {
+  try {
+    const result = await pool.query(
+      `SELECT n.id,n.title,n.message,n.created_at AS "createdAt",
+        (r.notification_id IS NOT NULL) AS "isRead"
+       FROM notifications n
+       LEFT JOIN notification_reads r ON r.notification_id=n.id AND r.user_id=$1
+       ORDER BY n.created_at DESC,n.id DESC
+       LIMIT 100`,
+      [req.session.user.id]
+    );
+    res.set("Cache-Control","no-store");
+    res.json({notifications:result.rows,unreadCount:result.rows.filter(item=>!item.isRead).length});
+  } catch(err) {
+    console.error("Lecture notifications:",err);
+    res.status(500).json({error:"Impossible de charger les notifications."});
+  }
+});
+app.post("/api/notifications/:id/read", requireAuth, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Notification invalide."});
+  try {
+    const result=await pool.query("INSERT INTO notification_reads(notification_id,user_id) SELECT id,$2 FROM notifications WHERE id=$1 ON CONFLICT DO NOTHING RETURNING notification_id",[id,req.session.user.id]);
+    const exists=await pool.query("SELECT id FROM notifications WHERE id=$1",[id]);
+    if(!exists.rowCount)return res.status(404).json({error:"Notification introuvable."});
+    res.json({ok:true,read:Boolean(result.rowCount)});
+  } catch(err) {
+    console.error("Lecture notification:",err);
+    res.status(500).json({error:"Impossible de marquer cette notification comme lue."});
+  }
+});
+app.get("/api/admin/notifications", requireAdmin, async (_req,res) => {
+  try {
+    const result=await pool.query(`SELECT n.id,n.title,n.message,n.created_at AS "createdAt",
+      (SELECT COUNT(*)::int FROM users) AS "recipientCount"
+      FROM notifications n ORDER BY n.created_at DESC,n.id DESC LIMIT 100`);
+    res.json({notifications:result.rows});
+  } catch(err) {
+    console.error("Admin notifications:",err);
+    res.status(500).json({error:"Impossible de charger les annonces."});
+  }
+});
+app.post("/api/admin/notifications", requireAdmin, async (req,res) => {
+  const title=String(req.body?.title||"").trim();
+  const message=String(req.body?.message||"").trim();
+  if(title.length<3||title.length>100)return res.status(400).json({error:"Le titre doit contenir entre 3 et 100 caractères."});
+  if(message.length<3||message.length>3000)return res.status(400).json({error:"Le message doit contenir entre 3 et 3 000 caractères."});
+  try {
+    const result=await pool.query('INSERT INTO notifications(title,message) VALUES($1,$2) RETURNING id,title,message,created_at AS "createdAt"',[title,message]);
+    res.status(201).json({notification:result.rows[0]});
+  } catch(err) {
+    console.error("Publication notification:",err);
+    res.status(500).json({error:"Impossible de publier cette notification."});
+  }
 });
 app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
   try {
