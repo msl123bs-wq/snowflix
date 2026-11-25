@@ -4215,7 +4215,8 @@ body.view-favorites #catalogue { padding-bottom: 40px; }
   .favorites-search-box, .favorites-sort-box { height: 40px; }
   .favorites-search-box { padding: 0 9px; gap: 7px; }
   .favorites-search-box input { font-size: 11px; }
-  .favorites-sort-box { padding: 0 7px; }
-  .favorites-sort-box select { max-width: 145px; font-size: 10px; }
+  .favorites-sort-box { padding: 0; }
+  .favorites-sort-trigger { min-width: 145px; max-width: 170px; padding: 0 8px; font-size: 10px; }
+  .favorites-sort-options button { padding: 10px 11px; font-size: 11px; }
   body.view-favorites #catalogue { padding-bottom: 155px; }
 }
