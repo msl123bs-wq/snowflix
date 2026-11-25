@@ -1280,6 +1280,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("mobile-favorites", state.view === "favorites");
   document.body.classList.toggle("mobile-home", state.view === "home");
   document.body.classList.toggle("view-home", state.view === "home");
+  document.body.classList.toggle("view-tv", state.view === "tv");
   document.body.classList.toggle("view-catalogue", state.view === "catalogue");
   document.body.classList.toggle("view-favorites", state.view === "favorites");
   const passPromo = $("#passPromo");
