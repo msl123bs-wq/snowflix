@@ -350,6 +350,37 @@ async function resolveTmdbTvId(title) {
   });
   return candidates[0]?.id ? Number(candidates[0].id) : null;
 }
+async function syncTitleEpisodesFromHeiwa(titleId, tmdbIdOverride=null) {
+ const found=await pool.query("SELECT id,tmdb_id,tmdb_media_type,type FROM titles WHERE id=$1",[titleId]);
+ if(!found.rowCount)return {synced:false,count:0};
+ const title=found.rows[0],tmdbId=Number(tmdbIdOverride||title.tmdb_id);
+ if(!Number.isSafeInteger(tmdbId)||tmdbId<1)return {synced:false,count:0,reason:"Identifiant TMDB manquant."};
+ if(title.tmdb_media_type&&title.tmdb_media_type!=="tv")return {synced:false,count:0,reason:"Ce n'est pas une série."};
+ const catalog=await heiwaApiGet("/tv/"+tmdbId);
+ if(Number(catalog.tmdb)!==tmdbId||!Array.isArray(catalog.seasons))throw new Error("Réponse Heiwa /tv/"+tmdbId+" invalide.");
+ let imported=0,seasonCount=0;
+ for(const listedSeason of catalog.seasons){
+  const seasonNumber=Number(listedSeason.season);
+  if(!Number.isInteger(seasonNumber)||seasonNumber<0)continue;
+  const seasonData=await heiwaApiGet("/tv/"+tmdbId+"/"+seasonNumber);
+  let season=Array.isArray(seasonData.seasons)?seasonData.seasons.find(x=>Number(x.season)===seasonNumber):null;
+  if(!season&&Number(seasonData.season)===seasonNumber)season=seasonData;
+  if(!season&&Array.isArray(seasonData.episodes))season={season:seasonNumber,episodes:seasonData.episodes};
+  if(!season||!Array.isArray(season.episodes))continue;
+  seasonCount++;
+  for(const episode of season.episodes){
+   const episodeNumber=Number(episode.episode);
+   if(!Number.isInteger(episodeNumber)||episodeNumber<1)continue;
+   const languages=Array.isArray(episode.languages)?episode.languages.filter(x=>typeof x==="string").slice(0,8):[];
+   await pool.query(
+    "INSERT INTO title_episodes(title_id,season_number,episode_number,name,video_url,thumbnail_url,description,heiwa_languages,heiwa_quality,heiwa_sources,heiwa_mobile) VALUES($1,$2,$3,$4,NULL,NULL,'',$5::jsonb,$6,$7,$8) ON CONFLICT(title_id,season_number,episode_number) DO UPDATE SET heiwa_languages=EXCLUDED.heiwa_languages,heiwa_quality=EXCLUDED.heiwa_quality,heiwa_sources=EXCLUDED.heiwa_sources,heiwa_mobile=EXCLUDED.heiwa_mobile,name=CASE WHEN title_episodes.name IS NULL OR title_episodes.name='' OR title_episodes.name LIKE 'Épisode %' THEN EXCLUDED.name ELSE title_episodes.name END",
+    [titleId,seasonNumber,episodeNumber,safeText(episode.title||("Épisode "+episodeNumber),180),JSON.stringify(languages),safeText(episode.quality,20)||null,Math.max(0,Number(episode.sources)||0),episode.mobile===true]
+   );
+   imported++;
+  }
+ }
+ return {synced:true,count:imported,seasons:seasonCount,tmdbId};
+}
 async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
   const replace = options.replace === true;
   if (!process.env.TMDB_API_KEY) return { synced: false, reason: "TMDB_API_KEY absente." };
@@ -438,7 +469,9 @@ async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
     }
     if (!title.tmdb_id) await pool.query("UPDATE titles SET tmdb_id=$1,tmdb_media_type='tv' WHERE id=$2 AND NOT EXISTS (SELECT 1 FROM titles other WHERE other.tmdb_id=$1 AND other.id<>$2)", [tmdbId,titleId]);
   }
-  return { synced: true, count: imported.length, seasons: seasons.length, tmdbId };
+  let heiwaResult={synced:false,count:0};
+  try{heiwaResult=await syncTitleEpisodesFromHeiwa(titleId,tmdbId);}catch(heiwaError){console.warn("Épisodes Heiwa non synchronisés pour "+title.name+" :",heiwaError.message);}
+  return { synced: true, count: imported.length, seasons: seasons.length, tmdbId, heiwaEpisodes:heiwaResult.count||0 };
 }
 async function syncMissingCatalogEpisodes() {
   try {
@@ -580,6 +613,12 @@ async function initDb() {
     );
     CREATE INDEX IF NOT EXISTS title_episodes_title_idx ON title_episodes(title_id, season_number, episode_number);
     ALTER TABLE title_episodes ALTER COLUMN video_url DROP NOT NULL;
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS heiwa_languages JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS heiwa_quality VARCHAR(20);
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS heiwa_sources INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS heiwa_mobile BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE title_episodes DROP CONSTRAINT IF EXISTS title_episodes_season_number_check;
+    ALTER TABLE title_episodes ADD CONSTRAINT title_episodes_season_number_check CHECK (season_number >= 0);
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
     ALTER TABLE title_episodes ADD COLUMN IF NOT EXISTS download_url TEXT;
