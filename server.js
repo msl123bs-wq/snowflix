@@ -480,8 +480,9 @@ async function syncHeiwaEpisodesCatalog(){
   if(!process.env.HEIWA_API_KEY)throw Error("HEIWA_API_KEY absente.");
   client=await pool.connect();locked=Boolean((await client.query("SELECT pg_try_advisory_lock(74192851) AS locked")).rows[0]?.locked);
   if(!locked){setTimeout(()=>pool.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1").then(({rows})=>{if(rows[0]?.status==="running")syncHeiwaEpisodesCatalog();}).catch(()=>{}),5000);return;}
-  const old=(await pool.query("SELECT status,processed,episodes FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0],cursor=old?.status==="running"?Number(old.processed)||0:0;
-  await pool.query("INSERT INTO heiwa_episode_sync_jobs(id,status,started_at,finished_at,processed,total,episodes,failed,error) VALUES(1,'running',NOW(),NULL,$1,0,$2,0,NULL) ON CONFLICT(id) DO UPDATE SET status='running',started_at=CASE WHEN heiwa_episode_sync_jobs.status='running' THEN heiwa_episode_sync_jobs.started_at ELSE NOW() END,finished_at=NULL,processed=CASE WHEN heiwa_episode_sync_jobs.status='running' THEN heiwa_episode_sync_jobs.processed ELSE 0 END,episodes=CASE WHEN heiwa_episode_sync_jobs.status='running' THEN heiwa_episode_sync_jobs.episodes ELSE 0 END,error=NULL",[cursor,Number(old?.episodes)||0]);
+  await pool.query("ALTER TABLE heiwa_episode_sync_jobs ADD COLUMN IF NOT EXISTS source_mode TEXT NOT NULL DEFAULT 'legacy'");
+  const old=(await pool.query("SELECT status,processed,episodes,source_mode FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0],cursor=old?.status==="running"&&old.source_mode==="export"?Number(old.processed)||0:0;
+  await pool.query("INSERT INTO heiwa_episode_sync_jobs(id,status,started_at,finished_at,processed,total,episodes,failed,error) VALUES(1,'running',NOW(),NULL,$1,0,$2,0,NULL) ON CONFLICT(id) DO UPDATE SET status='running',started_at=CASE WHEN heiwa_episode_sync_jobs.status='running' THEN heiwa_episode_sync_jobs.started_at ELSE NOW() END,finished_at=NULL,processed=CASE WHEN heiwa_episode_sync_jobs.status='running' AND heiwa_episode_sync_jobs.source_mode='export' THEN heiwa_episode_sync_jobs.processed ELSE 0 END,episodes=CASE WHEN heiwa_episode_sync_jobs.status='running' AND heiwa_episode_sync_jobs.source_mode='export' THEN heiwa_episode_sync_jobs.episodes ELSE 0 END,source_mode='export',error=NULL",[cursor,Number(old?.episodes)||0]);
   console.log("Téléchargement Heiwa /export/episodes");
   const response=await fetch("https://heiwastream.fr/api/v1/export/episodes",{headers:{Authorization:"Bearer "+process.env.HEIWA_API_KEY,"User-Agent":"PopCine/1.0",Accept:"application/json"},signal:AbortSignal.timeout(180000)});
   if(!response.ok)throw Error("Heiwa /export/episodes HTTP "+response.status+(response.status===503?" (export en préparation, réessaie plus tard)":""));
@@ -736,7 +737,7 @@ async function initDb() {
     page INTEGER NOT NULL DEFAULT 1, processed BIGINT NOT NULL DEFAULT 0,
     inserted BIGINT NOT NULL DEFAULT 0, skipped BIGINT NOT NULL DEFAULT 0, error TEXT
   )`);
-  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT)");
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT,source_mode TEXT NOT NULL DEFAULT 'legacy')");
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_import_catalog (id SMALLINT PRIMARY KEY CHECK (id=1), catalog JSONB NOT NULL, etag TEXT, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_catalog_state (id SMALLINT PRIMARY KEY CHECK (id=1), synced_at TIMESTAMPTZ NOT NULL)");
   await pool.query(`CREATE TABLE IF NOT EXISTS heiwa_sync_jobs (
@@ -2156,7 +2157,7 @@ app.get("/api/admin/heiwa-import", requireAdmin, async (_req,res)=>{
 app.post("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
  try{
   if(!process.env.HEIWA_API_KEY)return res.status(503).json({error:"Clé API Heiwa absente."});
-  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT)");
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT,source_mode TEXT NOT NULL DEFAULT 'legacy')");
   await pool.query("INSERT INTO heiwa_episode_sync_jobs(id,status) VALUES(1,'idle') ON CONFLICT(id) DO NOTHING");
   const status=(await pool.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0]?.status;
   if(status==="running")return res.status(409).json({error:"Export épisodes déjà en cours."});
@@ -2165,7 +2166,7 @@ app.post("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
 });
 app.get("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
  try{
-  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT)");
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT,source_mode TEXT NOT NULL DEFAULT 'legacy')");
   await pool.query("INSERT INTO heiwa_episode_sync_jobs(id,status) VALUES(1,'idle') ON CONFLICT(id) DO NOTHING");
   const j=(await pool.query("SELECT status,processed,total,episodes,failed,error,started_at,finished_at FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0];
   res.json({...j,state:j.status,running:j.status==="running",done:j.status==="done",processed:Number(j.processed),total:Number(j.total),episodes:Number(j.episodes),failed:Number(j.failed)});
