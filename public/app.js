@@ -2619,12 +2619,12 @@ function readSettingsHistory(){try{const x=JSON.parse(localStorage.getItem(setti
 function recordSettingsPlay(title,episodeId=null){if(!state.user||!title)return;const h=readSettingsHistory();h.unshift({id:String(title.id),name:title.name||"Titre",type:episodeId?"episode":(title.type||"film"),episodeId:episodeId||null,poster:title.poster||"",at:Date.now()});try{localStorage.setItem(settingsHistoryKey(),JSON.stringify(h.slice(0,100)));}catch{}}
 function settingsDate(t){return new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" · "+new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
 
-function settingsLayout(active,content){const item=(id,label)=>'<button class="settings-side-link '+(active===id?'active':'')+'" data-settings-nav="'+id+'">'+label+'</button>';return '<div class="settings-layout"><aside class="settings-sidebar"><div class="settings-sidebar-title">PARAMÈTRES</div>'+item("account","Compte")+item("security","Sécurité")+item("devices","Appareils")+'<div class="settings-sidebar-group">CONTENU</div>'+item("history","Historique")+item("playback","Lecture")+'</aside><section class="settings-main">'+content+'</section></div>';}
+function settingsLayout(active,content){const item=(id,label)=>'<button class="settings-side-link '+(active===id?'active':'')+'" data-settings-nav="'+id+'">'+label+'</button>';return '<div class="settings-layout"><aside class="settings-sidebar"><div class="settings-sidebar-title">PARAMÈTRES</div>'+item("account","Compte")+item("subscription","Abonnement")+item("security","Sécurité")+item("devices","Appareils")+'<div class="settings-sidebar-group">CONTENU</div>'+item("history","Historique")+item("playback","Lecture")+'</aside><section class="settings-main">'+content+'</section></div>';}
 function bindSettingsNav(){
   document.querySelectorAll("[data-settings-nav]").forEach(button=>{
     button.type="button";
     button.onclick=()=>{
-      const routes={account:openAccountSettings,security:openSettingsSecurity,devices:openSettingsDevices,history:openSettingsHistory,playback:openSettingsPlayback};
+      const routes={account:openAccountSettings,subscription:openSettingsSubscription,security:openSettingsSecurity,devices:openSettingsDevices,history:openSettingsHistory,playback:openSettingsPlayback};
       const action=routes[button.dataset.settingsNav];
       if(typeof action==="function") action();
     };
@@ -2632,6 +2632,27 @@ function bindSettingsNav(){
 }
 function openSettingsHistory(){const h=readSettingsHistory();const content='<p class="section-overline">TON ACTIVITÉ</p><h2>Historique de <span>lecture</span></h2><p class="modal-lead">Titres lancés depuis ce profil sur cet appareil.</p>'+(h.length?'<div class="settings-history-list">'+h.map(x=>'<div class="settings-history-row"><span class="settings-history-poster">'+(x.poster?'<img src="'+escapeHtml(x.poster)+'" alt="">':'▶')+'</span><span class="settings-history-info"><strong>'+escapeHtml(x.name)+(x.type==="episode"?" · Épisode":"")+'</strong><small>'+escapeHtml(settingsDate(x.at))+'</small></span></div>').join("")+'</div>':'<div class="settings-empty"><h3>Ton historique est vide</h3><p>Lance un film ou un épisode : il apparaîtra ici.</p></div>')+'<button class="text-button profile-cancel" id="settingsClearHistory" '+(!h.length?'disabled':'')+'>Effacer l’historique local</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("history",content)+'</div>');bindSettingsNav();$("#settingsClearHistory").onclick=()=>{if(confirm("Effacer l’historique local de ce profil ?")){localStorage.removeItem(settingsHistoryKey());openSettingsHistory();}};}
 function openSettingsPlayback(){const h=readSettingsHistory(),month=new Date();month.setDate(1);month.setHours(0,0,0,0);const m=h.filter(x=>x.at>=month.getTime()),films=h.filter(x=>x.type==="film"),eps=h.filter(x=>x.type==="episode"),days=new Set(h.map(x=>new Date(x.at).toDateString())).size;const stat=(v,l)=>'<div class="settings-stat"><strong>'+v+'</strong><small>'+l+'</small></div>';const content='<p class="section-overline">TES HABITUDES</p><h2>Statistiques de <span>lecture</span></h2><p class="modal-lead">Comptage des titres lancés sur cet appareil. Le lecteur intégré ne transmet pas la durée ni la progression.</p><div class="settings-stats-grid">'+stat(h.length,"Lectures lancées")+stat(films.length,"Films")+stat(eps.length,"Épisodes")+stat(days,"Jours actifs")+stat("—","Temps regardé")+stat("—","Complétion")+'</div><h3 class="settings-subtitle">Ce mois</h3><div class="settings-stats-grid">'+stat(m.length,"Lectures")+stat(m.filter(x=>x.type==="film").length,"Films")+stat(m.filter(x=>x.type==="episode").length,"Épisodes")+'</div><button class="text-button profile-cancel" id="settingsStatsHistory">Voir l’historique</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("playback",content)+'</div>');bindSettingsNav();$("#settingsStatsHistory").onclick=openSettingsHistory;}
+function openSettingsSubscription(){
+  const content='<p class="section-overline">TON ACCÈS POPCINÉ</p><h2>Abonnement</h2>'+
+    '<div class="settings-subscription-status"><span class="settings-subscription-status-dot"></span><strong>Aucun abonnement</strong></div>'+
+    '<p class="modal-lead">Active un code pour débloquer le catalogue complet et le site sans pub.</p>'+
+    '<div class="settings-security-section settings-subscription-code"><h3>Activer un code</h3>'+
+    '<form id="settingsSubscriptionForm"><label class="form-field"><span>Code d’abonnement</span><input name="code" type="text" maxlength="80" autocomplete="off" placeholder="Entre ton code ici" required></label>'+
+    '<p class="form-error" id="settingsSubscriptionFeedback" aria-live="polite"></p><button class="button button-primary form-submit" type="submit">Utiliser</button></form></div>'+
+    '<div class="settings-security-section"><h3>Durées disponibles</h3><div class="settings-subscription-durations">'+
+    '<div><strong>1 mois</strong><span>30 jours</span></div><div><strong>3 mois</strong><span>90 jours</span></div><div><strong>1 an</strong><span>365 jours</span></div></div></div>'+
+    '<p class="settings-subscription-note">Rien n’est prélevé automatiquement : un code dure ce qu’il dure, puis s’arrête.</p>'+
+    '<button class="text-button settings-subscription-offer" id="settingsSubscriptionOffer" type="button">Voir l’offre</button>';
+  showModal('<div class="profile-screen settings-screen">'+settingsLayout("subscription",content)+'</div>');
+  bindSettingsNav();
+  $("#settingsSubscriptionForm").onsubmit=e=>{
+    e.preventDefault();
+    const feedback=$("#settingsSubscriptionFeedback");
+    const code=String(new FormData(e.currentTarget).get("code")||"").trim();
+    feedback.textContent=code?"L’activation des codes sera disponible prochainement.":"Saisis un code d’abonnement.";
+  };
+  $("#settingsSubscriptionOffer").onclick=openLifetimeAccess;
+}
 function openSettingsSecurity(){
   const content='<p class="section-overline">SÉCURITÉ</p><h2>Sécurité</h2>'+
     '<div class="settings-security-section"><h3>Changer de mot de passe</h3>'+
