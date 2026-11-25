@@ -156,6 +156,23 @@ function card(title) {
   const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
+  if (state.view === "favorites") {
+    const addedAt = title.addedAt ? new Date(title.addedAt) : null;
+    let addedLabel = "Ajouté à ta liste";
+    if (addedAt && !Number.isNaN(addedAt.getTime())) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const addedDay = new Date(addedAt.getFullYear(), addedAt.getMonth(), addedAt.getDate());
+      const dayDiff = Math.round((today - addedDay) / 86400000);
+      if (dayDiff === 0) addedLabel = "Ajouté aujourd’hui";
+      else if (dayDiff === 1) addedLabel = "Ajouté hier";
+      else addedLabel = "Ajouté le " + addedAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    }
+    return `<article class="title-card favorites-title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="">
+      <div class="poster" style="${posterStyle(title)}">${posterImage}<span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span></div>
+      <div class="card-info favorites-card-info"><span class="card-title favorites-card-title">${escapeHtml(title.name)}</span><span class="favorites-added-date">${escapeHtml(addedLabel)}</span></div>
+    </article>`;
+  }
     return `
     <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}">
       <div class="poster" style="${posterStyle(title)}">
