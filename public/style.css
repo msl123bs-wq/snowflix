@@ -4242,7 +4242,7 @@ body.view-favorites .favorites-bottom-tools {
   background: rgba(232,197,114,.13);
   color: #f5d58b;
 }
-.favorites-sort-options button[aria-selected="true"]::after { content: "✓"; float: right; margin-left: 18px; color: #e8c572; }
+/* No checkmark on the selected sort option */
 .favorites-sort-box .sr-only {
   position: absolute;
   width: 1px;
