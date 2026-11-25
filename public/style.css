@@ -4177,17 +4177,21 @@ body.view-favorites .favorites-bottom-tools {
 }
 .favorites-search-box input::placeholder { color: #a69d8e; }
 .favorites-sort-box { flex: 0 0 auto; padding: 0 10px; }
-.favorites-sort-box select {
+ .favorites-sort-box select {
   max-width: 230px;
   border: 0;
   outline: 0;
-  background: transparent;
+  background: #171711;
   color: #f1dfba;
+  color-scheme: dark;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
-.favorites-sort-box select option { color: #17191e; background: #fff; }
+.favorites-sort-box select option {
+  color: #f7e8c7;
+  background: #171711;
+}
 .favorites-sort-box .sr-only {
   position: absolute;
   width: 1px;
