@@ -2638,7 +2638,7 @@ function openChangePassword() {
 }
 
 function openDeleteAccount() {
-  showModal('<div class="profile-screen"><p class="section-overline">ACTION DÉFINITIVE</p><h2>Supprimer le <span>compte</span></h2><p class="modal-lead">Cette action supprimera ton compte, tes profils et tes favoris. Elle ne peut pas être annulée.</p>' +
+  showModal('<div class="profile-screen"><p class="section-overline">ACTION DÉFINITIVE</p><h2>Supprimer le <span>compte</span></h2><p class="modal-lead">Ton compte, tes profils, favoris, votes et sessions seront supprimés. Les demandes déjà publiées dans la communauté resteront visibles, mais seront anonymisées. Cette action est irréversible.</p>' +
     '<form id="deleteAccountForm"><label class="form-field"><span>Confirme avec ton mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" id="deleteAccountError"></p><button class="button button-danger form-submit">Supprimer définitivement mon compte</button></form><button class="text-button profile-cancel" id="deleteAccountBack">Annuler</button></div>');
   $("#deleteAccountBack").onclick=openAccountSettings;
   $("#deleteAccountForm").onsubmit=async e=>{
