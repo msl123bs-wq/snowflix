@@ -2159,9 +2159,10 @@ app.post("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
 });
 app.get("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
  try{
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT)");
   const result=await pool.query("SELECT status AS state,started_at AS \"startedAt\",finished_at AS \"finishedAt\",processed,total,episodes,failed,error FROM heiwa_episode_sync_jobs WHERE id=1");
   const j=result.rows[0];res.json(j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),total:Number(j.total),episodes:Number(j.episodes),failed:Number(j.failed)}:{state:"idle",running:false,done:false,processed:0,total:0,episodes:0,failed:0});
- }catch(err){res.status(500).json({error:"Impossible de lire la progression des épisodes : "+err.message});}
+ }catch(err){console.error("Lecture progression épisodes Heiwa impossible :",err.message);res.status(500).json({error:"Progression épisodes Heiwa indisponible : "+err.message});}
 });
 app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
