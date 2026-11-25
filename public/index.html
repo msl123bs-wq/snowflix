@@ -94,36 +94,23 @@
 
     <!-- TV en direct : interface prête à recevoir les chaînes de l’API -->
     <section class="tv-page" id="tvPage" aria-label="Télévision en direct" hidden>
-      <div class="tv-page-heading">
-        <p class="section-overline">POPCINÉ · TV EN DIRECT</p>
-        <h1>Regarde la TV <span>en direct</span></h1>
-        <p>Retrouve tes chaînes préférées au même endroit.</p>
-      </div>
-      <div class="tv-layout">
-        <section class="tv-player-panel" aria-label="Lecteur TV en direct">
-          <div class="tv-player-frame">
-            <video id="tvPlayer" controls playsinline preload="none" aria-label="Lecteur de télévision en direct"></video>
-            <div class="tv-player-empty" id="tvPlayerEmpty">
-              <span class="tv-live-mark"><span></span> DIRECT</span>
-              <div class="tv-screen-icon" aria-hidden="true">▶</div>
-              <h2>Choisis une chaîne</h2>
-              <p>Le lecteur se lancera dès que ton API TV sera connectée.</p>
-            </div>
-          </div>
-          <div class="tv-now-playing">
-            <div><span class="tv-now-label">EN COURS DE LECTURE</span><h2 id="tvNowPlaying">Aucune chaîne sélectionnée</h2></div>
-            <span class="tv-status-pill">TV</span>
-          </div>
-        </section>
-        <aside class="tv-channels-panel" aria-label="Liste des chaînes">
-          <div class="tv-channels-heading"><div><p class="section-overline">TON PROGRAMME</p><h2>Les chaînes</h2></div><span class="tv-channel-count">0 chaîne</span></div>
-          <div class="tv-channel-empty" id="tvChannelEmpty"><div class="tv-channel-empty-icon" aria-hidden="true">▤</div><strong>Les chaînes arrivent bientôt</strong><p>On connectera ton API ici pour afficher les chaînes et leurs programmes.</p></div>
-          <div class="tv-channel-list" id="tvChannelList" hidden></div>
-        </aside>
-      </div>
-      <p class="tv-api-note">Interface TV prête · Source de chaînes à connecter</p>
-    </section>
-
+<div class="tv-page-heading"><p class="section-overline">POPCINÉ · TV EN DIRECT</p><h1>Regarde la TV <span>en direct</span></h1><p>Pose-toi, choisis ta chaîne et profite du direct.</p></div>
+<div class="tv-feature"><div class="tv-feature-art"><div class="tv-feature-orbit"></div><div class="tv-feature-copy"><span class="tv-live-mark"><span></span> SÉLECTION POPCINÉ</span><p>LE DIRECT, À TA FAÇON</p><h2>Une soirée<br><em>qui commence</em></h2><span class="tv-feature-sub">Des chaînes à découvrir, toute la journée.</span></div><div class="tv-feature-stamp">TV<br><b>LIVE</b></div></div></div>
+<div class="tv-quick-info"><span><i></i> Chaînes de démonstration</span><span>Les flux seront connectés à ton API</span></div>
+<div class="tv-layout"><section class="tv-player-panel"><div class="tv-player-frame"><video id="tvPlayer" controls playsinline preload="none"></video><div class="tv-player-empty" id="tvPlayerEmpty"><span class="tv-live-mark"><span></span> DIRECT</span><div class="tv-screen-icon">▶</div><h2 id="tvPlayerTitle">Choisis une chaîne</h2><p id="tvPlayerMessage">Sélectionne une chaîne ci-dessous pour préparer le lecteur.</p></div></div><div class="tv-now-playing"><div><span class="tv-now-label">EN COURS DE LECTURE</span><h2 id="tvNowPlaying">Aucune chaîne sélectionnée</h2><p id="tvNowProgram">Le programme apparaîtra ici</p></div><span class="tv-status-pill">TV</span></div></section>
+<aside class="tv-channels-panel"><div class="tv-channels-heading"><div><p class="section-overline">À L’ANTENNE</p><h2>Le programme</h2></div><span class="tv-channel-count">DÉMO</span></div><div class="tv-schedule-list"><div class="tv-schedule-row"><span class="tv-schedule-time">20:00</span><div><strong>Le grand rendez-vous</strong><small>Divertissement · 1h</small></div><span class="tv-schedule-live">EN COURS</span></div><div class="tv-schedule-row"><span class="tv-schedule-time">21:00</span><div><strong>Le film du soir</strong><small>Cinéma · 1h45</small></div></div><div class="tv-schedule-row"><span class="tv-schedule-time">22:45</span><div><strong>Après minuit</strong><small>Série · Épisode 1</small></div></div></div><div class="tv-schedule-tip"><span>✦</span><p>Grille horaire fictive pour la maquette, remplacée par les données de ton API.</p></div></aside></div>
+<section class="tv-browse"><div class="tv-browse-heading"><div><p class="section-overline">ZAPPE ET DÉCOUVRE</p><h2>Les chaînes <span>en direct</span></h2><p>Choisis une chaîne pour la sélectionner dans le lecteur.</p></div><label class="tv-search"><span>⌕</span><input id="tvSearchInput" type="search" placeholder="Rechercher une chaîne…" aria-label="Rechercher une chaîne"></label></div>
+<div class="tv-filter-row" id="tvFilterRow"><button class="tv-filter active" data-tv-filter="all">Toutes</button><button class="tv-filter" data-tv-filter="cinema">Cinéma</button><button class="tv-filter" data-tv-filter="series">Séries</button><button class="tv-filter" data-tv-filter="info">Info</button><button class="tv-filter" data-tv-filter="sport">Sport</button><button class="tv-filter" data-tv-filter="music">Musique</button><button class="tv-filter" data-tv-filter="kids">Jeunesse</button></div>
+<div class="tv-channel-grid" id="tvChannelGrid">
+<button class="tv-channel-card" data-tv-channel="CinéNova" data-tv-category="cinema" data-tv-program="Le grand rendez-vous"><span class="tv-card-art art-cinema"><b>CN</b><small>PREMIÈRE</small></span><span class="tv-card-meta"><strong>CinéNova</strong><small>Le grand rendez-vous</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Série+" data-tv-category="series" data-tv-program="L’autre côté · S1 E4"><span class="tv-card-art art-series"><b>S+</b><small>STORIES</small></span><span class="tv-card-meta"><strong>Série+</strong><small>L’autre côté · S1 E4</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Actu 24" data-tv-category="info" data-tv-program="Le journal du soir"><span class="tv-card-art art-info"><b>24</b><small>ACTU</small></span><span class="tv-card-meta"><strong>Actu 24</strong><small>Le journal du soir</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Stadium One" data-tv-category="sport" data-tv-program="Le match des étoiles"><span class="tv-card-art art-sport"><b>ST</b><small>STADIUM</small></span><span class="tv-card-meta"><strong>Stadium One</strong><small>Le match des étoiles</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Vibe Music" data-tv-category="music" data-tv-program="Top Vibes · Non-stop"><span class="tv-card-art art-music"><b>V!</b><small>MUSIC</small></span><span class="tv-card-meta"><strong>Vibe Music</strong><small>Top Vibes · Non-stop</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Pixel Kids" data-tv-category="kids" data-tv-program="Les aventures de Pixo"><span class="tv-card-art art-kids"><b>PK</b><small>PIXEL CLUB</small></span><span class="tv-card-meta"><strong>Pixel Kids</strong><small>Les aventures de Pixo</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="CinéCult" data-tv-category="cinema" data-tv-program="Classiques en lumière"><span class="tv-card-art art-cult"><b>CC</b><small>CLASSICS</small></span><span class="tv-card-meta"><strong>CinéCult</strong><small>Classiques en lumière</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
+<button class="tv-channel-card" data-tv-channel="Explore +" data-tv-category="info" data-tv-program="Terres inconnues"><span class="tv-card-art art-explore"><b>EX</b><small>EXPLORE</small></span><span class="tv-card-meta"><strong>Explore +</strong><small>Terres inconnues</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button></div>
+<p class="tv-demo-footnote">Chaînes et programmes fictifs pour prévisualiser le design. Aucun flux TV réel n’est diffusé pour le moment.</p></section></section>
     <!-- Hero -->
     <section class="hero" id="hero" aria-label="À la une sur PopCiné">
       <div class="hero-image" id="heroImage" aria-hidden="true"></div>
