@@ -1362,7 +1362,7 @@ function render() {
         const suggestion = state.view !== "favorites" ? findSearchSuggestion(state.search) : null;
         return `<div class="empty-state">
           ${state.view === "favorites"
-            ? (state.favoritesSearch.trim() ? "Aucun titre trouvé dans ta liste." : "Ta liste est encore vide.")
+            ? (state.favoritesSearch.trim() ? "Aucun titre trouvé dans ta liste." : `<div class="favorites-empty-content"><h2>Ta liste t’attend</h2><p>Garde ici les films et séries que tu veux voir plus tard. Passe la souris sur une affiche et clique sur le marque-page, ou ajoute un titre depuis sa fiche.</p><div class="favorites-empty-actions"><button class="button button-primary" type="button" data-view="catalogue">Parcourir le catalogue</button><button class="button button-glass" type="button" data-view="home">Retour à l’accueil</button></div></div>`)
             : suggestion
               ? `Aucun résultat pour « ${escapeHtml(state.search) } ». Tu voulais dire <button class="smart-search-suggestion" type="button" data-smart-search="${escapeHtml(suggestion)}">${escapeHtml(suggestion)} ?</button>`
               : "Aucun résultat. Essaie une autre recherche."}
