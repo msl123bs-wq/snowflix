@@ -1305,7 +1305,7 @@ async function importHeiwaCatalog() {
     try { await pool.query("UPDATE heiwa_import_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]); } catch(e) { console.error("État import Heiwa non sauvegardé :",e.message); }
     console.error("Import du catalogue Heiwa impossible :",err.message);
   } finally {
-    if(locked)try{await lockClient.query("SELECT pg_advisory_unlock(74192852)");}catch{}
+    if(locked)try{await lockClient.query("SELECT pg_advisory_unlock(74192851)");}catch{}
     lockClient.release(); heiwaImportRunning=false;
   }
 }
@@ -2094,7 +2094,7 @@ app.get("/api/admin/heiwa-import", requireAdmin, async (_req,res)=>{
     const result=await pool.query(`SELECT status AS state,started_at AS "startedAt",finished_at AS "finishedAt",year_index AS year,"media_index" AS "mediaIndex",genre_index AS "genreIndex",page,processed,inserted,skipped,error FROM heiwa_import_jobs WHERE id=1`);
     const j=result.rows[0];
     res.json(j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),inserted:Number(j.inserted),skipped:Number(j.skipped)}:{state:"idle",running:false,done:false,processed:0,inserted:0,skipped:0});
-  }catch(err){res.status(500).json({error:"Impossible de lire l'état de l'import Heiwa."});}
+  }catch(err){console.error("Lecture progression import Heiwa impossible :",err.message);res.status(500).json({error:"Impossible de lire l'état de l'import Heiwa : "+err.message});}
 });
 app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
