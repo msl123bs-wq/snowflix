@@ -2293,6 +2293,12 @@ initDb().then(() => {
       setImmediate(()=>syncHeiwaCatalog());
     }
   }).catch(err=>console.error("Lecture du job Heiwa au démarrage :",err.message));
+  pool.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1").then(({rows})=>{
+    if(rows[0]?.status==="running"){
+      console.log("Reprise de la synchronisation des épisodes Heiwa persistée dans PostgreSQL.");
+      setTimeout(()=>syncHeiwaEpisodesCatalog(),2500);
+    }
+  }).catch(err=>console.error("Lecture du job épisodes Heiwa au démarrage :",err.message));
   pool.query("SELECT status FROM heiwa_import_jobs WHERE id=1").then(({rows})=>{
     if(rows[0]?.status==="running"){
       console.log("Reprise de l'import Heiwa persisté dans PostgreSQL.");
