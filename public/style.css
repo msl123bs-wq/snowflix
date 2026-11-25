@@ -3854,12 +3854,13 @@ body.hero-loading-lock {
 }
 .pass-promo-image {
   background-image: url("https://4kwallpapers.com/images/walls/thumbs_3t/26949.jpg");
-  background-position: center 42%;
+  background-position: center center;
   background-size: cover;
-  opacity: .92;
+  opacity: 1;
 }
 .pass-promo-shade {
-  background: linear-gradient(90deg, rgba(69, 22, 10, .98) 0%, rgba(69, 22, 10, .94) 34%, rgba(69, 22, 10, .65) 56%, rgba(36, 13, 8, .08) 100%);
+  /* L'image reste visible sur toute la bannière, avec un voile sombre pour la lisibilité. */
+  background: linear-gradient(90deg, rgba(42, 15, 9, .78) 0%, rgba(42, 15, 9, .62) 36%, rgba(42, 15, 9, .42) 68%, rgba(24, 9, 6, .28) 100%);
 }
 .pass-promo-content {
   width: min(650px, 66%);
