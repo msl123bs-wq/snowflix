@@ -4431,3 +4431,30 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .settings-security-section .form-field{margin-bottom:14px}
 .settings-security-danger .modal-lead{margin:0 0 18px;line-height:1.65}
 .settings-security-danger .button-danger{max-width:100%}
+
+
+/* Settings: séparateurs fins, translucides et animés de façon discrète */
+.settings-security-section{position:relative;border-top-color:transparent}
+.settings-security-section::before,
+.settings-main .settings-overview-card::before,
+.settings-main .settings-device-card::before,
+.settings-main .settings-history-row::before,
+.settings-main .settings-stat::before,
+.settings-main .settings-subtitle::after{
+  content:"";position:absolute;pointer-events:none;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.025) 12%,rgba(216,189,124,.22) 50%,rgba(255,255,255,.06) 78%,transparent 100%);
+  background-size:220% 100%;animation:settings-soft-divider 8s ease-in-out infinite;
+}
+.settings-security-section::before{top:-1px;left:0;right:0}
+.settings-main .settings-overview-card,
+.settings-main .settings-device-card,
+.settings-main .settings-history-row,
+.settings-main .settings-stat{position:relative;overflow:hidden}
+.settings-main .settings-overview-card::before,
+.settings-main .settings-device-card::before,
+.settings-main .settings-history-row::before,
+.settings-main .settings-stat::before{top:0;left:12px;right:12px;opacity:.8}
+.settings-main .settings-subtitle{position:relative;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.045)}
+.settings-main .settings-subtitle::after{left:0;right:0;bottom:-1px;opacity:.65}
+@keyframes settings-soft-divider{0%,100%{background-position:100% 0;opacity:.45}50%{background-position:0 0;opacity:.95}}
+@media(prefers-reduced-motion:reduce){.settings-security-section::before,.settings-main .settings-overview-card::before,.settings-main .settings-device-card::before,.settings-main .settings-history-row::before,.settings-main .settings-stat::before,.settings-main .settings-subtitle::after{animation:none;background-position:50% 0;opacity:.55}}
