@@ -1219,6 +1219,26 @@ async function getHeiwaCatalogAll(){
  await pool.query("INSERT INTO heiwa_import_catalog(id,catalog,etag,updated_at) VALUES(1,$1::jsonb,$2,NOW()) ON CONFLICT(id) DO UPDATE SET catalog=EXCLUDED.catalog,etag=EXCLUDED.etag,updated_at=NOW()",[JSON.stringify(data),response.headers.get("etag")]);
  heiwaCatalogImportData=data;return data;
 }
+async function tmdbImportDetails(mediaType,tmdb){
+ const token=process.env.TMDB_API_KEY;
+ if(!token)throw new Error("TMDB_API_KEY absente sur Railway.");
+ const url="https://api.themoviedb.org/3/"+mediaType+"/"+tmdb+"?language=fr-FR";
+ for(let attempt=0;attempt<6;attempt++){
+  let response;
+  try{response=await fetch(url,{headers:{Authorization:"Bearer "+token,Accept:"application/json"},signal:AbortSignal.timeout(30000)});}
+  catch(err){if(attempt===5)throw err;await new Promise(resolve=>setTimeout(resolve,Math.min(20000,1000*Math.pow(2,attempt))));continue;}
+  if(response.status===404)return null;
+  if(response.status===429||[500,502,503,504].includes(response.status)){
+   if(attempt===5)throw new Error("TMDB HTTP "+response.status+" pour "+tmdb);
+   const retry=Number(response.headers.get("retry-after"))||0;
+   await new Promise(resolve=>setTimeout(resolve,Math.max(retry*1000,Math.min(20000,1000*Math.pow(2,attempt)))));
+   continue;
+  }
+  if(!response.ok)throw new Error("TMDB HTTP "+response.status+" pour "+tmdb);
+  return response.json();
+ }
+ return null;
+}
 async function importHeiwaCatalogItemFromAll(item){
  const tmdb=Number(item?.tmdb),mediaType=item?.type==="movie"?"movie":item?.type==="tv"?"tv":null;
  if(!mediaType||!Number.isSafeInteger(tmdb)||tmdb<1)return {inserted:false,skipped:true};
@@ -1229,7 +1249,7 @@ async function importHeiwaCatalogItemFromAll(item){
   return {inserted:false,skipped:true};
  }
  let details=null;
- try{details=await tmdbRequest(mediaType+"/"+tmdb);}catch(err){console.warn("TMDB "+tmdb+" indisponible, données Heiwa utilisées :",err.message);}
+ try{details=await tmdbImportDetails(mediaType,tmdb);}catch(err){console.warn("TMDB "+tmdb+" indisponible, données Heiwa utilisées :",err.message);}
  const name=details?.title||details?.name||item.title;if(!name)return {inserted:false,skipped:true};
  const date=String(details?.release_date||details?.first_air_date||item.release_date||""),year=Number(date.slice(0,4))||Number(item.year)||null;
  const genres=Array.isArray(details?.genres)&&details.genres.length?details.genres.map(g=>g.name).filter(Boolean).slice(0,5):(Array.isArray(item.genres)?item.genres.slice(0,5):[]);
