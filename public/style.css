@@ -4198,11 +4198,12 @@ body.view-favorites .favorites-bottom-tools {
 }
 .favorites-sort-icon { flex: 0 0 17px; width: 17px; height: 17px; color: #e34c4c; }
 .favorites-sort-chevron {
-  flex: 0 0 auto;
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
   margin-left: auto;
   color: #f0f0f0;
-  font-size: 16px;
-  font-weight: 400;
   transition: transform .18s ease;
 }
 .favorites-sort-trigger[aria-expanded="true"] .favorites-sort-chevron { transform: rotate(180deg); }
