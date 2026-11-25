@@ -1064,6 +1064,35 @@ app.get("/api/auth/me", async (req, res) => {
   res.json({ user: req.session.user, profiles, activeProfileId: req.session.activeProfileId || null });
 });
 
+// Sessions actives du compte : aucun IP ni identifiant de session brut n'est exposé au client.
+app.get("/api/auth/sessions", requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT sid, expire FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW() ORDER BY expire DESC",
+      [String(req.session.user.id)]
+    );
+    res.json({ sessions: result.rows.map(row => ({ current: row.sid === req.sessionID, expiresAt: row.expire })) });
+  } catch (err) {
+    console.error("Chargement des sessions:", err);
+    res.status(500).json({ error: "Impossible de charger les appareils connectés." });
+  }
+});
+app.delete("/api/auth/sessions/:sid", requireAuth, async (req, res) => {
+  const sid = String(req.params.sid || "");
+  if (!sid || sid === req.sessionID) return res.status(400).json({ error: "Cette session ne peut pas être déconnectée depuis ici." });
+  try {
+    const result = await pool.query(
+      "DELETE FROM user_sessions WHERE sid=$1 AND sess->'user'->>'id'=$2 RETURNING sid",
+      [sid, String(req.session.user.id)]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: "Session introuvable ou déjà déconnectée." });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Déconnexion d'une session:", err);
+    res.status(500).json({ error: "Impossible de déconnecter cet appareil." });
+  }
+});
+
 // Profils : chaque profil appartient exclusivement au compte connecté.
 app.get("/api/profiles", requireAuth, async (req, res) => {
   res.json({ profiles: await getProfiles(req.session.user.id), activeProfileId: req.session.activeProfileId || null });
