@@ -473,6 +473,38 @@ async function syncTitleEpisodesFromTmdb(titleId, options = {}) {
   try{heiwaResult=await syncTitleEpisodesFromHeiwa(titleId,tmdbId);}catch(heiwaError){console.warn("Épisodes Heiwa non synchronisés pour "+title.name+" :",heiwaError.message);}
   return { synced: true, count: imported.length, seasons: seasons.length, tmdbId, heiwaEpisodes:heiwaResult.count||0 };
 }
+let heiwaEpisodeSyncRunning=false;
+async function syncHeiwaEpisodesCatalog(){
+ if(heiwaEpisodeSyncRunning)return;heiwaEpisodeSyncRunning=true;let lockClient,locked=false;
+ try{
+  lockClient=await pool.connect();locked=Boolean((await lockClient.query("SELECT pg_try_advisory_lock(74192851) AS locked")).rows[0]?.locked);
+  if(!locked){setTimeout(()=>pool.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1").then(({rows})=>{if(rows[0]?.status==="running")syncHeiwaEpisodesCatalog();}).catch(()=>{}),5000);return;}
+  const total=Number((await pool.query("SELECT COUNT(*) AS n FROM titles WHERE tmdb_id IS NOT NULL AND (tmdb_media_type='tv' OR tmdb_media_type IS NULL) AND type IN ('serie','anime','dessin','jeunesse','kdrama')")).rows[0].n);
+  let job=(await pool.query("SELECT * FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0];
+  if(!job||job.status!=="running"){
+   await pool.query("INSERT INTO heiwa_episode_sync_jobs(id,status,started_at,last_title_id,processed,total,episodes,failed,error) VALUES(1,'running',NOW(),0,0,$1,0,0,NULL) ON CONFLICT(id) DO UPDATE SET status='running',started_at=NOW(),finished_at=NULL,last_title_id=0,processed=0,total=EXCLUDED.total,episodes=0,failed=0,error=NULL",[total]);
+   job=(await pool.query("SELECT * FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0];
+  }else await pool.query("UPDATE heiwa_episode_sync_jobs SET status='running',total=$1,finished_at=NULL WHERE id=1",[total]);
+  let cursor=Number(job.last_title_id)||0,processed=Number(job.processed)||0,episodes=Number(job.episodes)||0,failed=Number(job.failed)||0,lastError=null;
+  while(true){
+   const next=await pool.query("SELECT id,tmdb_id FROM titles WHERE id>$1 AND tmdb_id IS NOT NULL AND (tmdb_media_type='tv' OR tmdb_media_type IS NULL) AND type IN ('serie','anime','dessin','jeunesse','kdrama') ORDER BY id LIMIT 1",[cursor]);
+   if(!next.rowCount)break;
+   const title=next.rows[0];
+   try{const result=await syncTitleEpisodesFromHeiwa(title.id,title.tmdb_id);episodes+=Number(result.count)||0;}
+   catch(err){failed++;lastError="Fiche "+title.id+" / TMDB "+title.tmdb_id+": "+err.message;console.warn("Sync épisodes Heiwa:",lastError);}
+   cursor=Number(title.id);processed++;
+   await pool.query("UPDATE heiwa_episode_sync_jobs SET last_title_id=$1,processed=$2,episodes=$3,failed=$4,error=$5 WHERE id=1",[cursor,processed,episodes,failed,lastError]);
+  }
+  await pool.query("UPDATE heiwa_episode_sync_jobs SET status='done',finished_at=NOW(),error=$1 WHERE id=1",[lastError]);
+  console.log("Synchronisation épisodes Heiwa terminée : "+processed+" séries, "+episodes+" épisodes renseignés, "+failed+" erreurs.");
+ }catch(err){
+  try{await pool.query("UPDATE heiwa_episode_sync_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]);}catch(e){console.error("État sync épisodes non sauvegardé :",e.message);}
+  console.error("Synchronisation épisodes Heiwa impossible :",err.message);
+ }finally{
+  if(locked&&lockClient)try{await lockClient.query("SELECT pg_advisory_unlock(74192851)");}catch{}
+  if(lockClient)lockClient.release();heiwaEpisodeSyncRunning=false;
+ }
+}
 async function syncMissingCatalogEpisodes() {
   try {
     const pending = await pool.query(
@@ -701,6 +733,7 @@ async function initDb() {
     page INTEGER NOT NULL DEFAULT 1, processed BIGINT NOT NULL DEFAULT 0,
     inserted BIGINT NOT NULL DEFAULT 0, skipped BIGINT NOT NULL DEFAULT 0, error TEXT
   )`);
+  await pool.query("CREATE TABLE IF NOT EXISTS heiwa_episode_sync_jobs (id SMALLINT PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'idle',started_at TIMESTAMPTZ,finished_at TIMESTAMPTZ,last_title_id INTEGER NOT NULL DEFAULT 0,processed INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,episodes INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,error TEXT)");
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_import_catalog (id SMALLINT PRIMARY KEY CHECK (id=1), catalog JSONB NOT NULL, etag TEXT, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query("CREATE TABLE IF NOT EXISTS heiwa_catalog_state (id SMALLINT PRIMARY KEY CHECK (id=1), synced_at TIMESTAMPTZ NOT NULL)");
   await pool.query(`CREATE TABLE IF NOT EXISTS heiwa_sync_jobs (
@@ -2116,6 +2149,19 @@ app.get("/api/admin/heiwa-import", requireAdmin, async (_req,res)=>{
   const result=await pool.query("SELECT j.status AS state,j.started_at AS \"startedAt\",j.finished_at AS \"finishedAt\",j.page,j.processed,j.inserted,j.skipped,j.error,COALESCE(jsonb_array_length(c.catalog->'results'),0) AS total FROM heiwa_import_jobs j LEFT JOIN heiwa_import_catalog c ON c.id=1 WHERE j.id=1");
   const j=result.rows[0];res.json(j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),inserted:Number(j.inserted),skipped:Number(j.skipped),total:Number(j.total),index:Number(j.page)}:{state:"idle",running:false,done:false,processed:0,inserted:0,skipped:0,total:0,index:0});
  }catch(err){console.error("Lecture progression import Heiwa impossible :",err.message);res.status(500).json({error:"Impossible de lire l'état de l'import Heiwa : "+err.message});}
+});
+app.post("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
+ if(!process.env.HEIWA_API_KEY)return res.status(503).json({error:"La clé API Heiwa n'est pas configurée."});
+ const current=(await pool.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1")).rows[0];
+ if(current?.status==="running")return res.status(409).json({error:"La synchronisation des épisodes Heiwa est déjà en cours."});
+ setImmediate(()=>syncHeiwaEpisodesCatalog());
+ res.status(202).json({ok:true,started:true,resumed:current?.status==="error"});
+});
+app.get("/api/admin/heiwa-episodes", requireAdmin, async (_req,res)=>{
+ try{
+  const result=await pool.query("SELECT status AS state,started_at AS \"startedAt\",finished_at AS \"finishedAt\",processed,total,episodes,failed,error FROM heiwa_episode_sync_jobs WHERE id=1");
+  const j=result.rows[0];res.json(j?{...j,running:j.state==="running",done:j.state==="done",processed:Number(j.processed),total:Number(j.total),episodes:Number(j.episodes),failed:Number(j.failed)}:{state:"idle",running:false,done:false,processed:0,total:0,episodes:0,failed:0});
+ }catch(err){res.status(500).json({error:"Impossible de lire la progression des épisodes : "+err.message});}
 });
 app.post("/api/admin/heiwa-sync", requireAdmin, async (_req, res) => {
   if (!process.env.HEIWA_API_KEY) return res.status(503).json({ error: "La clé API Heiwa n'est pas configurée." });
