@@ -392,15 +392,17 @@
           <span aria-hidden="true">⌕</span>
           <input id="favoritesSearchInput" type="search" placeholder="Chercher dans ma liste" aria-label="Chercher dans ma liste" autocomplete="off">
         </label>
-        <label class="favorites-sort-box">
-          <span class="sr-only">Trier ma liste</span>
-          <select id="favoritesSortSelect" aria-label="Trier ma liste">
-            <option value="added-desc">Ajoutés récemment</option>
-            <option value="added-asc">Ajoutés il y a longtemps</option>
-            <option value="alpha">Ordre alphabétique</option>
-            <option value="year-desc">Les plus récents</option>
-          </select>
-        </label>
+        <div class="favorites-sort-box" id="favoritesSortMenu">
+          <button class="favorites-sort-trigger" id="favoritesSortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="favoritesSortLabel">Ajoutés récemment</span><span class="favorites-sort-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="favorites-sort-options" id="favoritesSortOptions" role="listbox" aria-label="Trier ma liste" hidden>
+            <button type="button" role="option" data-favorites-sort="added-desc" aria-selected="true">Ajoutés récemment</button>
+            <button type="button" role="option" data-favorites-sort="added-asc" aria-selected="false">Ajoutés il y a longtemps</button>
+            <button type="button" role="option" data-favorites-sort="alpha" aria-selected="false">Ordre alphabétique</button>
+            <button type="button" role="option" data-favorites-sort="year-desc" aria-selected="false">Les plus récents</button>
+          </div>
+        </div>
       </div
 
       <!-- Résultats -->
