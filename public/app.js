@@ -1172,8 +1172,8 @@ async function buildHeiwaPlayback(title, episodeId = null) {
 
 async function launchHeiwaPlayback(title, episodeId = null) {
   try {
-    recordSettingsPlay(title, episodeId);
     const playback = await buildHeiwaPlayback(title, episodeId);
+    recordSettingsPlay(title, episodeId);
     const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Heiwa Stream — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
     showModal('<div class="player-screen heiwa-player-screen"><h2>' + escapeHtml(playback.titleLabel) + '</h2>' + reader + '</div>');
   } catch (error) {
@@ -2643,7 +2643,7 @@ function openDeleteAccount() {
   $("#deleteAccountBack").onclick=openAccountSettings;
   $("#deleteAccountForm").onsubmit=async e=>{
     e.preventDefault(); if(!confirm("Dernière confirmation : supprimer définitivement ton compte PopCiné et toutes ses données ?"))return;
-    try{await api("/api/auth/account",{method:"DELETE",body:JSON.stringify({password:new FormData(e.currentTarget).get("password")})});state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";closeModal();updateAccount();render();toast("Compte supprimé.");}
+    try{await api("/api/auth/account",{method:"DELETE",body:JSON.stringify({password:new FormData(e.currentTarget).get("password")})});try{localStorage.removeItem(settingsHistoryKey());localStorage.removeItem(watchHistoryKey());}catch{}state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";closeModal();updateAccount();render();toast("Compte supprimé.");}
     catch(err){$("#deleteAccountError").textContent=err.message;}
   };
 }
