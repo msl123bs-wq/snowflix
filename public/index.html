@@ -31,9 +31,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=tv-logo-image-20261125">
+  <link rel="stylesheet" href="/style.css?v=account-menu-refresh-20261125">
 
-  <script src="/app.js?v=tv-coming-soon-admin-only-20261125" defer></script>
+  <script src="/app.js?v=account-menu-refresh-20261125" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -56,7 +56,7 @@
       <button class="nav-link" data-view="tv" type="button">TV</button>
       <button class="nav-link" data-view="favorites" type="button">Ma liste</button>
       <button class="nav-link" data-view="requests" type="button">Demandes</button>
-      <button class="nav-link" id="desktopSpaceButton" type="button">Mon espace</button>
+      
 
     </nav>
 
@@ -74,15 +74,34 @@
         >
       </label>
 
-      <button
+            <button
         id="accountButton"
         class="account-button"
         type="button"
-        aria-label="Ouvrir mon compte"
+        aria-label="Ouvrir le menu du compte"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="accountMenu"
       >
         <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.8-3.6 3.2-5.5 7-5.5s6.2 1.9 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span id="accountLabel">Connexion</span>
+        <svg class="account-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <div class="account-menu" id="accountMenu" role="menu" aria-labelledby="accountButton" hidden>
+        <div class="account-menu-heading">
+          <strong id="accountMenuName">Bienvenue sur PopCiné</strong>
+          <small id="accountMenuEmail">Connecte-toi pour accéder à ton espace</small>
+        </div>
+        <button type="button" class="account-menu-item" role="menuitem" data-account-action="space"><span>⌂</span><span>Mon espace</span></button>
+        <button type="button" class="account-menu-item" role="menuitem" data-account-action="profile"><span>♙</span><span>Mon profil</span></button>
+        <button type="button" class="account-menu-item" role="menuitem" data-account-action="profiles"><span>♧</span><span>Gérer les profils</span></button>
+        <button type="button" class="account-menu-item" role="menuitem" data-account-action="settings"><span>⚙</span><span>Paramètres</span></button>
+        <button type="button" class="account-menu-item account-menu-admin" role="menuitem" data-account-action="admin" hidden><span>✦</span><span>Administration</span></button>
+        <div class="account-menu-divider"></div>
+        <button type="button" class="account-menu-item account-menu-auth" role="menuitem" data-account-action="login"><span>↪</span><span>Se connecter</span></button>
+        <button type="button" class="account-menu-item account-menu-auth" role="menuitem" data-account-action="register"><span>＋</span><span>Créer un compte</span></button>
+        <button type="button" class="account-menu-item account-menu-logout" role="menuitem" data-account-action="logout" hidden><span>⇥</span><span>Se déconnecter</span></button>
+      </div>
 
 
     </div>
@@ -553,8 +572,8 @@
     <button class="nav-mobile-item" data-view="tv" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 2 4 3 4-3"/></svg></span><span>TV</span></button>
     <button class="nav-mobile-item" data-view="favorites" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></span><span>Ma liste</span></button>
     <button class="nav-mobile-item" data-view="requests" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span>Demandes</span></button>
-    <button class="nav-mobile-item" id="mobileSpaceButton" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mon espace</span></button>
-    <button class="nav-mobile-item admin-mobile-item" id="mobileAdminButton" type="button" hidden><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 20l-2.4-7.1L3 10.5l6.6-2.4L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></span><span>Admin</span></button>
+    
+    
   </nav>
 
 </body>
