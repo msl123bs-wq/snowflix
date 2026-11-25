@@ -2665,11 +2665,11 @@ function openChangePassword() {
 }
 
 function openDeleteAccount() {
-  showModal('<div class="profile-screen"><p class="section-overline">ACTION DÉFINITIVE</p><h2>Supprimer le <span>compte</span></h2><p class="modal-lead">Ton compte, tes profils, favoris, votes et sessions seront supprimés. Les demandes déjà publiées dans la communauté resteront visibles, mais seront anonymisées. Cette action est irréversible.</p>' +
-    '<form id="deleteAccountForm"><label class="form-field"><span>Confirme avec ton mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" id="deleteAccountError"></p><button class="button button-danger form-submit">Supprimer définitivement mon compte</button></form><button class="text-button profile-cancel" id="deleteAccountBack">Annuler</button></div>');
-  $("#deleteAccountBack").onclick=openAccountSettings;
+  showModal('<div class="profile-screen"><p class="section-overline">ACTION DÉFINITIVE</p><h2>Supprimer mon <span>compte</span></h2><p class="modal-lead">Pour confirmer la suppression irréversible, saisis ton mot de passe actuel.</p>' +
+    '<form id="deleteAccountForm"><label class="form-field"><span>Mot de passe actuel</span><input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" id="deleteAccountError"></p><button type="submit" class="button button-danger form-submit">Supprimer mon compte</button></form><button class="text-button profile-cancel" id="deleteAccountBack">Annuler</button></div>');
+  $("#deleteAccountBack").onclick=openSettingsSecurity;
   $("#deleteAccountForm").onsubmit=async e=>{
-    e.preventDefault(); if(!confirm("Dernière confirmation : supprimer définitivement ton compte PopCiné et toutes ses données ?"))return;
+    e.preventDefault(); if(!confirm("Confirmer une dernière fois la suppression définitive de ton compte et de ses données ?"))return;
     try{await api("/api/auth/account",{method:"DELETE",body:JSON.stringify({password:new FormData(e.currentTarget).get("password")})});try{localStorage.removeItem(settingsHistoryKey());localStorage.removeItem(watchHistoryKey());}catch{}state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";closeModal();updateAccount();render();toast("Compte supprimé.");}
     catch(err){$("#deleteAccountError").textContent=err.message;}
   };
