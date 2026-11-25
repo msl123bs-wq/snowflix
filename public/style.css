@@ -4406,3 +4406,20 @@ body.view-favorites .empty-state{padding:70px 24px;}
 @media(max-width:560px){.settings-section-grid{grid-template-columns:1fr}.settings-section-card{min-height:78px}.settings-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-overview-card{flex-wrap:wrap}.settings-overview-card>button{width:100%;text-align:left;padding:8px 0 0}.settings-device-card{align-items:flex-start;flex-wrap:wrap}}
 
 .settings-revoke-all{margin:8px 0 18px;width:100%;justify-content:center}
+
+/* Settings left navigation */
+.settings-screen{max-width:100%;width:100%;box-sizing:border-box}
+.settings-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;align-items:stretch;min-height:390px}
+.settings-sidebar{display:flex;flex-direction:column;gap:5px;padding:8px 14px 8px 0;border-right:1px solid rgba(255,255,255,.09)}
+.settings-sidebar-title{font-size:11px;letter-spacing:1.4px;font-weight:800;color:rgba(255,255,255,.42);padding:0 12px 13px}
+.settings-sidebar-group{font-size:10px;letter-spacing:1.3px;font-weight:800;color:rgba(255,255,255,.35);padding:19px 12px 7px}
+.settings-side-link{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.68);font:inherit;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer;transition:background .18s,color .18s}
+.settings-side-link:hover{background:rgba(255,255,255,.06);color:#fff}
+.settings-side-link.active{background:rgba(229,9,20,.14);color:#fff;font-weight:750;box-shadow:inset 3px 0 #e50914}
+.settings-main{min-width:0;padding:3px 0 12px}
+.settings-main h2{margin-top:0}
+.settings-main .modal-lead{margin-bottom:22px}
+.settings-main .settings-history-list{max-height:310px;overflow:auto}
+.settings-main .settings-stats-grid{margin:18px 0}
+.settings-main .space-actions{margin-top:22px}
+@media(max-width:650px){.settings-layout{grid-template-columns:116px minmax(0,1fr);gap:14px;min-height:360px}.settings-sidebar{padding-right:8px}.settings-sidebar-title{font-size:9px;padding-left:8px}.settings-side-link{font-size:13px;padding:10px 8px}.settings-sidebar-group{font-size:9px;padding:16px 8px 6px}.settings-main h2{font-size:23px}.settings-main .settings-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
