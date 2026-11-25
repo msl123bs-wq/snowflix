@@ -1148,23 +1148,32 @@ let heiwaLastRequestAt = 0;
 async function heiwaApiGet(route) {
   if (!process.env.HEIWA_API_KEY) throw new Error("HEIWA_API_KEY absente sur le serveur.");
   const minIntervalMs = 1100; // Heiwa limite le catalogue à environ 60 requêtes par minute.
-  for (let attempt = 0; attempt < 6; attempt++) {
+  const maxAttempts = 6;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const waitMs = Math.max(0, minIntervalMs - (Date.now() - heiwaLastRequestAt));
     if (waitMs) await new Promise(resolve => setTimeout(resolve, waitMs));
     heiwaLastRequestAt = Date.now();
-    const response = await fetch("https://heiwastream.fr/api/v1" + route, {
-      headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0", Accept: "application/json" },
-      signal: AbortSignal.timeout(20000)
-    });
+    let response;
+    try {
+      response = await fetch("https://heiwastream.fr/api/v1" + route, {
+        headers: { Authorization: "Bearer " + process.env.HEIWA_API_KEY, "User-Agent": "PopCine/1.0", Accept: "application/json" },
+        signal: AbortSignal.timeout(60000)
+      });
+    } catch (err) {
+      if (attempt >= maxAttempts - 1) throw new Error("Heiwa indisponible sur " + route + " après " + maxAttempts + " tentatives : " + err.message);
+      const backoffMs = Math.min(30000, 2500 * Math.pow(2, attempt));
+      console.warn("Erreur réseau Heiwa sur " + route + ", nouvelle tentative dans " + Math.ceil(backoffMs / 1000) + " s.");
+      await new Promise(resolve => setTimeout(resolve, backoffMs));
+      continue;
+    }
     const data = await response.json().catch(() => ({}));
-    if (response.status === 429 && attempt < 5) {
+    if (response.status === 429 && attempt < maxAttempts - 1) {
       const retryAfterHeader = response.headers.get("retry-after");
       const retryAfterSeconds = Number(retryAfterHeader);
       const retryAfterDate = Date.parse(retryAfterHeader || "");
       const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
         ? retryAfterSeconds * 1000
         : Number.isFinite(retryAfterDate) ? Math.max(0, retryAfterDate - Date.now()) : 0;
-      // Respecter intégralement Retry-After, qu'il soit en secondes ou au format date HTTP.
       const backoffMs = retryAfterMs > 0
         ? retryAfterMs
         : Math.min(30000, 3000 * Math.pow(2, attempt));
@@ -1172,10 +1181,16 @@ async function heiwaApiGet(route) {
       await new Promise(resolve => setTimeout(resolve, backoffMs));
       continue;
     }
+    if ([502,503,504].includes(response.status) && attempt < maxAttempts - 1) {
+      const backoffMs = Math.min(30000, 2500 * Math.pow(2, attempt));
+      console.warn("Heiwa HTTP " + response.status + " sur " + route + ", nouvelle tentative dans " + Math.ceil(backoffMs / 1000) + " s.");
+      await new Promise(resolve => setTimeout(resolve, backoffMs));
+      continue;
+    }
     if (!response.ok) throw new Error("Heiwa HTTP " + response.status + " sur " + route + (data.error ? " : " + data.error : ""));
     return data;
   }
-  throw new Error("Heiwa HTTP 429 sur " + route + " : limite de requêtes toujours atteinte après plusieurs tentatives.");
+  throw new Error("Heiwa indisponible sur " + route + " après plusieurs tentatives.");
 }
 
 const HEIWA_IMPORT_GENRES = ["Action","Aventure","Animation","Comédie","Crime","Documentaire","Drame","Familial","Fantastique","Histoire","Horreur","Musique","Mystère","Romance","Science-Fiction","Téléfilm","Thriller","Guerre","Western"];
