@@ -847,10 +847,12 @@ async function loadTrending() {
       .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
-    const findCatalogTitle = (items, aliases) => {
+    const findCatalogTitle = (items, aliases, options = {}) => {
       const wanted = aliases.map(normalizeHeroName);
       return items.find(item => {
         if (!item || !item.name) return false;
+        if (options.type && item.type !== options.type) return false;
+        if (options.year && Number(item.year) !== Number(options.year)) return false;
         const name = normalizeHeroName(item.name);
         return wanted.some(alias => name === alias || name.startsWith(alias));
       });
@@ -919,19 +921,20 @@ async function loadTrending() {
     }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
     const requestedTrending = [
-      ["Lupin"],
-      ["Snowfall"],
-      ["Game of Thrones"],
-      ["Desperate Housewives"],
-      ["The Rookie"],
-      ["The Mentalist", "Mentalist"],
-      ["Grey's Anatomy", "Greys Anatomy"],
-      ["Prison Break"],
-      ["The Vampire Diaries", "Vampire Diaries", "Vampires Diaries"]
-        .concat(["The Vampire Diaries"]),
-      ["Pretty Little Liars"]
+      { aliases: ["Lupin"] },
+      { aliases: ["Snowfall"], type: "serie", year: 2017 },
+      { aliases: ["Desperate Housewives"] },
+      { aliases: ["Game of Thrones"], type: "serie", year: 2011 },
+      { aliases: ["The Rookie"] },
+      { aliases: ["The Mentalist", "Mentalist"] },
+      { aliases: ["Grey's Anatomy", "Greys Anatomy"] },
+      { aliases: ["Prison Break"] },
+      { aliases: ["The Vampire Diaries", "Vampire Diaries", "Vampires Diaries"] },
+      { aliases: ["Voisin contre voisin", "Deck the Halls"], type: "film", year: 2006 }
     ];
-    const orderedTrending = requestedTrending.map(aliases => findCatalogTitle(availableTitles, aliases));
+    const orderedTrending = requestedTrending.map(item =>
+      findCatalogTitle(availableTitles, item.aliases, item)
+    );
     state.trendingTitles = orderedTrending.filter((item, index) =>
       item && orderedTrending.findIndex(other => other && String(other.id) === String(item.id)) === index
     );
@@ -941,7 +944,7 @@ async function loadTrending() {
     const orderedHero = [
       findCatalogTitle(availableTitles, ["Lupin"]),
       findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]),
-      findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"]),
+      findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"], { type: "serie", year: 2026 }),
       findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
     ];
     const uniqueHero = orderedHero.filter((item, index) =>
