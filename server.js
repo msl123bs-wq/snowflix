@@ -1037,6 +1037,8 @@ app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
   const password = String(req.body.password || "");
   const result = await pool.query("SELECT password_hash FROM users WHERE id=$1", [req.session.user.id]);
   if (!result.rowCount || !(await bcrypt.compare(password, result.rows[0].password_hash))) return res.status(400).json({ error: "Le mot de passe est incorrect." });
+  // Delete persisted sessions as part of account removal.
+  await pool.query("DELETE FROM user_sessions WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
   await pool.query("DELETE FROM users WHERE id=$1", [req.session.user.id]);
   req.session.destroy(() => {
     res.clearCookie("snowflix.sid");
