@@ -2062,7 +2062,7 @@ app.get("/api/titles/:id/play", requireAuth, async (req, res) => {
 
 app.get("/api/favorites", requireAuth, requireProfile, async (req, res) => {
   const result = await pool.query(
-    `SELECT t.id,t.name,t.type,t.year,t.rating,t.description,t.genre,t.poster,t.featured
+    `SELECT t.id,t.name,t.type,t.year,t.rating,t.description,t.genre,t.poster,t.featured,f.created_at AS "addedAt"
      FROM profile_favorites f JOIN titles t ON t.id=f.title_id WHERE f.profile_id=$1 ORDER BY f.created_at DESC`,
     [req.session.activeProfileId]
   );
