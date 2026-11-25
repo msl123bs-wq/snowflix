@@ -40,6 +40,7 @@ function goToView(view, options = {}) {
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
+  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = "";
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
