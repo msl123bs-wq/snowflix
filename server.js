@@ -1065,31 +1065,30 @@ app.get("/api/auth/me", async (req, res) => {
 });
 
 // Sessions actives du compte : aucun IP ni identifiant de session brut n'est exposé au client.
+// Sessions actives du compte. Les identifiants de session ne sont jamais exposés au navigateur.
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW() ORDER BY expire DESC",
+      "SELECT sid, expire FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
-    res.json({ sessions: result.rows.map(row => ({ current: row.sid === req.sessionID, expiresAt: row.expire })) });
+    const current = result.rows.find(row => row.sid === req.sessionID);
+    res.json({ currentExpiresAt: current?.expire || null, otherSessions: result.rows.filter(row => row.sid !== req.sessionID).length });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
   }
 });
-app.delete("/api/auth/sessions/:sid", requireAuth, async (req, res) => {
-  const sid = String(req.params.sid || "");
-  if (!sid || sid === req.sessionID) return res.status(400).json({ error: "Cette session ne peut pas être déconnectée depuis ici." });
+app.delete("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "DELETE FROM user_sessions WHERE sid=$1 AND sess->'user'->>'id'=$2 RETURNING sid",
-      [sid, String(req.session.user.id)]
+      "DELETE FROM user_sessions WHERE sess->'user'->>'id'=$1 AND sid<>$2 RETURNING sid",
+      [String(req.session.user.id), req.sessionID]
     );
-    if (!result.rowCount) return res.status(404).json({ error: "Session introuvable ou déjà déconnectée." });
-    res.json({ ok: true });
+    res.json({ ok: true, disconnected: result.rowCount });
   } catch (err) {
-    console.error("Déconnexion d'une session:", err);
-    res.status(500).json({ error: "Impossible de déconnecter cet appareil." });
+    console.error("Déconnexion des autres sessions:", err);
+    res.status(500).json({ error: "Impossible de déconnecter les autres appareils." });
   }
 });
 
