@@ -3464,7 +3464,7 @@ async function init() {
   if (initialPath === ROUTES.catalogue) state.view = "catalogue";
   else if (initialPath === ROUTES.tv) state.view = "tv";
   else if (initialPath === ROUTES.favorites) state.view = "favorites";
-  else if (initialPath === ROUTES.requests) state.view = "requests";
+  else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
   else if (initialPath === ROUTES.space) state.view = "space";
   else state.view = "home";
   const heroLoadingStartedAt = Date.now();
