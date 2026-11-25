@@ -3495,6 +3495,8 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
+  // Ne jamais laisser l’écran de démarrage bloquer le site si une API tarde.
+  setTimeout(hideStartupScreen, 900);
   await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated()]);
   hideStartupScreen();
   if (!$("#hero")?.classList.contains("is-ready")) {
