@@ -43,7 +43,7 @@ function goToView(view, options = {}) {
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
-  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); if (tvPage) tvPage.hidden = false; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); const adminTv = state.user?.role === "admin"; const comingSoon = $("#tvComingSoon"); const tvContent = $("#tvAdminContent"); if (tvPage) tvPage.hidden = false; if (comingSoon) comingSoon.hidden = adminTv; if (tvContent) tvContent.hidden = !adminTv; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
