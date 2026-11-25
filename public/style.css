@@ -4493,3 +4493,5 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .admin-notification-row{padding:15px 16px;border:1px solid rgba(255,255,255,.09);border-radius:12px}
 .admin-notification-row>strong{color:#fff}
 .admin-notification-row p{margin:8px 0}
+
+.settings-notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;margin-left:5px;border-radius:20px;background:#d98b36;color:#17110a;font-size:10px;font-weight:800;line-height:1}
