@@ -681,6 +681,30 @@ function startHeroRotation() {
   }, 10000);
 }
 
+const CATALOG_CACHE_KEY = "popcine.catalog.v1";
+
+function restoreCatalogCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "null");
+    if (!cached || !cached.savedAt || Date.now() - cached.savedAt > 14 * 24 * 60 * 60 * 1000 || !Array.isArray(cached.titles) || !cached.titles.length) return false;
+    state.titles = cached.titles;
+    render();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveCatalogCache(titles) {
+  try {
+    // Limite la taille du cache local pour ne pas saturer le stockage du navigateur.
+    const cacheTitles = (Array.isArray(titles) ? titles : []).slice(0, 500);
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), titles: cacheTitles }));
+  } catch {
+    // Le cache reste facultatif : le catalogue réseau fonctionne normalement.
+  }
+}
+
 const HOME_CACHE_KEY = "popcine.homeSections.v1";
 
 function saveHomeSectionsCache() {
@@ -1539,27 +1563,26 @@ $("#continueGrid").addEventListener("click", e => {
 
 async function loadTitles() {
   const grid = $("#catalogGrid");
+  const hasCachedCatalog = state.titles.length > 0;
 
   try {
-    if (grid) {
-      grid.innerHTML =
-        `<div class="loading-state">Chargement du catalogue...</div>`;
+    // Ne remplace l'accueil par le loader que s'il n'existe aucun catalogue local.
+    if (grid && !hasCachedCatalog) {
+      grid.innerHTML = `<div class="loading-state">Chargement du catalogue...</div>`;
     }
 
     const data = await api("/api/titles");
+    const freshTitles = Array.isArray(data.titles) ? data.titles : [];
 
-    state.titles = Array.isArray(data.titles)
-      ? data.titles
-      : [];
-
+    state.titles = freshTitles;
+    saveCatalogCache(freshTitles);
     removeUnavailableWatchHistory(state.titles);
     renderContinueWatching();
     render();
-
   } catch (e) {
-    if (grid) {
-      grid.innerHTML =
-        `<div class="empty-state">${escapeHtml(e.message)}</div>`;
+    // Si le réseau échoue, garde le catalogue local déjà affiché.
+    if (grid && !hasCachedCatalog) {
+      grid.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
     }
   }
 }
@@ -3415,6 +3438,8 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
   const heroLoadingStartedAt = Date.now();
+  // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
+  restoreCatalogCache();
   // Réaffiche les sections de l'accueil depuis le cache avant les appels réseau.
   restoreHomeSectionsCache();
   // Affiche immédiatement la dernière sélection « À la une » enregistrée,
