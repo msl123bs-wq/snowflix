@@ -400,6 +400,22 @@
 
       </div>
 
+      <div class="favorites-bottom-tools" id="favoritesBottomTools" aria-label="Recherche et tri de Ma liste">
+        <label class="favorites-search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="favoritesSearchInput" type="search" placeholder="Chercher dans ma liste" aria-label="Chercher dans ma liste" autocomplete="off">
+        </label>
+        <label class="favorites-sort-box">
+          <span class="sr-only">Trier ma liste</span>
+          <select id="favoritesSortSelect" aria-label="Trier ma liste">
+            <option value="added-desc">Ajoutés récemment</option>
+            <option value="added-asc">Ajoutés il y a longtemps</option>
+            <option value="alpha">Ordre alphabétique</option>
+            <option value="year-desc">Les plus récents</option>
+          </select>
+        </label>
+      </div>
+
     </section>
 
     <!-- Espace utilisateur -->
