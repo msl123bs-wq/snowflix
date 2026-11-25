@@ -4119,3 +4119,98 @@ body.view-favorites #resultCount,
 body.view-favorites #clearFilter {
   display: none !important;
 }
+
+
+/* Barre de recherche et tri propre à Ma liste */
+.favorites-bottom-tools {
+  display: none;
+}
+body.view-favorites .favorites-bottom-tools {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(760px, calc(100% - 40px));
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid rgba(232, 197, 114, .22);
+  border-radius: 17px;
+  background: rgba(14, 17, 23, .94);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, .38);
+  backdrop-filter: blur(18px);
+}
+.favorites-search-box,
+.favorites-sort-box {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 43px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 11px;
+  background: rgba(255,255,255,.045);
+  color: #d8c49b;
+}
+.favorites-search-box {
+  flex: 1 1 auto;
+  gap: 10px;
+  padding: 0 13px;
+}
+.favorites-search-box > span {
+  font-size: 23px;
+  line-height: 1;
+}
+.favorites-search-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.favorites-search-box input::placeholder { color: #a69d8e; }
+.favorites-sort-box { flex: 0 0 auto; padding: 0 10px; }
+.favorites-sort-box select {
+  max-width: 230px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f1dfba;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.favorites-sort-box select option { color: #17191e; background: #fff; }
+.favorites-sort-box .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+body.view-favorites #catalogue { padding-bottom: 125px; }
+@media (max-width: 700px) {
+  body.view-favorites .favorites-bottom-tools {
+    bottom: 82px;
+    width: calc(100% - 24px);
+    gap: 7px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .favorites-search-box, .favorites-sort-box { height: 40px; }
+  .favorites-search-box { padding: 0 9px; gap: 7px; }
+  .favorites-search-box input { font-size: 11px; }
+  .favorites-sort-box { padding: 0 7px; }
+  .favorites-sort-box select { max-width: 145px; font-size: 10px; }
+  body.view-favorites #catalogue { padding-bottom: 155px; }
+}
