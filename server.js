@@ -1898,14 +1898,14 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
   try {
     let result = await pool.query(
-      `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
+      `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",heiwa_languages AS "heiwaLanguages",heiwa_quality AS "heiwaQuality",heiwa_sources AS "heiwaSources",heiwa_mobile AS "heiwaMobile",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
       [titleId]
     );
     if (!result.rowCount && process.env.TMDB_API_KEY) {
       try {
         await syncTitleEpisodesFromTmdb(titleId);
         result = await pool.query(
-          `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",(video_url IS NOT NULL AND length(trim(video_url)) > 0) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
+          `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",heiwa_languages AS "heiwaLanguages",heiwa_quality AS "heiwaQuality",heiwa_sources AS "heiwaSources",heiwa_mobile AS "heiwaMobile",(video_url IS NOT NULL AND length(trim(video_url)) > 0) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
           [titleId]
         );
       } catch (syncError) {
