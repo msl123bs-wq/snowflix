@@ -3120,6 +3120,16 @@ document.querySelectorAll("[data-view]").forEach(button => {
     $(".main-nav").classList.remove("open");
   });
 });
+
+// Les boutons de l’état vide de Ma liste sont injectés par render(),
+// donc leur navigation doit être déléguée au document.
+document.addEventListener("click", event => {
+  const button = event.target.closest(".favorites-empty-actions [data-view]");
+  if (!button) return;
+  event.preventDefault();
+  goToView(button.dataset.view);
+  $(".main-nav")?.classList.remove("open");
+});
 /* Maquette TV : filtres, recherche et sélection de chaînes fictives */
 {
  const page=document.getElementById("tvPage");
