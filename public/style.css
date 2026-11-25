@@ -4210,7 +4210,8 @@ body.view-favorites .favorites-bottom-tools {
   position: absolute;
   z-index: 140;
   right: 0;
-  bottom: calc(100% + 9px);
+  top: calc(100% + 9px);
+  bottom: auto;
   width: max-content;
   min-width: 100%;
   max-width: min(280px, 80vw);
