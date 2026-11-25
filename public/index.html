@@ -55,6 +55,7 @@
       <button class="nav-link active" data-view="home" type="button">Accueil</button>
       <button class="nav-link" data-view="catalogue" type="button">Catalogue</button>
       <button class="nav-link" data-view="favorites" type="button">Ma liste</button>
+      <button class="nav-link" data-view="tv" type="button">TV</button>
       <button class="nav-link" data-view="requests" type="button">Demandes</button>
       <button class="nav-link" id="desktopSpaceButton" type="button">Mon espace</button>
 
@@ -90,6 +91,38 @@
   </header>
 
   <main>
+
+    <!-- TV en direct : interface prête à recevoir les chaînes de l’API -->
+    <section class="tv-page" id="tvPage" aria-label="Télévision en direct" hidden>
+      <div class="tv-page-heading">
+        <p class="section-overline">POPCINÉ · TV EN DIRECT</p>
+        <h1>Regarde la TV <span>en direct</span></h1>
+        <p>Retrouve tes chaînes préférées au même endroit.</p>
+      </div>
+      <div class="tv-layout">
+        <section class="tv-player-panel" aria-label="Lecteur TV en direct">
+          <div class="tv-player-frame">
+            <video id="tvPlayer" controls playsinline preload="none" aria-label="Lecteur de télévision en direct"></video>
+            <div class="tv-player-empty" id="tvPlayerEmpty">
+              <span class="tv-live-mark"><span></span> DIRECT</span>
+              <div class="tv-screen-icon" aria-hidden="true">▶</div>
+              <h2>Choisis une chaîne</h2>
+              <p>Le lecteur se lancera dès que ton API TV sera connectée.</p>
+            </div>
+          </div>
+          <div class="tv-now-playing">
+            <div><span class="tv-now-label">EN COURS DE LECTURE</span><h2 id="tvNowPlaying">Aucune chaîne sélectionnée</h2></div>
+            <span class="tv-status-pill">TV</span>
+          </div>
+        </section>
+        <aside class="tv-channels-panel" aria-label="Liste des chaînes">
+          <div class="tv-channels-heading"><div><p class="section-overline">TON PROGRAMME</p><h2>Les chaînes</h2></div><span class="tv-channel-count">0 chaîne</span></div>
+          <div class="tv-channel-empty" id="tvChannelEmpty"><div class="tv-channel-empty-icon" aria-hidden="true">▤</div><strong>Les chaînes arrivent bientôt</strong><p>On connectera ton API ici pour afficher les chaînes et leurs programmes.</p></div>
+          <div class="tv-channel-list" id="tvChannelList" hidden></div>
+        </aside>
+      </div>
+      <p class="tv-api-note">Interface TV prête · Source de chaînes à connecter</p>
+    </section>
 
     <!-- Hero -->
     <section class="hero" id="hero" aria-label="À la une sur PopCiné">
@@ -507,6 +540,7 @@
     <button class="nav-mobile-item active" data-view="home" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Accueil</span></button>
     <button class="nav-mobile-item" data-view="catalogue" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Catalogue</span></button>
     <button class="nav-mobile-item" data-view="favorites" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></span><span>Ma liste</span></button>
+    <button class="nav-mobile-item" data-view="tv" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 2 4 3 4-3"/></svg></span><span>TV</span></button>
     <button class="nav-mobile-item" data-view="requests" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span>Demandes</span></button>
     <button class="nav-mobile-item" id="mobileSpaceButton" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mon espace</span></button>
     <button class="nav-mobile-item admin-mobile-item" id="mobileAdminButton" type="button" hidden><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 20l-2.4-7.1L3 10.5l6.6-2.4L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></span><span>Admin</span></button>
