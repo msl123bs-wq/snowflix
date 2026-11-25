@@ -665,6 +665,9 @@ function renderFeaturedHero(index = state.heroIndex) {
   const counter = $("#heroCounter");
   if (counter) counter.textContent = String(state.heroIndex + 1).padStart(2, "0") + " / " + String(state.heroTitles.length).padStart(2, "0");
   hero.classList.add("is-ready");
+  try {
+    localStorage.setItem("popcine.featuredHero.v1", JSON.stringify({ titles: state.heroTitles, savedAt: Date.now() }));
+  } catch {}
   releaseHeroLoadingLock();
   startHeroRotation();
 }
@@ -3361,6 +3364,16 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
   const heroLoadingStartedAt = Date.now();
+  // Affiche immédiatement la dernière sélection « À la une » enregistrée,
+  // puis loadTrending la remplacera avec les données actualisées.
+  try {
+    const cachedHero = JSON.parse(localStorage.getItem("popcine.featuredHero.v1") || "null");
+    if (cachedHero && Array.isArray(cachedHero.titles) && cachedHero.titles.length) {
+      state.heroTitles = cachedHero.titles.slice(0, 4);
+      state.heroIndex = 0;
+      renderFeaturedHero(0);
+    }
+  } catch {}
 
   try {
     const data = await api("/api/auth/me");
