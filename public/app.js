@@ -3014,7 +3014,6 @@ document.querySelectorAll("[data-view]").forEach(button => {
   const filter=()=>{const q=(search?.value||"").trim().toLocaleLowerCase("fr");cards.forEach(card=>{card.hidden=!(category==="all"||card.dataset.tvCategory===category)||(!card.dataset.tvChannel.toLocaleLowerCase("fr").includes(q)&&!card.dataset.tvProgram.toLocaleLowerCase("fr").includes(q));});};
   page.querySelector("#tvFilterRow")?.addEventListener("click",e=>{const b=e.target.closest("[data-tv-filter]");if(!b)return;category=b.dataset.tvFilter;page.querySelectorAll("[data-tv-filter]").forEach(x=>x.classList.toggle("active",x===b));filter();});
   search?.addEventListener("input",filter);
-  page.querySelector("#tvChannelGrid")?.addEventListener("click",e=>{const card=e.target.closest("[data-tv-channel]");if(!card)return;cards.forEach(x=>x.classList.toggle("selected",x===card));const name=card.dataset.tvChannel,program=card.dataset.tvProgram;document.getElementById("tvNowPlaying").textContent=name;document.getElementById("tvNowProgram").textContent="À l’antenne : "+program;document.getElementById("tvPlayerTitle").textContent=name;document.getElementById("tvPlayerMessage").textContent="Chaîne de démonstration sélectionnée. Le flux vidéo sera ajouté après connexion de l’API.";const video=document.getElementById("tvPlayer");video.pause();video.removeAttribute("src");video.load();document.getElementById("tvPlayerEmpty").hidden=false;});
  }
 }
 
