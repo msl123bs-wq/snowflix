@@ -3437,6 +3437,14 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
+  // Initialize the active view from the URL before cache restoration/rendering.
+  const initialPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (initialPath === ROUTES.catalogue) state.view = "catalogue";
+  else if (initialPath === ROUTES.tv) state.view = "tv";
+  else if (initialPath === ROUTES.favorites) state.view = "favorites";
+  else if (initialPath === ROUTES.requests) state.view = "requests";
+  else if (initialPath === ROUTES.space) state.view = "space";
+  else state.view = "home";
   const heroLoadingStartedAt = Date.now();
   // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
   restoreCatalogCache();
