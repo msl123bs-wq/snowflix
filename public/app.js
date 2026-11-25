@@ -1942,12 +1942,12 @@ async function openAdminTools() {
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">↻</span><h3>Synchronisation TMDB</h3><p>Met à jour les fiches, les affiches, les notes et les catégories depuis TMDB. Les contenus déjà personnalisés gardent leurs affiches.</p></div><button class="button button-primary" id="adminSyncButton" '+(data.tmdbEnabled?'':'disabled')+'>Lancer la synchronisation</button><small id="adminSyncStatus">'+(data.tmdbEnabled?'Synchronisation automatique activée.':'Clé TMDB non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">◉</span><h3>Disponibilité HeiwaStream</h3><p>Compare les titres PopCiné au catalogue réellement disponible sur HeiwaStream. Les favoris et les fiches personnalisées sont conservés.</p></div><button class="button button-primary" id="adminHeiwaSyncButton" '+(data.heiwaEnabled?'':'disabled')+'>Synchroniser Heiwa</button><small id="adminHeiwaSyncStatus">'+(data.heiwaEnabled?'Prêt à vérifier les disponibilités.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">＋</span><h3>Importer le catalogue HeiwaStream</h3><p>Récupère la liste complète Heiwa en une requête, puis ajoute les fiches absentes avec les informations TMDB (titres, résumés, affiches et genres). Les fiches existantes ne sont pas écrasées.</p></div><button class="button button-primary" id="adminHeiwaImportButton" '+(data.heiwaEnabled?'':'disabled')+'>Importer les contenus manquants</button><small id="adminHeiwaImportStatus">'+(data.heiwaEnabled?'Prêt à importer le catalogue complet.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
-      '<div class="admin-tool-card"><div><span class="admin-tool-icon">▤</span><h3>Saisons et épisodes Heiwa</h3><p>Récupère les saisons et épisodes réellement disponibles sur Heiwa, avec les langues et la qualité par épisode. Les fiches et affiches existantes sont conservées.</p></div><button class="button button-primary" id="adminHeiwaEpisodesButton" '+(data.heiwaEnabled?'':'disabled')+'>Synchroniser les saisons et épisodes</button><small id="adminHeiwaEpisodesStatus">'+(data.heiwaEnabled?'Prêt à synchroniser les épisodes des séries et animés.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
+      '<div class="admin-tool-card"><div><span class="admin-tool-icon">▤</span><h3>Saisons et épisodes Heiwa</h3><p>Importe toutes les saisons et tous les épisodes depuis l’export Heiwa en une seule requête, beaucoup plus rapide. Les fiches, affiches et résumés existants sont conservés.</p></div><button class="button button-primary" id="adminHeiwaEpisodesButton" '+(data.heiwaEnabled?'':'disabled')+'>Importer tous les épisodes Heiwa</button><small id="adminHeiwaEpisodesStatus">'+(data.heiwaEnabled?'Prêt à importer l’export complet des épisodes Heiwa.':'Clé Heiwa non configurée sur le serveur.')+'</small></div>' +
       '<div class="admin-tool-card"><div><span class="admin-tool-icon">▣</span><h3>État du catalogue</h3><p>'+Number(data.titles||0).toLocaleString("fr-FR")+' fiches · '+Number(data.videos||0).toLocaleString("fr-FR")+' sources vidéo renseignées · '+Number(data.withoutVideos||0).toLocaleString("fr-FR")+' sans source vidéo.</p></div><button class="button button-glass" id="adminRefreshStats">Actualiser les chiffres</button></div>' +
       '<p class="admin-safe-note">Les outils ne modifient pas les variables Railway ni les réglages de la base de données.</p>');
     const sync=$("#adminSyncButton");
     if(sync)sync.onclick=async()=>{
-      const status=$("#adminSyncStatus");sync.disabled=true;sync.textContent="Synchronisation…";status.textContent="Le catalogue est en cours de mise à jour. Cela peut prendre plusieurs minutes.";
+      const status=$("#adminSyncStatus");sync.disabled=true;sync.textContent="Import en cours…";status.textContent="Le catalogue est en cours de mise à jour. Cela peut prendre plusieurs minutes.";
       try{const result=await api("/api/admin/sync",{method:"POST"});status.textContent="Synchronisation terminée : "+Number(result.count||0).toLocaleString("fr-FR")+" fiches traitées.";toast("Catalogue synchronisé.");await loadTitles();}
       catch(e){status.textContent=e.message;toast(e.message);}
       finally{sync.disabled=false;sync.textContent="Relancer la synchronisation";}
@@ -2034,7 +2034,7 @@ async function openAdminTools() {
     const showHeiwaEpisodesProgress=current=>{
       const processed=Number(current.processed||0),total=Number(current.total||0),episodes=Number(current.episodes||0),failed=Number(current.failed||0);
       if(current.running){
-        heiwaEpisodesStatus.textContent="Synchronisation des saisons/épisodes · "+processed.toLocaleString("fr-FR")+" / "+total.toLocaleString("fr-FR")+" séries · "+episodes.toLocaleString("fr-FR")+" épisodes renseignés · "+failed+" erreurs.";
+        heiwaEpisodesStatus.textContent="Import des épisodes Heiwa · "+processed.toLocaleString("fr-FR")+" / "+total.toLocaleString("fr-FR")+" séries · "+episodes.toLocaleString("fr-FR")+" épisodes renseignés · "+failed+" erreurs.";
         heiwaEpisodesButton.disabled=true;heiwaEpisodesButton.textContent="Synchronisation…";return true;
       }
       if(current.error){
@@ -2051,7 +2051,7 @@ async function openAdminTools() {
     if(heiwaEpisodesButton){
       heiwaEpisodesButton.onclick=async()=>{
         heiwaEpisodesButton.disabled=true;heiwaEpisodesButton.textContent="Démarrage…";
-        try{await api("/api/admin/heiwa-episodes",{method:"POST"});heiwaEpisodesStatus.textContent="Démarrage de la synchronisation des saisons et épisodes…";setTimeout(pollHeiwaEpisodes,1500);}
+        try{await api("/api/admin/heiwa-episodes",{method:"POST"});heiwaEpisodesStatus.textContent="Téléchargement de l’export complet Heiwa…";setTimeout(pollHeiwaEpisodes,1500);}
         catch(e){heiwaEpisodesStatus.textContent=e.message;heiwaEpisodesButton.disabled=false;heiwaEpisodesButton.textContent="Reprendre la synchronisation";if(e.message.includes("déjà en cours"))setTimeout(pollHeiwaEpisodes,1000);toast(e.message);}
       };
       pollHeiwaEpisodes();
