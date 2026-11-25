@@ -681,6 +681,47 @@ function startHeroRotation() {
   }, 10000);
 }
 
+const HOME_CACHE_KEY = "popcine.homeSections.v1";
+
+function saveHomeSectionsCache() {
+  try {
+    const snapshot = {
+      savedAt: Date.now(),
+      trendingTitles: state.trendingTitles,
+      filmsOfMoment: state.filmsOfMoment,
+      seriesOfMoment: state.seriesOfMoment,
+      animeOfMoment: state.animeOfMoment,
+      topRatedTitles: state.topRatedTitles,
+      weeklyPick: state.weeklyPick
+    };
+    localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    // Le cache est facultatif : un quota plein ne doit pas bloquer l'accueil.
+  }
+}
+
+function restoreHomeSectionsCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
+    if (!cached || !cached.savedAt || Date.now() - cached.savedAt > 30 * 24 * 60 * 60 * 1000) return false;
+    state.trendingTitles = Array.isArray(cached.trendingTitles) ? cached.trendingTitles : [];
+    state.filmsOfMoment = Array.isArray(cached.filmsOfMoment) ? cached.filmsOfMoment : [];
+    state.seriesOfMoment = Array.isArray(cached.seriesOfMoment) ? cached.seriesOfMoment : [];
+    state.animeOfMoment = Array.isArray(cached.animeOfMoment) ? cached.animeOfMoment : [];
+    state.topRatedTitles = Array.isArray(cached.topRatedTitles) ? cached.topRatedTitles : [];
+    state.weeklyPick = cached.weeklyPick || null;
+    renderTrending();
+    renderFilmsOfMoment();
+    renderSeriesOfMoment();
+    renderAnimeOfMoment();
+    renderTopRated();
+    renderWeeklyPick();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function renderTrending() {
   const section = $("#trendingSection");
   const grid = $("#trendingGrid");
@@ -734,6 +775,7 @@ async function loadTopRated() {
     const data = await api("/api/top-rated");
     state.topRatedTitles = Array.isArray(data.titles) ? data.titles : [];
     renderTopRated();
+    saveHomeSectionsCache();
   } catch (e) {
     console.warn("Meilleurs contenus notés indisponibles :", e.message);
   }
@@ -757,6 +799,7 @@ async function loadWeeklyPick() {
     const data = await api("/api/weekly-pick");
     state.weeklyPick = data.title || null;
     renderWeeklyPick();
+    saveHomeSectionsCache();
   } catch (e) {
     console.warn("Choix de la semaine indisponible :", e.message);
   }
@@ -878,6 +921,7 @@ async function loadTrending() {
       state.heroIndex = 0;
       renderFeaturedHero(0);
     }
+    saveHomeSectionsCache();
   } catch (e) {
     console.warn("Tendances PopCiné indisponibles :", e.message);
   }
@@ -3364,6 +3408,8 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 async function init() {
   $("#yearNow").textContent = new Date().getFullYear();
   const heroLoadingStartedAt = Date.now();
+  // Réaffiche les sections de l'accueil depuis le cache avant les appels réseau.
+  restoreHomeSectionsCache();
   // Affiche immédiatement la dernière sélection « À la une » enregistrée,
   // puis loadTrending la remplacera avec les données actualisées.
   try {
