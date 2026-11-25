@@ -1529,7 +1529,7 @@ async function loadFavorites(updateUrl = true) {
     state.search = "";
     state.favoritesSearch = "";
     $("#favoritesSearchInput").value = "";
-    $("#favoritesSortSelect").value = state.favoritesSort || "added-desc";
+    updateFavoritesSortMenu(state.favoritesSort || "added-desc");
     $("#searchInput").value = "";
     $("#catalogueSearchInput").value = "";
       $("#desktopCatalogueSearchInput").value = "";
@@ -3120,9 +3120,49 @@ $("#favoritesSearchInput")?.addEventListener("input", event => {
   state.favoritesSearch = event.target.value;
   if (state.view === "favorites") render();
 });
-$("#favoritesSortSelect")?.addEventListener("change", event => {
-  state.favoritesSort = event.target.value;
+const FAVORITES_SORT_LABELS = {
+  "added-desc": "Ajoutés récemment",
+  "added-asc": "Ajoutés il y a longtemps",
+  "alpha": "Ordre alphabétique",
+  "year-desc": "Les plus récents"
+};
+function updateFavoritesSortMenu(value) {
+  state.favoritesSort = value;
+  const label = $("#favoritesSortLabel");
+  if (label) label.textContent = FAVORITES_SORT_LABELS[value] || FAVORITES_SORT_LABELS["added-desc"];
+  $("#favoritesSortOptions")?.querySelectorAll("[data-favorites-sort]").forEach(option => {
+    option.setAttribute("aria-selected", String(option.dataset.favoritesSort === state.favoritesSort));
+  });
+}
+$("#favoritesSortTrigger")?.addEventListener("click", () => {
+  const menu = $("#favoritesSortOptions");
+  const trigger = $("#favoritesSortTrigger");
+  if (!menu || !trigger) return;
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  trigger.setAttribute("aria-expanded", String(opening));
+});
+$("#favoritesSortOptions")?.addEventListener("click", event => {
+  const option = event.target.closest("[data-favorites-sort]");
+  if (!option) return;
+  updateFavoritesSortMenu(option.dataset.favoritesSort);
+  $("#favoritesSortOptions").hidden = true;
+  $("#favoritesSortTrigger")?.setAttribute("aria-expanded", "false");
   if (state.view === "favorites") render();
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest("#favoritesSortMenu")) {
+    const menu = $("#favoritesSortOptions");
+    if (menu) menu.hidden = true;
+    $("#favoritesSortTrigger")?.setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    const menu = $("#favoritesSortOptions");
+    if (menu) menu.hidden = true;
+    $("#favoritesSortTrigger")?.setAttribute("aria-expanded", "false");
+  }
 });
 
 // Ouverture des fiches
