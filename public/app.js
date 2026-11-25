@@ -7,6 +7,8 @@ const state = {
   activeProfile: null,
   titles: [],
   favorites: [],
+  favoritesSearch: "",
+  favoritesSort: "added-desc",
   trendingTitles: [],
   trendingLoaded: false,
   filmsOfMoment: [],
@@ -558,8 +560,20 @@ function findSearchSuggestion(query) {
 
 function visibleTitles() {
   let list = state.view === "favorites"
-    ? state.favorites
+    ? [...state.favorites]
     : state.titles;
+
+  if (state.view === "favorites") {
+    const query = String(state.favoritesSearch || "").trim().toLocaleLowerCase("fr");
+    if (query) list = list.filter(t => String(t.name || "").toLocaleLowerCase("fr").includes(query));
+    const compareName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr", { sensitivity: "base" });
+    if (state.favoritesSort === "added-asc") list.reverse();
+    else if (state.favoritesSort === "alpha") list.sort(compareName);
+    else if (state.favoritesSort === "year-desc") list.sort((a, b) => {
+      const yearA = Number(a.year) || 0, yearB = Number(b.year) || 0;
+      return yearB - yearA || compareName(a, b);
+    });
+  }
 
   if (state.filter.startsWith("genre:")) {
     const genreLabels = { action:"action", aventure:"aventure", comedie:"comédie", crime:"crime", drame:"drame", fantastique:"fantastique", horreur:"horreur", mystere:"mystère", romance:"romance", sciencefiction:"science-fiction", thriller:"thriller", histoire:"histoire", guerre:"guerre", western:"western", musique:"musique", classique:"classique", courtsmetrage:"courts-métrages" };
@@ -1250,7 +1264,7 @@ function render() {
         const suggestion = state.view !== "favorites" ? findSearchSuggestion(state.search) : null;
         return `<div class="empty-state">
           ${state.view === "favorites"
-            ? "Ta liste est encore vide."
+            ? (state.favoritesSearch.trim() ? "Aucun titre trouvé dans ta liste." : "Ta liste est encore vide.")
             : suggestion
               ? `Aucun résultat pour « ${escapeHtml(state.search) } ». Tu voulais dire <button class="smart-search-suggestion" type="button" data-smart-search="${escapeHtml(suggestion)}">${escapeHtml(suggestion)} ?</button>`
               : "Aucun résultat. Essaie une autre recherche."}
@@ -1513,6 +1527,9 @@ async function loadFavorites(updateUrl = true) {
     state.view = "favorites";
     state.filter = "all";
     state.search = "";
+    state.favoritesSearch = "";
+    $("#favoritesSearchInput").value = "";
+    $("#favoritesSortSelect").value = state.favoritesSort || "added-desc";
     $("#searchInput").value = "";
     $("#catalogueSearchInput").value = "";
       $("#desktopCatalogueSearchInput").value = "";
@@ -3098,6 +3115,15 @@ $("#catalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(
 $("#desktopCatalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "desktop"));
 
 $("#mobileFavoritesButton").onclick = () => loadFavorites();
+
+$("#favoritesSearchInput")?.addEventListener("input", event => {
+  state.favoritesSearch = event.target.value;
+  if (state.view === "favorites") render();
+});
+$("#favoritesSortSelect")?.addEventListener("change", event => {
+  state.favoritesSort = event.target.value;
+  if (state.view === "favorites") render();
+});
 
 // Ouverture des fiches
 
