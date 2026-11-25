@@ -3100,10 +3100,18 @@ function updateAccount() {
       ? "Mon espace ↗"
       : "Créer mon compte ↗";
   }
-  const mobileAdmin = $("#mobileAdminButton");
-  if (mobileAdmin) {
-    mobileAdmin.hidden = state.user?.role !== "admin";
-    document.querySelector(".mobile-bottom-nav")?.classList.toggle("has-admin", !mobileAdmin.hidden);
+  const menuName = $("#accountMenuName");
+  const menuEmail = $("#accountMenuEmail");
+  const menu = $("#accountMenu");
+  if (menuName) menuName.textContent = state.user ? (state.activeProfile?.name || state.user.name || "Mon compte") : "Bienvenue sur PopCiné";
+  if (menuEmail) menuEmail.textContent = state.user ? (state.user.email || "Compte PopCiné") : "Connecte-toi pour accéder à ton espace";
+  if (menu) {
+    menu.querySelectorAll('[data-account-action="space"],[data-account-action="profile"],[data-account-action="profiles"],[data-account-action="settings"]').forEach(item => item.hidden = !state.user);
+    const adminItem = menu.querySelector('[data-account-action="admin"]');
+    if (adminItem) adminItem.hidden = state.user?.role !== "admin";
+    menu.querySelectorAll(".account-menu-auth").forEach(item => item.hidden = Boolean(state.user));
+    const logoutItem = menu.querySelector('[data-account-action="logout"]');
+    if (logoutItem) logoutItem.hidden = !state.user;
   }
 }
 
@@ -3308,10 +3316,42 @@ $("#catalogGrid").addEventListener("click", e => {
 
 // Compte utilisateur
 
-$("#accountButton").onclick = () => {
-  if (!state.user) return openAuth("login");
-  openProfilePersonalization();
+const accountButton = $("#accountButton");
+const accountMenu = $("#accountMenu");
+function closeAccountMenu() {
+  if (!accountMenu || !accountButton) return;
+  accountMenu.hidden = true;
+  accountButton.setAttribute("aria-expanded", "false");
+}
+accountButton.onclick = () => {
+  if (!accountMenu) return;
+  const willOpen = accountMenu.hidden;
+  accountMenu.hidden = !willOpen;
+  accountButton.setAttribute("aria-expanded", String(willOpen));
 };
+accountMenu?.addEventListener("click", event => {
+  const item = event.target.closest("[data-account-action]");
+  if (!item || item.hidden) return;
+  const action = item.dataset.accountAction;
+  closeAccountMenu();
+  if (action === "space") return openMySpace();
+  if (action === "profile") return openProfilePersonalization();
+  if (action === "profiles") return openProfiles();
+  if (action === "settings") return openAccountSettings();
+  if (action === "admin") return openAdminPanel();
+  if (action === "login") return openAuth("login");
+  if (action === "register") return openAuth("register");
+  if (action === "logout") {
+    openMySpace();
+    $("#logoutButton")?.click();
+  }
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".account-menu-wrap")) closeAccountMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeAccountMenu();
+});
 
 $("#bannerAccount").onclick = () => {
   if (state.user) {
@@ -3376,15 +3416,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// Accès à l'espace depuis la barre mobile
-$("#mobileSpaceButton").onclick = () => goToView("space");
-$("#desktopSpaceButton").onclick = () => goToView("space");
-document.addEventListener("click", event => {
-  const adminButton = event.target.closest("#mobileAdminButton");
-  if (!adminButton) return;
-  event.preventDefault();
-  openAdminPanel();
-});
+// Accès à l'espace depuis le pied de page
 $("#footerSpaceButton").onclick = () => goToView("space");
 
 // Déconnexion
