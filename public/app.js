@@ -22,6 +22,7 @@ const state = {
   heroIndex: 0,
   heroTimer: null,
   requests: [],
+  requestsLoading: false,
   requestSearchResults: [],
   requestSearchTimer: null,
   filter: "all",
@@ -44,7 +45,7 @@ function goToView(view, options = {}) {
   if (view === "space") return openMySpace(false);
   if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); if (tvPage) tvPage.hidden = false; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
-    state.view = "requests"; state.filter = "all"; state.search = "";
+    state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     loadRequests(); return;
   }
@@ -988,9 +989,11 @@ function renderRequests() {
   page.hidden = state.view !== "requests";
   if (state.view !== "requests") return;
   const list = $("#requestsList");
-  list.innerHTML = state.requests.length
-    ? state.requests.map((item,index) => requestCard({...item,rank:index+1})).join("")
-    : '<div class="empty-state">Pas encore de demande. Propose le premier titre !</div>';
+  list.innerHTML = state.requestsLoading
+    ? '<div class="requests-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement des demandes...</span></div>'
+    : state.requests.length
+      ? state.requests.map((item,index) => requestCard({...item,rank:index+1})).join("")
+      : '<div class="empty-state">Pas encore de demande. Propose le premier titre !</div>';
   list.querySelectorAll("[data-request-add-catalog]").forEach(button => {
     button.onclick = async () => {
       if (state.user?.role !== "admin") return;
@@ -1015,11 +1018,17 @@ function renderRequests() {
   ).join("");
 }
 async function loadRequests() {
+  state.requestsLoading = true;
+  renderRequests();
   try {
     const data = await api("/api/requests");
     state.requests = Array.isArray(data.requests) ? data.requests : [];
+    state.requestsLoading = false;
     renderRequests();
-  } catch (e) { $("#requestsList").innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  } catch (e) {
+    state.requestsLoading = false;
+    $("#requestsList").innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
+  }
 }
 async function searchRequestTitles(query) {
   if (query.trim().length < 2) { state.requestSearchResults = []; renderRequests(); return; }
