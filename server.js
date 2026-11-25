@@ -1037,9 +1037,23 @@ app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
   const password = String(req.body.password || "");
   const result = await pool.query("SELECT password_hash FROM users WHERE id=$1", [req.session.user.id]);
   if (!result.rowCount || !(await bcrypt.compare(password, result.rows[0].password_hash))) return res.status(400).json({ error: "Le mot de passe est incorrect." });
-  // Delete persisted sessions as part of account removal.
-  await pool.query("DELETE FROM user_sessions WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
-  await pool.query("DELETE FROM users WHERE id=$1", [req.session.user.id]);
+
+  const userId = Number(req.session.user.id);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    // Supprimer les demandes publiées par ce compte plutôt que de les laisser anonymisées.
+    await client.query("DELETE FROM title_requests WHERE submitted_by=$1", [userId]);
+    await client.query("DELETE FROM user_sessions WHERE sess->'user'->>'id'=$1", [String(userId)]);
+    // Les profils, favoris, votes et demandes de paiement sont supprimés par leurs FK CASCADE.
+    await client.query("DELETE FROM users WHERE id=$1", [userId]);
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
   req.session.destroy(() => {
     res.clearCookie("snowflix.sid");
     res.json({ ok: true });
