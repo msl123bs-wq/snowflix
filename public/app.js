@@ -31,7 +31,7 @@ const state = {
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", requests: "/demandes", space: "/mon-espace" };
+const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
