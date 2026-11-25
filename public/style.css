@@ -4065,3 +4065,44 @@ body.mobile-favorites #passPromo,
 .title-card.is-preview-closing > .card-info {
   visibility: hidden !important;
 }
+
+
+/* Page TV en direct — interface prête pour le branchement de l’API */
+body.view-tv main > section:not(#tvPage) { display:none !important; }
+body.view-tv #tvPage { display:block !important; min-height:calc(100vh - 100px); }
+body.view-tv .site-footer { display:none !important; }
+.tv-page { padding:clamp(30px,5vw,70px) clamp(18px,5vw,76px) 90px; color:#f8f5ed; }
+.tv-page-heading { margin:0 0 32px; }
+.tv-page-heading .section-overline { margin-bottom:12px; }
+.tv-page-heading h1 { margin:0 0 12px; font:800 clamp(34px,5vw,58px)/1.05 var(--display); letter-spacing:-.055em; }
+.tv-page-heading h1 span { color:#f0d39b; }
+.tv-page-heading > p:last-child { margin:0; color:#aaa394; font-size:14px; }
+.tv-layout { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,.9fr); gap:22px; align-items:stretch; }
+.tv-player-panel,.tv-channels-panel { min-width:0; border:1px solid rgba(249,233,196,.12); border-radius:18px; background:rgba(255,255,255,.035); overflow:hidden; }
+.tv-player-frame { position:relative; aspect-ratio:16/9; background:#080a0d; }
+.tv-player-frame video { display:block; width:100%; height:100%; background:#080a0d; object-fit:contain; }
+.tv-player-empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; text-align:center; background:radial-gradient(ellipse at center,rgba(54,49,39,.62),rgba(8,10,13,.98) 72%); pointer-events:none; }
+.tv-player-empty[hidden] { display:none !important; }
+.tv-live-mark { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid rgba(239,211,155,.25); border-radius:50px; color:#f0d39b; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.tv-live-mark span { width:6px; height:6px; border-radius:50%; background:#e35d56; box-shadow:0 0 12px rgba(227,93,86,.7); }
+.tv-screen-icon { display:grid; place-items:center; width:54px; height:54px; border:1px solid rgba(255,255,255,.12); border-radius:50%; color:#f0d39b; background:rgba(255,255,255,.045); font-size:19px; padding-left:3px; }
+.tv-player-empty h2 { margin:0; font:700 22px/1.2 var(--display); }
+.tv-player-empty p { max-width:360px; margin:0; color:#aaa394; font-size:12px; line-height:1.6; }
+.tv-now-playing { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:20px 22px; }
+.tv-now-label { color:#b7a984; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.tv-now-playing h2 { margin:7px 0 0; font-size:16px; font-weight:700; }
+.tv-status-pill { flex:0 0 auto; padding:6px 9px; border-radius:7px; color:#d9c79d; background:rgba(217,199,157,.1); font-size:10px; font-weight:800; }
+.tv-channels-panel { padding:22px; }
+.tv-channels-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; }
+.tv-channels-heading .section-overline { margin:0 0 5px; }
+.tv-channels-heading h2 { margin:0; font:800 24px/1.1 var(--display); }
+.tv-channel-count { color:#aaa394; font-size:11px; }
+.tv-channel-empty { display:flex; min-height:260px; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center; border:1px dashed rgba(249,233,196,.14); border-radius:13px; }
+.tv-channel-empty-icon { display:grid; place-items:center; width:48px; height:48px; margin-bottom:13px; border-radius:13px; color:#e4c98f; background:rgba(228,201,143,.09); font-size:25px; }
+.tv-channel-empty strong { font-size:14px; }
+.tv-channel-empty p { max-width:250px; margin:8px 0 0; color:#aaa394; font-size:11px; line-height:1.6; }
+.tv-channel-list { display:flex; flex-direction:column; gap:8px; }
+.tv-api-note { margin:20px 0 0; color:#827b6e; font-size:10px; text-align:right; }
+@media(max-width:900px) { .tv-layout { grid-template-columns:1fr; } .tv-channels-panel { padding:18px; } .tv-channel-empty { min-height:180px; } }
+@media(max-width:700px) { .tv-page { padding:25px 14px 105px; } .tv-page-heading { margin-bottom:22px; } .tv-page-heading h1 { font-size:clamp(32px,9vw,44px); } .tv-page-heading > p:last-child { font-size:12px; } .tv-layout { gap:14px; } .tv-player-panel,.tv-channels-panel { border-radius:14px; } .tv-now-playing { padding:15px; } .tv-now-playing h2 { font-size:14px; } .tv-channels-heading h2 { font-size:21px; } }
+@media(max-width:700px) { .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; } .nav-mobile-item { font-size:9px !important; } .mobile-nav-icon { font-size:19px !important; } }
