@@ -2658,6 +2658,8 @@ async function openSettingsNotifications(){
   try{
     const data=await api("/api/notifications");
     const notifications=Array.isArray(data.notifications)?data.notifications:[];
+    const navBadge=document.querySelector('[data-settings-nav="notifications"]');
+    if(navBadge&&Number(data.unreadCount)>0)navBadge.innerHTML='Notifications <span class="settings-notification-badge">'+Number(data.unreadCount)+'</span>';
     list.innerHTML=notifications.length?'<div class="settings-notification-list">'+notifications.map(item=>'<article class="settings-notification-card '+(item.isRead?'is-read':'is-unread')+'"><div class="settings-notification-top"><strong>'+escapeHtml(item.title)+'</strong><span>'+(item.isRead?'Lue':'Nouvelle')+'</span></div><p>'+escapeHtml(item.message).replace(/\\n/g,'<br>')+'</p><small>'+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"")+'</small>'+(item.isRead?'':'<button type="button" class="text-button settings-notification-read" data-notification-read="'+item.id+'">Marquer comme lue</button>')+'</article>').join("")+'</div>':'<div class="settings-notification-empty"><strong>Aucune notification pour le moment</strong><p>Les annonces de PopCiné apparaîtront ici.</p></div>';
     list.querySelectorAll("[data-notification-read]").forEach(button=>button.onclick=async()=>{
       button.disabled=true;
