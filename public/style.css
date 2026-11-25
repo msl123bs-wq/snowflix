@@ -4347,3 +4347,23 @@ body.view-favorites .empty-state{padding:70px 24px;}
   0%, 80%, 100% { opacity: .35; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-4px); }
 }
+
+/* Header account menu */
+.account-menu-wrap{position:relative;display:flex;align-items:center;flex:0 0 auto}
+.account-button{cursor:pointer;white-space:nowrap;padding:6px 9px;border-radius:12px;transition:background .18s ease}
+.account-button:hover,.account-button[aria-expanded="true"]{background:rgba(255,255,255,.08)}
+.account-chevron{width:14px;height:14px;opacity:.7;transition:transform .18s ease}
+.account-button[aria-expanded="true"] .account-chevron{transform:rotate(180deg)}
+.account-menu{position:absolute;z-index:1200;top:calc(100% + 12px);right:0;width:min(290px,calc(100vw - 24px));padding:8px;background:rgba(20,20,24,.98);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.48);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:3px;animation:account-menu-in .16s ease-out}
+.account-menu[hidden]{display:none!important}
+@keyframes account-menu-in{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.account-menu-heading{padding:12px 12px 13px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:4px;min-width:0}
+.account-menu-heading strong{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-heading small{font-size:11px;color:#a8a8b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#e9e9ef;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.account-menu-item>span:first-child{width:20px;display:grid;place-items:center;color:#d8bd7c;font-size:17px}
+.account-menu-item:hover,.account-menu-item:focus-visible{background:rgba(255,255,255,.08);color:#fff;outline:none}
+.account-menu-item[hidden]{display:none!important}
+.account-menu-divider{height:1px;background:rgba(255,255,255,.1);margin:5px 4px}
+.account-menu-logout>span:first-child{color:#f08a8a}
+@media(max-width:700px){.account-menu{top:calc(100% + 8px);right:0}.account-button{gap:7px;padding:5px 6px}.account-button #accountLabel{max-width:90px;overflow:hidden;text-overflow:ellipsis}.top-actions{gap:8px}}
