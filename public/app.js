@@ -685,14 +685,21 @@ const HOME_CACHE_KEY = "popcine.homeSections.v1";
 
 function saveHomeSectionsCache() {
   try {
+    // Les appels tendances, mieux notés et sélection de la semaine arrivent
+    // en parallèle : ne jamais écraser les sections déjà mises en cache
+    // avec des tableaux vides pendant qu'une autre requête termine.
+    let previous = null;
+    try { previous = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null"); } catch {}
+    const keepArray = (current, key) =>
+      Array.isArray(current) && current.length ? current : (Array.isArray(previous?.[key]) ? previous[key] : []);
     const snapshot = {
       savedAt: Date.now(),
-      trendingTitles: state.trendingTitles,
-      filmsOfMoment: state.filmsOfMoment,
-      seriesOfMoment: state.seriesOfMoment,
-      animeOfMoment: state.animeOfMoment,
-      topRatedTitles: state.topRatedTitles,
-      weeklyPick: state.weeklyPick
+      trendingTitles: keepArray(state.trendingTitles, "trendingTitles"),
+      filmsOfMoment: keepArray(state.filmsOfMoment, "filmsOfMoment"),
+      seriesOfMoment: keepArray(state.seriesOfMoment, "seriesOfMoment"),
+      animeOfMoment: keepArray(state.animeOfMoment, "animeOfMoment"),
+      topRatedTitles: keepArray(state.topRatedTitles, "topRatedTitles"),
+      weeklyPick: state.weeklyPick || previous?.weeklyPick || null
     };
     localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(snapshot));
   } catch (error) {
