@@ -4404,3 +4404,5 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .settings-device-card small{font-size:11px;color:#a8a8b3;overflow-wrap:anywhere}
 .settings-current-pill{font-size:10px;padding:5px 8px;border-radius:20px;background:rgba(105,190,130,.13);color:#8ed4a1;white-space:nowrap}
 @media(max-width:560px){.settings-section-grid{grid-template-columns:1fr}.settings-section-card{min-height:78px}.settings-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-overview-card{flex-wrap:wrap}.settings-overview-card>button{width:100%;text-align:left;padding:8px 0 0}.settings-device-card{align-items:flex-start;flex-wrap:wrap}}
+
+.settings-revoke-all{margin:8px 0 18px;width:100%;justify-content:center}
