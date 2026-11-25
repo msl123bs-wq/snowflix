@@ -4302,8 +4302,3 @@ body.view-favorites .favorites-title-card .favorites-added-date {
 
 
 
-/* Bref flash au rafraîchissement : animation CSS autonome, sans attendre le JavaScript */
-.refresh-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000;opacity:1;visibility:visible;pointer-events:none;animation:refresh-splash-out .22s ease .35s forwards}
-.refresh-splash img{display:block;width:42px;height:42px;object-fit:contain}
-@keyframes refresh-splash-out{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){.refresh-splash{animation-duration:.01ms;animation-delay:.1s}}
