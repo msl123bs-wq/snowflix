@@ -58,6 +58,7 @@ function handleRouteChange() {
   closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
+  if (path === ROUTES.tv) return goToView("tv", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
   if (path === ROUTES.requests) return goToView("requests", { replace: true });
   if (path === ROUTES.space) return openMySpace(false);
@@ -3282,6 +3283,7 @@ async function init() {
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
+  else if (path === ROUTES.tv) goToView("tv", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
