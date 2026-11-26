@@ -2753,9 +2753,12 @@ async function openSettingsDevices(){
     const os=/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"macOS":/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":"Ordinateur";
     const browser=/Edg\//i.test(ua)?"Edge":/Chrome\//i.test(ua)?"Chrome":/Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Navigateur";
     const data=await api("/api/auth/sessions");
-    const other=Number(data.otherSessions)||0;
-    list.innerHTML='<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>'+escapeHtml(os+" · "+browser)+'</strong><small>Session actuelle · '+escapeHtml(state.user?.email||"")+'</small><small>'+(data.currentExpiresAt?"Expire le "+escapeHtml(new Date(data.currentExpiresAt).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):"Session active")+'</small></span><span class="settings-current-pill">Actuel</span></div>'+
-      (other?'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>'+other+' autre'+(other>1?"s":"")+" session"+(other>1?"s":"")+'</strong><small>Autre(s) appareil(s) ou navigateur(s) connecté(s)</small></span></div><button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
+    const otherSessions=Array.isArray(data.otherSessions)?data.otherSessions:[];
+    const other=otherSessions.length;
+    const currentIp='<small>Adresse IP : '+escapeHtml(data.currentIp||"Indisponible")+'</small>';
+    const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong><small>Adresse IP : '+escapeHtml(session.ip||"En attente de la prochaine activité")+'</small>'+(session.expiresAt?'<small>Expire le '+escapeHtml(new Date(session.expiresAt).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))+'</small>':'')+'</span></div>').join("");
+    list.innerHTML='<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>'+escapeHtml(os+" · "+browser)+'</strong><small>Session actuelle · '+escapeHtml(state.user?.email||"")+'</small>'+currentIp+'<small>'+(data.currentExpiresAt?"Expire le "+escapeHtml(new Date(data.currentExpiresAt).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):"Session active")+'</small></span><span class="settings-current-pill">Actuel</span></div>'+
+      (other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     const revoke=$("#settingsRevokeOtherSessions");
     if(revoke)revoke.onclick=async()=>{
       if(!confirm("Déconnecter toutes les autres sessions de ton compte ?"))return;
