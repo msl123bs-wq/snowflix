@@ -1403,7 +1403,7 @@ function render() {
         </div>`;
       })();
 
-  $("#resultCount").textContent = state.catalogLoading && !state.titles.length && state.view !== "favorites"
+  $("#resultCount").textContent = state.catalogLoading && state.view === "catalogue"
     ? ""
     : `${list.length} contenu${list.length > 1 ? "s" : ""}`;
 
