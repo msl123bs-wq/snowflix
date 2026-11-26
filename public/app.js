@@ -14,7 +14,7 @@ const state = {
   filmsOfMoment: [],
   seriesOfMoment: [],
   animeOfMoment: [],
-  cartoonsOfMoment: []
+  cartoonsOfMoment: [],
   topRatedTitles: [],
   topRatedLoaded: false,
   weeklyPick: null,
