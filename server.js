@@ -1182,7 +1182,7 @@ app.get("/api/auth/sessions", requireAuth, async (req, res) => {
     for (const row of others) {
       if (!row.revokeToken) {
         const token = crypto.randomUUID();
-        await pool.query("UPDATE user_sessions SET sess=jsonb_set(sess, '{deviceRevokeToken}', to_jsonb($1::text), true) WHERE sid=$2", [token, row.sid]);
+        await pool.query("UPDATE user_sessions SET sess=jsonb_set(sess::jsonb, '{deviceRevokeToken}', to_jsonb($1::text), true)::json WHERE sid=$2", [token, row.sid]);
         row.revokeToken = token;
       }
     }
