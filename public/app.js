@@ -29,6 +29,8 @@ const state = {
   view: "home",
   search: "",
   loading: false,
+  catalogLoading: false,
+  catalogLoadError: "",
   visibleLimit: 120
 };
 
@@ -1368,7 +1370,11 @@ function render() {
   const visibleList = list.slice(0, state.visibleLimit);
   grid.innerHTML = list.length
     ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
-    : (() => {
+    : state.view !== "favorites" && state.catalogLoading && !state.titles.length
+      ? '<div class="requests-loading catalog-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement du catalogue...</span></div>'
+      : state.view !== "favorites" && state.catalogLoadError && !state.titles.length
+        ? '<div class="empty-state">' + escapeHtml(state.catalogLoadError) + '</div>'
+        : (() => {
         const suggestion = state.view !== "favorites" ? findSearchSuggestion(state.search) : null;
         return `<div class="empty-state">
           ${state.view === "favorites"
@@ -1575,15 +1581,12 @@ $("#continueGrid").addEventListener("click", e => {
 });
 
 async function loadTitles() {
-  const grid = $("#catalogGrid");
   const hasCachedCatalog = state.titles.length > 0;
+  state.catalogLoading = true;
+  state.catalogLoadError = "";
+  if (!hasCachedCatalog) render();
 
   try {
-    // Ne remplace l'accueil par le loader que s'il n'existe aucun catalogue local.
-    if (grid && !hasCachedCatalog) {
-      grid.innerHTML = `<div class="loading-state">Chargement du catalogue...</div>`;
-    }
-
     const data = await api("/api/titles");
     const freshTitles = Array.isArray(data.titles) ? data.titles : [];
 
@@ -1591,12 +1594,13 @@ async function loadTitles() {
     saveCatalogCache(freshTitles);
     removeUnavailableWatchHistory(state.titles);
     renderContinueWatching();
-    render();
   } catch (e) {
-    // Si le réseau échoue, garde le catalogue local déjà affiché.
-    if (grid && !hasCachedCatalog) {
-      grid.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
-    }
+    // Le cache local reste affiché si disponible ; sinon on indique une erreur réseau,
+    // sans la confondre avec une recherche qui n'a aucun résultat.
+    if (!hasCachedCatalog) state.catalogLoadError = "Impossible de charger le catalogue. Vérifie ta connexion puis réessaie.";
+  } finally {
+    state.catalogLoading = false;
+    render();
   }
 }
 
