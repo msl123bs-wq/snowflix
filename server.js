@@ -8,7 +8,7 @@ const crypto = require("crypto");
 const zlib = require("zlib");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
-const { Readable, Writable, PassThrough } = require("stream");
+const { Readable, Writable } = require("stream");
 const { pipeline } = require("stream/promises");
 const { StringDecoder } = require("string_decoder");
 
@@ -241,7 +241,7 @@ async function restoreEncryptedBackup() {
     let inString = false;
     let escaped = false;
 
-    async function consumeCharacter(character) {
+    function consumeCharacter(character) {
       if (state === "header") {
         header += character;
         if (header.length > 65536) throw new Error("En-tête de sauvegarde trop volumineux.");
@@ -341,13 +341,14 @@ async function restoreEncryptedBackup() {
             }
             const values = columns.map(column => row[column]);
             const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
-            await client.query(
+            return client.query(
               'INSERT INTO "' + currentTable + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
               values
-            );
-            counts[currentTable]++;
-            rowText = "";
-            state = "tableRows";
+            ).then(() => {
+              counts[currentTable]++;
+              rowText = "";
+              state = "tableRows";
+            });
           }
         }
         return;
@@ -373,12 +374,14 @@ async function restoreEncryptedBackup() {
     for await (const chunk of readable) {
       const text = decoder.write(chunk);
       for (let index = 0; index < text.length; index++) {
-        await consumeCharacter(text[index]);
+        const pending = consumeCharacter(text[index]);
+        if (pending) await pending;
       }
     }
     const tail = decoder.end();
     for (let index = 0; index < tail.length; index++) {
-      await consumeCharacter(tail[index]);
+      const pending = consumeCharacter(tail[index]);
+      if (pending) await pending;
     }
 
     if (state !== "done" || seenTables.size !== BACKUP_TABLES.length) {
