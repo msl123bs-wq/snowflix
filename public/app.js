@@ -651,7 +651,7 @@ function visibleTitles() {
       const actualType = normalizeType(t.type);
       if (acceptedTypes.has(actualType)) return true;
       const metadata = normalizeType([t.genre, t.name, t.description].filter(Boolean).join(" "));
-      if (state.filter === "documentaire") return /documentaire|documentary|docu|nature|faune|flore|gorille|gorilla|wildlife|animalier|animaliers|science|environnement|planete/.test(metadata);
+      if (state.filter === "documentaire") return /documentaire|documentary|documentaries|docu/.test(metadata);
       if (state.filter === "reality") return /telerealite|realitytv|realityshow/.test(metadata);
       if (state.filter === "jeunesse") return /jeunesse|enfant|kids|children|famille|family/.test(metadata);
       return false;
