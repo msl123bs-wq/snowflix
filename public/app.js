@@ -3584,6 +3584,28 @@ accountButton.onclick = () => {
   accountButton.setAttribute("aria-expanded", String(willOpen));
 };
 accountMenu?.addEventListener("click", event => {
+  const logoutItem=event.target.closest('[data-account-action="logout"]');
+  if(!logoutItem || logoutItem.hidden) return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  closeAccountMenu();
+  const overlay=document.createElement("div");
+  overlay.className="session-confirm-overlay";
+  overlay.innerHTML='<div class="session-confirm-dialog"><h2>Se déconnecter ?</h2><p>Tu devras te reconnecter pour accéder à ton compte.</p><div class="session-confirm-actions"><button class="button button-secondary" type="button" data-cancel-top-logout>Annuler</button><button class="button button-danger" type="button" data-confirm-top-logout>Déconnecter</button></div></div>';
+  document.body.appendChild(overlay);
+  overlay.querySelector("[data-cancel-top-logout]").onclick=()=>overlay.remove();
+  overlay.querySelector("[data-confirm-top-logout]").onclick=async()=>{
+    const button=overlay.querySelector("[data-confirm-top-logout]");
+    button.disabled=true;button.textContent="Déconnexion...";
+    try{
+      await api("/api/auth/logout",{method:"POST"});
+      state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";
+      overlay.remove();updateAccount();closeModal();render();toast("Déconnexion effectuée.");
+    }catch(err){button.disabled=false;button.textContent="Déconnecter";toast(err.message||"Impossible de te déconnecter.");}
+  };
+}, true);
+accountMenu?.addEventListener("click", event => {
   const item = event.target.closest("[data-account-action]");
   if (!item || item.hidden) return;
   const action = item.dataset.accountAction;
