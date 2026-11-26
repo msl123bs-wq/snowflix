@@ -14,6 +14,7 @@ const state = {
   filmsOfMoment: [],
   seriesOfMoment: [],
   animeOfMoment: [],
+  cartoonsOfMoment: []
   topRatedTitles: [],
   topRatedLoaded: false,
   weeklyPick: null,
@@ -762,7 +763,7 @@ function saveCatalogCache(titles) {
   }
 }
 
-const HOME_CACHE_KEY = "popcine.homeSections.v3";
+const HOME_CACHE_KEY = "popcine.homeSections.v4";
 
 function saveHomeSectionsCache() {
   try {
@@ -779,6 +780,7 @@ function saveHomeSectionsCache() {
       filmsOfMoment: keepArray(state.filmsOfMoment, "filmsOfMoment"),
       seriesOfMoment: keepArray(state.seriesOfMoment, "seriesOfMoment"),
       animeOfMoment: keepArray(state.animeOfMoment, "animeOfMoment"),
+      cartoonsOfMoment: keepArray(state.cartoonsOfMoment, "cartoonsOfMoment"),
       topRatedTitles: keepArray(state.topRatedTitles, "topRatedTitles"),
       weeklyPick: state.weeklyPick || previous?.weeklyPick || null
     };
@@ -796,12 +798,14 @@ function restoreHomeSectionsCache() {
     state.filmsOfMoment = Array.isArray(cached.filmsOfMoment) ? cached.filmsOfMoment : [];
     state.seriesOfMoment = Array.isArray(cached.seriesOfMoment) ? cached.seriesOfMoment : [];
     state.animeOfMoment = Array.isArray(cached.animeOfMoment) ? cached.animeOfMoment : [];
+    state.cartoonsOfMoment = Array.isArray(cached.cartoonsOfMoment) ? cached.cartoonsOfMoment : [];
     state.topRatedTitles = Array.isArray(cached.topRatedTitles) ? cached.topRatedTitles : [];
     state.weeklyPick = cached.weeklyPick || null;
     renderTrending();
     renderFilmsOfMoment();
     renderSeriesOfMoment();
     renderAnimeOfMoment();
+    renderCartoonsOfMoment();
     renderTopRated();
     renderWeeklyPick();
     return true;
@@ -845,6 +849,15 @@ function renderAnimeOfMoment() {
   const visible = state.view === "home" && !state.search && state.animeOfMoment.length > 0;
   section.hidden = !visible;
   if (visible) grid.innerHTML = state.animeOfMoment.map(card).join("");
+}
+
+function renderCartoonsOfMoment() {
+  const section = $("#cartoonsOfMomentSection");
+  const grid = $("#cartoonsOfMomentGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.cartoonsOfMoment.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.cartoonsOfMoment.map(card).join("");
 }
 
 function renderTopRated() {
@@ -972,6 +985,22 @@ async function loadTrending() {
       findCatalogTitle(availableTitles, aliases)
     ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
+    const requestedCartoonsOfMoment = [
+      ["Oggy et les cafards", "Oggy & the Cockroaches", "Oggy and the Cockroaches"],
+      ["LEGO Ninjago : Les maîtres du Spinjitzu", "Ninjago: Masters of Spinjitzu", "LEGO Ninjago"],
+      ["Mr Bean la série animée", "Mr Bean: The Animated Series", "Mr. Bean: The Animated Series"],
+      ["Zig et Sharko", "Zig & Sharko"],
+      ["Miraculous, les aventures de Ladybug et Chat Noir", "Miraculous: Tales of Ladybug & Cat Noir", "Miraculous"],
+      ["Les Chroniques de Gumball", "The Wonderfully Weird World of Gumball", "The Amazing World of Gumball", "Gumball"],
+      ["Foot 2 rue", "Foot 2 Rue"],
+      ["Angelo la Débrouille", "Angelo Rules", "Angelo la debrouille"],
+      ["Totally Spies!", "Totally Spies"],
+      ["Bienvenue chez les Loud", "The Loud House"]
+    ];
+    state.cartoonsOfMoment = requestedCartoonsOfMoment.map(aliases =>
+      findCatalogTitle(availableTitles, aliases)
+    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    renderCartoonsOfMoment();
     const requestedTrending = [
       { aliases: ["Lupin"] },
       { aliases: ["Snowfall"], type: "serie", year: 2017 },
@@ -1479,6 +1508,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   renderFilmsOfMoment();
   renderSeriesOfMoment();
   renderAnimeOfMoment();
+  renderCartoonsOfMoment();
   renderTopRated();
   renderWeeklyPick();
   document.body.classList.toggle("view-requests", state.view === "requests");
@@ -1595,8 +1625,14 @@ function enableMouseDragScroll(selector) {
 enableMouseDragScroll("#filmsOfMomentGrid");
 enableMouseDragScroll("#seriesOfMomentGrid");
 enableMouseDragScroll("#animeOfMomentGrid");
+enableMouseDragScroll("#cartoonsOfMomentGrid");
 enableMouseDragScroll("#trendingGrid");
 enableMouseDragScroll("#topRatedGrid");
+
+$("#cartoonsOfMomentGrid").addEventListener("click", e => {
+  const item = e.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
 
 $("#animeOfMomentGrid").addEventListener("click", e => {
   const item = e.target.closest("[data-title]");
