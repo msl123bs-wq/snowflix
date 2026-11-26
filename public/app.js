@@ -762,7 +762,7 @@ function saveCatalogCache(titles) {
   }
 }
 
-const HOME_CACHE_KEY = "popcine.homeSections.v2";
+const HOME_CACHE_KEY = "popcine.homeSections.v3";
 
 function saveHomeSectionsCache() {
   try {
@@ -976,7 +976,7 @@ async function loadTrending() {
       { aliases: ["Lupin"] },
       { aliases: ["Snowfall"], type: "serie", year: 2017 },
       { aliases: ["Desperate Housewives"] },
-      { aliases: ["The Rookie: Le Flic de Los Angeles", "The Rookie", "The Rookie: Flic de Los Angeles"], type: "serie", year: 2018 },
+      { aliases: ["The Rookie: Le Flic de Los Angeles", "The Rookie", "The Rookie: Flic de Los Angeles"] },
       { aliases: ["The Blacklist"], type: "serie" },
       { aliases: ["The Mentalist", "Mentalist"] },
       { aliases: ["Grey's Anatomy", "Greys Anatomy"] },
