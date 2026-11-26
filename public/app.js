@@ -694,6 +694,20 @@ function releaseHeroLoadingLock() {
   document.body.classList.remove("hero-loading-lock");
 }
 
+/* Watchdog : ne jamais laisser le carrousel afficher son spinner indéfiniment,
+   même si une requête réseau reste bloquée pendant l'initialisation. */
+window.setTimeout(() => {
+  const hero = $("#hero");
+  if (hero && !hero.classList.contains("is-ready")) {
+    const title = $("#heroTitle");
+    const description = $("#heroDescription");
+    if (title) title.textContent = "Bienvenue sur PopCiné";
+    if (description) description.textContent = "Découvre des films, des séries et des dessins animés à regarder.";
+    hero.classList.add("is-ready");
+  }
+  releaseHeroLoadingLock();
+}, 5000);
+
 function renderFeaturedHero(index = state.heroIndex) {
   const hero = $("#hero");
   const image = $("#heroImage");
