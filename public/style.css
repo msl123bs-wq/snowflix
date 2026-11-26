@@ -4460,9 +4460,9 @@ body.view-favorites .empty-state{padding:70px 24px;}
 @media(prefers-reduced-motion:reduce){.settings-security-section::before,.settings-main .settings-overview-card::before,.settings-main .settings-device-card::before,.settings-main .settings-history-row::before,.settings-main .settings-stat::before,.settings-main .settings-subtitle::after{animation:none;background-position:50% 0;opacity:.55}}
 
 /* Settings abonnement */
-.settings-subscription-status{display:flex;align-items:center;gap:10px;margin:18px 0 12px;padding:14px 15px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.025)}
-.settings-subscription-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#a6a6ad;box-shadow:0 0 0 4px rgba(255,255,255,.045)}
+.settings-subscription-status{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:18px 0 12px;padding:16px 17px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.025)}
 .settings-subscription-status strong{font-size:13px;color:#e8e8ec}
+.settings-subscription-status p{margin:0;color:#a8a8b3;font-size:12px;line-height:1.6}
 .settings-subscription-code{margin-top:20px}
 .settings-subscription-durations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .settings-subscription-durations>div{display:flex;flex-direction:column;gap:5px;padding:13px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)}
