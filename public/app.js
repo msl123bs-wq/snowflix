@@ -2757,8 +2757,33 @@ async function openSettingsDevices(){
     const other=otherSessions.length;
     const formatDeviceLocation=(country,city,ip)=>{const location=[country,city].filter(Boolean).join(", ");return '<small>'+escapeHtml((location?location+" · ":"")+(ip||"IP indisponible"))+'</small>';};
     const currentCard='<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Cet appareil · '+escapeHtml(os)+' · '+escapeHtml(browser)+'</strong>'+formatDeviceLocation(data.currentCountry,data.currentCity,data.currentIp)+'</span></div>';
-    const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'</span></div>').join("");
+    const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'</span><button type="button" class="session-device-remove" data-revoke-token="'+escapeHtml(session.revokeToken||"")+'" aria-label="Déconnecter cet appareil" title="Déconnecter cet appareil">×</button></div>').join("");
     if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
+    list?.querySelectorAll(".session-device-remove").forEach(button=>{
+      button.onclick=()=>{
+        const token=button.dataset.revokeToken;
+        if(!token)return;
+        const overlay=document.createElement("div");
+        overlay.className="session-confirm-overlay";
+        overlay.innerHTML='<div class="session-confirm-dialog"><h2>Déconnecter cet appareil ?</h2><p>Cet appareil restera connecté.</p><div class="session-confirm-actions"><button class="button button-secondary" type="button" data-cancel-single>Annuler</button><button class="button button-danger" type="button" data-confirm-single>Déconnecter</button></div></div>';
+        modalContent.appendChild(overlay);
+        overlay.querySelector("[data-cancel-single]").onclick=()=>overlay.remove();
+        overlay.querySelector("[data-confirm-single]").onclick=async()=>{
+          const confirmButton=overlay.querySelector("[data-confirm-single]");
+          confirmButton.disabled=true;
+          try{
+            await api("/api/auth/sessions/"+encodeURIComponent(token),{method:"DELETE"});
+            overlay.remove();
+            toast("Appareil déconnecté.");
+            openSettingsDevices();
+          }catch(err){
+            overlay.remove();
+            toast(err.message||"Impossible de déconnecter cet appareil.");
+            openSettingsDevices();
+          }
+        };
+      };
+    });
     const revoke=$("#settingsRevokeOtherSessions");
     if(revoke)revoke.onclick=()=>{
       const overlay=document.createElement("div");
