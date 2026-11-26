@@ -1218,7 +1218,7 @@ async function launchHeiwaPlayback(title, episodeId = null) {
   }
 }
 async function launchPlayback(title, resumeAt = 0, episodeId = null) {
-  if (!state.user) return openAuth("login");
+  if (!state.user) return openAuth("login", () => openTitle(title.id));
   return launchHeiwaPlayback(title, episodeId);
   if (!state.user) return openAuth("login");
   if (!state.activeProfile) return showProfileChooser();
@@ -3066,7 +3066,7 @@ async function refreshFavorites() {
   }
 }
 
-function openAuth(mode = "login") {
+function openAuth(mode = "login", onGuestContinue = null) {
   const register = mode === "register";
 
   showModal(`
@@ -3135,7 +3135,14 @@ function openAuth(mode = "login") {
         ${register ? "Se connecter" : "Créer un compte"}
       </button>
     </div>
+    ${!register ? '<button class="text-button guest-continue-button" type="button" id="continueAsGuest">Continuer en tant qu’invité</button>' : ""}
   `);
+
+  const guestButton = $("#continueAsGuest");
+  if (guestButton) guestButton.onclick = () => {
+    if (typeof onGuestContinue === "function") onGuestContinue();
+    else closeModal();
+  };
 
   $("#switchAuth").onclick = () => {
     openAuth(register ? "login" : "register");
