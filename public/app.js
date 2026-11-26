@@ -57,7 +57,15 @@ function goToView(view, options = {}) {
   $("#searchInput").value = "";
   $("#catalogueSearchInput").value = "";
   $("#desktopCatalogueSearchInput").value = "";
-  render();
+  if (state.view === "catalogue") {
+    // Comme Demandes : afficher le chargement avant la requête réseau.
+    state.catalogLoading = true;
+    state.catalogLoadError = "";
+    render();
+    loadTitles();
+  } else {
+    render();
+  }
   if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function handleRouteChange() {
