@@ -2768,7 +2768,7 @@ async function openSettingsDevices(){
   }
 }
 function openAccountSettings(){
- const fields=[{key:"name",label:"Prénom ou nom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"},{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"}];
+ const fields=[{key:"name",label:"Prénom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"},{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"}];
  const rows=fields.map(f=>'<div class="settings-account-row"><div><span class="settings-account-label">'+f.label+'</span><strong>'+escapeHtml(f.value||f.empty)+'</strong></div><button class="button button-secondary" type="button" data-edit-account="'+f.key+'">Modifier</button></div>').join("");
  const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Mon <span>compte</span></h2><p class="modal-lead">Tes informations personnelles.</p><div class="settings-account-details">'+rows+'</div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button>';
  showModal('<div class="profile-screen settings-screen">'+settingsLayout("account",content)+'</div>');
@@ -2777,7 +2777,7 @@ function openAccountSettings(){
  $("#settingsBack").onclick=openMySpace;
 }
 function editAccountField(field){
- const config={name:{label:"Prénom ou nom",value:state.user?.name||"",type:"text",placeholder:"Ton prénom ou nom"},email:{label:"Adresse e-mail",value:state.user?.email||"",type:"email",placeholder:"Ton adresse e-mail"},phone:{label:"Numéro de téléphone",value:state.user?.phone||"",type:"tel",placeholder:"Ton numéro de téléphone"}};
+ const config={name:{label:"Prénom",value:state.user?.name||"",type:"text",placeholder:"Ton prénom"},email:{label:"Adresse e-mail",value:state.user?.email||"",type:"email",placeholder:"Ton adresse e-mail"},phone:{label:"Numéro de téléphone",value:state.user?.phone||"",type:"tel",placeholder:"Ton numéro de téléphone"}};
  const item=config[field];if(!item)return;
  showModal('<div class="profile-screen"><p class="section-overline">MON COMPTE</p><h2>Modifier <span>'+item.label.toLowerCase()+'</span></h2><form id="accountFieldForm"><label class="form-field"><span>'+item.label+'</span><input name="value" type="'+item.type+'" value="'+escapeHtml(item.value)+'" placeholder="'+item.placeholder+'" maxlength="'+(field==="name"?60:field==="email"?180:30)+'" '+(field==="phone"?'':'required')+'></label><p class="form-error" id="accountFieldError"></p><button class="button button-primary form-submit">Enregistrer</button></form><button class="text-button profile-cancel" id="accountFieldBack">Annuler</button></div>');
  $("#accountFieldBack").onclick=openAccountSettings;
