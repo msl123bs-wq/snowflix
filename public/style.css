@@ -4371,6 +4371,14 @@ body.view-favorites .empty-state{padding:70px 24px;}
 /* Account settings dashboard */
 .settings-screen{max-width:760px!important}
 .settings-subtitle{font-size:13px;letter-spacing:.02em;margin:24px 0 11px;color:#f0f0f4}
+
+.settings-account-details{display:grid;gap:10px;margin:22px 0}
+.settings-account-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)}
+.settings-account-row>div{display:grid;gap:6px;min-width:0}
+.settings-account-label{font-size:12px;color:#aaaab6}
+.settings-account-row strong{font-size:14px;overflow-wrap:anywhere;color:#f5f5f7}
+.settings-account-row .button{flex:0 0 auto}
+@media(max-width:520px){.settings-account-row{padding:13px;gap:10px}.settings-account-row .button{padding:8px 11px;font-size:12px}}
 .settings-overview-card{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(120deg,rgba(211,177,102,.12),rgba(255,255,255,.025));margin:18px 0}
 .settings-overview-card>strong{font-size:30px;color:#d8bd7c;line-height:1}
 .settings-overview-card>span{font-size:12px;color:#b9b9c4;flex:1}
