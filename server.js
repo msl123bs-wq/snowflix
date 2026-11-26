@@ -55,6 +55,11 @@ async function createEncryptedBackup() {
   }
   backupRunning = true;
   try {
+    const restoreState = await pool.query("SELECT status FROM popcine_catalog_restore_state WHERE id=1");
+    if (restoreState.rows[0]?.status === "pending") {
+      console.log("Sauvegarde automatique mise en pause : réimport du catalogue en attente.");
+      return;
+    }
     // Lecture cohérente en petits lots : ne charge jamais toutes les tables en mémoire.
     const client = await pool.connect();
     const createdAt = new Date().toISOString();
@@ -166,7 +171,12 @@ async function restoreEncryptedBackup() {
   if (process.env.RESTORE_BACKUP_ON_START !== "true") return;
   if (!backupIsConfigured()) throw new Error("Restauration impossible : variables GitHub ou clé de chiffrement manquantes.");
 
-  const countsBeforeRestore = await Promise.all(BACKUP_TABLES.map(async table => {
+  // false = restaurer les comptes et données personnelles, puis réimporter le gros catalogue
+  // depuis Heiwa/TMDB après le démarrage.
+  const restoreCatalog = process.env.RESTORE_CATALOG_ON_START !== "false";
+  const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick"]);
+  const tablesToCheck = restoreCatalog ? BACKUP_TABLES : BACKUP_TABLES.filter(table => !skippedCatalogTables.has(table));
+  const countsBeforeRestore = await Promise.all(tablesToCheck.map(async table => {
     const result = await pool.query('SELECT COUNT(*)::int AS count FROM "' + table + '"');
     return { table, count: result.rows[0].count };
   }));
@@ -358,10 +368,29 @@ async function restoreEncryptedBackup() {
               return value;
             });
             const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
-            return client.query(
-              'INSERT INTO "' + currentTable + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
-              values
-            ).then(() => {
+            let insertPromise;
+            if (!restoreCatalog && currentTable === "titles") {
+              // Garder uniquement la correspondance ancien ID -> identifiant TMDB
+              // afin de pouvoir rattacher les favoris après le réimport.
+              insertPromise = client.query(
+                "INSERT INTO popcine_catalog_restore_title_map(old_title_id,tmdb_id,tmdb_media_type,name,year,type) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(old_title_id) DO UPDATE SET tmdb_id=EXCLUDED.tmdb_id,tmdb_media_type=EXCLUDED.tmdb_media_type,name=EXCLUDED.name,year=EXCLUDED.year,type=EXCLUDED.type",
+                [row.id, row.tmdb_id || null, row.tmdb_media_type || null, row.name || null, row.year || null, row.type || null]
+              );
+            } else if (!restoreCatalog && ["favorites","profile_favorites","weekly_pick"].includes(currentTable)) {
+              insertPromise = client.query(
+                "INSERT INTO popcine_catalog_restore_relations(relation_table,payload) VALUES($1,$2::jsonb)",
+                [currentTable, JSON.stringify(row)]
+              );
+            } else if (!restoreCatalog && ["title_episodes"].includes(currentTable)) {
+              // Les épisodes Heiwa/TMDB seront reconstruits depuis l'import admin.
+              insertPromise = Promise.resolve();
+            } else {
+              insertPromise = client.query(
+                'INSERT INTO "' + currentTable + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
+                values
+              );
+            }
+            return insertPromise.then(() => {
               counts[currentTable]++;
               rowText = "";
               state = "tableRows";
@@ -404,8 +433,10 @@ async function restoreEncryptedBackup() {
     if (state !== "done" || seenTables.size !== BACKUP_TABLES.length) {
       throw new Error("La sauvegarde est incomplète ou contient des tables manquantes.");
     }
-    if (!counts.users || !counts.titles) {
-      throw new Error("La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée.");
+    if (!counts.users || (restoreCatalog && !counts.titles)) {
+      throw new Error(restoreCatalog
+        ? "La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée."
+        : "La sauvegarde ne contient aucun compte utilisateur : restauration annulée.");
     }
     return counts;
   }
@@ -419,6 +450,11 @@ async function restoreEncryptedBackup() {
   try {
     await client.query("BEGIN");
     transactionStarted = true;
+    if (!restoreCatalog) {
+      await client.query(
+        "INSERT INTO popcine_catalog_restore_state(id,status,updated_at) VALUES(1,'pending',NOW()) ON CONFLICT(id) DO UPDATE SET status='pending',updated_at=NOW()"
+      );
+    }
     decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
     decipher.setAuthTag(authTag);
     source = Readable.from(decodeEncryptedChunks(encrypted.data), { objectMode: false });
@@ -429,7 +465,7 @@ async function restoreEncryptedBackup() {
     const restoredCounts = await insertRowsFromJsonStream(decompressor, client);
     await pipelineDone;
 
-    for (const table of ["users", "titles", "profiles", "title_requests"]) {
+    for (const table of (restoreCatalog ? ["users", "titles", "profiles", "title_requests"] : ["users", "profiles", "title_requests"])) {
       await client.query(
         "SELECT setval(pg_get_serial_sequence($1,'id'), COALESCE((SELECT MAX(id) FROM " + table + "),1), EXISTS(SELECT 1 FROM " + table + "))",
         [table]
@@ -439,14 +475,105 @@ async function restoreEncryptedBackup() {
     transactionStarted = false;
     console.log("Restauration PopCiné terminée : " +
       restoredCounts.users + " comptes, " +
-      restoredCounts.titles + " titres, " +
-      restoredCounts.profiles + " profils restaurés.");
+      restoredCounts.profiles + " profils restaurés." +
+      (restoreCatalog
+        ? ", " + restoredCounts.titles + " titres restaurés."
+        : ". Catalogue volontairement laissé vide pour réimport depuis le panel admin."));
   } catch (err) {
     if (source && !source.destroyed) source.destroy();
     if (decipher && !decipher.destroyed) decipher.destroy();
     if (decompressor && !decompressor.destroyed) decompressor.destroy();
     if (pipelineDone) await pipelineDone.catch(() => {});
     if (transactionStarted) await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function restorePendingCatalogRelations() {
+  const state = await pool.query("SELECT status FROM popcine_catalog_restore_state WHERE id=1");
+  if (state.rows[0]?.status !== "pending") return;
+
+  const client = await pool.connect();
+  let restored = 0;
+  let unmatched = 0;
+  try {
+    await client.query("BEGIN");
+    let lastId = 0;
+    while (true) {
+      const batch = await client.query(
+        "SELECT id,relation_table,payload FROM popcine_catalog_restore_relations WHERE id>$1 ORDER BY id LIMIT 200",
+        [lastId]
+      );
+      if (!batch.rows.length) break;
+      for (const relation of batch.rows) {
+        lastId = Number(relation.id);
+        const payload = relation.payload || {};
+        const oldTitleId = Number(payload.title_id);
+        if (!Number.isSafeInteger(oldTitleId) || oldTitleId < 1) {
+          unmatched++;
+          continue;
+        }
+        const oldTitle = await client.query(
+          "SELECT tmdb_id,tmdb_media_type,name,year FROM popcine_catalog_restore_title_map WHERE old_title_id=$1",
+          [oldTitleId]
+        );
+        if (!oldTitle.rowCount) {
+          unmatched++;
+          continue;
+        }
+        const previous = oldTitle.rows[0];
+        let currentTitle = null;
+        if (previous.tmdb_id) {
+          const match = await client.query(
+            "SELECT id FROM titles WHERE tmdb_id=$1 AND ($2::text IS NULL OR tmdb_media_type=$2 OR tmdb_media_type IS NULL) LIMIT 1",
+            [previous.tmdb_id, previous.tmdb_media_type]
+          );
+          currentTitle = match.rows[0] || null;
+        }
+        if (!currentTitle && previous.name) {
+          const match = await client.query(
+            "SELECT id FROM titles WHERE LOWER(name)=LOWER($1) AND year IS NOT DISTINCT FROM $2 LIMIT 2",
+            [previous.name, previous.year]
+          );
+          if (match.rowCount === 1) currentTitle = match.rows[0];
+        }
+        if (!currentTitle) {
+          unmatched++;
+          continue;
+        }
+
+        if (relation.relation_table === "favorites") {
+          await client.query(
+            "INSERT INTO favorites(user_id,title_id,created_at) VALUES($1,$2,COALESCE($3,NOW())) ON CONFLICT(user_id,title_id) DO NOTHING",
+            [payload.user_id, currentTitle.id, payload.created_at || null]
+          );
+        } else if (relation.relation_table === "profile_favorites") {
+          await client.query(
+            "INSERT INTO profile_favorites(profile_id,title_id,created_at) VALUES($1,$2,COALESCE($3,NOW())) ON CONFLICT(profile_id,title_id) DO NOTHING",
+            [payload.profile_id, currentTitle.id, payload.created_at || null]
+          );
+        } else if (relation.relation_table === "weekly_pick") {
+          await client.query(
+            "INSERT INTO weekly_pick(id,title_id,updated_at) VALUES($1,$2,COALESCE($3,NOW())) ON CONFLICT(id) DO UPDATE SET title_id=EXCLUDED.title_id,updated_at=EXCLUDED.updated_at",
+            [payload.id || 1, currentTitle.id, payload.updated_at || null]
+          );
+        }
+        await client.query("DELETE FROM popcine_catalog_restore_relations WHERE id=$1", [relation.id]);
+        restored++;
+      }
+    }
+    const remaining = await client.query("SELECT COUNT(*)::int AS count FROM popcine_catalog_restore_relations");
+    await client.query(
+      "UPDATE popcine_catalog_restore_state SET status=$1,updated_at=NOW() WHERE id=1",
+      [Number(remaining.rows[0].count) > 0 ? "partial" : "completed"]
+    );
+    await client.query("COMMIT");
+    console.log("Données personnelles rattachées au catalogue réimporté : " + restored + " relations, " + unmatched + " à vérifier.");
+    scheduleBackup(5000);
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
     throw err;
   } finally {
     client.release();
@@ -868,6 +995,24 @@ async function syncTmdbCatalog() {
 
 async function initDb() {
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS popcine_catalog_restore_state (
+      id SMALLINT PRIMARY KEY CHECK (id = 1),
+      status TEXT NOT NULL DEFAULT 'idle',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS popcine_catalog_restore_title_map (
+      old_title_id BIGINT PRIMARY KEY,
+      tmdb_id BIGINT,
+      tmdb_media_type VARCHAR(10),
+      name TEXT,
+      year INTEGER,
+      type TEXT
+    );
+    CREATE TABLE IF NOT EXISTS popcine_catalog_restore_relations (
+      id BIGSERIAL PRIMARY KEY,
+      relation_table TEXT NOT NULL CHECK (relation_table IN ('favorites','profile_favorites','weekly_pick')),
+      payload JSONB NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       name VARCHAR(60) NOT NULL,
@@ -1747,6 +1892,7 @@ async function importHeiwaCatalog(){
    cursor+=batch.length;await pool.query("UPDATE heiwa_import_jobs SET processed=$1,inserted=$2,skipped=$3,year_index=0,media_index=0,genre_index=0,page=$4 WHERE id=1",[processed,inserted,skipped,cursor]);
   }
   await pool.query("UPDATE heiwa_import_jobs SET status='done',finished_at=NOW(),error=NULL,page=$1 WHERE id=1",[items.length]);
+  await restorePendingCatalogRelations();
   console.log("Import /catalog/all terminé : "+inserted+" ajoutées, "+skipped+" déjà présentes/ignorées.");
  }catch(err){
   try{await pool.query("UPDATE heiwa_import_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]);}catch(e){console.error("État import non sauvegardé :",e.message);}
