@@ -289,7 +289,7 @@ app.use(session({
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone_number || null, role: u.role });
 const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
 const ADMIN_EMAIL = "mazuu.bs@gmail.com";
 async function getProfiles(userId) {
@@ -1084,7 +1084,7 @@ app.delete("/api/auth/account", requireAuth, authLimiter, async (req, res) => {
 app.get("/api/auth/me", async (req, res) => {
   if (!req.session.user) return res.json({ user: null, profiles: [] });
   // Le rôle en session peut être ancien : la base de données fait foi.
-  const account = await pool.query("SELECT id,name,email,role,last_profile_id FROM users WHERE id=$1", [req.session.user.id]);
+  const account = await pool.query("SELECT id,name,email,phone_number,role,last_profile_id FROM users WHERE id=$1", [req.session.user.id]);
   if (!account.rows[0]) {
     req.session.destroy(() => {});
     return res.json({ user: null, profiles: [] });
@@ -1102,6 +1102,27 @@ app.get("/api/auth/me", async (req, res) => {
   res.json({ user: req.session.user, profiles, activeProfileId: req.session.activeProfileId || null });
 });
 
+app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
+  const field=req.body?.field;
+  const value=safeText(req.body?.value, field==="email"?180:field==="phone"?30:60);
+  if(field==="name" && value.length<2)return res.status(400).json({error:"Le prénom ou nom doit contenir au moins 2 caractères."});
+  if(field==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return res.status(400).json({error:"Adresse e-mail invalide."});
+  if(field==="phone" && value && !/^[+0-9().\s-]{6,30}$/.test(value))return res.status(400).json({error:"Numéro de téléphone invalide."});
+  if(!["name","email","phone"].includes(field))return res.status(400).json({error:"Information invalide."});
+  try{
+    const result=field==="phone"
+      ? await pool.query("UPDATE users SET phone_number=$1 WHERE id=$2 RETURNING id,name,email,phone_number,role",[value||null,req.session.user.id])
+      : await pool.query("UPDATE users SET "+field+"=$1 WHERE id=$2 RETURNING id,name,email,phone_number,role",[value,req.session.user.id]);
+    if(!result.rowCount)return res.status(404).json({error:"Compte introuvable."});
+    req.session.user=publicUser(result.rows[0]);
+    await new Promise((resolve,reject)=>req.session.save(err=>err?reject(err):resolve()));
+    res.json({ok:true,user:req.session.user});
+  }catch(err){
+    if(err.code==="23505")return res.status(409).json({error:"Cette adresse e-mail est déjà utilisée par un autre compte."});
+    console.error("Account details update:",err);
+    res.status(500).json({error:"Impossible de modifier cette information."});
+  }
+});
 // Sessions actives du compte : aucun IP ni identifiant de session brut n'est exposé au client.
 // Sessions actives du compte. Les identifiants de session ne sont jamais exposés au navigateur.
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
