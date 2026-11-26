@@ -4599,3 +4599,31 @@ body.view-favorites .empty-state{padding:70px 24px;}
   border-color:rgba(220,65,65,.5);
   color:#ff7777;
 }
+
+
+/* Sur mobile, garder une fenêtre Paramètres de hauteur fixe ; le contenu défile dedans. */
+@media (max-width:700px) {
+  .modal-backdrop:has(.settings-screen) {
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    padding:12px;
+    box-sizing:border-box;
+  }
+  .modal-backdrop:has(.settings-screen) .modal {
+    box-sizing:border-box;
+    width:100%;
+    height:min(760px, calc(100dvh - 24px));
+    max-height:calc(100dvh - 24px);
+    min-height:0;
+    margin:auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .settings-screen {
+    min-height:100%;
+    box-sizing:border-box;
+  }
+}
