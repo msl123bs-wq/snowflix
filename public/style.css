@@ -4576,3 +4576,26 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .modal:has(.session-confirm-overlay) > .modal-close {
   display: none;
 }
+
+
+/* Croix pour déconnecter individuellement une autre session */
+.session-device-remove{
+  flex:0 0 28px;
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  color:#ddd;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.session-device-remove:hover{
+  background:rgba(220,65,65,.16);
+  border-color:rgba(220,65,65,.5);
+  color:#ff7777;
+}
