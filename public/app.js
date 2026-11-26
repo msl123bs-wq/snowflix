@@ -642,7 +642,7 @@ function visibleTitles() {
       .replace(/[^a-z0-9]+/g, "");
     const type = normalizeType(state.filter);
     const typeAliases = {
-      jeunesse: ["jeunesse", "kids", "kid", "children", "child", "enfant", "family", "famille"],
+      jeunesse: ["jeunesse"],
       documentaire: ["documentaire", "documentary", "documentaries", "docu"],
       reality: ["reality", "telerealite", "televisionreality", "realitytv"]
     };
