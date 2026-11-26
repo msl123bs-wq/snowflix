@@ -29,7 +29,7 @@ const state = {
   view: "home",
   search: "",
   loading: false,
-  catalogLoading: false,
+  catalogLoading: true,
   catalogLoadError: "",
   visibleLimit: 120
 };
@@ -1385,8 +1385,9 @@ function render() {
         </div>`;
       })();
 
-  $("#resultCount").textContent =
-    `${list.length} contenu${list.length > 1 ? "s" : ""}`;
+  $("#resultCount").textContent = state.catalogLoading && !state.titles.length && state.view !== "favorites"
+    ? ""
+    : `${list.length} contenu${list.length > 1 ? "s" : ""}`;
 
   $("#sectionTitle").innerHTML =
     state.view === "favorites"
