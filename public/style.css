@@ -4675,3 +4675,11 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .account-menu-profiles-icon svg{display:block;width:25px;height:20px}
 
 .account-menu-settings-icon svg{display:block;width:21px;height:21px}
+
+
+/* Mobile bottom navigation: match the number of visible tabs, no empty slot at the right. */
+@media (max-width:700px) {
+  .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
+}
