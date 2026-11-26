@@ -315,11 +315,15 @@ async function lookupDeviceGeo(ip) {
 app.use((req, res, next) => {
   if (req.session?.user?.id) {
     const ip = String(req.ip || req.socket?.remoteAddress || "").slice(0, 64);
+    const userAgent = String(req.get("user-agent") || "");
+    const deviceType = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) ? "mobile" : "desktop";
     if (ip && req.session.deviceIp !== ip) {
       req.session.deviceIp = ip;
       req.session.deviceCountry = null;
       req.session.deviceCity = null;
+      req.session.deviceGeoChecked = false;
     }
+    if (req.session.deviceType !== deviceType) req.session.deviceType = deviceType;
     if (ip && !req.session.deviceGeoChecked) {
       lookupDeviceGeo(ip).then(geo => {
         if (!req.session) return;
@@ -1174,7 +1178,7 @@ app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire, sess->>'deviceRevokeToken' AS \"revokeToken\", sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
+      "SELECT sid, expire, sess->>'deviceRevokeToken' AS \"revokeToken\", sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city, sess->>'deviceType' AS \"deviceType\" FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
@@ -1186,7 +1190,7 @@ app.get("/api/auth/sessions", requireAuth, async (req, res) => {
         row.revokeToken = token;
       }
     }
-    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, currentCountry: current?.country || null, currentCity: current?.city || null, otherSessions: others.map(row => ({ revokeToken: row.revokeToken, ip: row.ip || null, country: row.country || null, city: row.city || null, expiresAt: row.expire })) });
+    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, currentCountry: current?.country || null, currentCity: current?.city || null, currentDeviceType: current?.deviceType || null, otherSessions: others.map(row => ({ revokeToken: row.revokeToken, deviceType: row.deviceType || null, ip: row.ip || null, country: row.country || null, city: row.city || null, expiresAt: row.expire })) });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
