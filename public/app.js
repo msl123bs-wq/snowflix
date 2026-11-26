@@ -967,7 +967,7 @@ async function loadTrending() {
     // Le hero conserve sa sélection distincte, sans modifier les tendances ci-dessus.
     const orderedHero = [
       findCatalogTitle(availableTitles, ["Lupin"]),
-      findCatalogTitle(availableTitles, ["Spider-Man", "Spiderman"]),
+      findCatalogTitle(availableTitles, ["Spider-Man: Brand New Day", "Spiderman Brand New Day", "Spider-Man Brand NewDay"]),
       findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"], { type: "serie", year: 2026 }),
       findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
     ];
