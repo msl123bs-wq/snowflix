@@ -171,9 +171,9 @@ async function restoreEncryptedBackup() {
   if (process.env.RESTORE_BACKUP_ON_START !== "true") return;
   if (!backupIsConfigured()) throw new Error("Restauration impossible : variables GitHub ou clé de chiffrement manquantes.");
 
-  // false = restaurer les comptes et données personnelles, puis réimporter le gros catalogue
-  // depuis Heiwa/TMDB après le démarrage.
-  const restoreCatalog = process.env.RESTORE_CATALOG_ON_START !== "false";
+  // Par défaut, on restaure les comptes et données personnelles sans le gros catalogue.
+  // Définir RESTORE_CATALOG_ON_START=true uniquement pour restaurer aussi l'ancien catalogue.
+  const restoreCatalog = process.env.RESTORE_CATALOG_ON_START === "true";
   const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick"]);
   const tablesToCheck = restoreCatalog ? BACKUP_TABLES : BACKUP_TABLES.filter(table => !skippedCatalogTables.has(table));
   const countsBeforeRestore = await Promise.all(tablesToCheck.map(async table => {
