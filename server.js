@@ -1046,7 +1046,7 @@ async function syncTmdbCatalog() {
       const year = date ? Number(date.slice(0,4)) || null : null;
       const isAnimation = (item.genre_ids || []).includes(16);
       const isYouth = (item.genre_ids || []).some(id => id === 10751 || id === 10762);
-       const type = entry.classic ? 'film' : (isAnimation ? (entry.mediaType === 'movie' ? 'film' : (['ja','zh'].includes(item.original_language) ? 'anime' : 'dessin')) : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
+       const type = entry.classic ? 'film' : (isAnimation ? (entry.mediaType === 'movie' ? 'film' : (item.original_language === 'ja' ? 'anime' : 'dessin')) : (isYouth ? 'jeunesse' : (entry.mediaType === 'tv' && item.original_language === 'ko' ? 'kdrama' : entry.kind)));
       const poster = item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : null;
       const backdrop = item.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path : null;
       const genreNames = (item.genre_ids || []).map(id => genres.get(id)).filter(Boolean).slice(0,3);
@@ -1948,7 +1948,7 @@ async function importHeiwaCatalogItemFromAll(item){
  const pp=details?.poster_path||item.poster||null,bp=details?.backdrop_path||item.backdrop||null;
  const poster=pp?(/^https:\/\//i.test(pp)?pp:"https://image.tmdb.org/t/p/w500"+pp):null,backdrop=bp?(/^https:\/\//i.test(bp)?bp:"https://image.tmdb.org/t/p/w1280"+bp):null;
  const kind=String(item.kind||"").toLowerCase(),gl=genres.map(g=>String(g).toLowerCase());
- const type=mediaType==="movie"?"film":(kind==="anime"||(["ja","zh"].includes(details?.original_language)&&gl.includes("animation"))?"anime":(["cartoon","animation","dessin"].includes(kind)||gl.includes("animation"))?"dessin":gl.includes("documentary")?"documentaire":details?.original_language==="ko"?"kdrama":"serie");
+ const type=mediaType==="movie"?"film":(kind==="anime"||(details?.original_language==="ja"&&gl.includes("animation"))?"anime":(["cartoon","animation","dessin"].includes(kind)||gl.includes("animation"))?"dessin":gl.includes("documentary")?"documentaire":details?.original_language==="ko"?"kdrama":"serie");
  const rating=details?.vote_average?Number(details.vote_average).toFixed(1)+"/10":(item.rating?Number(item.rating).toFixed(1)+"/10":null);
  const result=await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,$11,$12,NOW()) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",[safeText(name,180),type,mediaType,tmdb,year,rating,safeText(details?.overview,5000),safeText(genres.join(", "),100),poster,backdrop,languages,safeText(item.quality,20)||null]);
  return {inserted:result.rowCount>0,skipped:result.rowCount===0};
@@ -2362,7 +2362,7 @@ app.post("/api/requests", requireAuth, async (req,res) => {
     if(!name)return res.status(400).json({error:"Titre invalide."});
     const date=details.release_date||details.first_air_date||"";
     const isAnimation=(details.genres||[]).some(g=>g.id===16);
-    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":(isAnimation?(["ja","zh"].includes(details.original_language)?"anime":"dessin"):"serie"));
+    const type=mediaType==="movie"?"film":(details.original_language==="ko"?"kdrama":(isAnimation?(details.original_language==="ja"?"anime":"dessin"):"serie"));
     const inserted=await pool.query(
       "INSERT INTO title_requests(tmdb_id,name,type,tmdb_media_type,year,poster,submitted_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",
       [tmdbId,name,type,mediaType,Number(date.slice(0,4))||null,details.poster_path?"https://image.tmdb.org/t/p/w500"+details.poster_path:null,req.session.user.id]
@@ -3015,7 +3015,7 @@ initDb().then(() => {
   // et peut dépasser la mémoire disponible du conteneur Railway.
   // On conserve le catalogue existant et on évite de lancer ce traitement au démarrage.
   console.log("Synchronisation automatique complète TMDB désactivée pour protéger la mémoire du serveur.");
-  setImmediate(() => reclassifyChineseCandidates());
+  // Donghua (animation chinoise) reste dans Dessin animé; anime est réservé à l’animation japonaise.
   pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1").then(({rows})=>{
     if(rows[0]?.status==="running"){
       console.log("Reprise de la synchronisation Heiwa persistée dans PostgreSQL.");
