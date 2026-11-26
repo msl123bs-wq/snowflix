@@ -2673,6 +2673,23 @@ function bindSettingsNav(){
       if(typeof action==="function") action();
     };
   });
+  const sidebar=document.querySelector(".settings-sidebar");
+  if(sidebar){
+    let startX=0,startY=0,dragged=false,suppressClick=false;
+    sidebar.addEventListener("pointerdown",event=>{startX=event.clientX;startY=event.clientY;dragged=false;},{passive:true});
+    sidebar.addEventListener("pointermove",event=>{
+      if(Math.abs(event.clientX-startX)>8&&Math.abs(event.clientX-startX)>Math.abs(event.clientY-startY)) dragged=true;
+    },{passive:true});
+    sidebar.addEventListener("pointerup",()=>{if(dragged){suppressClick=true;setTimeout(()=>{suppressClick=false;},350);}}, {passive:true});
+    sidebar.addEventListener("click",event=>{
+      if(suppressClick&&event.target.closest("[data-settings-nav]")){
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        suppressClick=false;
+      }
+    },true);
+  }
 }
 function openSettingsHistory(){const h=readSettingsHistory();const content='<p class="section-overline">TON ACTIVITÉ</p><h2>Historique de <span>lecture</span></h2><p class="modal-lead">Titres lancés depuis ce profil sur cet appareil.</p>'+(h.length?'<div class="settings-history-list">'+h.map(x=>'<div class="settings-history-row"><span class="settings-history-poster">'+(x.poster?'<img src="'+escapeHtml(x.poster)+'" alt="">':'▶')+'</span><span class="settings-history-info"><strong>'+escapeHtml(x.name)+(x.type==="episode"?" · Épisode":"")+'</strong><small>'+escapeHtml(settingsDate(x.at))+'</small></span></div>').join("")+'</div>':'<div class="settings-empty"><h3>Ton historique est vide</h3><p>Lance un film ou un épisode : il apparaîtra ici.</p></div>')+'<button class="text-button profile-cancel" id="settingsClearHistory" '+(!h.length?'disabled':'')+'>Effacer l’historique local</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("history",content)+'</div>');bindSettingsNav();$("#settingsClearHistory").onclick=()=>{if(confirm("Effacer l’historique local de ce profil ?")){localStorage.removeItem(settingsHistoryKey());openSettingsHistory();}};}
 function openSettingsDownloads(){
