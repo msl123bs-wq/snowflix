@@ -653,7 +653,7 @@ function visibleTitles() {
       const metadata = normalizeType([t.genre, t.name, t.description].filter(Boolean).join(" "));
       if (state.filter === "documentaire") return /documentaire|documentary|docu/.test(metadata);
       if (state.filter === "reality") return /telerealite|realitytv|realityshow/.test(metadata);
-      if (state.filter === "jeunesse") return /jeunesse|enfant|kids|children|famille|family/.test(metadata);
+      if (state.filter === "jeunesse") return false;
       return false;
     });
   }
