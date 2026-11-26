@@ -229,6 +229,15 @@ async function restoreEncryptedBackup() {
 
   async function insertRowsFromJsonStream(readable, client) {
     const decoder = new StringDecoder("utf8");
+    const columnTypesResult = await client.query(
+      "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ANY($1::text[])",
+      [BACKUP_TABLES]
+    );
+    const jsonColumns = new Set(
+      columnTypesResult.rows
+        .filter(column => column.data_type === "json" || column.data_type === "jsonb")
+        .map(column => column.table_name + "." + column.column_name)
+    );
     const counts = Object.fromEntries(BACKUP_TABLES.map(table => [table, 0]));
     const seenTables = new Set();
     const marker = '"tables":{';
@@ -339,7 +348,15 @@ async function restoreEncryptedBackup() {
             if (!columns.length || columns.some(column => !/^[a-z_][a-z0-9_]*$/i.test(column))) {
               throw new Error("Colonnes invalides dans la sauvegarde " + currentTable + ".");
             }
-            const values = columns.map(column => row[column]);
+            const values = columns.map(column => {
+              const value = row[column];
+              // pg traite les tableaux JS comme des tableaux SQL. Pour une colonne
+              // json/jsonb, il faut lui transmettre une chaîne JSON explicite.
+              if (value !== null && value !== undefined && jsonColumns.has(currentTable + "." + column)) {
+                return JSON.stringify(value);
+              }
+              return value;
+            });
             const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
             return client.query(
               'INSERT INTO "' + currentTable + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
