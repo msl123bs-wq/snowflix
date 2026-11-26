@@ -3593,7 +3593,7 @@ accountMenu?.addEventListener("click", event => {
     const overlay=document.createElement("div");
     overlay.className="session-confirm-overlay";
     overlay.innerHTML='<div class="session-confirm-dialog"><h2>Se déconnecter ?</h2><p>Tu devras te reconnecter pour accéder à ton compte.</p><div class="session-confirm-actions"><button class="button button-secondary" type="button" data-cancel-top-logout>Annuler</button><button class="button button-danger" type="button" data-confirm-top-logout>Déconnecter</button></div></div>';
-    modalContent.appendChild(overlay);
+    document.body.appendChild(overlay);
     overlay.querySelector("[data-cancel-top-logout]").onclick=()=>overlay.remove();
     overlay.querySelector("[data-confirm-top-logout]").onclick=async()=>{
       const button=overlay.querySelector("[data-confirm-top-logout]");
