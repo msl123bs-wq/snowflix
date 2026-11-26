@@ -2780,8 +2780,12 @@ async function openSettingsDevices(){
     const otherSessions=Array.isArray(data.otherSessions)?data.otherSessions:[];
     const other=otherSessions.length;
     const formatDeviceLocation=(country,city,ip)=>{const location=[country,city].filter(Boolean).join(", ");return '<small>'+escapeHtml((location?location+" · ":"")+(ip||"IP indisponible"))+'</small>';};
-    const currentCard='<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Cet appareil · '+escapeHtml(os)+' · '+escapeHtml(browser)+'</strong>'+formatDeviceLocation(data.currentCountry,data.currentCity,data.currentIp)+'</span></div>';
-    const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'</span><button type="button" class="session-device-remove" data-revoke-token="'+escapeHtml(session.revokeToken||"")+'" aria-label="Déconnecter cet appareil" title="Déconnecter cet appareil">×</button></div>').join("");
+    const deviceIcon=type=>type==="mobile"
+      ?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="2.2"/><path d="M10 18.5h4"/></svg>'
+      :'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="M8 21h8m-4-3.5V21"/></svg>';
+    const currentType=data.currentDeviceType||(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)?"mobile":"desktop");
+    const currentCard='<div class="settings-device-card"><span class="settings-device-icon">'+deviceIcon(currentType)+'</span><span><strong>Cet appareil · '+escapeHtml(os)+' · '+escapeHtml(browser)+'</strong>'+formatDeviceLocation(data.currentCountry,data.currentCity,data.currentIp)+'</span></div>';
+    const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">'+deviceIcon(session.deviceType)+'</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'</span><button type="button" class="session-device-remove" data-revoke-token="'+escapeHtml(session.revokeToken||"")+'" aria-label="Déconnecter cet appareil" title="Déconnecter cet appareil">×</button></div>').join("");
     if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     list?.querySelectorAll(".session-device-remove").forEach(button=>{
       button.onclick=()=>{
