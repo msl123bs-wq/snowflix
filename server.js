@@ -1142,7 +1142,7 @@ app.get("/api/auth/sessions", requireAuth, async (req, res) => {
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
     const others = result.rows.filter(row => row.sid !== req.sessionID);
-    res.json({ currentExpiresAt: current?.expire || null, currentIp: current?.ip || req.ip || null, otherSessions: others.map(row => ({ ip: row.ip || null, expiresAt: row.expire })) });
+    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, otherSessions: others.map(row => ({ ip: row.ip || null, expiresAt: row.expire })) });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
