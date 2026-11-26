@@ -2812,7 +2812,7 @@ async function openSettingsDevices(){
   }
 }
 function openAccountSettings(){
- const fields=[{key:"name",label:"Prénom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"},{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"}];
+ const fields=[{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"},{key:"name",label:"Prénom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"}];
  const rows=fields.map(f=>'<div class="settings-account-row"><div><span class="settings-account-label">'+f.label+'</span><strong>'+escapeHtml(f.value||f.empty)+'</strong></div><button class="button button-secondary" type="button" data-edit-account="'+f.key+'">Modifier</button></div>').join("");
  const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Mon <span>compte</span></h2><p class="modal-lead">Tes informations personnelles.</p><div class="settings-account-details">'+rows+'</div><button class="text-button profile-logout" id="settingsLogout">Se déconnecter</button>';
  showModal('<div class="profile-screen settings-screen">'+settingsLayout("account",content)+'</div>');
