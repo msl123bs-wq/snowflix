@@ -4663,3 +4663,8 @@ body.view-favorites .empty-state{padding:70px 24px;}
   }
   .settings-main { width:100%; }
 }
+
+
+/* Icônes des appareils connectés : ordinateur ou téléphone. */
+.settings-device-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;color:#e0c27d}
+.settings-device-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
