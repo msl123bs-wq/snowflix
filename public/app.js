@@ -2814,11 +2814,30 @@ async function openSettingsDevices(){
 function openAccountSettings(){
  const fields=[{key:"name",label:"Prénom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"},{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"}];
  const rows=fields.map(f=>'<div class="settings-account-row"><div><span class="settings-account-label">'+f.label+'</span><strong>'+escapeHtml(f.value||f.empty)+'</strong></div><button class="button button-secondary" type="button" data-edit-account="'+f.key+'">Modifier</button></div>').join("");
- const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Mon <span>compte</span></h2><p class="modal-lead">Tes informations personnelles.</p><div class="settings-account-details">'+rows+'</div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button>';
+ const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Mon <span>compte</span></h2><p class="modal-lead">Tes informations personnelles.</p><div class="settings-account-details">'+rows+'</div><button class="text-button profile-logout" id="settingsLogout">Se déconnecter</button>';
  showModal('<div class="profile-screen settings-screen">'+settingsLayout("account",content)+'</div>');
  bindSettingsNav();
  modalContent.querySelectorAll("[data-edit-account]").forEach(button=>button.onclick=()=>editAccountField(button.dataset.editAccount));
- $("#settingsBack").onclick=openMySpace;
+ $("#settingsLogout").onclick=()=>{
+   const overlay=document.createElement("div");
+   overlay.className="session-confirm-overlay";
+   overlay.innerHTML='<div class="session-confirm-dialog"><h2>Se déconnecter ?</h2><p>Tu devras te reconnecter pour accéder à ton compte.</p><div class="session-confirm-actions"><button class="button button-secondary" type="button" data-cancel-account-logout>Annuler</button><button class="button button-danger" type="button" data-confirm-account-logout>Déconnecter</button></div></div>';
+   modalContent.appendChild(overlay);
+   overlay.querySelector("[data-cancel-account-logout]").onclick=()=>overlay.remove();
+   overlay.querySelector("[data-confirm-account-logout]").onclick=async()=>{
+     const confirmButton=overlay.querySelector("[data-confirm-account-logout]");
+     confirmButton.disabled=true;
+     confirmButton.textContent="Déconnexion...";
+     try{
+       await api("/api/auth/logout",{method:"POST"});
+       state.user=null;state.profiles=[];state.activeProfile=null;state.favorites=[];state.view="home";
+       updateAccount();closeModal();render();toast("Déconnexion effectuée.");
+     }catch(err){
+       confirmButton.disabled=false;confirmButton.textContent="Déconnecter";
+       toast(err.message||"Impossible de te déconnecter.");
+     }
+   };
+ };
 }
 function editAccountField(field){
  const config={name:{label:"Prénom",value:state.user?.name||"",type:"text",placeholder:"Ton prénom"},email:{label:"Adresse e-mail",value:state.user?.email||"",type:"email",placeholder:"Ton adresse e-mail"},phone:{label:"Numéro de téléphone",value:state.user?.phone||"",type:"tel",placeholder:"Ton numéro de téléphone"}};
