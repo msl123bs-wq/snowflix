@@ -2760,10 +2760,21 @@ async function openSettingsDevices(){
     const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'</span></div>').join("");
     if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     const revoke=$("#settingsRevokeOtherSessions");
-    if(revoke)revoke.onclick=async()=>{
-      if(!confirm("Déconnecter toutes les autres sessions de ton compte ?"))return;
-      try{const result=await api("/api/auth/sessions",{method:"DELETE"});toast((result.disconnected||0)+" session(s) déconnectée(s).");openSettingsDevices();}
-      catch(err){toast(err.message||"Impossible de déconnecter les autres appareils.");}
+    if(revoke)revoke.onclick=()=>{
+      showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ DU COMPTE</p><h2>Déconnecter les <span>autres appareils</span> ?</h2><p class="modal-lead">Toutes les autres sessions de ton compte PopCiné seront déconnectées. Cet appareil restera connecté.</p><button class="button button-danger form-submit" id="confirmRevokeOtherSessions">Déconnecter les autres appareils</button><button class="text-button profile-cancel" id="cancelRevokeOtherSessions">Annuler</button></div>');
+      $("#cancelRevokeOtherSessions").onclick=openSettingsDevices;
+      $("#confirmRevokeOtherSessions").onclick=async()=>{
+        const confirmButton=$("#confirmRevokeOtherSessions");
+        if(confirmButton)confirmButton.disabled=true;
+        try{
+          const result=await api("/api/auth/sessions",{method:"DELETE"});
+          toast((result.disconnected||0)+" session(s) déconnectée(s).");
+          openSettingsDevices();
+        }catch(err){
+          toast(err.message||"Impossible de déconnecter les autres appareils.");
+          openSettingsDevices();
+        }
+      };
     };
   }catch(err){
     if(list)list.innerHTML='<div class="settings-empty"><h3>Appareils indisponibles</h3><p>'+escapeHtml(err.message||"Impossible de charger les sessions.")+'</p></div>';
