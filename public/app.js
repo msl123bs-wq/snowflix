@@ -3150,14 +3150,8 @@ function openAuth(mode = "login", onGuestContinue = null) {
         ${register ? "Se connecter" : "Créer un compte"}
       </button>
     </div>
-    ${!register ? '<button class="text-button guest-continue-button" type="button" id="continueAsGuest">Continuer en tant qu’invité</button>' : ""}
   `);
 
-  const guestButton = $("#continueAsGuest");
-  if (guestButton) guestButton.onclick = () => {
-    if (typeof onGuestContinue === "function") onGuestContinue();
-    else closeModal();
-  };
 
   $("#switchAuth").onclick = () => {
     openAuth(register ? "login" : "register");
