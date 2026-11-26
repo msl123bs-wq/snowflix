@@ -964,7 +964,7 @@ async function loadTrending() {
       findCatalogTitle(availableTitles, ["Lupin"]),
       findCatalogTitle(availableTitles, ["Spider-Man: Brand New Day", "Spiderman Brand New Day", "Spider-Man Brand NewDay"]),
       findCatalogTitle(availableTitles, ["L'Arène", "L’Arène", "Arene"], { type: "serie", year: 2026 }),
-      findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"])
+      findCatalogTitle(availableTitles, ["L'Odyssée", "L’Odyssée", "Odyssee"], { type: "film", year: 2026 })
     ];
     const uniqueHero = orderedHero.filter((item, index) =>
       item && orderedHero.findIndex(other => other && String(other.id) === String(item.id)) === index
