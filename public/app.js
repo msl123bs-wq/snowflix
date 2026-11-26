@@ -2675,6 +2675,13 @@ function bindSettingsNav(){
   });
   const sidebar=document.querySelector(".settings-sidebar");
   if(sidebar){
+    if(window.matchMedia("(max-width:650px)").matches){
+      const active=sidebar.querySelector(".settings-side-link.active");
+      if(active){
+        const left=active.offsetLeft-(sidebar.clientWidth-active.offsetWidth)/2;
+        sidebar.scrollTo({left:Math.max(0,left),behavior:"smooth"});
+      }
+    }
     let startX=0,startY=0,dragged=false,suppressClick=false;
     sidebar.addEventListener("pointerdown",event=>{startX=event.clientX;startY=event.clientY;dragged=false;},{passive:true});
     sidebar.addEventListener("pointermove",event=>{
