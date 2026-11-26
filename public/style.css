@@ -4683,3 +4683,11 @@ body.view-favorites .empty-state{padding:70px 24px;}
   .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
   .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
 }
+
+
+/* Icône vectorielle Se connecter sur téléphone ; le rendu PC reste identique. */
+.account-menu-login-svg{display:none;width:19px;height:19px}
+@media(max-width:700px){
+  .account-menu-login-glyph{display:none}
+  .account-menu-login-svg{display:block}
+}
