@@ -2716,8 +2716,7 @@ async function openSettingsNotifications(){
 
 function openSettingsSubscription(){
   const content='<p class="section-overline">TON ACCÈS POPCINÉ</p><h2>Abonnement</h2>'+
-    '<div class="settings-subscription-status"><span class="settings-subscription-status-dot"></span><strong>Aucun abonnement</strong></div>'+
-    '<p class="modal-lead">Active un code pour débloquer le catalogue complet et le site sans pub.</p>'+
+    '<div class="settings-subscription-status"><strong>Aucun abonnement</strong><p>Active un code pour débloquer le catalogue complet et le site sans pub.</p></div>'+
     '<div class="settings-security-section settings-subscription-code"><h3>Activer un code</h3>'+
     '<form id="settingsSubscriptionForm"><label class="form-field"><span>Code d’abonnement</span><input name="code" type="text" maxlength="80" autocomplete="off" placeholder="Entre ton code ici" required></label>'+
     '<p class="form-error" id="settingsSubscriptionFeedback" aria-live="polite"></p><button class="button button-primary form-submit" type="submit">Utiliser</button></form></div>'+
