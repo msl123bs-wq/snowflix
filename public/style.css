@@ -4531,11 +4531,23 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .settings-download-expiry{margin-top:14px;line-height:1.55}
 
 
-/* Petite confirmation de déconnexion des appareils */
-.modal:has(.session-confirm-dialog) {
+/* Petite confirmation superposée sans remplacer les paramètres */
+.session-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .58);
+}
+.session-confirm-dialog {
   width: min(380px, 100%);
   padding: 22px 24px;
+  border: 1px solid rgba(255,255,255,.1);
   border-radius: 12px;
+  background: var(--surface, #171717);
+  box-shadow: 0 18px 60px rgba(0,0,0,.4);
 }
 .session-confirm-dialog h2 {
   font: 700 17px/1.35 var(--display);
