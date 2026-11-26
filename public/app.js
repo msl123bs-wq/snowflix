@@ -105,12 +105,27 @@ async function api(url, options = {}) {
     }
   });
 
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.error || "Une erreur est survenue.");
+  const raw = await response.text().catch(() => "");
+  let data = {};
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    data = {};
   }
 
+  if (!response.ok) {
+    const serverMessage = typeof data.error === "string" && data.error.trim()
+      ? data.error.trim()
+      : raw.trim() && raw.trim().length < 240
+        ? raw.trim()
+        : `Erreur serveur (HTTP ${response.status}).`;
+    throw new Error(serverMessage);
+  }
+
+  if (!raw) return {};
+  if (!Object.keys(data).length && raw.trim()) {
+    throw new Error("Réponse serveur illisible. Réessaie dans un instant.");
+  }
   return data;
 }
 
