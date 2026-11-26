@@ -4691,3 +4691,20 @@ body.view-favorites .empty-state{padding:70px 24px;}
   .account-menu-login-glyph{display:none}
   .account-menu-login-svg{display:block}
 }
+
+
+/* Login: accès invité */
+.guest-continue-button {
+  display: block;
+  width: 100%;
+  margin: 18px auto 0;
+  padding: 12px 16px;
+  text-align: center;
+  color: var(--text-muted, #b8b8b8);
+  font-weight: 600;
+  border-radius: 12px;
+}
+.guest-continue-button:hover {
+  color: var(--text, #fff);
+  background: rgba(255,255,255,.07);
+}
