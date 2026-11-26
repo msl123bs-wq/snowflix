@@ -2761,7 +2761,7 @@ async function openSettingsDevices(){
     if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     const revoke=$("#settingsRevokeOtherSessions");
     if(revoke)revoke.onclick=()=>{
-      showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ DU COMPTE</p><h2>Déconnecter les <span>autres appareils</span> ?</h2><p class="modal-lead">Toutes les autres sessions de ton compte PopCiné seront déconnectées. Cet appareil restera connecté.</p><button class="button button-danger form-submit" id="confirmRevokeOtherSessions">Déconnecter les autres appareils</button><button class="text-button profile-cancel" id="cancelRevokeOtherSessions">Annuler</button></div>');
+      showModal('<div class="session-confirm-dialog"><h2>Déconnecter les autres appareils ?</h2><p>Cet appareil restera connecté.</p><div class="session-confirm-actions"><button class="button button-secondary" id="cancelRevokeOtherSessions">Annuler</button><button class="button button-danger" id="confirmRevokeOtherSessions">Déconnecter</button></div></div>');
       $("#cancelRevokeOtherSessions").onclick=openSettingsDevices;
       $("#confirmRevokeOtherSessions").onclick=async()=>{
         const confirmButton=$("#confirmRevokeOtherSessions");
