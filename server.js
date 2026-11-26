@@ -288,11 +288,46 @@ app.use(session({
   }
 }));
 
-// Enregistre l’adresse IP associée à chaque session connectée.
+// Géolocalisation approximative des IP pour l’affichage des appareils.
+const deviceGeoCache = new Map();
+async function lookupDeviceGeo(ip) {
+  if (!ip) return { country: null, city: null };
+  if (deviceGeoCache.has(ip)) return deviceGeoCache.get(ip);
+  const pending = (async () => {
+    try {
+      const response = await fetch("https://ipwho.is/" + encodeURIComponent(ip));
+      if (!response.ok) throw new Error("Service de géolocalisation indisponible");
+      const data = await response.json();
+      if (!data.success) return { country: null, city: null };
+      return { country: typeof data.country === "string" ? data.country : null, city: typeof data.city === "string" ? data.city : null };
+    } catch (err) {
+      console.warn("Géolocalisation IP indisponible:", err.message);
+      return { country: null, city: null };
+    }
+  })();
+  deviceGeoCache.set(ip, pending);
+  const result = await pending;
+  deviceGeoCache.set(ip, result);
+  return result;
+}
+
+// Enregistre l’adresse IP et sa localisation approximative pour chaque session connectée.
 app.use((req, res, next) => {
   if (req.session?.user?.id) {
     const ip = String(req.ip || req.socket?.remoteAddress || "").slice(0, 64);
-    if (ip && req.session.deviceIp !== ip) req.session.deviceIp = ip;
+    if (ip && req.session.deviceIp !== ip) {
+      req.session.deviceIp = ip;
+      req.session.deviceCountry = null;
+      req.session.deviceCity = null;
+    }
+    if (ip && !req.session.deviceCountry && !req.session.deviceCity) {
+      lookupDeviceGeo(ip).then(geo => {
+        if (!req.session) return;
+        req.session.deviceCountry = geo.country;
+        req.session.deviceCity = geo.city;
+        req.session.save(err => { if (err) console.warn("Enregistrement de la localisation IP impossible:", err.message); });
+      });
+    }
   }
   next();
 });
@@ -1138,12 +1173,12 @@ app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire, sess->>'deviceIp' AS ip FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
+      "SELECT sid, expire, sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
     const others = result.rows.filter(row => row.sid !== req.sessionID);
-    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, otherSessions: others.map(row => ({ ip: row.ip || null, expiresAt: row.expire })) });
+    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, currentCountry: current?.country || null, currentCity: current?.city || null, otherSessions: others.map(row => ({ ip: row.ip || null, country: row.country || null, city: row.city || null, expiresAt: row.expire })) });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
