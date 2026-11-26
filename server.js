@@ -778,23 +778,8 @@ async function initDb() {
       AND NOT EXISTS (SELECT 1 FROM favorites f WHERE f.title_id = t.id)
       AND NOT EXISTS (SELECT 1 FROM weekly_pick w WHERE w.title_id = t.id)
   `);
-  // Reclasse les donghua chinois déjà présents : TMDB conserve leur langue d'origine.
-  if (process.env.TMDB_API_KEY) {
-    const chineseCandidates = await pool.query("SELECT id,tmdb_id FROM titles WHERE type='dessin' AND tmdb_media_type='tv' AND tmdb_id IS NOT NULL AND type_override=FALSE");
-    for (let offset = 0; offset < chineseCandidates.rows.length; offset += 8) {
-      const batch = chineseCandidates.rows.slice(offset, offset + 8);
-      await Promise.all(batch.map(async title => {
-        try {
-          const details = await tmdbRequest("tv/" + encodeURIComponent(title.tmdb_id));
-          if (details?.original_language === "zh" && (details.genres || []).some(genre => genre.id === 16)) {
-            await pool.query("UPDATE titles SET type='anime' WHERE id=$1 AND type='dessin' AND type_override=FALSE", [title.id]);
-          }
-        } catch (err) {
-          console.warn("Classement donghua TMDB ignoré pour le titre " + title.id + " :", err.message);
-        }
-      }));
-    }
-  }
+  // Le reclassement TMDB est exécuté en arrière-plan après l'ouverture du serveur.
+
   await pool.query("UPDATE users SET role = CASE WHEN LOWER(email) = $1 THEN 'admin' ELSE 'user' END", [ADMIN_EMAIL]);
 
   // Migration douce : chaque ancien compte reçoit un profil principal.
@@ -823,6 +808,29 @@ async function initDb() {
   );
 
   await restoreEncryptedBackup();
+}
+
+async function reclassifyChineseCandidates() {
+  if (!process.env.TMDB_API_KEY) return;
+  try {
+    const chineseCandidates = await pool.query("SELECT id,tmdb_id FROM titles WHERE type='dessin' AND tmdb_media_type='tv' AND tmdb_id IS NOT NULL AND type_override=FALSE");
+    for (let offset = 0; offset < chineseCandidates.rows.length; offset += 8) {
+      const batch = chineseCandidates.rows.slice(offset, offset + 8);
+      await Promise.all(batch.map(async title => {
+        try {
+          const details = await tmdbRequest("tv/" + encodeURIComponent(title.tmdb_id));
+          if (details?.original_language === "zh" && (details.genres || []).some(genre => genre.id === 16)) {
+            await pool.query("UPDATE titles SET type='anime' WHERE id=$1 AND type='dessin' AND type_override=FALSE", [title.id]);
+          }
+        } catch (err) {
+          console.warn("Classement donghua TMDB ignoré pour le titre " + title.id + " :", err.message);
+        }
+      }));
+    }
+    console.log("Reclassement des donghua TMDB terminé.");
+  } catch (err) {
+    console.error("Reclassement des donghua TMDB interrompu :", err.message);
+  }
 }
 
 function requireAuth(req, res, next) {
@@ -2436,6 +2444,7 @@ initDb().then(() => {
   // et peut dépasser la mémoire disponible du conteneur Railway.
   // On conserve le catalogue existant et on évite de lancer ce traitement au démarrage.
   console.log("Synchronisation automatique complète TMDB désactivée pour protéger la mémoire du serveur.");
+  setImmediate(() => reclassifyChineseCandidates());
   pool.query("SELECT status FROM heiwa_sync_jobs WHERE id=1").then(({rows})=>{
     if(rows[0]?.status==="running"){
       console.log("Reprise de la synchronisation Heiwa persistée dans PostgreSQL.");
