@@ -621,7 +621,25 @@ function visibleTitles() {
     const genre = genreLabels[state.filter.slice(6)] || state.filter.slice(6);
     list = list.filter(t => t.type === "film" && String(t.genre || "").toLowerCase().includes(genre));
   } else if (state.filter !== "all") {
-    list = list.filter(t => t.type === state.filter);
+    const normalizeType = value => String(value || "").toLocaleLowerCase("fr")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "");
+    const type = normalizeType(state.filter);
+    const typeAliases = {
+      jeunesse: ["jeunesse", "kids", "kid", "children", "child", "enfant", "family", "famille"],
+      documentaire: ["documentaire", "documentary", "documentaries", "docu"],
+      reality: ["reality", "telerealite", "televisionreality", "realitytv"]
+    };
+    const acceptedTypes = new Set([type, ...(typeAliases[state.filter] || []).map(normalizeType)]);
+    list = list.filter(t => {
+      const actualType = normalizeType(t.type);
+      if (acceptedTypes.has(actualType)) return true;
+      const metadata = normalizeType([t.genre, t.name, t.description].filter(Boolean).join(" "));
+      if (state.filter === "documentaire") return /documentaire|documentary|docu/.test(metadata);
+      if (state.filter === "reality") return /telerealite|realitytv|realityshow/.test(metadata);
+      if (state.filter === "jeunesse") return /jeunesse|enfant|kids|children|famille|family/.test(metadata);
+      return false;
+    });
   }
 
   if (state.search) {
