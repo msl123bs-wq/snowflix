@@ -65,6 +65,10 @@ function goToView(view, options = {}) {
       state.catalogLoading = false;
       state.catalogLoadError = "";
       render();
+    } else if (options.noLoad) {
+      // init() vient déjà de tenter le chargement : garder son éventuel message d'erreur.
+      state.catalogLoading = false;
+      render();
     } else {
       // Comme Demandes : le loader démarre à l'ouverture du catalogue.
       state.catalogLoading = true;
@@ -3862,7 +3866,7 @@ async function init() {
   if (state.user && state.activeProfile) await refreshFavorites();
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true });
+  if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true, noLoad: true });
   else if (path === ROUTES.tv) goToView("tv", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
