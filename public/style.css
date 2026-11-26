@@ -4498,3 +4498,13 @@ body.view-favorites .empty-state{padding:70px 24px;}
 
 /* Icônes vectorielles de navigation */
 .settings-side-link{display:flex;align-items:center;gap:10px}.settings-nav-icon,.admin-nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 19px;width:19px;height:19px;color:currentColor}.settings-nav-icon svg,.admin-nav-icon svg{display:block;width:18px;height:18px}.settings-side-link.active .settings-nav-icon{color:#f0d9a5}.admin-nav-button{gap:8px}.admin-nav-icon{flex-basis:20px;width:20px;height:20px;color:#d8c69d}.admin-nav-icon svg{width:19px;height:19px}@media(max-width:650px){.settings-side-link{gap:6px}.settings-nav-icon{flex-basis:16px;width:16px;height:16px}.settings-nav-icon svg{width:16px;height:16px}}
+
+/* Gestion des notifications dans PopCiné Studio */
+.admin-notification-form-actions,.admin-notification-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-notification-form-actions [hidden]{display:none}
+.admin-notification-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.admin-notification-row-content{min-width:0;flex:1}
+.admin-notification-actions{flex:0 0 auto}
+.admin-notification-actions button{font-size:12px}
+.admin-notification-delete{color:#ef7777}
+@media(max-width:600px){.admin-notification-row{flex-direction:column}.admin-notification-actions{width:100%;justify-content:flex-end}}
