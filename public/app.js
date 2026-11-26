@@ -34,6 +34,8 @@ const state = {
   visibleLimit: 120
 };
 
+let titlesLoadPromise = null;
+
 const backdrop = $("#modalBackdrop");
 
 const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace" };
@@ -58,11 +60,18 @@ function goToView(view, options = {}) {
   $("#catalogueSearchInput").value = "";
   $("#desktopCatalogueSearchInput").value = "";
   if (state.view === "catalogue") {
-    // Comme Demandes : afficher le chargement avant la requête réseau.
-    state.catalogLoading = true;
-    state.catalogLoadError = "";
-    render();
-    loadTitles();
+    if (state.titles.length) {
+      // Le catalogue est déjà disponible : ne pas relancer une requête inutile.
+      state.catalogLoading = false;
+      state.catalogLoadError = "";
+      render();
+    } else {
+      // Comme Demandes : le loader démarre à l'ouverture du catalogue.
+      state.catalogLoading = true;
+      state.catalogLoadError = "";
+      render();
+      loadTitles();
+    }
   } else {
     render();
   }
@@ -1379,9 +1388,11 @@ function render() {
   grid.innerHTML = list.length
     ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
     : state.view !== "favorites" && state.catalogLoading && !state.titles.length
-      ? '<div class="requests-loading catalog-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement du catalogue...</span></div>'
+      ? (state.view === "catalogue"
+        ? '<div class="requests-loading catalog-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement du catalogue...</span></div>'
+        : '<div class="empty-state"></div>')
       : state.view !== "favorites" && state.catalogLoadError && !state.titles.length
-        ? '<div class="empty-state">' + escapeHtml(state.catalogLoadError) + '</div>'
+        ? '<div class="empty-state">' + escapeHtml(state.catalogLoadError) + '<p><button class="button button-glass" type="button" data-catalog-retry>Réessayer</button></p></div>'
         : (() => {
         const suggestion = state.view !== "favorites" ? findSearchSuggestion(state.search) : null;
         return `<div class="empty-state">
@@ -1589,28 +1600,45 @@ $("#continueGrid").addEventListener("click", e => {
   launchPlayback(title, Number(item.currentTime) || 0);
 });
 
-async function loadTitles() {
-  const hasCachedCatalog = state.titles.length > 0;
-  state.catalogLoading = true;
-  state.catalogLoadError = "";
-  if (!hasCachedCatalog) render();
+function loadTitles() {
+  // Une seule requête catalogue à la fois, même si l'accueil et Catalogue
+  // demandent les données simultanément.
+  if (titlesLoadPromise) return titlesLoadPromise;
 
-  try {
-    const data = await api("/api/titles");
-    const freshTitles = Array.isArray(data.titles) ? data.titles : [];
+  const task = (async () => {
+    const hasCachedCatalog = state.titles.length > 0;
+    state.catalogLoading = true;
+    state.catalogLoadError = "";
+    if (!hasCachedCatalog) render();
 
-    state.titles = freshTitles;
-    saveCatalogCache(freshTitles);
-    removeUnavailableWatchHistory(state.titles);
-    renderContinueWatching();
-  } catch (e) {
-    // Le cache local reste affiché si disponible ; sinon on indique une erreur réseau,
-    // sans la confondre avec une recherche qui n'a aucun résultat.
-    if (!hasCachedCatalog) state.catalogLoadError = "Impossible de charger le catalogue. Vérifie ta connexion puis réessaie.";
-  } finally {
-    state.catalogLoading = false;
-    render();
-  }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const data = await api("/api/titles", { signal: controller.signal });
+      const freshTitles = Array.isArray(data.titles) ? data.titles : [];
+
+      state.titles = freshTitles;
+      saveCatalogCache(freshTitles);
+      removeUnavailableWatchHistory(state.titles);
+      renderContinueWatching();
+    } catch (e) {
+      // Si le serveur ne répond jamais, on sort du loader et on permet de réessayer.
+      if (!hasCachedCatalog) {
+        state.catalogLoadError = e.name === "AbortError"
+          ? "Le catalogue met trop de temps à répondre. Réessaie."
+          : "Impossible de charger le catalogue. Vérifie ta connexion puis réessaie.";
+      }
+    } finally {
+      clearTimeout(timeout);
+      state.catalogLoading = false;
+      render();
+    }
+  })();
+
+  titlesLoadPromise = task.finally(() => {
+    titlesLoadPromise = null;
+  });
+  return titlesLoadPromise;
 }
 
 function showGuestFavoritesPrompt() {
@@ -3554,6 +3582,11 @@ document.addEventListener("keydown", event => {
 // Ouverture des fiches
 
 $("#catalogGrid").addEventListener("click", e => {
+  const retryCatalog = e.target.closest("[data-catalog-retry]");
+  if (retryCatalog) {
+    loadTitles();
+    return;
+  }
   const smartSearch = e.target.closest("[data-smart-search]");
   if (smartSearch) {
     const value = smartSearch.dataset.smartSearch;
