@@ -8,6 +8,9 @@ const crypto = require("crypto");
 const zlib = require("zlib");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
+const { Readable, Writable, PassThrough } = require("stream");
+const { pipeline } = require("stream/promises");
+const { StringDecoder } = require("string_decoder");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,32 +55,68 @@ async function createEncryptedBackup() {
   }
   backupRunning = true;
   try {
-    const tables = {};
-    for (const table of BACKUP_TABLES) {
-      const result = await pool.query('SELECT * FROM "' + table + '"');
-      tables[table] = result.rows;
-    }
-    // Compresse le JSON avant chiffrement : les tables d'épisodes peuvent être volumineuses.
-    // Cela réduit fortement la taille envoyée à GitHub et le pic mémoire de l'encodage base64.
-    let payload = JSON.stringify({
-      format: "popcine-backup-v1",
-      createdAt: new Date().toISOString(),
-      tables
-    });
-    for (const table of BACKUP_TABLES) tables[table] = null;
-    let compressed = zlib.gzipSync(payload, { level: 6 });
-    payload = null;
+    // Lecture cohérente en petits lots : ne charge jamais toutes les tables en mémoire.
+    const client = await pool.connect();
+    const createdAt = new Date().toISOString();
     const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-    const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
-    compressed = null;
+    const encryptedChunks = [];
+    const collector = new Writable({
+      write(chunk, _encoding, callback) {
+        encryptedChunks.push(Buffer.from(chunk));
+        callback();
+      }
+    });
+
+    async function* createPayloadChunks() {
+      yield Buffer.from('{"format":"popcine-backup-v1","createdAt":' + JSON.stringify(createdAt) + ',"tables":{');
+      let firstTable = true;
+      for (const table of BACKUP_TABLES) {
+        if (!firstTable) yield Buffer.from(",");
+        firstTable = false;
+        yield Buffer.from(JSON.stringify(table) + ":[");
+        await client.query('DECLARE popcine_backup_cursor NO SCROLL CURSOR FOR SELECT * FROM "' + table + '"');
+        let firstRow = true;
+        while (true) {
+          const result = await client.query("FETCH FORWARD 200 FROM popcine_backup_cursor");
+          if (!result.rows.length) break;
+          for (const row of result.rows) {
+            if (!firstRow) yield Buffer.from(",");
+            firstRow = false;
+            yield Buffer.from(JSON.stringify(row));
+          }
+        }
+        await client.query("CLOSE popcine_backup_cursor");
+        yield Buffer.from("]");
+      }
+      yield Buffer.from("}}");
+    }
+
+    try {
+      await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+      await pipeline(
+        Readable.from(createPayloadChunks(), { objectMode: false }),
+        zlib.createGzip({ level: 6 }),
+        cipher,
+        collector
+      );
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+
+    const encryptedBytes = Buffer.concat(encryptedChunks);
+    encryptedChunks.length = 0;
     const backupFile = JSON.stringify({
       algorithm: "aes-256-gcm",
       compression: "gzip",
       iv: iv.toString("base64"),
       tag: cipher.getAuthTag().toString("base64"),
-      data: encrypted.toString("base64")
+      data: encryptedBytes.toString("base64")
     });
     const token = process.env.GITHUB_BACKUP_TOKEN;
     const repository = process.env.GITHUB_BACKUP_REPO;
@@ -127,85 +166,249 @@ async function restoreEncryptedBackup() {
   if (process.env.RESTORE_BACKUP_ON_START !== "true") return;
   if (!backupIsConfigured()) throw new Error("Restauration impossible : variables GitHub ou clé de chiffrement manquantes.");
 
-  const counts = await Promise.all(BACKUP_TABLES.map(async table => {
+  const countsBeforeRestore = await Promise.all(BACKUP_TABLES.map(async table => {
     const result = await pool.query('SELECT COUNT(*)::int AS count FROM "' + table + '"');
     return { table, count: result.rows[0].count };
   }));
-  if (counts.some(item => item.count > 0)) {
+  if (countsBeforeRestore.some(item => item.count > 0)) {
     console.log("Restauration ignorée : la base contient déjà des données. Aucune donnée n'a été modifiée.");
     return;
   }
 
   const repository = process.env.GITHUB_BACKUP_REPO;
   const apiUrl = "https://api.github.com/repos/" + repository + "/contents/backups/popcine-backup.enc";
-  const response = await fetch(apiUrl + "?ref=main", {
-    headers: {
-      Authorization: "Bearer " + process.env.GITHUB_BACKUP_TOKEN,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28"
-    }
-  });
+  const headers = {
+    Authorization: "Bearer " + process.env.GITHUB_BACKUP_TOKEN,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  const response = await fetch(apiUrl + "?ref=main", { headers });
   if (!response.ok) throw new Error("Lecture de la sauvegarde GitHub impossible (HTTP " + response.status + ").");
   const file = await response.json();
-  let encodedContent = file.content;
-  if ((!encodedContent || file.encoding !== "base64") && file.sha) {
-    const blobResponse = await fetch("https://api.github.com/repos/" + repository + "/git/blobs/" + file.sha, {
-      headers: {
-        Authorization: "Bearer " + process.env.GITHUB_BACKUP_TOKEN,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      }
-    });
-    if (!blobResponse.ok) {
-      throw new Error("Lecture du fichier de sauvegarde GitHub impossible via son identifiant (HTTP " + blobResponse.status + ").");
-    }
-    const blob = await blobResponse.json();
-    if (blob.encoding !== "base64" || !blob.content) {
-      throw new Error("GitHub n'a pas fourni le contenu du fichier de sauvegarde.");
-    }
-    encodedContent = blob.content;
-  }
-  if (!encodedContent) throw new Error("Le fichier de sauvegarde GitHub est vide ou illisible.");
+  if (!file.sha) throw new Error("GitHub n'a pas fourni l'identifiant de la sauvegarde.");
 
-  const encrypted = JSON.parse(Buffer.from(encodedContent.replace(/\s/g, ""), "base64").toString("utf8"));
-  if (encrypted.algorithm !== "aes-256-gcm") throw new Error("Format de chiffrement inconnu.");
-  const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
-  const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(encrypted.iv, "base64"));
-  decipher.setAuthTag(Buffer.from(encrypted.tag, "base64"));
-  const decrypted = Buffer.concat([
-    decipher.update(Buffer.from(encrypted.data, "base64")),
-    decipher.final()
-  ]);
-  const clear = encrypted.compression === "gzip"
-    ? zlib.gunzipSync(decrypted).toString("utf8")
-    : decrypted.toString("utf8");
-  const payload = JSON.parse(clear);
-  if (payload.format !== "popcine-backup-v1" || !payload.tables) throw new Error("La sauvegarde n'a pas le format PopCiné attendu.");
-  for (const table of BACKUP_TABLES) {
-    if (!Array.isArray(payload.tables[table])) payload.tables[table] = [];
+  // Récupère le blob brut plutôt que son enveloppe API en base64.
+  const blobResponse = await fetch("https://api.github.com/repos/" + repository + "/git/blobs/" + file.sha, {
+    headers: {
+      ...headers,
+      Accept: "application/vnd.github.raw+json"
+    }
+  });
+  if (!blobResponse.ok) {
+    throw new Error("Lecture du fichier de sauvegarde GitHub impossible (HTTP " + blobResponse.status + ").");
   }
-  if (!payload.tables.users.length || !payload.tables.titles.length) {
-    throw new Error("La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée.");
+  let envelopeText = await blobResponse.text();
+  let encrypted;
+  try {
+    encrypted = JSON.parse(envelopeText);
+  } catch (_err) {
+    throw new Error("Le fichier de sauvegarde GitHub n'est pas un JSON valide.");
+  } finally {
+    envelopeText = null;
+  }
+
+  if (encrypted.algorithm !== "aes-256-gcm" || encrypted.compression !== "gzip") {
+    throw new Error("Format de chiffrement ou de compression inconnu.");
+  }
+  if (typeof encrypted.data !== "string" || !encrypted.data.length) {
+    throw new Error("Le fichier de sauvegarde GitHub ne contient aucune donnée.");
+  }
+  const key = Buffer.from(process.env.BACKUP_ENCRYPTION_KEY, "hex");
+  const iv = Buffer.from(encrypted.iv || "", "base64");
+  const authTag = Buffer.from(encrypted.tag || "", "base64");
+  if (key.length !== 32 || iv.length !== 12 || authTag.length !== 16) {
+    throw new Error("Clé ou paramètres de chiffrement invalides pour la sauvegarde.");
+  }
+
+  function* decodeEncryptedChunks(value) {
+    const chunkSize = 64 * 1024; // multiple de 4 pour conserver l'alignement base64
+    for (let offset = 0; offset < value.length; offset += chunkSize) {
+      yield Buffer.from(value.slice(offset, offset + chunkSize), "base64");
+    }
+  }
+
+  async function insertRowsFromJsonStream(readable, client) {
+    const decoder = new StringDecoder("utf8");
+    const counts = Object.fromEntries(BACKUP_TABLES.map(table => [table, 0]));
+    const seenTables = new Set();
+    const marker = '"tables":{';
+    let state = "header";
+    let header = "";
+    let tableKey = "";
+    let currentTable = null;
+    let rowText = "";
+    let rowDepth = 0;
+    let inString = false;
+    let escaped = false;
+
+    async function consumeCharacter(character) {
+      if (state === "header") {
+        header += character;
+        if (header.length > 65536) throw new Error("En-tête de sauvegarde trop volumineux.");
+        if (header.endsWith(marker)) {
+          let prefix = header.slice(0, -marker.length);
+          if (prefix.endsWith(",")) prefix = prefix.slice(0, -1);
+          const metadata = JSON.parse(prefix + "}");
+          if (metadata.format !== "popcine-backup-v1") throw new Error("La sauvegarde n'a pas le format PopCiné attendu.");
+          state = "tableKeyOrEnd";
+        }
+        return;
+      }
+
+      if (state === "tableKeyOrEnd") {
+        if (/\s|,/.test(character)) return;
+        if (character === "}") {
+          state = "rootEnd";
+          return;
+        }
+        if (character === '"') {
+          tableKey = "";
+          state = "tableKey";
+          return;
+        }
+        throw new Error("Structure des tables invalide dans la sauvegarde.");
+      }
+
+      if (state === "tableKey") {
+        if (character === '"') {
+          const expected = BACKUP_TABLES[seenTables.size];
+          if (!BACKUP_TABLES.includes(tableKey) || seenTables.has(tableKey) || tableKey !== expected) {
+            throw new Error("Ordre ou nom de table inattendu dans la sauvegarde : " + tableKey);
+          }
+          currentTable = tableKey;
+          seenTables.add(tableKey);
+          state = "tableColon";
+        } else if (character === "\\") {
+          throw new Error("Nom de table échappé inattendu dans la sauvegarde.");
+        } else {
+          tableKey += character;
+        }
+        return;
+      }
+
+      if (state === "tableColon") {
+        if (/\s/.test(character)) return;
+        if (character !== ":") throw new Error("Séparateur de table invalide dans la sauvegarde.");
+        state = "tableArrayStart";
+        return;
+      }
+
+      if (state === "tableArrayStart") {
+        if (/\s/.test(character)) return;
+        if (character !== "[") throw new Error("Les données de la table " + currentTable + " ne sont pas un tableau.");
+        state = "tableRows";
+        return;
+      }
+
+      if (state === "tableRows") {
+        if (/\s|,/.test(character)) return;
+        if (character === "]") {
+          currentTable = null;
+          state = "tableKeyOrEnd";
+          return;
+        }
+        if (character !== "{") throw new Error("Ligne invalide dans la table " + currentTable + ".");
+        rowText = "{";
+        rowDepth = 1;
+        inString = false;
+        escaped = false;
+        state = "row";
+        return;
+      }
+
+      if (state === "row") {
+        rowText += character;
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (character === "\\") escaped = true;
+          else if (character === '"') inString = false;
+          return;
+        }
+        if (character === '"') {
+          inString = true;
+        } else if (character === "{") {
+          rowDepth++;
+        } else if (character === "}") {
+          rowDepth--;
+          if (rowDepth === 0) {
+            const row = JSON.parse(rowText);
+            if (!row || typeof row !== "object" || Array.isArray(row)) {
+              throw new Error("Enregistrement invalide dans la table " + currentTable + ".");
+            }
+            const columns = Object.keys(row);
+            if (!columns.length || columns.some(column => !/^[a-z_][a-z0-9_]*$/i.test(column))) {
+              throw new Error("Colonnes invalides dans la sauvegarde " + currentTable + ".");
+            }
+            const values = columns.map(column => row[column]);
+            const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
+            await client.query(
+              'INSERT INTO "' + currentTable + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
+              values
+            );
+            counts[currentTable]++;
+            rowText = "";
+            state = "tableRows";
+          }
+        }
+        return;
+      }
+
+      if (state === "rootEnd") {
+        if (/\s/.test(character)) return;
+        if (character === "}") {
+          state = "done";
+          return;
+        }
+        throw new Error("Fin de sauvegarde invalide.");
+      }
+
+      if (state === "done") {
+        if (!/\s/.test(character)) throw new Error("Données supplémentaires après la sauvegarde.");
+        return;
+      }
+
+      throw new Error("État de lecture de sauvegarde inconnu.");
+    }
+
+    for await (const chunk of readable) {
+      const text = decoder.write(chunk);
+      for (let index = 0; index < text.length; index++) {
+        await consumeCharacter(text[index]);
+      }
+    }
+    const tail = decoder.end();
+    for (let index = 0; index < tail.length; index++) {
+      await consumeCharacter(tail[index]);
+    }
+
+    if (state !== "done" || seenTables.size !== BACKUP_TABLES.length) {
+      throw new Error("La sauvegarde est incomplète ou contient des tables manquantes.");
+    }
+    if (!counts.users || !counts.titles) {
+      throw new Error("La sauvegarde ne contient pas les comptes ou le catalogue : restauration annulée.");
+    }
+    return counts;
   }
 
   const client = await pool.connect();
+  let transactionStarted = false;
+  let source = null;
+  let decipher = null;
+  let decompressor = null;
+  let pipelineDone = null;
   try {
     await client.query("BEGIN");
-    for (const table of BACKUP_TABLES) {
-      const rows = payload.tables[table];
-      for (const row of rows) {
-        const columns = Object.keys(row);
-        if (!columns.length || columns.some(column => !/^[a-z_][a-z0-9_]*$/i.test(column))) {
-          throw new Error("Colonnes invalides dans la sauvegarde " + table + ".");
-        }
-        const values = columns.map(column => row[column]);
-        const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
-        await client.query(
-          'INSERT INTO "' + table + '" (' + columns.map(column => '"' + column + '"').join(",") + ") VALUES (" + placeholders + ")",
-          values
-        );
-      }
-    }
+    transactionStarted = true;
+    decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(authTag);
+    source = Readable.from(decodeEncryptedChunks(encrypted.data), { objectMode: false });
+    decompressor = zlib.createGunzip();
+    pipelineDone = pipeline(source, decipher, decompressor);
+    pipelineDone.catch(() => {});
+
+    const restoredCounts = await insertRowsFromJsonStream(decompressor, client);
+    await pipelineDone;
+
     for (const table of ["users", "titles", "profiles", "title_requests"]) {
       await client.query(
         "SELECT setval(pg_get_serial_sequence($1,'id'), COALESCE((SELECT MAX(id) FROM " + table + "),1), EXISTS(SELECT 1 FROM " + table + "))",
@@ -213,12 +416,17 @@ async function restoreEncryptedBackup() {
       );
     }
     await client.query("COMMIT");
+    transactionStarted = false;
     console.log("Restauration PopCiné terminée : " +
-      payload.tables.users.length + " comptes, " +
-      payload.tables.titles.length + " titres, " +
-      payload.tables.profiles.length + " profils restaurés.");
+      restoredCounts.users + " comptes, " +
+      restoredCounts.titles + " titres, " +
+      restoredCounts.profiles + " profils restaurés.");
   } catch (err) {
-    await client.query("ROLLBACK");
+    if (source && !source.destroyed) source.destroy();
+    if (decipher && !decipher.destroyed) decipher.destroy();
+    if (decompressor && !decompressor.destroyed) decompressor.destroy();
+    if (pipelineDone) await pipelineDone.catch(() => {});
+    if (transactionStarted) await client.query("ROLLBACK").catch(() => {});
     throw err;
   } finally {
     client.release();
