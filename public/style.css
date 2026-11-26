@@ -4570,3 +4570,9 @@ body.view-favorites .empty-state{padding:70px 24px;}
   padding: 8px 13px;
   font-size: 11px;
 }
+
+
+/* Masque la croix de fermeture pendant la confirmation de déconnexion */
+.modal:has(.session-confirm-overlay) > .modal-close {
+  display: none;
+}
