@@ -2678,8 +2678,11 @@ function bindSettingsNav(){
     if(window.matchMedia("(max-width:650px)").matches){
       const active=sidebar.querySelector(".settings-side-link.active");
       if(active){
-        const left=active.offsetLeft-(sidebar.clientWidth-active.offsetWidth)/2;
-        sidebar.scrollTo({left:Math.max(0,left),behavior:"smooth"});
+        const sidebarRect=sidebar.getBoundingClientRect();
+        const activeRect=active.getBoundingClientRect();
+        const activeCenter=activeRect.left-sidebarRect.left+sidebar.scrollLeft+activeRect.width/2;
+        const targetLeft=activeCenter-sidebar.clientWidth/2;
+        sidebar.scrollTo({left:Math.max(0,Math.min(targetLeft,sidebar.scrollWidth-sidebar.clientWidth)),behavior:"smooth"});
       }
     }
     let startX=0,startY=0,dragged=false,suppressClick=false;
