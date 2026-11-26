@@ -320,11 +320,12 @@ app.use((req, res, next) => {
       req.session.deviceCountry = null;
       req.session.deviceCity = null;
     }
-    if (ip && !req.session.deviceCountry && !req.session.deviceCity) {
+    if (ip && !req.session.deviceGeoChecked) {
       lookupDeviceGeo(ip).then(geo => {
         if (!req.session) return;
         req.session.deviceCountry = geo.country;
         req.session.deviceCity = geo.city;
+        req.session.deviceGeoChecked = true;
         req.session.save(err => { if (err) console.warn("Enregistrement de la localisation IP impossible:", err.message); });
       });
     }
