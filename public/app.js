@@ -2626,7 +2626,7 @@ function openProfilePersonalization() {
   $("#resetProfileImages").onclick=()=>{photoUrl=null;bannerUrl=null;photoPreview.style.backgroundImage="";bannerPreview.style.backgroundImage="";showPhotoInitial();};
   photoInput.onchange=async e=>{try{photoUrl=await readImage(e.target.files[0]);photoPreview.style.backgroundImage=photoUrl?"url('"+photoUrl+"')":"";showPhotoInitial();}catch(err){$("#personalProfileError").textContent=err.message;}e.target.value="";};
   bannerInput.onchange=async e=>{try{bannerUrl=await readImage(e.target.files[0]);bannerPreview.style.backgroundImage=bannerUrl?"url('"+bannerUrl+"')":"";}catch(err){$("#personalProfileError").textContent=err.message;}e.target.value="";};
-  $("#personalProfileBack").onclick = openMySpace;
+  $("#personalProfileBack").onclick = closeModal;
   if ($("#personalAdmin")) $("#personalAdmin").onclick = openAdminPanel;
   if ($("#personalAdmin")) $("#personalAdmin").onclick = openAdminPanel;
   $("#savePersonalProfile").onclick = async () => {
