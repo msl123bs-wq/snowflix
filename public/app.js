@@ -3590,8 +3590,8 @@ accountMenu?.addEventListener("click", event => {
   if (action === "login") return openAuth("login");
   if (action === "register") return openAuth("register");
   if (action === "logout") {
-    openMySpace();
-    $("#logoutButton")?.click();
+    openAccountSettings();
+    $("#settingsLogout")?.click();
   }
 });
 document.addEventListener("click", event => {
