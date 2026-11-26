@@ -287,6 +287,15 @@ app.use(session({
   }
 }));
 
+// Enregistre l’adresse IP associée à chaque session connectée.
+app.use((req, res, next) => {
+  if (req.session?.user?.id) {
+    const ip = String(req.ip || req.socket?.remoteAddress || "").slice(0, 64);
+    if (ip && req.session.deviceIp !== ip) req.session.deviceIp = ip;
+  }
+  next();
+});
+
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone_number || null, role: u.role });
@@ -1128,11 +1137,12 @@ app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
+      "SELECT sid, expire, sess->>'deviceIp' AS ip FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
-    res.json({ currentExpiresAt: current?.expire || null, otherSessions: result.rows.filter(row => row.sid !== req.sessionID).length });
+    const others = result.rows.filter(row => row.sid !== req.sessionID);
+    res.json({ currentExpiresAt: current?.expire || null, currentIp: current?.ip || req.ip || null, otherSessions: others.map(row => ({ ip: row.ip || null, expiresAt: row.expire })) });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
