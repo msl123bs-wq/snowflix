@@ -2205,6 +2205,34 @@ app.post("/api/admin/notifications", requireAdmin, async (req,res) => {
     res.status(500).json({error:"Impossible de publier cette notification."});
   }
 });
+app.patch("/api/admin/notifications/:id", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  const title=String(req.body?.title||"").trim();
+  const message=String(req.body?.message||"").trim();
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Notification invalide."});
+  if(title.length<3||title.length>100)return res.status(400).json({error:"Le titre doit contenir entre 3 et 100 caractères."});
+  if(message.length<3||message.length>3000)return res.status(400).json({error:"Le message doit contenir entre 3 et 3 000 caractères."});
+  try {
+    const result=await pool.query('UPDATE notifications SET title=$1,message=$2 WHERE id=$3 RETURNING id,title,message,created_at AS "createdAt"',[title,message,id]);
+    if(!result.rowCount)return res.status(404).json({error:"Notification introuvable."});
+    res.json({notification:result.rows[0]});
+  } catch(err) {
+    console.error("Modification notification:",err);
+    res.status(500).json({error:"Impossible de modifier cette notification."});
+  }
+});
+app.delete("/api/admin/notifications/:id", requireAdmin, async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:"Notification invalide."});
+  try {
+    const result=await pool.query("DELETE FROM notifications WHERE id=$1 RETURNING id",[id]);
+    if(!result.rowCount)return res.status(404).json({error:"Notification introuvable."});
+    res.json({ok:true,id:result.rows[0].id});
+  } catch(err) {
+    console.error("Suppression notification:",err);
+    res.status(500).json({error:"Impossible de supprimer cette notification."});
+  }
+});
 app.get("/api/admin/overview", requireAdmin, async (_req,res) => {
   try {
     const result=await pool.query("SELECT (SELECT COUNT(*)::int FROM titles) AS titles,(SELECT COUNT(*)::int FROM users) AS users,(SELECT COUNT(*)::int FROM profiles) AS profiles,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NOT NULL AND BTRIM(video_url)<>'') AS videos,(SELECT COUNT(*)::int FROM titles WHERE video_url IS NULL OR BTRIM(video_url)='') AS \"withoutVideos\"");
