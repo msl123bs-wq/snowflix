@@ -3969,4 +3969,16 @@ document.addEventListener("click", event => {
   });
 }, true);
 
-init();
+init().catch(error => {
+  console.error("Initialisation de PopCiné impossible :", error);
+  const hero = $("#hero");
+  if (hero) {
+    const title = $("#heroTitle");
+    const description = $("#heroDescription");
+    if (title) title.textContent = "Bienvenue sur PopCiné";
+    if (description) description.textContent = "Découvre des films, des séries et des dessins animés à regarder.";
+    hero.classList.add("is-ready");
+  }
+  releaseHeroLoadingLock();
+  toast("Une partie de l’accueil n’a pas pu charger. Réessaie dans un instant.");
+});
