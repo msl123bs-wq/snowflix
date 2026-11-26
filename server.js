@@ -565,17 +565,20 @@ async function restorePendingCatalogRelations() {
       }
     }
     const remaining = await client.query("SELECT COUNT(*)::int AS count FROM popcine_catalog_restore_relations");
+    const episodeJob = await client.query("SELECT status FROM heiwa_episode_sync_jobs WHERE id=1");
     const hasUnmatchedRelations = Number(remaining.rows[0].count) > 0;
+    const episodesImported = episodeJob.rows[0]?.status === "done";
+    const restoreStillPending = hasUnmatchedRelations || !episodesImported;
     await client.query(
       "UPDATE popcine_catalog_restore_state SET status=$1,updated_at=NOW() WHERE id=1",
-      [hasUnmatchedRelations ? "pending" : "completed"]
+      [restoreStillPending ? "pending" : "completed"]
     );
     await client.query("COMMIT");
     console.log("Données personnelles rattachées au catalogue réimporté : " + restored + " relations, " + unmatched + " à vérifier.");
-    if (!hasUnmatchedRelations) {
+    if (!restoreStillPending) {
       scheduleBackup(5000);
     } else {
-      console.warn("Sauvegarde automatique toujours en pause : certains titres favoris doivent encore être réimportés.");
+      console.warn("Sauvegarde automatique mise en pause jusqu'à la fin du réimport des épisodes et des favoris.");
     }
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
@@ -915,6 +918,7 @@ async function syncHeiwaEpisodesCatalog(){
    done=i+1;if(done%100===0||done===list.length){await flush();await pool.query("UPDATE heiwa_episode_sync_jobs SET processed=$1,total=$2,episodes=$3,last_title_id=$1,error=NULL WHERE id=1",[done,list.length,count]);}
   }
   await flush();await pool.query("UPDATE heiwa_episode_sync_jobs SET status='done',processed=$1,total=$1,episodes=$2,finished_at=NOW(),error=NULL WHERE id=1",[list.length,count]);
+  await restorePendingCatalogRelations();
   console.log("Export Heiwa terminé : "+list.length+" séries, "+count+" épisodes.");
  }catch(err){try{await pool.query("UPDATE heiwa_episode_sync_jobs SET status='error',error=$1,finished_at=NOW() WHERE id=1 AND status='running'",[err.message]);}catch{}console.error("Export épisodes Heiwa :",err.message);}
  finally{if(locked&&client)try{await client.query("SELECT pg_advisory_unlock(74192851)");}catch{}if(client)client.release();heiwaEpisodeSyncRunning=false;}
