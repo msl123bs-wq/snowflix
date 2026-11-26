@@ -1405,7 +1405,7 @@ function render() {
 
   $("#resultCount").textContent = state.catalogLoading && state.view === "catalogue"
     ? ""
-    : `${list.length.toLocaleString("fr-FR")} contenu${list.length > 1 ? "s" : ""}`;
+    : `${list.length.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} contenu${list.length > 1 ? "s" : ""}`;
 
   $("#sectionTitle").innerHTML =
     state.view === "favorites"
