@@ -777,7 +777,7 @@ function saveCatalogCache(titles) {
   }
 }
 
-const HOME_CACHE_KEY = "popcine.homeSections.v4";
+const HOME_CACHE_KEY = "popcine.homeSections.v5";
 
 function saveHomeSectionsCache() {
   try {
@@ -1011,9 +1011,11 @@ async function loadTrending() {
       ["Totally Spies!", "Totally Spies"],
       ["Bienvenue chez les Loud", "The Loud House"]
     ];
-    state.cartoonsOfMoment = requestedCartoonsOfMoment.map(aliases =>
-      findCatalogTitle(availableTitles, aliases)
-    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    const oggyAndTheCockroaches = findCatalogTitle(availableTitles, requestedCartoonsOfMoment[0], { year: 1999 });
+    state.cartoonsOfMoment = [
+      oggyAndTheCockroaches,
+      ...requestedCartoonsOfMoment.slice(1).map(aliases => findCatalogTitle(availableTitles, aliases))
+    ].filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderCartoonsOfMoment();
     const requestedTrending = [
       { aliases: ["Lupin"] },
