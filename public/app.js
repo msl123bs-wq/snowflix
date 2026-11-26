@@ -2756,9 +2756,9 @@ async function openSettingsDevices(){
     const otherSessions=Array.isArray(data.otherSessions)?data.otherSessions:[];
     const other=otherSessions.length;
     const formatDeviceLocation=(country,city,ip)=>{const location=[country,city].filter(Boolean).join(", ");return '<small>'+escapeHtml((location?location+" · ":"")+(ip||"IP indisponible"))+'</small>';};
-    const currentIp=formatDeviceLocation(data.currentCountry,data.currentCity,data.currentIp);
+    const currentCard='<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Cet appareil · '+escapeHtml(os)+' · '+escapeHtml(browser)+'</strong>'+formatDeviceLocation(data.currentCountry,data.currentCity,data.currentIp)+'<small>Session active · pas d’expiration automatique</small></span></div>';
     const otherCards=otherSessions.map((session,index)=>'<div class="settings-device-card"><span class="settings-device-icon">▣</span><span><strong>Autre session '+(index+1)+'</strong>'+formatDeviceLocation(session.country,session.city,session.ip)+'<small>Session active · pas d’expiration automatique</small></span></div>').join("");
-      (other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
+    if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     const revoke=$("#settingsRevokeOtherSessions");
     if(revoke)revoke.onclick=async()=>{
       if(!confirm("Déconnecter toutes les autres sessions de ton compte ?"))return;
