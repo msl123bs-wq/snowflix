@@ -1384,12 +1384,12 @@ function render() {
   const list = visibleTitles();
 
   const visibleList = list.slice(0, state.visibleLimit);
-  grid.innerHTML = list.length
-    ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
-    : state.view !== "favorites" && state.catalogLoading && !state.titles.length
-      ? (state.view === "catalogue"
-        ? '<div class="requests-loading catalog-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement du catalogue...</span></div>'
-        : '<div class="empty-state"></div>')
+  grid.innerHTML = state.view === "catalogue" && state.catalogLoading
+    ? '<div class="requests-loading catalog-loading" role="status"><span class="requests-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Chargement du catalogue...</span></div>'
+    : list.length
+      ? visibleList.map(card).join("") + (list.length > visibleList.length ? `<button class="button button-glass catalog-load-more" type="button" data-load-more>Afficher ${Math.min(120, list.length - visibleList.length)} contenus de plus (${visibleList.length}/${list.length})</button>` : "")
+      : state.view !== "favorites" && state.catalogLoading && !state.titles.length
+        ? '<div class="empty-state"></div>'
       : state.view !== "favorites" && state.catalogLoadError && !state.titles.length
         ? '<div class="empty-state">' + escapeHtml(state.catalogLoadError) + '<p><button class="button button-glass" type="button" data-catalog-retry>Réessayer</button></p></div>'
         : (() => {
