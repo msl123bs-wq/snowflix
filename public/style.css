@@ -4374,8 +4374,9 @@ body.view-favorites .empty-state{padding:70px 24px;}
 
 .settings-account-details{display:grid;gap:10px;margin:22px 0}
 .settings-account-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)}
-.settings-account-row>div{display:grid;gap:6px;min-width:0}
-.settings-account-label{font-size:12px;color:#aaaab6}
+.settings-account-row>div{display:grid;gap:6px;min-width:0;flex:1;text-align:left;justify-items:start;align-content:center}
+.settings-account-label{display:block;width:100%;font-size:12px;color:#aaaab6;text-align:left}
+.settings-account-row strong{display:block;width:100%;text-align:left}
 .settings-account-row strong{font-size:14px;overflow-wrap:anywhere;color:#f5f5f7}
 .settings-account-row .button{flex:0 0 auto}
 @media(max-width:520px){.settings-account-row{padding:13px;gap:10px}.settings-account-row .button{padding:8px 11px;font-size:12px}}
