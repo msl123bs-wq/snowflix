@@ -54,7 +54,7 @@ function isHomepageBackupTitle(title) {
   if (title?.featured === true) return true;
   const normalize = value => String(value || "")
     .normalize("NFD")
-    .replace(/\\p{Diacritic}/gu, "")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
   const name = normalize(title?.name);
@@ -424,7 +424,7 @@ async function restoreEncryptedBackup() {
               // La table de correspondance permet de rattacher les favoris au catalogue réimporté.
               insertPromise = client.query(
                 "INSERT INTO popcine_catalog_restore_title_map(old_title_id,tmdb_id,tmdb_media_type,name,year,type,payload) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(old_title_id) DO UPDATE SET tmdb_id=EXCLUDED.tmdb_id,tmdb_media_type=EXCLUDED.tmdb_media_type,name=EXCLUDED.name,year=EXCLUDED.year,type=EXCLUDED.type,payload=EXCLUDED.payload",
-                [row.id, row.tmdb_id || null, row.tmdb_media_type || null, row.name || null, row.year || null, row.type || null, JSON.stringify(row)]
+                [row.id, row.tmdb_id || null, row.tmdb_media_type || null, row.name || null, row.year || null, row.type || null, isHomepageBackupTitle(row) ? JSON.stringify(row) : null]
               ).then(async () => {
                 if (isHomepageBackupTitle(row)) await insertArchivedTitle(row);
               });
