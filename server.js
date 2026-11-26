@@ -565,13 +565,18 @@ async function restorePendingCatalogRelations() {
       }
     }
     const remaining = await client.query("SELECT COUNT(*)::int AS count FROM popcine_catalog_restore_relations");
+    const hasUnmatchedRelations = Number(remaining.rows[0].count) > 0;
     await client.query(
       "UPDATE popcine_catalog_restore_state SET status=$1,updated_at=NOW() WHERE id=1",
-      [Number(remaining.rows[0].count) > 0 ? "partial" : "completed"]
+      [hasUnmatchedRelations ? "pending" : "completed"]
     );
     await client.query("COMMIT");
     console.log("Données personnelles rattachées au catalogue réimporté : " + restored + " relations, " + unmatched + " à vérifier.");
-    scheduleBackup(5000);
+    if (!hasUnmatchedRelations) {
+      scheduleBackup(5000);
+    } else {
+      console.warn("Sauvegarde automatique toujours en pause : certains titres favoris doivent encore être réimportés.");
+    }
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;
