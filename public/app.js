@@ -872,13 +872,20 @@ async function loadTrending() {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
     const findCatalogTitle = (items, aliases, options = {}) => {
-      const wanted = aliases.map(normalizeHeroName);
-      return items.find(item => {
+      const wanted = aliases.map(normalizeHeroName).filter(Boolean);
+      const matches = item => {
         if (!item || !item.name) return false;
         if (options.type && item.type !== options.type) return false;
         if (options.year && Number(item.year) !== Number(options.year)) return false;
-        const name = normalizeHeroName(item.name);
-        return wanted.some(alias => name === alias || name.startsWith(alias));
+        return normalizeHeroName(item.name);
+      };
+      // Priorité au titre exact pour éviter qu'une fiche dérivée/sous-titre
+      // du catalogue fraîchement importé soit choisie avant le bon titre.
+      const exact = items.find(item => wanted.includes(matches(item)));
+      if (exact) return exact;
+      return items.find(item => {
+        const name = matches(item);
+        return name && wanted.some(alias => name.startsWith(alias));
       });
     };
     const catalogResponse = await api("/api/titles").catch(() => ({ titles: [] }));
@@ -896,13 +903,9 @@ async function loadTrending() {
       ["Street Fighter"],
       ["Comment braquer une banque"]
     ];
-    state.filmsOfMoment = requestedFilmsOfMoment.map(aliases => {
-      const wanted = aliases.map(normalizeHeroName);
-      return availableTitles.find(item => item && item.name && wanted.some(alias => {
-        const name = normalizeHeroName(item.name);
-        return Boolean(name) && (name === alias || name.startsWith(alias));
-      }));
-    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    state.filmsOfMoment = requestedFilmsOfMoment.map(aliases =>
+      findCatalogTitle(availableTitles, aliases, { type: "film" })
+    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderFilmsOfMoment();
     const requestedSeriesOfMoment = [
       ["VisionQuest", "Vision Quest"],
@@ -916,13 +919,9 @@ async function loadTrending() {
       ["Tulsa King", "TulsaKing"],
       ["Lupin"]
     ];
-    state.seriesOfMoment = requestedSeriesOfMoment.map(aliases => {
-      const wanted = aliases.map(normalizeHeroName);
-      return availableTitles.find(item => item && item.name && wanted.some(alias => {
-        const name = normalizeHeroName(item.name);
-        return Boolean(name) && (name === alias || name.startsWith(alias));
-      }));
-    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    state.seriesOfMoment = requestedSeriesOfMoment.map(aliases =>
+      findCatalogTitle(availableTitles, aliases, { type: "serie" })
+    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderSeriesOfMoment();
     const requestedAnimeOfMoment = [
       ["Bleach"],
@@ -936,13 +935,9 @@ async function loadTrending() {
       ["Classroom of the Elite", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e"],
       ["Baki", "Baki Hanma"]
     ];
-    state.animeOfMoment = requestedAnimeOfMoment.map(aliases => {
-      const wanted = aliases.map(normalizeHeroName);
-      return availableTitles.find(item => item && item.name && wanted.some(alias => {
-        const name = normalizeHeroName(item.name);
-        return Boolean(name) && (name === alias || name.startsWith(alias));
-      }));
-    }).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    state.animeOfMoment = requestedAnimeOfMoment.map(aliases =>
+      findCatalogTitle(availableTitles, aliases)
+    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
     const requestedTrending = [
       { aliases: ["Lupin"] },
