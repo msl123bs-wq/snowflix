@@ -4529,3 +4529,32 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .settings-download-icon svg{width:25px;height:25px}
 .settings-download-empty small{display:block;margin-top:13px;color:rgba(255,255,255,.38);font-size:11px}
 .settings-download-expiry{margin-top:14px;line-height:1.55}
+
+
+/* Petite confirmation de déconnexion des appareils */
+.modal:has(.session-confirm-dialog) {
+  width: min(380px, 100%);
+  padding: 22px 24px;
+  border-radius: 12px;
+}
+.session-confirm-dialog h2 {
+  font: 700 17px/1.35 var(--display);
+  margin: 0 0 7px;
+  letter-spacing: -.02em;
+}
+.session-confirm-dialog p {
+  color: #bab19d;
+  font-size: 12px;
+  margin: 0 0 18px;
+}
+.session-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.session-confirm-actions .button {
+  width: auto;
+  min-height: 34px;
+  padding: 8px 13px;
+  font-size: 11px;
+}
