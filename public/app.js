@@ -2761,16 +2761,21 @@ async function openSettingsDevices(){
     if(list)list.innerHTML=currentCard+(other?otherCards+'<button class="button button-danger settings-revoke-all" id="settingsRevokeOtherSessions">Déconnecter les autres appareils</button>':'<div class="settings-empty compact"><p>Aucune autre session ouverte. Ton compte est connecté uniquement sur cet appareil.</p></div>');
     const revoke=$("#settingsRevokeOtherSessions");
     if(revoke)revoke.onclick=()=>{
-      showModal('<div class="session-confirm-dialog"><h2>Déconnecter les autres appareils ?</h2><p>Cet appareil restera connecté.</p><div class="session-confirm-actions"><button class="button button-secondary" id="cancelRevokeOtherSessions">Annuler</button><button class="button button-danger" id="confirmRevokeOtherSessions">Déconnecter</button></div></div>');
-      $("#cancelRevokeOtherSessions").onclick=openSettingsDevices;
+      const overlay=document.createElement("div");
+      overlay.className="session-confirm-overlay";
+      overlay.innerHTML='<div class="session-confirm-dialog"><h2>Déconnecter les autres appareils ?</h2><p>Cet appareil restera connecté.</p><div class="session-confirm-actions"><button class="button button-secondary" id="cancelRevokeOtherSessions">Annuler</button><button class="button button-danger" id="confirmRevokeOtherSessions">Déconnecter</button></div></div>';
+      modalContent.appendChild(overlay);
+      $("#cancelRevokeOtherSessions").onclick=()=>overlay.remove();
       $("#confirmRevokeOtherSessions").onclick=async()=>{
         const confirmButton=$("#confirmRevokeOtherSessions");
         if(confirmButton)confirmButton.disabled=true;
         try{
           const result=await api("/api/auth/sessions",{method:"DELETE"});
+          overlay.remove();
           toast((result.disconnected||0)+" session(s) déconnectée(s).");
           openSettingsDevices();
         }catch(err){
+          overlay.remove();
           toast(err.message||"Impossible de déconnecter les autres appareils.");
           openSettingsDevices();
         }
