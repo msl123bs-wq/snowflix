@@ -2767,7 +2767,22 @@ async function openSettingsDevices(){
     else toast(err.message||"Impossible d’afficher les appareils.");
   }
 }
-function openAccountSettings(){const h=readSettingsHistory();const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Paramètres du <span>compte</span></h2><p class="modal-lead">Gère tes informations et retrouve tes activités PopCiné.</p><div class="settings-overview-card"><strong>'+h.length+'</strong><span>lectures enregistrées sur cet appareil</span><button id="settingsOverviewHistory">Voir l’historique ›</button></div><div class="space-actions"><button class="space-action" id="settingsAccountPassword"><span class="space-action-icon">⌑</span><span><strong>Mot de passe</strong><small>Modifier tes identifiants</small></span><b>›</b></button></div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button>';showModal('<div class="profile-screen settings-screen">'+settingsLayout("account",content)+'</div>');bindSettingsNav();$("#settingsAccountPassword").onclick=openChangePassword;$("#settingsOverviewHistory").onclick=openSettingsHistory;$("#settingsBack").onclick=openMySpace;}
+function openAccountSettings(){
+ const fields=[{key:"name",label:"Prénom ou nom",value:state.user?.name||"Non renseigné"},{key:"email",label:"E-mail",value:state.user?.email||"Non renseigné"},{key:"phone",label:"Numéro de téléphone",value:state.user?.phone||"",empty:"Tu n’as pas encore ajouté de numéro de téléphone"}];
+ const rows=fields.map(f=>'<div class="settings-account-row"><div><span class="settings-account-label">'+f.label+'</span><strong>'+escapeHtml(f.value||f.empty)+'</strong></div><button class="button button-secondary" type="button" data-edit-account="'+f.key+'">Modifier</button></div>').join("");
+ const content='<p class="section-overline">TON COMPTE POPCINÉ</p><h2>Mon <span>compte</span></h2><p class="modal-lead">Tes informations personnelles.</p><div class="settings-account-details">'+rows+'</div><button class="text-button profile-cancel" id="settingsBack">Retour à mon espace</button>';
+ showModal('<div class="profile-screen settings-screen">'+settingsLayout("account",content)+'</div>');
+ bindSettingsNav();
+ modalContent.querySelectorAll("[data-edit-account]").forEach(button=>button.onclick=()=>editAccountField(button.dataset.editAccount));
+ $("#settingsBack").onclick=openMySpace;
+}
+function editAccountField(field){
+ const config={name:{label:"Prénom ou nom",value:state.user?.name||"",type:"text",placeholder:"Ton prénom ou nom"},email:{label:"Adresse e-mail",value:state.user?.email||"",type:"email",placeholder:"Ton adresse e-mail"},phone:{label:"Numéro de téléphone",value:state.user?.phone||"",type:"tel",placeholder:"Ton numéro de téléphone"}};
+ const item=config[field];if(!item)return;
+ showModal('<div class="profile-screen"><p class="section-overline">MON COMPTE</p><h2>Modifier <span>'+item.label.toLowerCase()+'</span></h2><form id="accountFieldForm"><label class="form-field"><span>'+item.label+'</span><input name="value" type="'+item.type+'" value="'+escapeHtml(item.value)+'" placeholder="'+item.placeholder+'" maxlength="'+(field==="name"?60:field==="email"?180:30)+'" '+(field==="phone"?'':'required')+'></label><p class="form-error" id="accountFieldError"></p><button class="button button-primary form-submit">Enregistrer</button></form><button class="text-button profile-cancel" id="accountFieldBack">Annuler</button></div>');
+ $("#accountFieldBack").onclick=openAccountSettings;
+ $("#accountFieldForm").onsubmit=async e=>{e.preventDefault();const value=new FormData(e.currentTarget).get("value").trim();const error=$("#accountFieldError");try{const data=await api("/api/auth/account-details",{method:"PATCH",body:JSON.stringify({field,value})});state.user=data.user;updateAccount();toast("Information mise à jour.");openAccountSettings();}catch(err){error.textContent=err.message;}};
+}
 function openChangePassword() {
   showModal('<div class="profile-screen"><p class="section-overline">SÉCURITÉ</p><h2>Nouveau <span>mot de passe</span></h2><form id="changePasswordForm">' +
     '<label class="form-field"><span>Mot de passe actuel</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>' +
