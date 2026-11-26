@@ -1174,7 +1174,7 @@ app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire, sess->>'deviceRevokeToken' AS "revokeToken", sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
+      "SELECT sid, expire, sess->>'deviceRevokeToken' AS \"revokeToken\", sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
