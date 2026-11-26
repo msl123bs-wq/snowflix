@@ -4627,3 +4627,39 @@ body.view-favorites .empty-state{padding:70px 24px;}
     box-sizing:border-box;
   }
 }
+
+
+/* Sur téléphone, les rubriques Paramètres passent en navigation horizontale en haut. */
+@media (max-width:650px) {
+  .settings-layout {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    min-height:0;
+  }
+  .settings-sidebar {
+    flex-direction:row;
+    align-items:center;
+    gap:6px;
+    padding:0 0 10px;
+    border-right:0;
+    border-bottom:1px solid rgba(255,255,255,.09);
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .settings-sidebar::-webkit-scrollbar { display:none; }
+  .settings-sidebar-title,
+  .settings-sidebar-group { display:none; }
+  .settings-side-link {
+    flex:0 0 auto;
+    white-space:nowrap;
+    font-size:12px;
+    padding:9px 11px;
+  }
+  .settings-side-link.active {
+    box-shadow:inset 0 -2px rgba(255,255,255,.65);
+  }
+  .settings-main { width:100%; }
+}
