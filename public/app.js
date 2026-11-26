@@ -1952,53 +1952,38 @@ async function openAdminUsers() {
   try {
     const data=await api("/api/admin/users");
     const users=Array.isArray(data.users)?data.users:[];
-    adminShell("users",'Gestion des <span>utilisateurs</span>',"Consulte les comptes inscrits sur PopCiné.",
+    adminShell("users",'Gestion des <span>utilisateurs</span>',"Consulte et modifie les informations des comptes PopCiné.",
       '<label class="admin-search-wrap"><span>⌕</span><input id="adminUserSearch" type="search" placeholder="Rechercher par nom ou e-mail…" autocomplete="off"></label><p class="admin-results-count">'+users.length+' compte(s) inscrit(s)</p><div class="admin-user-list" id="adminUserList"></div>');
     const list=$("#adminUserList");
     const render=items=>{
-      list.innerHTML=items.length?items.map(user=>'<article class="admin-user-row" data-admin-user-search="'+escapeHtml((user.name+" "+user.email).toLocaleLowerCase("fr"))+'"><div class="admin-user-avatar">'+escapeHtml((user.name||"?").charAt(0).toUpperCase())+'</div><div class="admin-user-meta"><strong>'+escapeHtml(user.name)+'</strong><small>'+escapeHtml(user.email)+'</small><small>'+Number(user.profiles||0)+' profil(s) · '+Number(user.favorites||0)+' favori(s) · inscrit le '+(user.createdAt?new Date(user.createdAt).toLocaleDateString("fr-FR"):"—")+'</small></div><span class="admin-role-tag">'+(user.isAdmin?"ADMIN":(user.hasPro?"PRO":"MEMBRE"))+'</span>'+(user.isAdmin?'<span class="admin-protected-tag">Protégé</span>':'<div class="admin-user-actions"><button class="button '+(user.hasPro?"button-glass":"button-primary")+' admin-user-pro" data-user-pro="'+user.id+'" data-enabled="'+(user.hasPro?"false":"true")+'" type="button">'+(user.hasPro?"Retirer PRO":"Activer PRO")+'</button><button class="button button-glass admin-reset-password" data-reset-password="'+user.id+'" type="button">Réinitialiser MDP</button><button class="button button-glass admin-user-delete" data-delete-user="'+user.id+'" type="button">Supprimer</button></div>')+'</article>').join(""):'<p class="empty-state">Aucun compte trouvé.</p>';
-      list.querySelectorAll("[data-user-pro]").forEach(button=>button.onclick=async()=>{
-        const user=users.find(item=>String(item.id)===button.dataset.userPro);
-        if(!user||user.isAdmin)return;
-        const enabled=button.dataset.enabled==="true";
-        if(!confirm((enabled?"Activer":"Retirer")+" l’accès PRO pour "+user.name+" ?"))return;
-        button.disabled=true;
-        try{
-          await api("/api/admin/users/"+encodeURIComponent(user.id)+"/pro",{method:"POST",body:JSON.stringify({enabled})});
-          toast(enabled?"Accès PRO activé pour "+user.name+".":"Accès PRO retiré pour "+user.name+".");
-          openAdminUsers();
-        }catch(e){button.disabled=false;toast(e.message);}
-      });
-      list.querySelectorAll("[data-reset-password]").forEach(button=>button.onclick=async()=>{
-        const user=users.find(item=>String(item.id)===button.dataset.resetPassword);
-        if(!user||user.isAdmin)return;
-        const temporaryPassword=window.prompt("Définis un mot de passe temporaire pour "+user.name+" (10 caractères minimum).");
-        if(temporaryPassword===null)return;
-        if(temporaryPassword.length<10||temporaryPassword.length>200){toast("Le mot de passe doit contenir entre 10 et 200 caractères.");return;}
-        if(!window.confirm("Confirmer la réinitialisation du mot de passe de "+user.name+" ?"))return;
-        button.disabled=true;
-        try{
-          await api("/api/admin/users/"+encodeURIComponent(user.id)+"/reset-password",{method:"POST",body:JSON.stringify({password:temporaryPassword})});
-          window.alert("Mot de passe réinitialisé pour "+user.name+".\nCommunique-lui ce mot de passe temporaire de manière privée :\n\n"+temporaryPassword+"\n\nConseil : demande-lui de le changer après sa connexion.");
-          toast("Mot de passe réinitialisé.");
-        }catch(e){toast(e.message);button.disabled=false;}
-      });
-      list.querySelectorAll("[data-delete-user]").forEach(button=>button.onclick=async()=>{
-        const user=users.find(item=>String(item.id)===button.dataset.deleteUser);
-        if(!user||!confirm('Supprimer définitivement le compte de '+user.name+' ? Ses profils et favoris seront aussi supprimés.'))return;
-        button.disabled=true;
-        try{await api("/api/admin/users/"+encodeURIComponent(user.id),{method:"DELETE"});toast("Compte supprimé.");openAdminUsers();}
-        catch(e){button.disabled=false;toast(e.message);}
+      list.innerHTML=items.length?items.map(user=>'<article class="admin-user-row" data-admin-user-search="'+escapeHtml((user.name+" "+user.email+" "+(user.phone||"")).toLocaleLowerCase("fr"))+'"><div class="admin-user-avatar">'+escapeHtml((user.name||"?").charAt(0).toUpperCase())+'</div><div class="admin-user-meta"><strong>'+escapeHtml(user.name||"Nom non renseigné")+'</strong><small>'+escapeHtml(user.email||"E-mail non renseigné")+'</small><small>'+(user.phone?escapeHtml(user.phone):'Tu n’as pas encore ajouté de numéro de téléphone')+'</small></div><div class="admin-user-actions"><button class="button button-primary admin-edit-user" data-edit-user="'+user.id+'" type="button">Modifier</button></div></article>').join(""):'<p class="empty-state">Aucun compte trouvé.</p>';
+      list.querySelectorAll("[data-edit-user]").forEach(button=>button.onclick=()=>{
+        const user=users.find(item=>String(item.id)===button.dataset.editUser);
+        if(!user)return;
+        showModal('<div class="profile-screen"><p class="section-overline">GESTION DU COMPTE</p><h2>Modifier les <span>informations</span></h2><form id="adminEditUserForm"><label class="form-field"><span>Prénom / nom</span><input name="name" type="text" maxlength="60" value="'+escapeHtml(user.name||"")+'" required></label><label class="form-field"><span>Adresse e-mail</span><input name="email" type="email" maxlength="180" value="'+escapeHtml(user.email||"")+'" required></label><label class="form-field"><span>Numéro de téléphone</span><input name="phone" type="tel" maxlength="30" value="'+escapeHtml(user.phone||"")+'" placeholder="Ex. 06 12 34 56 78"></label><p class="form-error" id="adminEditUserError"></p><button class="button button-primary form-submit" type="submit">Enregistrer</button></form><button class="text-button profile-cancel" id="adminEditUserCancel">Annuler</button></div>');
+        $("#adminEditUserCancel").onclick=openAdminUsers;
+        $("#adminEditUserForm").onsubmit=async e=>{
+          e.preventDefault();
+          const form=e.currentTarget;
+          const values=Object.fromEntries(new FormData(form));
+          const error=$("#adminEditUserError");
+          const submit=form.querySelector('[type="submit"]');
+          submit.disabled=true;
+          try{
+            await api("/api/admin/users/"+encodeURIComponent(user.id)+"/details",{method:"PATCH",body:JSON.stringify(values)});
+            toast("Informations du compte mises à jour.");
+            openAdminUsers();
+          }catch(err){error.textContent=err.message;submit.disabled=false;}
+        };
       });
     };
     render(users);
-    $("#adminUserSearch").oninput=event=>{const q=event.target.value.trim().toLocaleLowerCase("fr");render(users.filter(user=>(user.name+" "+user.email).toLocaleLowerCase("fr").includes(q)));};
+    $("#adminUserSearch").oninput=event=>{const q=event.target.value.trim().toLocaleLowerCase("fr");render(users.filter(user=>(user.name+" "+user.email+" "+(user.phone||"")).toLocaleLowerCase("fr").includes(q)));};
   }catch(e){
     adminShell("users",'Gestion des <span>utilisateurs</span>',"Impossible de charger les comptes.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary form-submit" id="adminUsersRetry">Réessayer</button>');
     $("#adminUsersRetry").onclick=openAdminUsers;
   }
 }
-
 
 async function openAdminPayments() {
   try {
