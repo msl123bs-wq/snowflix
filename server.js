@@ -1174,15 +1174,37 @@ app.patch("/api/auth/account-details", requireAuth, async (req,res) => {
 app.get("/api/auth/sessions", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT sid, expire, sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
+      "SELECT sid, expire, sess->>'deviceRevokeToken' AS "revokeToken", sess->>'deviceIp' AS ip, sess->>'deviceCountry' AS country, sess->>'deviceCity' AS city FROM user_sessions WHERE sess->'user'->>'id'=$1 AND expire > NOW()",
       [String(req.session.user.id)]
     );
     const current = result.rows.find(row => row.sid === req.sessionID);
     const others = result.rows.filter(row => row.sid !== req.sessionID);
-    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, currentCountry: current?.country || null, currentCity: current?.city || null, otherSessions: others.map(row => ({ ip: row.ip || null, country: row.country || null, city: row.city || null, expiresAt: row.expire })) });
+    for (const row of others) {
+      if (!row.revokeToken) {
+        const token = crypto.randomUUID();
+        await pool.query("UPDATE user_sessions SET sess=jsonb_set(sess, '{deviceRevokeToken}', to_jsonb($1::text), true) WHERE sid=$2", [token, row.sid]);
+        row.revokeToken = token;
+      }
+    }
+    res.json({ currentExpiresAt: current?.expire || null, currentIp: req.ip || current?.ip || null, currentCountry: current?.country || null, currentCity: current?.city || null, otherSessions: others.map(row => ({ revokeToken: row.revokeToken, ip: row.ip || null, country: row.country || null, city: row.city || null, expiresAt: row.expire })) });
   } catch (err) {
     console.error("Chargement des sessions:", err);
     res.status(500).json({ error: "Impossible de charger les appareils connectés." });
+  }
+});
+app.delete("/api/auth/sessions/:token", requireAuth, async (req, res) => {
+  try {
+    const token = String(req.params.token || "");
+    if (!/^[0-9a-f-]{36}$/i.test(token)) return res.status(400).json({ error: "Session invalide." });
+    const result = await pool.query(
+      "DELETE FROM user_sessions WHERE sess->'user'->>'id'=$1 AND sid<>$2 AND sess->>'deviceRevokeToken'=$3 RETURNING sid",
+      [String(req.session.user.id), req.sessionID, token]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: "Cette session est introuvable ou déjà déconnectée." });
+    res.json({ ok: true, disconnected: 1 });
+  } catch (err) {
+    console.error("Déconnexion d'une session:", err);
+    res.status(500).json({ error: "Impossible de déconnecter cet appareil." });
   }
 });
 app.delete("/api/auth/sessions", requireAuth, async (req, res) => {
