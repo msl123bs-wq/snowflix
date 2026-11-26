@@ -761,7 +761,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false });
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, handler: (_req, res) => res.status(429).json({ error: "Trop de tentatives de connexion ou d’inscription. Attends 15 minutes puis réessaie." }) });
 const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone_number || null, role: u.role });
 const PROFILE_AVATARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "🥷","🏴‍☠️","⚔️","🐉","🦊","👾","🕵️","🦸","🧛","🤖","🧙","👽","🦁","🐺","🦇","🌙"];
