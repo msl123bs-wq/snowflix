@@ -32,6 +32,38 @@ const pool = new Pool({
 
 // Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
 const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads"];
+const HOME_TITLE_ALIASES = [
+  "Odyssée", "L'Odyssée", "The Odyssey", "Malfaisante", "The Beast", "Resident Evil",
+  "Heart of the Beast", "Spider-Man: Brand New Day", "PrimeTime", "Prime Time",
+  "Fall 2: Deadpoint", "Fall 2 Deadpoint", "Street Fighter", "Comment braquer une banque",
+  "VisionQuest", "Vision Quest", "Le Seigneur des anneaux", "The Lord of the Rings",
+  "12 12 12", "12.12.12", "12-12-12", "The Body", "MobLand", "Mob Land",
+  "Dexter: Resurrection", "Dexter Resurrection", "L'Institut", "The Institute",
+  "The Chosen", "Tulsa King", "Lupin", "Snowfall", "Desperate Housewives",
+  "Game of Thrones", "The Rookie", "The Mentalist", "Grey's Anatomy",
+  "Greys Anatomy", "Prison Break", "The Vampire Diaries", "Vampire Diaries",
+  "Voisin contre voisin", "Deck the Halls", "Bleach", "JoJo's Bizarre Adventure",
+  "JoJo no Kimyou na Bouken", "Dragon Ball Z", "Dragon Ball Z Kai", "Dragon Ball",
+  "Naruto Shippuden", "Naruto: Shippuden", "One Piece", "Jujutsu Kaisen",
+  "Hunter x Hunter", "Hunter × Hunter", "L'Attaque des Titans",
+  "Attaque des Titans", "Attack on Titan", "Shingeki no Kyojin",
+  "Classroom of the Elite", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+  "Baki", "Baki Hanma", "Spider-Man", "Spiderman", "L'Arène", "L’Arène", "Arene"
+];
+function isHomepageBackupTitle(title) {
+  if (title?.featured === true) return true;
+  const normalize = value => String(value || "")
+    .normalize("NFD")
+    .replace(/\\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  const name = normalize(title?.name);
+  if (!name) return false;
+  return HOME_TITLE_ALIASES.some(alias => {
+    const wanted = normalize(alias);
+    return wanted && (name === wanted || name.startsWith(wanted));
+  });
+}
 let backupTimer = null;
 let backupRunning = false;
 let backupPending = false;
@@ -174,7 +206,7 @@ async function restoreEncryptedBackup() {
   // Par défaut, on restaure les comptes et données personnelles sans le gros catalogue.
   // Définir RESTORE_CATALOG_ON_START=true uniquement pour restaurer aussi l'ancien catalogue.
   const restoreCatalog = process.env.RESTORE_CATALOG_ON_START === "true";
-  const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick"]);
+  const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick", "heiwa_import_catalog"]);
   const tablesToCheck = restoreCatalog ? BACKUP_TABLES : BACKUP_TABLES.filter(table => !skippedCatalogTables.has(table));
   const countsBeforeRestore = await Promise.all(tablesToCheck.map(async table => {
     const result = await pool.query('SELECT COUNT(*)::int AS count FROM "' + table + '"');
@@ -369,20 +401,49 @@ async function restoreEncryptedBackup() {
             });
             const placeholders = values.map((_, index) => "$" + (index + 1)).join(",");
             let insertPromise;
+            const insertArchivedTitle = async titleRow => {
+              if (!titleRow || !titleRow.id) return;
+              const titleColumns = Object.keys(titleRow);
+              if (!titleColumns.length || titleColumns.some(column => !/^[a-z_][a-z0-9_]*$/i.test(column))) {
+                throw new Error("Colonnes invalides dans la fiche d'accueil sauvegardée.");
+              }
+              const titleValues = titleColumns.map(column => {
+                const value = titleRow[column];
+                return value !== null && value !== undefined && jsonColumns.has("titles." + column)
+                  ? JSON.stringify(value)
+                  : value;
+              });
+              const titlePlaceholders = titleValues.map((_, index) => "$" + (index + 1)).join(",");
+              await client.query(
+                'INSERT INTO "titles" (' + titleColumns.map(column => '"' + column + '"').join(",") + ") VALUES (" + titlePlaceholders + ") ON CONFLICT DO NOTHING",
+                titleValues
+              );
+            };
+
             if (!restoreCatalog && currentTable === "titles") {
-              // Garder uniquement la correspondance ancien ID -> identifiant TMDB
-              // afin de pouvoir rattacher les favoris après le réimport.
+              // La table de correspondance permet de rattacher les favoris au catalogue réimporté.
               insertPromise = client.query(
-                "INSERT INTO popcine_catalog_restore_title_map(old_title_id,tmdb_id,tmdb_media_type,name,year,type) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(old_title_id) DO UPDATE SET tmdb_id=EXCLUDED.tmdb_id,tmdb_media_type=EXCLUDED.tmdb_media_type,name=EXCLUDED.name,year=EXCLUDED.year,type=EXCLUDED.type",
-                [row.id, row.tmdb_id || null, row.tmdb_media_type || null, row.name || null, row.year || null, row.type || null]
-              );
+                "INSERT INTO popcine_catalog_restore_title_map(old_title_id,tmdb_id,tmdb_media_type,name,year,type,payload) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(old_title_id) DO UPDATE SET tmdb_id=EXCLUDED.tmdb_id,tmdb_media_type=EXCLUDED.tmdb_media_type,name=EXCLUDED.name,year=EXCLUDED.year,type=EXCLUDED.type,payload=EXCLUDED.payload",
+                [row.id, row.tmdb_id || null, row.tmdb_media_type || null, row.name || null, row.year || null, row.type || null, JSON.stringify(row)]
+              ).then(async () => {
+                if (isHomepageBackupTitle(row)) await insertArchivedTitle(row);
+              });
             } else if (!restoreCatalog && ["favorites","profile_favorites","weekly_pick"].includes(currentTable)) {
-              insertPromise = client.query(
-                "INSERT INTO popcine_catalog_restore_relations(relation_table,payload) VALUES($1,$2::jsonb)",
-                [currentTable, JSON.stringify(row)]
-              );
-            } else if (!restoreCatalog && ["title_episodes"].includes(currentTable)) {
-              // Les épisodes Heiwa/TMDB seront reconstruits depuis l'import admin.
+              insertPromise = (async () => {
+                if (currentTable === "weekly_pick" && row.title_id) {
+                  const picked = await client.query(
+                    "SELECT payload FROM popcine_catalog_restore_title_map WHERE old_title_id=$1",
+                    [row.title_id]
+                  );
+                  if (picked.rows[0]?.payload) await insertArchivedTitle(picked.rows[0].payload);
+                }
+                await client.query(
+                  "INSERT INTO popcine_catalog_restore_relations(relation_table,payload) VALUES($1,$2::jsonb)",
+                  [currentTable, JSON.stringify(row)]
+                );
+              })();
+            } else if (!restoreCatalog && ["title_episodes", "heiwa_import_catalog"].includes(currentTable)) {
+              // Les épisodes et le cache complet Heiwa seront reconstruits depuis les imports admin.
               insertPromise = Promise.resolve();
             } else {
               insertPromise = client.query(
@@ -465,7 +526,7 @@ async function restoreEncryptedBackup() {
     const restoredCounts = await insertRowsFromJsonStream(decompressor, client);
     await pipelineDone;
 
-    for (const table of (restoreCatalog ? ["users", "titles", "profiles", "title_requests"] : ["users", "profiles", "title_requests"])) {
+    for (const table of ["users", "titles", "profiles", "title_requests"]) {
       await client.query(
         "SELECT setval(pg_get_serial_sequence($1,'id'), COALESCE((SELECT MAX(id) FROM " + table + "),1), EXISTS(SELECT 1 FROM " + table + "))",
         [table]
@@ -1015,8 +1076,10 @@ async function initDb() {
       tmdb_media_type VARCHAR(10),
       name TEXT,
       year INTEGER,
-      type TEXT
+      type TEXT,
+      payload JSONB
     );
+    ALTER TABLE popcine_catalog_restore_title_map ADD COLUMN IF NOT EXISTS payload JSONB;
     CREATE TABLE IF NOT EXISTS popcine_catalog_restore_relations (
       id BIGSERIAL PRIMARY KEY,
       relation_table TEXT NOT NULL CHECK (relation_table IN ('favorites','profile_favorites','weekly_pick')),
