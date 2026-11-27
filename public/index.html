@@ -119,31 +119,50 @@
 
   <main>
 
-    <!-- TV en direct : interface prête à recevoir les chaînes de l’API -->
+    <!-- TV en direct : catalogue Fluxora et lecteur officiel -->
     <section class="tv-page" id="tvPage" aria-label="Télévision en direct" hidden>
-<div class="tv-coming-soon" id="tvComingSoon" hidden>
-  <div class="tv-coming-soon-mark"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDzHTic3-FG7kHxFuy5z5FsahIvYxHVDK5DfyJPQkFHw&amp;s=10" alt="Logo TV"></div>
-  <p class="section-overline">POPCINÉ · TV EN DIRECT</p>
-  <h1>Bientôt <span>disponible</span></h1>
-  <p>Notre équipe travaille sur cette fonctionnalité pour te proposer une expérience TV au top. Rendez-vous très bientôt !</p>
-</div>
-<div id="tvAdminContent">
-<div class="tv-page-heading"><p class="section-overline">POPCINÉ · TV EN DIRECT</p><h1>Regarde la TV <span>en direct</span></h1><p>Pose-toi, choisis ta chaîne et profite du direct.</p></div>
-<section class="tv-browse"><div class="tv-browse-heading"><div><p class="section-overline">ZAPPE ET DÉCOUVRE</p><h2>Les chaînes <span>en direct</span></h2><p>Choisis une chaîne pour la sélectionner dans le lecteur.</p></div><label class="tv-search"><span>⌕</span><input id="tvSearchInput" type="search" placeholder="Rechercher une chaîne…" aria-label="Rechercher une chaîne"></label></div>
-<div class="tv-filter-row" id="tvFilterRow"><button class="tv-filter active" data-tv-filter="all">Toutes</button><button class="tv-filter" data-tv-filter="cinema">Cinéma</button><button class="tv-filter" data-tv-filter="series">Séries</button><button class="tv-filter" data-tv-filter="info">Info</button><button class="tv-filter" data-tv-filter="sport">Sport</button><button class="tv-filter" data-tv-filter="music">Musique</button><button class="tv-filter" data-tv-filter="kids">Jeunesse</button></div>
-<div class="tv-channel-grid" id="tvChannelGrid">
-<button class="tv-channel-card" data-tv-channel="CinéNova" data-tv-category="cinema" data-tv-program="Cinéma en direct"><span class="tv-card-art art-cinema"><b>CN</b><small>PREMIÈRE</small></span><span class="tv-card-meta"><strong>CinéNova</strong><small>Cinéma en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Série+" data-tv-category="series" data-tv-program="Séries en direct"><span class="tv-card-art art-series"><b>S+</b><small>STORIES</small></span><span class="tv-card-meta"><strong>Série+</strong><small>Séries en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Actu 24" data-tv-category="info" data-tv-program="Information en direct"><span class="tv-card-art art-info"><b>24</b><small>ACTU</small></span><span class="tv-card-meta"><strong>Actu 24</strong><small>Information en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Stadium One" data-tv-category="sport" data-tv-program="Sport en direct"><span class="tv-card-art art-sport"><b>ST</b><small>STADIUM</small></span><span class="tv-card-meta"><strong>Stadium One</strong><small>Sport en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Vibe Music" data-tv-category="music" data-tv-program="Musique en direct"><span class="tv-card-art art-music"><b>V!</b><small>MUSIC</small></span><span class="tv-card-meta"><strong>Vibe Music</strong><small>Musique en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Pixel Kids" data-tv-category="kids" data-tv-program="Jeunesse en direct"><span class="tv-card-art art-kids"><b>PK</b><small>PIXEL CLUB</small></span><span class="tv-card-meta"><strong>Pixel Kids</strong><small>Jeunesse en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="CinéCult" data-tv-category="cinema" data-tv-program="Cinéma en direct"><span class="tv-card-art art-cult"><b>CC</b><small>CLASSICS</small></span><span class="tv-card-meta"><strong>CinéCult</strong><small>Cinéma en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-<button class="tv-channel-card" data-tv-channel="Explore +" data-tv-category="info" data-tv-program="Découverte en direct"><span class="tv-card-art art-explore"><b>EX</b><small>EXPLORE</small></span><span class="tv-card-meta"><strong>Explore +</strong><small>Découverte en direct</small><span class="tv-card-live"><i></i> EN DIRECT</span></span></button>
-</div>
-</section>
-</div>
-</section>
+      <div class="tv-page-heading">
+        <p class="section-overline">POPCINÉ · TV EN DIRECT</p>
+        <h1>Regarde la TV <span>en direct</span></h1>
+        <p>Choisis ta chaîne et profite du direct.</p>
+      </div>
+      <section class="tv-browse" aria-label="Chaînes TV">
+        <div class="tv-browse-heading">
+          <div>
+            <p class="section-overline">ZAPPE ET DÉCOUVRE</p>
+            <h2>Les chaînes <span>en direct</span></h2>
+            <p id="tvCatalogStatus" role="status" aria-live="polite">Chargement du catalogue de chaînes…</p>
+          </div>
+          <label class="tv-search"><span aria-hidden="true">⌕</span><input id="tvSearchInput" type="search" placeholder="Rechercher une chaîne…" aria-label="Rechercher une chaîne"></label>
+        </div>
+        <div class="tv-filter-row" id="tvFilterRow">
+          <button class="tv-filter active" type="button" data-tv-filter="all">Toutes</button>
+          <button class="tv-filter" type="button" data-tv-filter="cinema">Cinéma</button>
+          <button class="tv-filter" type="button" data-tv-filter="series">Séries</button>
+          <button class="tv-filter" type="button" data-tv-filter="info">Info</button>
+          <button class="tv-filter" type="button" data-tv-filter="sport">Sport</button>
+          <button class="tv-filter" type="button" data-tv-filter="music">Musique</button>
+          <button class="tv-filter" type="button" data-tv-filter="kids">Jeunesse</button>
+        </div>
+        <div class="tv-channel-grid" id="tvChannelGrid"></div>
+        <p class="tv-catalog-empty" id="tvCatalogEmpty" hidden>Aucune chaîne ne correspond à ta recherche.</p>
+      </section>
+      <section class="tv-selected-player" aria-label="Lecteur de la chaîne sélectionnée">
+        <div class="tv-player-frame" id="tvPlayerFrame">
+          <div class="tv-player-empty" id="tvPlayerEmpty">
+            <span class="tv-player-empty-icon" aria-hidden="true">▶</span>
+            <strong>Choisis une chaîne</strong>
+            <p>Le lecteur officiel apparaîtra ici.</p>
+          </div>
+        </div>
+        <div class="tv-now-playing">
+          <p class="section-overline">EN COURS DE LECTURE</p>
+          <h2 id="tvNowPlayingTitle">Aucune chaîne sélectionnée</h2>
+          <p id="tvNowPlayingMeta">Sélectionne une chaîne dans le catalogue.</p>
+        </div>
+        <p class="tv-api-note">Lecture via le lecteur officiel Fluxora / Northlive. La disponibilité dépend de la chaîne et du fournisseur.</p>
+      </section>
+    </section>
 
     <!-- Hero -->
     <section class="hero" id="hero" aria-label="À la une sur PopCiné">
