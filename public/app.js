@@ -4185,6 +4185,17 @@ function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR"
 async function loadShortsFeed(force=false){
   const feed=$("#shortsFeed"),publish=$("#shortsPublishPanel"),toggle=$("#shortsPublishToggle");
   if(!feed)return;
+  if(window.matchMedia("(max-width:650px)").matches){
+    document.body.classList.add("shorts-header-hidden");
+    if(!feed.dataset.headerDirectionBound){
+      let previousTop=feed.scrollTop;
+      feed.addEventListener("scroll",()=>{
+        const currentTop=feed.scrollTop,delta=currentTop-previousTop;
+        if(Math.abs(delta)>5){document.body.classList.toggle("shorts-header-hidden",delta>0);previousTop=currentTop;}
+      },{passive:true});
+      feed.dataset.headerDirectionBound="true";
+    }
+  }else document.body.classList.remove("shorts-header-hidden");
   if(toggle)toggle.hidden=!shortsOwner();
   if(publish)publish.hidden=true;
   if(shortsLoadPromise&&!force)return shortsLoadPromise;
