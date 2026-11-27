@@ -2262,7 +2262,8 @@ app.get("/api/shorts/:id/comments", async (req,res)=>{
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
   try{
     const result=await pool.query("SELECT c.id,c.body,c.created_at,u.name AS author FROM shorts_comments c JOIN users u ON u.id=c.user_id WHERE c.video_id=$1 ORDER BY c.created_at ASC LIMIT 200",[id]);
-    res.json({comments:result.rows});
+    const total=await pool.query("SELECT COUNT(*)::int AS count FROM shorts_comments WHERE video_id=$1",[id]);
+    res.json({comments:result.rows,comments_count:total.rows[0].count});
   }catch(err){console.error("Shorts comments :",err.message);res.status(500).json({error:"Impossible de charger les commentaires."});}
 });
 app.post("/api/shorts/:id/comments", requireAuth, async (req,res)=>{
