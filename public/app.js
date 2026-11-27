@@ -3676,7 +3676,7 @@ document.addEventListener("click", event => {
   const totalPages=first.totalPages;
   function showProgress(){
    const percent=Math.min(100,Math.floor(completed/totalPages*100));
-   if(status)status.innerHTML='<span class="tv-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span> Chargement de la TV à '+percent+'%…';
+   if(status){status.classList.add("tv-loading-progress");status.innerHTML='<span class="tv-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span> Chargement de la TV à '+percent+'%…';}
   }
   showProgress();
   async function worker(){
@@ -3714,9 +3714,9 @@ async function loadTvChannels(force=false){
     if(!tvChannels.length)throw new Error("Fluxora a répondu, mais aucune chaîne n’a été renvoyée.");
     try{localStorage.setItem(TV_CACHE_KEY,JSON.stringify({savedAt:Date.now(),channels:tvChannels}));}catch{}
     tvCurrentPage=1;renderChannels();
-    if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";
+    if(status){status.classList.remove("tv-loading-progress");status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";}
    }catch(error){
-    if(status)status.textContent="La TV n’a pas pu se charger. "+(error.message||"Une erreur réseau est survenue.")+" Vérifie ta connexion puis actualise la page.";
+    if(status){status.classList.remove("tv-loading-progress");status.textContent="La TV n’a pas pu se charger. "+(error.message||"Une erreur réseau est survenue.")+" Vérifie ta connexion puis actualise la page.";}
     grid.innerHTML="";
     if(pager)pager.hidden=true;
    }finally{tvLoadPromise=null;}
