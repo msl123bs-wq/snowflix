@@ -3670,19 +3670,36 @@ document.addEventListener("click", event => {
  }
  async function fetchAllChannels(){
   const first=await fetchPage(1);
-  const pages=Array.from({length:Math.max(0,first.totalPages-1)},(_,i)=>i+2);
-  const rest=[];
-  let cursor=0;
-  async function worker(){
-   while(cursor<pages.length){
-    const pageNumber=pages[cursor++];
-    const result=await fetchPage(pageNumber);
-    rest[pageNumber-2]=result.channels;
-    if(status)status.textContent="Chargement des chaînes… page "+pageNumber+" / "+first.totalPages;
+  tvChannels=first.channels;
+  tvCurrentPage=1;
+  renderChannels();
+  if(status)status.textContent=first.channels.length.toLocaleString("fr-FR")+" chaînes affichées · chargement du reste en arrière-plan…";
+  setTimeout(()=>{
+   const rest=[];
+   let cursor=2;
+   let completed=1;
+   async function worker(){
+    while(cursor<=first.totalPages){
+     const pageNumber=cursor++;
+     const result=await fetchPage(pageNumber);
+     rest[pageNumber-2]=result.channels;
+     completed++;
+     tvChannels=first.channels.concat(...rest.filter(Boolean));
+     renderChannels();
+     if(status)status.textContent="Chargement des chaînes… page "+completed+" / "+first.totalPages+" · "+tvChannels.length.toLocaleString("fr-FR")+" chaînes";
+    }
    }
-  }
-  await Promise.all(Array.from({length:Math.min(6,pages.length)},()=>worker()));
-  return {channels:first.channels.concat(...rest),total:first.total||first.channels.length*first.totalPages,pages:first.totalPages};
+   Promise.all(Array.from({length:Math.min(6,Math.max(0,first.totalPages-1))},()=>worker())).then(()=>{
+    const allChannels=first.channels.concat(...rest.filter(Boolean));
+    tvChannels=allChannels;
+    try{localStorage.setItem(TV_CACHE_KEY,JSON.stringify({savedAt:Date.now(),channels:allChannels}));}catch{}
+    renderChannels();
+    if(status)status.textContent=allChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet.";
+   }).catch(error=>{
+    if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes disponibles · le chargement du reste a été interrompu : "+(error.message||"erreur réseau");
+   });
+  },0);
+  return {channels:first.channels,total:first.total,pages:first.totalPages};
  }
  async function loadTvChannels(force=false){
   if(!page||!grid)return;
@@ -3706,7 +3723,7 @@ document.addEventListener("click", event => {
     if(!tvChannels.length)throw new Error("Fluxora a répondu, mais aucune chaîne n’a été renvoyée.");
     try{localStorage.setItem(TV_CACHE_KEY,JSON.stringify({savedAt:Date.now(),channels:tvChannels}));}catch{}
     tvCurrentPage=1;renderChannels();
-    if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";
+    if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes affichées · le reste se charge en arrière-plan ("+result.pages+" pages).";
    }catch(error){
     if(status)status.textContent=(error.message||"Impossible de charger le catalogue TV.")+" Vérifie ta connexion puis réessaie.";
     grid.innerHTML='<button type="button" class="tv-retry-button" id="tvRetryChannels">Réessayer le chargement</button>';
