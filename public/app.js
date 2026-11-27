@@ -39,14 +39,14 @@ let titlesLoadPromise = null;
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca" };
+const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca", conditions: "/conditions" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
-  if (view === "news" || view === "dmca") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
   if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); const adminTv = state.user?.role === "admin"; const comingSoon = $("#tvComingSoon"); const tvContent = $("#tvAdminContent"); if (tvPage) tvPage.hidden = false; if (comingSoon) comingSoon.hidden = adminTv; if (tvContent) tvContent.hidden = !adminTv; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -88,6 +88,7 @@ function handleRouteChange() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.news) return goToView("news", { replace: true });
   if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
+  if (path === ROUTES.conditions) return goToView("conditions", { replace: true });
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.tv) return goToView("tv", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
@@ -1515,6 +1516,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("view-favorites", state.view === "favorites");
   document.body.classList.toggle("view-news", state.view === "news");
   document.body.classList.toggle("view-dmca", state.view === "dmca");
+  document.body.classList.toggle("view-conditions", state.view === "conditions");
   const passPromo = $("#passPromo");
   if (passPromo) passPromo.hidden = state.view !== "home";
 
@@ -3978,6 +3980,7 @@ async function init() {
   else if (initialPath === ROUTES.space) state.view = "space";
   else if (initialPath === ROUTES.news) state.view = "news";
   else if (initialPath === ROUTES.dmca) state.view = "dmca";
+  else if (initialPath === ROUTES.conditions) state.view = "conditions";
   else state.view = "home";
   const heroLoadingStartedAt = Date.now();
   // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
