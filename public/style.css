@@ -5318,25 +5318,3 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
  body.view-conditions .conditions-warning p { font-size:12px; line-height:1.7; }
  body.view-conditions .conditions-group { margin-bottom:22px; }
 }
-
-
-/* Discord community promo — image stays unfiltered and untinted */
-.discord-promo {
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.discord-promo-content { min-width: 0; }
-.discord-promo-kicker { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .14em; }
-.discord-promo h2 { margin: 0; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; font-weight: 800; }
-.discord-promo h2 span { color: inherit; }
-.discord-promo-description { max-width: 620px; margin: 12px 0; line-height: 1.5; }
-.discord-promo-benefits { display: grid; gap: 7px; margin: 0 0 14px; padding: 0; list-style: none; }
-.discord-promo-benefits li { line-height: 1.4; }
-.discord-promo-benefits li::before { content: "— "; }
-.discord-promo-button { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; text-decoration: underline; font-weight: 800; }
-.discord-promo-button span { font-size: 11px; font-weight: 600; }
-.discord-promo-button b { font-size: 16px; }
