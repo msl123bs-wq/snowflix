@@ -3874,9 +3874,7 @@ body.hero-loading-lock {
   z-index: -1;
   inset: -18px -24px;
   border-radius: 14px;
-  background: linear-gradient(110deg, rgba(20, 10, 8, .30), rgba(20, 10, 8, .12));
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: rgba(35, 18, 13, .72);
   pointer-events: none;
 }
 .pass-promo-kicker {
