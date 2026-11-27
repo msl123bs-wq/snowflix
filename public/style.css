@@ -5764,3 +5764,8 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-sound-toggle{position:absolute;top:14px;left:14px;z-index:8;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #shortsPage .shorts-sound-toggle svg{width:22px;height:22px;display:block}
 #shortsPage .shorts-sound-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+
+/* Shorts : conserver exactement l'emplacement des actions après retrait de l'avatar */
+#shortsPage .shorts-social-rail::before{content:"";display:block;flex:0 0 49px;width:46px;height:49px;visibility:hidden;pointer-events:none}
+@media(max-width:600px){#shortsPage .shorts-social-rail::before{flex-basis:45px;width:42px;height:45px}}
