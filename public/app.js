@@ -3617,8 +3617,8 @@ document.addEventListener("click", event => {
  function normalizeChannelName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9+ ]/g," ").replace(/\s+/g," ").trim();}
  function isFrenchChannel(channel){
   const country=normalizeChannelName(channel.country);
-  const name=normalizeChannelName(channel.name);
-  return country==="fr"||country==="fra"||country==="france"||frenchChannelNames.some(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
+  const name=normalizeChannelName(channel.name).replace(/^fr\s+/,"").trim();
+  return country==="fr"||country==="fra"||country==="france"||country.startsWith("france ")||frenchChannelNames.some(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
  }
  function popularityRank(channel){
   const name=normalizeChannelName(channel.name);
