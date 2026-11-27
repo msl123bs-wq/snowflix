@@ -4193,6 +4193,27 @@ async function loadShortsFeed(force=false){
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
 }
+// Geste vertical explicite pour faire défiler les Shorts sur mobile, même si le lecteur vidéo capte le swipe.
+{
+  let shortsSwipeStart = null;
+  document.addEventListener("touchstart", event => {
+    const stage = event.target.closest("#shortsPage .shorts-video-stage");
+    if (!stage || !event.touches?.length) return;
+    shortsSwipeStart = { y: event.touches[0].clientY, card: stage.closest(".shorts-video-card"), feed: stage.closest(".shorts-feed") };
+  }, { passive: true });
+  document.addEventListener("touchend", event => {
+    if (!shortsSwipeStart || !event.changedTouches?.length) return;
+    const start = shortsSwipeStart; shortsSwipeStart = null;
+    const delta = start.y - event.changedTouches[0].clientY;
+    if (Math.abs(delta) < 45 || !start.card || !start.feed) return;
+    const cards = [...start.feed.querySelectorAll(".shorts-video-card")];
+    const index = cards.indexOf(start.card);
+    const next = cards[index + (delta > 0 ? 1 : -1)];
+    if (!next) return;
+    const top = next.getBoundingClientRect().top - start.feed.getBoundingClientRect().top + start.feed.scrollTop;
+    start.feed.scrollTo({ top, behavior: "smooth" });
+  }, { passive: true });
+}
 window.loadShortsFeed=loadShortsFeed;
 document.addEventListener("click",async event=>{
   const refresh=event.target.closest("[data-shorts-refresh]");
