@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=home-title-gold-accent-20261127">
+  <link rel="stylesheet" href="/style.css?v=back-to-top-news-clean-20261127">
 
   <script src="/app.js?v=news-pagination-20261127" defer></script>
 </head>
@@ -485,16 +485,15 @@
     <section class="news-page" id="newsPage" aria-labelledby="newsPageTitle">
       <div class="news-page-heading"><p class="section-overline">POPCINÉ · JOURNAL DES MISES À JOUR</p><h1 id="newsPageTitle">Nouveautés</h1></div>
       <div class="news-entries" id="newsEntries">
-        <article class="news-entry"><div class="news-entry-date"><strong>26 novembre 2026</strong><span>16h08</span></div><div class="news-entry-body"><span class="news-kind news-kind-new">Nouveau</span><h2>Des sources de secours</h2><p>Si la source Popflix ne marche pas sur un film ou un épisode, deux sources de secours sont proposées dans le menu Source du lecteur : Vidzy et Frembed. Ce sont des lecteurs externes, avec de la pub et sans enregistrement de ta progression : un message t’explique tout avant chaque lancement, et un bouton te ramène sur Popflix à tout moment.</p></div></article>
-        <article class="news-entry"><div class="news-entry-date"><strong>26 novembre 2026</strong><span>16h08</span></div><div class="news-entry-body"><span class="news-kind news-kind-new">Nouveau</span><h2>Installe Popflix depuis ton menu</h2><p>Une entrée « Installer l’application » arrive dans le menu de ton compte. Elle t’explique comment installer Popflix selon ton appareil et ton navigateur : en un clic sur Android et sur ordinateur, ou pas à pas sur iPhone.</p></div></article>
-        <article class="news-entry"><div class="news-entry-date"><strong>26 novembre 2026</strong><span>16h08</span></div><div class="news-entry-body"><span class="news-kind news-kind-improvement">Amélioration</span><h2>Un menu Source plus clair</h2><p>Dans le lecteur, chaque source indique maintenant si elle a de la pub ou non. La source Popflix, sans pub, porte une couronne, et les sources externes affichent les drapeaux de leurs différentes langues.</p></div></article>
+        <article class="news-entry">
+          <div class="news-entry-date"><strong>27 novembre 2026</strong></div>
+          <div class="news-entry-body">
+            <span class="news-kind news-kind-new">Nouveau</span>
+            <h2>Remonte en haut d’un clic</h2>
+            <p>Dès que tu descends dans une page, un petit bouton apparaît en bas à droite pour revenir tout en haut, sans faire défiler à la main.</p>
+          </div>
+        </article>
       </div>
-      <div class="news-archive-empty" id="newsArchiveEmpty" hidden><h2>Les anciennes nouveautés</h2><p>Les archives de cette page seront ajoutées ici au fur et à mesure.</p></div>
-      <nav class="news-pagination" id="newsPager" aria-label="Pagination des nouveautés" data-current-page="1">
-        <button type="button" class="news-page-arrow" data-news-page-prev data-news-page="0" disabled aria-label="Page précédente">‹</button>
-        <button type="button" class="news-page-number active" data-news-page="1" aria-current="page">1</button><button type="button" class="news-page-number" data-news-page="2">2</button><button type="button" class="news-page-number" data-news-page="3">3</button><button type="button" class="news-page-number" data-news-page="4">4</button><span class="news-page-ellipsis" aria-hidden="true">…</span><button type="button" class="news-page-number" data-news-page="16">16</button>
-        <button type="button" class="news-page-arrow" data-news-page-next data-news-page="2" aria-label="Page suivante">›</button>
-      </nav>
     </section>
 
   </main>
@@ -570,6 +569,12 @@
     aria-live="polite"
   ></div>
 
+
+
+  <!-- Bouton flottant pour revenir en haut -->
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Remonter tout en haut" title="Remonter tout en haut" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></svg>
+  </button>
 
   <!-- Navigation mobile fixe -->
   <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
