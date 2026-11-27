@@ -5431,7 +5431,9 @@ body.view-shorts .site-footer{display:none!important}
 .shorts-launch-copy p:last-child{margin:8px 0 0;color:#c7c9d1}
 .shorts-launch-section .button{flex-shrink:0}
 @media(max-width:600px){.shorts-launch-section{align-items:flex-start;flex-direction:column;margin:18px 16px;padding:20px}.shorts-launch-section .button{width:100%;justify-content:center}.shorts-empty-space{min-height:50vh;border-radius:16px}}
-@media(max-width:700px){.mobile-bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.nav-mobile-item{font-size:8px!important}}
+@media(max-width:700px){./* Navigation mobile : répartir les 5 onglets visibles sur toute la largeur */
+.mobile-bottom-nav:not(.has-admin){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.mobile-bottom-nav.has-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}.nav-mobile-item{font-size:8px!important}}
 
 .shorts-launch-section[hidden]{display:none!important}
 
