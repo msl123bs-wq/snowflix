@@ -5283,3 +5283,22 @@ body.view-conditions #conditionsPage { display:block !important; }
 }
 
 body.view-conditions .conditions-group:first-of-type > .conditions-group-title { display:none; }
+
+
+/* Conditions : typographie et cartes un peu plus compactes. */
+body.view-conditions .conditions-heading h1 { font-size:clamp(30px,3.8vw,42px); margin-bottom:32px; }
+body.view-conditions .conditions-card { padding:25px 28px; gap:15px; border-radius:24px; margin-bottom:20px; }
+body.view-conditions .conditions-card-title h3 { font-size:clamp(18px,1.9vw,21px); }
+body.view-conditions .conditions-card-body > p { font-size:14px; line-height:1.75; }
+body.view-conditions .conditions-warning { margin-top:18px; padding:18px 20px; }
+body.view-conditions .conditions-warning p { font-size:13px; line-height:1.75; }
+body.view-conditions .conditions-group { margin-bottom:27px; }
+@media(max-width:700px) {
+ body.view-conditions .conditions-heading h1 { font-size:29px; margin-bottom:24px; }
+ body.view-conditions .conditions-card { padding:19px 16px; gap:12px; margin-bottom:14px; border-radius:18px; }
+ body.view-conditions .conditions-card-title h3 { font-size:17px; }
+ body.view-conditions .conditions-card-body > p { font-size:13px; line-height:1.75; }
+ body.view-conditions .conditions-warning { margin-top:16px; padding:15px 13px; }
+ body.view-conditions .conditions-warning p { font-size:12px; line-height:1.7; }
+ body.view-conditions .conditions-group { margin-bottom:22px; }
+}
