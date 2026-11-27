@@ -3977,6 +3977,7 @@ async function init() {
   else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
   else if (initialPath === ROUTES.space) state.view = "space";
   else if (initialPath === ROUTES.news) state.view = "news";
+  else if (initialPath === ROUTES.dmca) state.view = "dmca";
   else state.view = "home";
   const heroLoadingStartedAt = Date.now();
   // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
