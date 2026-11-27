@@ -4913,3 +4913,38 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .footer-reference-socials a:focus-visible svg {
   color: var(--accent, #e7d6ae) !important;
 }
+
+
+/* Footer hover colors — explicit colors so they are clearly visible */
+.site-footer.footer-reference .footer-reference-nav a,
+.site-footer.footer-reference .footer-reference-nav button {
+  transition: color .18s ease;
+}
+.site-footer.footer-reference-nav a:hover,
+.site-footer.footer-reference-nav button:hover {
+  color: #f4c95d !important;
+}
+.site-footer.footer-reference .footer-reference-nav a:hover .footer-ref-icon,
+.site-footer.footer-reference .footer-reference-nav button:hover .footer-ref-icon,
+.site-footer.footer-reference .footer-reference-nav a:focus-visible .footer-ref-icon,
+.site-footer.footer-reference .footer-reference-nav button:focus-visible .footer-ref-icon {
+  color: #f4c95d !important;
+  filter: drop-shadow(0 0 5px rgba(244,201,93,.7));
+}
+.site-footer.footer-reference .footer-reference-socials a[href*="discord.gg"]:hover,
+.site-footer.footer-reference .footer-reference-socials a[href*="discord.gg"]:focus-visible {
+  color: #5865f2 !important;
+  filter: drop-shadow(0 0 6px rgba(88,101,242,.65));
+}
+.site-footer.footer-reference .footer-reference-socials a[href*="tiktok.com"]:hover,
+.site-footer.footer-reference .footer-reference-socials a[href*="tiktok.com"]:focus-visible {
+  color: #25f4ee !important;
+  filter: drop-shadow(0 0 6px rgba(37,244,238,.6));
+}
+.site-footer.footer-reference .footer-reference-socials a svg {
+  transition: color .18s ease, transform .18s ease;
+}
+.site-footer.footer-reference .footer-reference-socials a:hover svg,
+.site-footer.footer-reference .footer-reference-socials a:focus-visible svg {
+  transform: scale(1.12);
+}
