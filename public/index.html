@@ -39,9 +39,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=shorts-swipe-final-20261127">
+  <link rel="stylesheet" href="/style.css?v=shorts-admin-edit-v2-20261127">
 
-  <script src="/app.js?v=shorts-swipe-final-20261127" defer></script>
+  <script src="/app.js?v=shorts-admin-edit-v2-20261127" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -157,13 +157,14 @@
       </div>
       <section class="shorts-publish-panel" id="shortsPublishPanel" hidden aria-label="Publier un Short">
         <form id="shortsPublishForm">
-          <div class="shorts-publish-title"><strong>Publier un Short</strong><span>Admin</span></div>
+          <input type="hidden" name="edit_id" value="">
+          <div class="shorts-publish-title"><strong>Publier un Short</strong><span>ADMIN · GESTION</span></div>
           <label>Titre<input name="title" maxlength="180" required placeholder="Nom du film, de la série ou de l’animé"></label>
           <label>Extrait vidéo (URL HTTPS)<input name="video_url" type="url" required placeholder="https://…/extrait.mp4"></label>
           <label>Couverture (facultatif)<input name="poster_url" type="url" placeholder="https://…/image.jpg"></label>
           <label>Catégorie<select name="category"><option value="film">Film</option><option value="serie">Série</option><option value="anime">Anime</option><option value="dessin">Dessin animé</option></select></label>
           <label>Description<textarea name="caption" maxlength="2000" rows="2" placeholder="Une petite description…"></textarea></label>
-          <button class="button button-primary" type="submit">Publier la vidéo</button>
+          <div class="shorts-publish-buttons"><button class="button button-primary" type="submit">Publier la vidéo</button><button class="button button-glass" id="shortsCancelEdit" type="button" hidden>Annuler</button></div>
           <p id="shortsPublishStatus" role="status" aria-live="polite"></p>
         </form>
       </section>
