@@ -3863,12 +3863,11 @@ body.hero-loading-lock {
   /* Couleur opaque à gauche, qui se fond progressivement dans l'image vers la droite. */
   background: linear-gradient(90deg,
     #5B170C 0%,
-    #5B170C 40%,
-    rgba(91, 23, 12, .96) 52%,
-    rgba(91, 23, 12, .82) 62%,
-    rgba(91, 23, 12, .55) 73%,
-    rgba(91, 23, 12, .25) 86%,
-    rgba(91, 23, 12, 0) 100%);
+    #5B170C 38%,
+    rgba(91, 23, 12, .96) 48%,
+    rgba(91, 23, 12, .78) 56%,
+    rgba(91, 23, 12, .42) 63%,
+    rgba(91, 23, 12, 0) 70%);
 }
 .pass-promo-content {
   width: min(650px, 66%);
@@ -3955,7 +3954,7 @@ body.hero-loading-lock {
   }
   .pass-promo-image { background-position: 62% top; }
   .pass-promo-shade {
-    background: linear-gradient(90deg, rgba(54,18,9,.97) 0%, rgba(54,18,9,.90) 55%, rgba(54,18,9,.56) 100%);
+    background: linear-gradient(90deg, #5B170C 0%, #5B170C 38%, rgba(91,23,12,.92) 52%, rgba(91,23,12,.55) 68%, rgba(91,23,12,0) 90%);
   }
   .pass-promo-content { width: 100%; }
   .pass-promo-content h2 { font-size: 29px; }
