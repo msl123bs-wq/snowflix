@@ -5023,3 +5023,31 @@ body.view-news .site-footer { margin-top:0; }
   background:rgba(255,255,255,.09);
   pointer-events:none;
 }
+
+
+/* Accent vertical rouge devant les titres des sections de l'accueil */
+#trendingSection .trending-heading h2,
+#filmsOfMomentSection .trending-heading h2,
+#seriesOfMomentSection .trending-heading h2,
+#animeOfMomentSection .trending-heading h2,
+#cartoonsOfMomentSection .trending-heading h2,
+#topRatedSection .trending-heading h2 {
+  position:relative;
+  padding-left:14px;
+}
+#trendingSection .trending-heading h2::before,
+#filmsOfMomentSection .trending-heading h2::before,
+#seriesOfMomentSection .trending-heading h2::before,
+#animeOfMomentSection .trending-heading h2::before,
+#cartoonsOfMomentSection .trending-heading h2::before,
+#topRatedSection .trending-heading h2::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:4px;
+  height:1.05em;
+  border-radius:1px;
+  background:#e23b43;
+}
