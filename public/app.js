@@ -3649,7 +3649,7 @@ document.addEventListener("click", event => {
   grid.innerHTML=visible.slice(first,first+PAGE_SIZE).map(channel=>{
    const slug=String(channel.slug||"");
    const name=String(channel.name||slug||"Chaîne TV");
-   const logo=safeHttpsUrl(channel.image||channel.logo);
+   const logo=safeHttpsUrl(channel.logo)||safeHttpsUrl(channel.image);
    return '<div class="tv-channel-card">'+
     '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+escapeHtml(logo)+'" alt="">':'<b>'+escapeHtml(name.slice(0,2))+'</b>')+'</span>'+
     '<span class="tv-card-meta"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(channel.category||channel.country||"TV en direct")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></div>';
