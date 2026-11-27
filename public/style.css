@@ -3855,7 +3855,7 @@ body.hero-loading-lock {
 }
 .pass-promo-image {
   background-image: url("https://server.wallpaperalchemy.com/storage/wallpapers/9405/spider-man-across-the-spider-verse-8k-wallpaper-card.webp");
-  background-position: center center;
+  background-position: center top;
   background-size: cover;
   opacity: 1;
 }
@@ -3946,7 +3946,7 @@ body.hero-loading-lock {
     padding: 25px 20px;
     border-radius: 0;
   }
-  .pass-promo-image { background-position: 62% center; }
+  .pass-promo-image { background-position: 62% top; }
   .pass-promo-shade {
     background: linear-gradient(90deg, rgba(54,18,9,.97) 0%, rgba(54,18,9,.90) 55%, rgba(54,18,9,.56) 100%);
   }
