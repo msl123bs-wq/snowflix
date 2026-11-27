@@ -5413,3 +5413,6 @@ body.tv-player-open{overflow:hidden}
 /* TV : progression fixe en bas et centrée pendant le chargement */
 #tvPage #tvCatalogStatus.tv-loading-progress{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:10001;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:14px 22px;border:1px solid rgba(236,207,155,.28);border-radius:999px;background:rgba(13,17,29,.94);box-shadow:0 12px 40px rgba(0,0,0,.4);color:#f5ead6;text-align:center;font-size:14px;font-weight:700;backdrop-filter:blur(12px);white-space:normal}
 @media(max-width:600px){#tvPage #tvCatalogStatus.tv-loading-progress{bottom:7vh;padding:12px 16px;font-size:13px}}
+
+/* TV : masquer les entrées de navigation pour les comptes non propriétaires */
+[data-view="tv"][hidden]{display:none!important}
