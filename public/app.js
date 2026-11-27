@@ -3602,7 +3602,7 @@ document.addEventListener("click", event => {
  const TV_CACHE_TTL=60*1000;
  const PAGE_SIZE=100;
  let tvChannels=[];
- let tvCategory="all";
+ let tvCategory="france";
  let tvCurrentPage=1;
  let tvLoadPromise=null;
  const page=document.getElementById("tvPage");
@@ -3611,15 +3611,20 @@ document.addEventListener("click", event => {
  const status=document.getElementById("tvCatalogStatus");
  const empty=document.getElementById("tvCatalogEmpty");
  const pager=document.getElementById("tvCatalogPagination");
- function categoryFor(channel){
-  const value=String(channel.category||"").toLocaleLowerCase("fr");
-  if(/sport|football|soccer|basket|tennis/.test(value))return "sport";
-  if(/cin[eé]|movie|film/.test(value))return "cinema";
-  if(/s[eé]rie|series|drama/.test(value))return "series";
-  if(/info|news|actualit/.test(value))return "info";
-  if(/music|musique|radio/.test(value))return "music";
-  if(/jeunesse|kids|child|cartoon|enfant/.test(value))return "kids";
-  return "other";
+ const frenchChannelNames=["tf1","tf1 séries films","france 2","france 3","france 4","france 5","franceinfo","france 24","m6","arte","canal+","cnews","bfmtv","lci","c8","w9","tmc","tfx","nrj 12","gulli","6ter","cstar","lcp","rmc story","rmc découverte","l'équipe","tv5monde"];
+ const frenchPopular=["tf1","france 2","france 3","m6","france 5","arte","canal+","bfmtv","cnews","lci","france 24","w9","tmc","c8","tfx","gulli","nrj 12","6ter","rmc story","rmc découverte","france 4","l'équipe","tv5monde","cstar","lcp"];
+ const internationalPopular=["bbc one","bbc news","cnn","sky news","al jazeera","fox news","euronews","dw","cnbc","bloomberg","discovery channel","national geographic","nat geo","disney channel","nickelodeon","cartoon network","espn","mtv","cnn international","tv5 monde"];
+ function normalizeChannelName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9+ ]/g," ").replace(/\\s+/g," ").trim();}
+ function isFrenchChannel(channel){
+  const country=normalizeChannelName(channel.country);
+  const name=normalizeChannelName(channel.name);
+  return country==="fr"||country==="fra"||country==="france"||frenchChannelNames.some(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
+ }
+ function popularityRank(channel){
+  const name=normalizeChannelName(channel.name);
+  const ranking=isFrenchChannel(channel)?frenchPopular:internationalPopular;
+  const index=ranking.findIndex(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
+  return index<0?ranking.length+1:index;
  }
  function safeHttpsUrl(value){
   try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}
@@ -3630,11 +3635,10 @@ document.addEventListener("click", event => {
  function getVisibleChannels(){
   const q=(search?.value||"").trim().toLocaleLowerCase("fr");
   return tvChannels.filter(channel=>{
-   const category=categoryFor(channel);
-   const categoryMatch=tvCategory==="all"||category===tvCategory;
+   const categoryMatch=tvCategory==="france"?isFrenchChannel(channel):!isFrenchChannel(channel);
    const text=[channel.name,channel.category,channel.country].filter(Boolean).join(" ").toLocaleLowerCase("fr");
    return categoryMatch&&text.includes(q);
-  });
+  }).sort((a,b)=>popularityRank(a)-popularityRank(b));
  }
  function renderChannels(){
   if(!grid)return;
