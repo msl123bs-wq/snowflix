@@ -5016,9 +5016,9 @@ body.view-news .site-footer { margin-top:0; }
 #cartoonsOfMomentSection::after {
   content:"";
   position:absolute;
-  left:5%;
+  left:2.5%;
   bottom:0;
-  width:90%;
+  width:95%;
   height:1px;
   background:rgba(255,255,255,.09);
   pointer-events:none;
