@@ -4140,6 +4140,12 @@ async function init() {
   }
 
   updateAccount();
+  // Sur /tv, lancer le catalogue dès que la session est connue : ne pas attendre
+  // les chargements du catalogue films, avatars ou favoris.
+  if (initialPath === ROUTES.tv && String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com") {
+    render();
+    window.loadTvChannels?.();
+  }
   await loadAvatarOrders();
   // Catalogue, demandes et favoris accessibles sans paiement.
   await loadTitles();
