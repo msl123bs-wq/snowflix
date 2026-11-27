@@ -2187,8 +2187,9 @@ app.post("/api/admin/shorts", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
+  const validVideoUrl=value=>{if(!validHttps(value))return false;try{const u=new URL(value);return ((/(^|\\.)tiktok\\.com$/i.test(u.hostname))&&(/\\/video\\/\\d+/.test(u.pathname)||/\\/player\\/v1\\/\\d+/.test(u.pathname)))||/\\.(mp4|webm|mov)(\\?|$)/i.test(u.pathname+u.search);}catch{return false;}};
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
-  if(!validHttps(videoUrl))return res.status(400).json({error:"La vidéo doit avoir une URL HTTPS directe vers un fichier vidéo hébergé."});
+  if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
   if(posterUrl&&!validHttps(posterUrl))return res.status(400).json({error:"L’image de couverture doit être une URL HTTPS."});
   try{
     const result=await pool.query("INSERT INTO shorts_videos(title,caption,video_url,poster_url,category,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,title,caption,video_url,poster_url,category,created_at",[title,caption,videoUrl,posterUrl||null,category,req.session.user.id]);
@@ -2200,9 +2201,10 @@ app.put("/api/admin/shorts/:id", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
+  const validVideoUrl=value=>{if(!validHttps(value))return false;try{const u=new URL(value);return ((/(^|\\.)tiktok\\.com$/i.test(u.hostname))&&(/\\/video\\/\\d+/.test(u.pathname)||/\\/player\\/v1\\/\\d+/.test(u.pathname)))||/\\.(mp4|webm|mov)(\\?|$)/i.test(u.pathname+u.search);}catch{return false;}};
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
-  if(!validHttps(videoUrl))return res.status(400).json({error:"La vidéo doit avoir une URL HTTPS directe vers un fichier vidéo hébergé."});
+  if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
   if(posterUrl&&!validHttps(posterUrl))return res.status(400).json({error:"L’image de couverture doit être une URL HTTPS."});
   try{
     const result=await pool.query("UPDATE shorts_videos SET title=$1,caption=$2,video_url=$3,poster_url=$4,category=$5 WHERE id=$6 RETURNING id,title,caption,video_url,poster_url,category,created_at",[title,caption,videoUrl,posterUrl||null,category,id]);
