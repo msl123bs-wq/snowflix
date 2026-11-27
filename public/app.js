@@ -45,18 +45,11 @@ function setRoute(path, replace = false) {
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
-  if (view === "tv" && String(state.user?.email || "").toLowerCase() !== "mazuu.bs@gmail.com") {
-    setRoute(ROUTES.home, true);
-    state.view = "home";
-    render();
-    if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
-  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); if (tvPage) tvPage.hidden = false; render(); loadTvChannels(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; render(); if (String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com") loadTvChannels(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1520,9 +1513,12 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("view-home", state.view === "home");
   document.body.classList.toggle("view-tv", state.view === "tv");
   const canViewTv = String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com";
-  document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = !canViewTv; });
+  document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = false; });
   const tvPage = $("#tvPage");
-  if (tvPage) tvPage.hidden = state.view !== "tv";
+  if (tvPage) tvPage.hidden = state.view !== "tv" || !canViewTv;
+  const tvComingSoon = $("#tvComingSoon");
+  if (tvComingSoon) tvComingSoon.hidden = state.view !== "tv" || canViewTv;
+
   document.body.classList.toggle("view-catalogue", state.view === "catalogue");
   document.body.classList.toggle("view-favorites", state.view === "favorites");
   document.body.classList.toggle("view-news", state.view === "news");
@@ -4108,7 +4104,7 @@ async function init() {
   // Initialize the active view from the URL before cache restoration/rendering.
   const initialPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (initialPath === ROUTES.catalogue) state.view = "catalogue";
-  else if (initialPath === ROUTES.tv) state.view = "home";
+  else if (initialPath === ROUTES.tv) state.view = "tv";
   else if (initialPath === ROUTES.favorites) state.view = "favorites";
   else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
   else if (initialPath === ROUTES.space) state.view = "space";
