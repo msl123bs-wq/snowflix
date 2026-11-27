@@ -5172,3 +5172,19 @@ body.view-dmca .site-footer { margin-top:0; }
  .dmca-section h2 { font-size:20px; margin-bottom:14px; }
  .dmca-section p,.dmca-section li { font-size:14px; line-height:1.8; }
 }
+
+
+/* DMCA inline footer link uses the same SPA route as the footer navigation. */
+.footer-reference-brand p .footer-dmca-inline {
+  display:inline;
+  padding:0;
+  border:0;
+  background:none;
+  color:#d5d5d5;
+  font:inherit;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.footer-reference-brand p .footer-dmca-inline:hover,
+.footer-reference-brand p .footer-dmca-inline:focus-visible { color:#f4c95d; }
