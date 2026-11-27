@@ -4252,9 +4252,21 @@ async function loadShortsFeed(force=false){
 // Shorts: tap/clic = pause/reprise, double tap/clic = like.
 {
   let singleTapTimer=null,lastTap=0,lastX=0,lastY=0,lastCard=null,lastTouchAt=0;
+  const getShortsVideo=event=>{
+    const stage=event.target.closest("#shortsPage .shorts-video-stage");
+    if(!stage||event.target.closest(".shorts-social-rail"))return null;
+    return stage.querySelector("video.shorts-video");
+  };
+  const enableShortsAudio=video=>{
+    if(!video)return false;
+    const wasMuted=video.muted;
+    video.muted=false;video.defaultMuted=false;video.volume=1;
+    video.play().catch(()=>{});
+    return wasMuted;
+  };
   const toggleVideo=video=>{
     if(!video)return;
-    video.muted=false;video.volume=1;
+    video.muted=false;video.defaultMuted=false;video.volume=1;
     if(video.paused)video.play().catch(()=>{});else video.pause();
   };
   const likeVideo=video=>{
@@ -4263,29 +4275,30 @@ async function loadShortsFeed(force=false){
     shortsLikeFromGesture(card);
   };
   document.addEventListener("click",event=>{
-    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
-    if(!video||event.target.closest(".shorts-social-rail"))return;
-    if(Date.now()-lastTouchAt<750)return;
-    video.muted=false;video.volume=1;
+    const video=getShortsVideo(event);
+    if(!video||Date.now()-lastTouchAt<750)return;
+    const wasMuted=enableShortsAudio(video);
     if(event.detail>=2){
       if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}
       event.preventDefault();return;
     }
     if(event.detail===1){
       if(singleTapTimer)clearTimeout(singleTapTimer);
+      if(wasMuted){singleTapTimer=null;return;}
       singleTapTimer=setTimeout(()=>{singleTapTimer=null;toggleVideo(video);},260);
     }
   });
   document.addEventListener("dblclick",event=>{
-    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
-    if(!video||event.target.closest(".shorts-social-rail"))return;
+    const video=getShortsVideo(event);
+    if(!video)return;
     event.preventDefault();if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}likeVideo(video);
   });
   document.addEventListener("touchend",event=>{
-    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
+    const video=getShortsVideo(event);
     if(!video||!event.changedTouches?.length)return;
     const touch=event.changedTouches[0],now=Date.now(),card=video.closest(".shorts-video-card");
-    lastTouchAt=now;video.muted=false;video.volume=1;
+    lastTouchAt=now;
+    const wasMuted=enableShortsAudio(video);
     const isDouble=lastTap&&now-lastTap<320&&Math.abs(touch.clientX-lastX)<45&&Math.abs(touch.clientY-lastY)<45&&card===lastCard;
     lastTap=now;lastX=touch.clientX;lastY=touch.clientY;lastCard=card;
     if(isDouble){
@@ -4293,6 +4306,7 @@ async function loadShortsFeed(force=false){
       event.preventDefault();likeVideo(video);
     }else{
       if(singleTapTimer)clearTimeout(singleTapTimer);
+      if(wasMuted){singleTapTimer=null;return;}
       singleTapTimer=setTimeout(()=>{singleTapTimer=null;toggleVideo(video);},280);
     }
   },{passive:false});
