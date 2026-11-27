@@ -683,7 +683,7 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "blob:"],
-      connectSrc: ["'self'"],
+      connectSrc: ["'self'", "https://fluxora.sbs"],
       frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://fluxora.sbs", "https://heiwastream.fr"]
     }
   }
