@@ -2170,7 +2170,7 @@ app.get("/shorts-media/:id", async (req,res)=>{
     const range=req.headers.range;
     res.set("Content-Type",media.mime_type);res.set("Accept-Ranges","bytes");res.set("X-Content-Type-Options","nosniff");
     if(range){
-      const match=/^bytes=(\\d*)-(\\d*)$/.exec(range);
+      const match=/^bytes=(\d*)-(\d*)$/.exec(range);
       if(!match)return res.status(416).set("Content-Range","bytes */"+data.length).end();
       const start=match[1]?Number(match[1]):Math.max(0,data.length-Number(match[2]||0));
       const end=match[2]?Math.min(Number(match[2]),data.length-1):data.length-1;
@@ -2250,7 +2250,7 @@ app.post("/api/admin/shorts", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
-  const validVideoUrl=value=>{if(/^\\/shorts-media\\/\\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
+  const validVideoUrl=value=>{if(/^\/shorts-media\/\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
   if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
   if(posterUrl&&!validHttps(posterUrl))return res.status(400).json({error:"L’image de couverture doit être une URL HTTPS."});
@@ -2264,7 +2264,7 @@ app.put("/api/admin/shorts/:id", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
-  const validVideoUrl=value=>{if(/^\\/shorts-media\\/\\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
+  const validVideoUrl=value=>{if(/^\/shorts-media\/\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
   if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
