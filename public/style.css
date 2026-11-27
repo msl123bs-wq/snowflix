@@ -5434,3 +5434,68 @@ body.view-shorts .site-footer{display:none!important}
 @media(max-width:700px){.mobile-bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.nav-mobile-item{font-size:8px!important}}
 
 .shorts-launch-section[hidden]{display:none!important}
+
+/* Shorts PopCiné : fil vertical de clips */
+body.view-shorts main>section:not(#shortsPage){display:none!important}
+body.view-shorts #shortsPage:not([hidden]){display:block;min-height:calc(100vh - 90px);padding:24px clamp(12px,3vw,34px) 36px}
+body.view-shorts #shortsPage[hidden]{display:none!important}
+body.view-shorts .site-footer{display:none!important}
+#shortsPage .shorts-page-heading{max-width:980px;margin:0 auto 18px}
+#shortsPage .shorts-page-heading h1{margin:0;color:#f8f5ed;font:800 clamp(30px,4vw,44px)/1.05 var(--display);letter-spacing:-.04em}
+#shortsPage .shorts-page-heading>p:last-child{margin:8px 0 0;color:#aeb6c5;font-size:14px}
+#shortsPage .shorts-publish-panel{max-width:980px;margin:0 auto 18px;padding:18px;border:1px solid rgba(236,207,155,.2);border-radius:18px;background:rgba(16,21,34,.92)}
+#shortsPage .shorts-publish-panel[hidden]{display:none!important}
+#shortsPublishForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#shortsPublishForm .shorts-publish-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#f7f4ed;font-size:16px}
+#shortsPublishForm .shorts-publish-title span{font-size:10px;letter-spacing:.1em;color:#eccf9b}
+#shortsPublishForm label{display:flex;flex-direction:column;gap:6px;color:#cbd2df;font-size:12px;font-weight:700}
+#shortsPublishForm label:nth-of-type(5){grid-column:1/-1}
+#shortsPublishForm input,#shortsPublishForm select,#shortsPublishForm textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff20;border-radius:10px;background:#080d17;color:#f7f4ed;font:inherit;font-size:13px}
+#shortsPublishForm button{justify-self:start}
+#shortsPublishStatus{grid-column:1/-1;margin:0;color:#eccf9b;font-size:12px}
+#shortsPage .shorts-feed{display:flex;flex-direction:column;align-items:center;gap:20px;max-width:980px;margin:0 auto}
+#shortsPage .shorts-feed-loading,#shortsPage .shorts-feed-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52vh;padding:24px;text-align:center;color:#b8c0ce;border:1px solid #ffffff12;border-radius:20px;background:#0d121d}
+#shortsPage .shorts-feed-empty strong{color:#f7f4ed;font-size:22px}
+#shortsPage .shorts-feed-empty button{padding:10px 16px;border:1px solid #eccf9b55;border-radius:999px;background:#eccf9b18;color:#eccf9b;font-weight:800;cursor:pointer}
+#shortsPage .shorts-video-card{width:min(100%,760px);overflow:hidden;border:1px solid #ffffff15;border-radius:22px;background:#0d121d;box-shadow:0 16px 48px #0004}
+#shortsPage .shorts-video-stage{position:relative;display:grid;place-items:center;width:100%;height:min(72vh,780px);min-height:420px;background:#030508}
+#shortsPage .shorts-video{display:block;width:100%;height:100%;object-fit:contain;background:#030508}
+#shortsPage .shorts-video-label{position:absolute;left:18px;right:18px;bottom:18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;text-shadow:0 2px 14px #000}
+#shortsPage .shorts-video-label span{align-self:flex-start;padding:5px 9px;border-radius:999px;background:#eccf9b;color:#17120a;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+#shortsPage .shorts-video-label strong{color:#fff;font-size:clamp(17px,2.4vw,25px);font-weight:900}
+#shortsPage .shorts-video-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#05070dcc;color:#fff;text-align:center;font-weight:800}
+#shortsPage .shorts-video-error[hidden]{display:none!important}
+#shortsPage .shorts-video-info{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px}
+#shortsPage .shorts-video-copy{min-width:0;color:#f7f4ed}
+#shortsPage .shorts-video-copy>strong{font-size:15px}
+#shortsPage .shorts-video-copy p{margin:5px 0 0;color:#aeb6c5;font-size:13px;overflow-wrap:anywhere}
+#shortsPage .shorts-video-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#shortsPage .shorts-action{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:8px 9px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff06;color:#d4d9e3;cursor:pointer}
+#shortsPage .shorts-action>span{font-size:21px;line-height:1}
+#shortsPage .shorts-action b{font-size:12px}
+#shortsPage .shorts-action small{font-size:10px}
+#shortsPage .shorts-action.is-liked{color:#ff6584;border-color:#ff658455;background:#ff658410}
+#shortsPage .shorts-comments{padding:14px 18px 18px;border-top:1px solid #ffffff12}
+#shortsPage .shorts-comments[hidden]{display:none!important}
+#shortsPage .shorts-comments-list{display:flex;flex-direction:column;gap:12px;max-height:260px;overflow:auto;margin-bottom:12px}
+#shortsPage .shorts-comment{padding:10px 12px;border-radius:12px;background:#ffffff06;color:#e8ebf2}
+#shortsPage .shorts-comment strong{font-size:12px;color:#eccf9b}
+#shortsPage .shorts-comment p{margin:4px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+#shortsPage .shorts-no-comments{color:#9ba5b6;font-size:13px}
+#shortsPage .shorts-comment-form{display:flex;gap:8px}
+#shortsPage .shorts-comment-form input{flex:1;min-width:0;padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#080d17;color:#f7f4ed}
+#shortsPage .shorts-comment-form button{padding:0 15px;border:0;border-radius:12px;background:#eccf9b;color:#17120a;font-weight:900;cursor:pointer}
+#shortsPage .shorts-comment-status{margin:8px 0 0;color:#eccf9b;font-size:12px}
+@media(max-width:650px){
+ body.view-shorts #shortsPage:not([hidden]){padding:12px 10px 24px}
+ #shortsPage .shorts-page-heading{margin-bottom:12px}
+ #shortsPage .shorts-page-heading>p:last-child{font-size:12px}
+ #shortsPublishForm{grid-template-columns:1fr}
+ #shortsPublishForm label:nth-of-type(5){grid-column:auto}
+ #shortsPage .shorts-video-card{border-radius:16px}
+ #shortsPage .shorts-video-stage{height:min(68svh,680px);min-height:340px}
+ #shortsPage .shorts-video-info{align-items:flex-start;padding:12px}
+ #shortsPage .shorts-video-actions{gap:6px}
+ #shortsPage .shorts-action{min-width:46px;padding:7px 6px}
+ #shortsPage .shorts-action small{font-size:9px}
+}
