@@ -5716,3 +5716,11 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 /* Shorts: petite barre de progression rose en bas */
 #shortsPage .shorts-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff55;z-index:7;overflow:hidden}
 #shortsPage .shorts-progress i{display:block;width:0;height:100%;background:#ff3157;transition:width .12s linear}
+
+/* Shorts: icons requested by user */
+#shortsPage .shorts-rail-action>span.shorts-icon-favorite svg{width:31px;height:34px;display:block;overflow:visible}
+#shortsPage .shorts-rail-action>span.shorts-icon-share svg{width:30px;height:30px;display:block}
+#shortsPage .shorts-rail-action>span.shorts-icon-comments svg{width:26px;height:32px;display:block}
+#shortsPage .shorts-rail-action>span.shorts-icon-favorite{filter:none!important}
+#shortsPage .shorts-rail-action>span.shorts-icon-share{color:#fff!important;filter:none!important}
+#shortsPage .shorts-rail-action>span.shorts-icon-comments{filter:none!important}
