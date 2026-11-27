@@ -4186,15 +4186,24 @@ async function loadShortsFeed(force=false){
       feed.querySelectorAll(".shorts-video-card").forEach(card=>{
         const video=shortsVideoCache.find(item=>String(item.id)===card.dataset.shortsCard);
         const raw=String(video?.video_url||"");
-        let match=null;
-        try{const url=new URL(raw);if(/(^|\\.)tiktok\\.com$/i.test(url.hostname))match=url.pathname.match(/\\/video\\/(\\d+)/)||url.pathname.match(/\\/player\\/v1\\/(\\d+)/);}catch{}
-        if(!match)return;
+        let videoId="";
+        try{
+          const url=new URL(raw);
+          if(url.hostname==="tiktok.com"||url.hostname.endsWith(".tiktok.com")){
+            const parts=url.pathname.split("/").filter(Boolean);
+            const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";
+            const markerIndex=marker?parts.indexOf(marker):-1;
+            const candidate=markerIndex>=0?parts[markerIndex+1]:"";
+            if(/^\d+$/.test(candidate))videoId=candidate;
+          }
+        }catch{}
+        if(!videoId)return;
         const stage=card.querySelector(".shorts-video-stage");
         const oldVideo=stage?.querySelector("video.shorts-video");
         if(!stage||!oldVideo)return;
         const frame=document.createElement("iframe");
         frame.className="shorts-video shorts-tiktok-player";
-        frame.src="https://www.tiktok.com/player/v1/"+match[1]+"?autoplay=1&loop=1";
+        frame.src="https://www.tiktok.com/player/v1/"+videoId+"?autoplay=1&loop=1";
         frame.title="Vidéo TikTok intégrée";
         frame.setAttribute("allow","autoplay; encrypted-media; fullscreen; picture-in-picture");
         frame.setAttribute("allowfullscreen","");
