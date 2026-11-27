@@ -1516,39 +1516,65 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   const passPromo = $("#passPromo");
   if (passPromo) passPromo.hidden = state.view !== "home";
 
-  document.addEventListener("click", event => {
-  const button = event.target.closest("[data-news-page]");
-  if (!button) return;
-  event.preventDefault();
-  const page = Math.max(1, Math.min(16, Number(button.dataset.newsPage) || 1));
-  const pageButtons = [...document.querySelectorAll(".news-page-number")];
-  const visibleButtons = pageButtons.slice(0, 4);
-  const windowStart = page <= 4 ? 1 : Math.min(13, page - 1);
-  visibleButtons.forEach((item, index) => {
-    const number = windowStart + index;
-    item.dataset.newsPage = String(number);
-    item.textContent = String(number);
-    item.hidden = false;
-  });
-  const lastButton = pageButtons[4];
-  const ellipsis = document.querySelector(".news-page-ellipsis");
-  const showLast = windowStart + 3 < 16;
-  if (lastButton) { lastButton.dataset.newsPage = "16"; lastButton.textContent = "16"; lastButton.hidden = !showLast; }
-  if (ellipsis) ellipsis.hidden = !showLast;
-  document.querySelectorAll("[data-news-page]").forEach(item => {
-    const active = Number(item.dataset.newsPage) === page;
-    item.classList.toggle("active", active);
-    if (active) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
-  });
-  const entries = document.getElementById("newsEntries"), empty = document.getElementById("newsArchiveEmpty");
-  if (entries) entries.hidden = page !== 1;
-  if (empty) empty.hidden = page === 1;
-  const prev = document.querySelector("[data-news-page-prev]"), next = document.querySelector("[data-news-page-next]");
-  if (prev) { prev.disabled = page === 1; prev.dataset.newsPage = String(page - 1); }
-  if (next) { next.disabled = page === 16; next.dataset.newsPage = String(page + 1); }
-  const pagerEl = document.getElementById("newsPager"); if (pagerEl) pagerEl.dataset.currentPage = String(page);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+  // Pagination des nouveautés : elle n'apparaît que si les articles dépassent une page.
+  {
+    const pager = document.getElementById("newsPager");
+    const entries = [...document.querySelectorAll("#newsEntries .news-entry")];
+    const pageSize = 5;
+    const pageCount = Math.ceil(entries.length / pageSize);
+    let currentPage = 1;
+    const archiveEmpty = document.getElementById("newsArchiveEmpty");
+    if (archiveEmpty) archiveEmpty.hidden = true;
+
+    const renderNewsPage = page => {
+      currentPage = Math.max(1, Math.min(pageCount || 1, page));
+      entries.forEach((entry, index) => {
+        entry.hidden = index < (currentPage - 1) * pageSize || index >= currentPage * pageSize;
+      });
+      if (!pager) return;
+      pager.hidden = pageCount <= 1;
+      pager.replaceChildren();
+      if (pageCount <= 1) return;
+
+      const addButton = (label, target, className, disabled = false) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = label;
+        button.dataset.newsPage = String(target);
+        button.disabled = disabled;
+        if (className.includes("news-page-number") && target === currentPage) {
+          button.classList.add("active");
+          button.setAttribute("aria-current", "page");
+        }
+        pager.appendChild(button);
+      };
+      addButton("‹", currentPage - 1, "news-page-arrow", currentPage === 1);
+      const pages = pageCount <= 5
+        ? Array.from({length: pageCount}, (_, index) => index + 1)
+        : [1, 2, 3, 4, pageCount];
+      pages.forEach((number, index) => {
+        if (index > 0 && number - pages[index - 1] > 1) {
+          const ellipsis = document.createElement("span");
+          ellipsis.className = "news-page-ellipsis";
+          ellipsis.setAttribute("aria-hidden", "true");
+          ellipsis.textContent = "…";
+          pager.appendChild(ellipsis);
+        }
+        addButton(String(number), number, "news-page-number");
+      });
+      addButton("›", currentPage + 1, "news-page-arrow", currentPage === pageCount);
+      pager.dataset.currentPage = String(currentPage);
+    };
+
+    renderNewsPage(1);
+    if (pager) pager.addEventListener("click", event => {
+      const button = event.target.closest("[data-news-page]");
+      if (!button || button.disabled) return;
+      event.preventDefault();
+      renderNewsPage(Number(button.dataset.newsPage) || 1);
+    });
+  }
 document.querySelectorAll("[data-view]").forEach(button => {
     button.classList.toggle(
       "active",
