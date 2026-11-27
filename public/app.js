@@ -1485,6 +1485,17 @@ function render() {
         </div>`;
       })();
 
+  const headingWrap = $("#sectionHeadingTitle");
+  const sectionTitle = $("#sectionTitle");
+  if (headingWrap) headingWrap.hidden = state.view === "home";
+  if (sectionTitle) {
+    sectionTitle.innerHTML = state.view === "favorites"
+      ? "Ma <span>liste</span>"
+      : state.search
+        ? "Résultats <span>de recherche</span>"
+        : "Le <span>catalogue</span>";
+  }
+
   $("#resultCount").textContent = state.catalogLoading && state.view === "catalogue"
     ? ""
     : `${list.length.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} contenu${list.length > 1 ? "s" : ""}`;
