@@ -4998,3 +4998,13 @@ body.view-news .site-footer { margin-top:0; }
 
 /* Respect hidden state for the dynamically generated news pagination and entries. */
 #newsPager[hidden], .news-entry[hidden] { display:none !important; }
+
+
+/* Home section separators: begin after À la une, stop before the final section. */
+#trendingSection,
+#filmsOfMomentSection,
+#seriesOfMomentSection,
+#animeOfMomentSection,
+#cartoonsOfMomentSection {
+  border-bottom:1px solid rgba(255,255,255,.09);
+}
