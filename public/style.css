@@ -5681,3 +5681,30 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
   transform:translateY(-50%)!important;
  }
 }
+
+/* Desktop Shorts: keep portrait videos inside a centered 9:16 phone frame */
+@media(min-width:651px){
+ #shortsPage .shorts-video-card{display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}
+ #shortsPage .shorts-video-card .shorts-video-stage{
+  position:absolute!important;
+  top:0!important;bottom:0!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,56.25dvh)!important;
+  height:100%!important;
+  aspect-ratio:9/16!important;
+  overflow:hidden!important;
+  background:#000!important;
+ }
+ #shortsPage .shorts-video-card .shorts-video-stage .shorts-video{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+  background:#000!important;
+ }
+ #shortsPage .shorts-video-card .shorts-video-stage .shorts-social-rail{
+  right:8px!important;left:auto!important;
+ }
+ #shortsPage .shorts-video-card .shorts-video-stage .shorts-video-label{left:12px!important;right:68px!important}
+ #shortsPage .shorts-video-card .shorts-video-info{left:12px!important;right:64px!important}
+}
