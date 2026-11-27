@@ -5357,3 +5357,11 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
 #tvPage .tv-player-empty,
 #tvPage .tv-now-playing,
 #tvPage .tv-api-note { display:none !important; }
+
+
+/* TV : navigation du catalogue complet Fluxora (100 chaînes par page). */
+.tv-catalog-pagination{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:24px 0 8px}
+.tv-catalog-pagination[hidden]{display:none!important}
+.tv-catalog-pagination button{border:1px solid var(--border-color,rgba(255,255,255,.16));border-radius:999px;padding:10px 18px;background:rgba(255,255,255,.07);color:inherit;font:inherit;cursor:pointer}
+.tv-catalog-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.tv-catalog-pagination span{font-size:.9rem;opacity:.8}
