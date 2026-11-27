@@ -39,14 +39,14 @@ let titlesLoadPromise = null;
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes" };
+const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
-  if (view === "news") { state.view = "news"; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "news" || view === "dmca") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
   if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; document.body.classList.add("view-tv"); const tvPage = $("#tvPage"); const adminTv = state.user?.role === "admin"; const comingSoon = $("#tvComingSoon"); const tvContent = $("#tvAdminContent"); if (tvPage) tvPage.hidden = false; if (comingSoon) comingSoon.hidden = adminTv; if (tvContent) tvContent.hidden = !adminTv; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -86,7 +86,7 @@ function goToView(view, options = {}) {
 function handleRouteChange() {
   closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === ROUTES.news) return goToView("news", { replace: true });
+  if (path === ROUTES.news) return goToView("news", { replace: true });\n  if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.tv) return goToView("tv", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
@@ -1512,7 +1512,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   if (tvPage) tvPage.hidden = state.view !== "tv";
   document.body.classList.toggle("view-catalogue", state.view === "catalogue");
   document.body.classList.toggle("view-favorites", state.view === "favorites");
-  document.body.classList.toggle("view-news", state.view === "news");
+  document.body.classList.toggle("view-news", state.view === "news");\n  document.body.classList.toggle("view-dmca", state.view === "dmca");
   const passPromo = $("#passPromo");
   if (passPromo) passPromo.hidden = state.view !== "home";
 
@@ -4015,7 +4015,7 @@ async function init() {
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
-  else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });
+  else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });\n  else if (path === ROUTES.dmca) goToView("dmca", { replace: true, noScroll: true });
   else {
     setRoute(ROUTES.home, true);
     state.view = "home";
