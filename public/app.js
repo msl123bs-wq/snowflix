@@ -4341,19 +4341,29 @@ document.addEventListener("click",async event=>{
   if(event.target.matches(".shorts-comments-backdrop")){event.target.closest(".shorts-comments").hidden=true;return;}
   const comments=event.target.closest("[data-shorts-comments]");
   if(comments){
-    const id=comments.dataset.shortsComments,panel=document.querySelector('[data-shorts-comments-panel="'+id+'"]');
-    if(!panel)return;panel.hidden=!panel.hidden;
-    if(!panel.hidden&&!panel.dataset.loaded){
-      const list=panel.querySelector("[data-shorts-comments-list]");
-      try{
-        const response=await fetch("/api/shorts/"+id+"/comments",{credentials:"same-origin"}),payload=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(payload.error||"Commentaires indisponibles.");
-        list.innerHTML=payload.comments?.length?payload.comments.map(item=>{const author=String(item.author||"Membre"),body=String(item.body||""),date=item.created_at?new Date(item.created_at).toLocaleDateString("fr-FR"):"";return '<article class="shorts-comment"><div class="shorts-comment-avatar">'+escapeHtml(author.trim().charAt(0).toUpperCase())+'</div><div class="shorts-comment-content"><strong>'+escapeHtml(author)+'</strong><p>'+escapeHtml(body)+'</p><small>'+escapeHtml(date)+'</small></div></article>';}).join(""):'<p class="shorts-no-comments">Pas encore de commentaire. Lance la discussion !</p>';
-        const countLabel=panel.querySelector('[data-shorts-comments-count="'+id+'"]');if(countLabel)countLabel.textContent=shortsFormatCount(payload.comments_count??payload.comments?.length??0);
-        const cachedVideo=shortsVideoCache.find(item=>String(item.id)===String(id));if(cachedVideo&&payload.comments_count!=null)cachedVideo.comments_count=Number(payload.comments_count);
-        panel.dataset.loaded="true";
-      }catch(error){list.textContent=error.message;}
-    }
+    event.preventDefault();
+    const id=comments.dataset.shortsComments;
+    const panel=document.querySelector('[data-shorts-comments-panel="'+id+'"]');
+    if(!panel){toast("Impossible d’ouvrir les commentaires.");return;}
+    if(panel.hidden){
+      panel.classList.add("shorts-comments-portal");
+      document.body.appendChild(panel);
+      panel.hidden=false;panel.style.display="flex";panel.setAttribute("aria-hidden","false");
+      if(!panel.dataset.loaded){
+        const list=panel.querySelector("[data-shorts-comments-list]");
+        if(list)list.innerHTML='<p class="shorts-no-comments">Chargement des commentaires…</p>';
+        try{
+          const response=await fetch("/api/shorts/"+id+"/comments",{credentials:"same-origin"});
+          const payload=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(payload.error||"Commentaires indisponibles.");
+          if(list)list.innerHTML=payload.comments?.length?payload.comments.map(item=>{const author=String(item.author||"Membre"),body=String(item.body||""),date=item.created_at?new Date(item.created_at).toLocaleDateString("fr-FR"):"";return '<article class="shorts-comment"><div class="shorts-comment-avatar">'+escapeHtml(author.trim().charAt(0).toUpperCase())+'</div><div class="shorts-comment-content"><strong>'+escapeHtml(author)+'</strong><p>'+escapeHtml(body)+'</p><small>'+escapeHtml(date)+'</small></div></article>';}).join(""):'<p class="shorts-no-comments">Pas encore de commentaire. Lance la discussion !</p>';
+          const countLabel=panel.querySelector('[data-shorts-comments-count="'+id+'"]');if(countLabel)countLabel.textContent=shortsFormatCount(payload.comments_count??payload.comments?.length??0);
+          const cachedVideo=shortsVideoCache.find(item=>String(item.id)===String(id));if(cachedVideo&&payload.comments_count!=null)cachedVideo.comments_count=Number(payload.comments_count);
+          panel.dataset.loaded="true";
+        }catch(error){if(list)list.innerHTML='<p class="shorts-no-comments">'+escapeHtml(error.message||"Commentaires indisponibles.")+'</p>';}
+      }
+    }else{panel.hidden=true;panel.style.display="none";panel.setAttribute("aria-hidden","true");}
+    return;
   }
 });
 $("#shortsCancelEdit")?.addEventListener("click",()=>{
