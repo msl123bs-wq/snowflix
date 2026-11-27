@@ -3860,22 +3860,13 @@ body.hero-loading-lock {
   opacity: 1;
 }
 .pass-promo-shade {
-  /* L'image reste visible sur toute la bannière, avec un voile sombre pour la lisibilité. */
-  background: linear-gradient(90deg, rgba(42, 15, 9, .78) 0%, rgba(42, 15, 9, .62) 36%, rgba(42, 15, 9, .42) 68%, rgba(24, 9, 6, .28) 100%);
+  /* Panneau de couleur opaque sur toute la hauteur à gauche, fondu vers l'image à droite. */
+  background: linear-gradient(90deg, #5B170C 0%, #5B170C 48%, rgba(91, 23, 12, .92) 60%, rgba(91, 23, 12, .55) 78%, rgba(91, 23, 12, .18) 100%);
 }
 .pass-promo-content {
   width: min(650px, 66%);
   position: relative;
   z-index: 1;
-}
-.pass-promo-content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -18px -24px;
-  border-radius: 14px;
-  background: #35180f;
-  pointer-events: none;
 }
 .pass-promo-kicker {
   margin: 0 0 10px;
