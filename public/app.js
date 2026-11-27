@@ -4062,3 +4062,22 @@ init().catch(error => {
   releaseHeroLoadingLock();
   toast("Une partie de l’accueil n’a pas pu charger. Réessaie dans un instant.");
 });
+
+
+// Bouton flottant de retour en haut, visible après un léger défilement.
+{
+  const backToTop = document.getElementById("backToTop");
+  if (backToTop) {
+    const updateBackToTop = () => {
+      backToTop.hidden = window.scrollY < 320;
+    };
+    window.addEventListener("scroll", updateBackToTop, { passive: true });
+    updateBackToTop();
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
+    });
+  }
+}
