@@ -5766,3 +5766,7 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-video-stage{overflow:visible!important}
 #shortsPage .shorts-video{border-radius:22px!important}
 @media(max-width:650px){#shortsPage .shorts-video{border-radius:20px!important}}
+
+@media(max-width:650px){#shortsPage .shorts-video-card{flex-basis:calc(100% - 130px)!important;width:calc(100% - 130px)!important;margin-left:32px!important}}
+#shortsPage .shorts-profile-avatar{overflow:visible!important}
+#shortsPage .shorts-profile-avatar img{display:block!important;overflow:hidden!important}
