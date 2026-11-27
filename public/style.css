@@ -5402,3 +5402,10 @@ body.tv-player-open{overflow:hidden}
 #tvPage .tv-page-heading{margin:0 0 28px}
 #tvPage .tv-page-heading h1{margin:0;color:#f8f5ed;font:800 clamp(30px,4vw,46px)/1.08 var(--display);letter-spacing:-.04em}
 #tvPage .tv-page-heading h1 span{color:#eccf9b}
+
+/* TV : indicateur de chargement à points animés */
+#tvPage .tv-loading-dots{display:inline-flex;align-items:center;gap:4px;margin-right:7px;vertical-align:middle}
+#tvPage .tv-loading-dots i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.35;animation:tvLoadingDot 1s infinite ease-in-out}
+#tvPage .tv-loading-dots i:nth-child(2){animation-delay:.15s}
+#tvPage .tv-loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tvLoadingDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
