@@ -4948,3 +4948,11 @@ body.view-favorites .empty-state{padding:70px 24px;}
 .site-footer.footer-reference .footer-reference-socials a:focus-visible svg {
   transform: scale(1.12);
 }
+
+/* Correctly target the footer navigation descendants */
+.site-footer.footer-reference .footer-reference-nav a:hover,
+.site-footer.footer-reference .footer-reference-nav button:hover,
+.site-footer.footer-reference .footer-reference-nav a:focus-visible,
+.site-footer.footer-reference .footer-reference-nav button:focus-visible {
+  color: #f4c95d !important;
+}
