@@ -3833,7 +3833,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeAccountMenu();
 });
 
-$("#bannerAccount").onclick = () => {
+if ($("#bannerAccount")) $("#bannerAccount").onclick = () => {
   if (state.user) {
     loadFavorites();
   } else {
