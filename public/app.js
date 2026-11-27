@@ -4199,7 +4199,7 @@ async function loadShortsFeed(force=false){
       finally{clearTimeout(timeout);}
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Impossible de charger Shorts.");
-      const videos=Array.isArray(payload.videos)?payload.videos:[];
+      const videos=Array.isArray(payload.videos)?payload.videos.slice().reverse():[];
       shortsVideoCache=videos;
       if(!videos.length){feed.innerHTML='<div class="shorts-feed-empty"><strong>Pas encore de Shorts</strong><span>Les extraits publiés apparaîtront ici.</span></div>';shortsFeedLoaded=true;return;}
       feed.innerHTML=videos.map(video=>{
