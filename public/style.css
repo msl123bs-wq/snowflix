@@ -5381,3 +5381,12 @@ body.tv-player-open{overflow:hidden}
 .tv-player-screen{aspect-ratio:16/9;background:#000}
 .tv-player-screen iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:600px){.tv-player-modal{padding:10px}.tv-player-dialog{border-radius:12px}.tv-player-screen{aspect-ratio:16/10}}
+
+/* Cartes TV sans logos : fond graphique et nom de chaîne en grand */
+#tvPage .tv-card-art-title{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:112px;aspect-ratio:16/9;padding:18px;background:linear-gradient(135deg,#171b36 0%,#354b78 52%,#111827 100%);}
+#tvPage .tv-card-art-title:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.2),transparent 38%),linear-gradient(120deg,transparent 45%,rgba(255,255,255,.07));pointer-events:none;}
+#tvPage .tv-card-art-title strong{position:relative;z-index:1;max-width:100%;color:#fff;font-size:clamp(15px,1.8vw,22px);font-weight:900;line-height:1.15;letter-spacing:-.035em;text-shadow:0 2px 14px #0008;overflow-wrap:anywhere;}
+#tvPage .tv-card-art-title small{position:relative;z-index:1;color:#d9e3ff;font-size:8px;font-weight:800;letter-spacing:.18em;}
+#tvPage .tv-channel-card:nth-child(4n+2) .tv-card-art-title{background:linear-gradient(135deg,#3b1e35,#85476b 55%,#21182c)}
+#tvPage .tv-channel-card:nth-child(4n+3) .tv-card-art-title{background:linear-gradient(135deg,#153b3a,#347b78 55%,#14282e)}
+#tvPage .tv-channel-card:nth-child(4n) .tv-card-art-title{background:linear-gradient(135deg,#49351c,#98713a 55%,#261d18)}
