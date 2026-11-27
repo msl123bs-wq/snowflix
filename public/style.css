@@ -5460,8 +5460,7 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-feed-empty button{padding:10px 16px;border:1px solid #eccf9b55;border-radius:999px;background:#eccf9b18;color:#eccf9b;font-weight:800;cursor:pointer}
 #shortsPage .shorts-video-card{width:min(100%,760px);overflow:hidden;border:1px solid #ffffff15;border-radius:22px;background:#0d121d;box-shadow:0 16px 48px #0004}
 #shortsPage .shorts-video-stage{position:relative;display:grid;place-items:center;width:100%;height:min(72vh,780px);min-height:420px;background:#030508;overflow:hidden}
-.shorts-double-tap-heart{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.25) rotate(-12deg);font-size:clamp(90px,18vw,180px);line-height:1;color:#ff2d55;text-shadow:0 8px 30px #0008;pointer-events:none;animation:shorts-heart-pop .72s cubic-bezier(.18,.85,.25,1) forwards}
-@keyframes shorts-heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-18deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(8deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(0)}}
+25%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(8deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(0)}}
 #shortsPage .shorts-video{display:block;width:100%;height:100%;object-fit:contain;background:#030508}
 #shortsPage .shorts-video-label{position:absolute;left:18px;right:18px;bottom:18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;text-shadow:0 2px 14px #000}
 #shortsPage .shorts-video-label span{align-self:flex-start;padding:5px 9px;border-radius:999px;background:#eccf9b;color:#17120a;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
@@ -5477,7 +5476,7 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-action>span{font-size:21px;line-height:1}
 #shortsPage .shorts-action b{font-size:12px}
 #shortsPage .shorts-action small{font-size:10px}
-#shortsPage .shorts-action.is-liked{color:#ff6584;border-color:#ff658455;background:#ff658410}
+#shortsPage .shorts-action.is-liked{color:#ff0000;border-color:#ff000055;background:#ff000010}
 #shortsPage .shorts-comments{padding:14px 18px 18px;border-top:1px solid #ffffff12}
 #shortsPage .shorts-comments[hidden]{display:none!important}
 #shortsPage .shorts-comments-list{display:flex;flex-direction:column;gap:12px;max-height:260px;overflow:auto;margin-bottom:12px}
