@@ -4892,3 +4892,24 @@ body.view-favorites .empty-state{padding:70px 24px;}
   .footer-reference-socials svg { width:19px !important; height:19px !important; }
   .footer-reference-bottom { min-height:48px !important; font-size:12px !important; }
 }
+
+/* Footer hover accents: icon lights up with its link */
+.footer-reference-nav a:hover .footer-ref-icon,
+.footer-reference-nav button:hover .footer-ref-icon,
+.footer-reference-nav a:focus-visible .footer-ref-icon,
+.footer-reference-nav button:focus-visible .footer-ref-icon {
+  color: var(--accent, #e7d6ae) !important;
+  transition: color .18s ease;
+}
+.footer-reference-socials a {
+  transition: color .18s ease, transform .18s ease;
+}
+.footer-reference-socials a:hover,
+.footer-reference-socials a:focus-visible {
+  color: var(--accent, #e7d6ae) !important;
+  transform: translateY(-1px);
+}
+.footer-reference-socials a:hover svg,
+.footer-reference-socials a:focus-visible svg {
+  color: var(--accent, #e7d6ae) !important;
+}
