@@ -1327,6 +1327,13 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS shorts_videos_published_idx ON shorts_videos(published, created_at DESC);
+    CREATE TABLE IF NOT EXISTS shorts_media (
+      id BIGSERIAL PRIMARY KEY,
+      mime_type VARCHAR(100) NOT NULL,
+      file_name VARCHAR(255) NOT NULL DEFAULT 'video',
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS shorts_likes (
       video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -2138,6 +2145,40 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 });
 
 // Shorts PopCiné : vidéos publiées par le propriétaire, interactions des comptes connectés.
+// Upload de vidéos depuis la galerie (fichiers conservés dans PostgreSQL).
+app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^video\\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
+  const file=Buffer.isBuffer(req.body)?req.body:null;
+  const mime=String(req.headers["content-type"]||"").split(";")[0].toLowerCase();
+  if(!file||!file.length)return res.status(400).json({error:"Choisis une vidéo dans ta galerie."});
+  if(!mime.startsWith("video/"))return res.status(415).json({error:"Format vidéo non pris en charge."});
+  if(file.length>25*1024*1024)return res.status(413).json({error:"La vidéo doit faire 25 Mo maximum."});
+  const rawName=String(req.headers["x-file-name"]||"video").slice(0,255);
+  let name="video";
+  try{name=decodeURIComponent(rawName).replace(/[\\\\/\\0-\\x1f]/g,"_").slice(0,255)||"video";}catch{}
+  try{
+    const result=await pool.query("INSERT INTO shorts_media(mime_type,file_name,data) VALUES($1,$2,$3) RETURNING id",[mime,name,file]);
+    res.status(201).json({video_url:"/shorts-media/"+result.rows[0].id});
+  }catch(err){console.error("Upload Short :",err.message);res.status(500).json({error:"Impossible de stocker la vidéo. Réessaie avec un fichier plus léger."});}
+});
+app.get("/shorts-media/:id", async (req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.sendStatus(404);
+  try{
+    const result=await pool.query("SELECT mime_type,file_name,data FROM shorts_media WHERE id=$1",[id]);
+    if(!result.rowCount)return res.sendStatus(404);
+    const media=result.rows[0],data=media.data;
+    const range=req.headers.range;
+    res.set("Content-Type",media.mime_type);res.set("Accept-Ranges","bytes");res.set("X-Content-Type-Options","nosniff");
+    if(range){
+      const match=/^bytes=(\\d*)-(\\d*)$/.exec(range);
+      if(!match)return res.status(416).set("Content-Range","bytes */"+data.length).end();
+      const start=match[1]?Number(match[1]):Math.max(0,data.length-Number(match[2]||0));
+      const end=match[2]?Math.min(Number(match[2]),data.length-1):data.length-1;
+      if(start>end||start>=data.length)return res.status(416).set("Content-Range","bytes */"+data.length).end();
+      res.status(206).set("Content-Range","bytes "+start+"-"+end+"/"+data.length).set("Content-Length",end-start+1).end(data.subarray(start,end+1));
+    }else res.set("Content-Length",data.length).end(data);
+  }catch(err){console.error("Lecture vidéo Short :",err.message);res.sendStatus(500);}
+});
 app.get("/api/shorts", async (req, res) => {
   try {
     const userId = req.session.user?.id || null;
@@ -2209,7 +2250,7 @@ app.post("/api/admin/shorts", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
-  const validVideoUrl=value=>{if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
+  const validVideoUrl=value=>{if(/^\\/shorts-media\\/\\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
   if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
   if(posterUrl&&!validHttps(posterUrl))return res.status(400).json({error:"L’image de couverture doit être une URL HTTPS."});
@@ -2223,7 +2264,7 @@ app.put("/api/admin/shorts/:id", requireAdmin, async (req,res)=>{
   const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
   const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
   const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
-  const validVideoUrl=value=>{if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
+  const validVideoUrl=value=>{if(/^\\/shorts-media\\/\\d+$/.test(value))return true;if(!validHttps(value))return false;try{const u=new URL(value);const host=u.hostname==="tiktok.com"||u.hostname.endsWith(".tiktok.com");if(!host)return true;const parts=u.pathname.split("/").filter(Boolean);const marker=parts.indexOf("video")>=0?"video":parts.indexOf("v1")>=0?"v1":"";const markerIndex=marker?parts.indexOf(marker):-1;const candidate=markerIndex>=0?parts[markerIndex+1]:"";return /^\d+$/.test(candidate);}catch{return false;}};
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
   if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
   if(!validVideoUrl(videoUrl))return res.status(400).json({error:"Ajoute un lien TikTok de vidéo ou une URL HTTPS directe vers un fichier vidéo."});
