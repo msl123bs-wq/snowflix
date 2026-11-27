@@ -5459,7 +5459,9 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-feed-empty strong{color:#f7f4ed;font-size:22px}
 #shortsPage .shorts-feed-empty button{padding:10px 16px;border:1px solid #eccf9b55;border-radius:999px;background:#eccf9b18;color:#eccf9b;font-weight:800;cursor:pointer}
 #shortsPage .shorts-video-card{width:min(100%,760px);overflow:hidden;border:1px solid #ffffff15;border-radius:22px;background:#0d121d;box-shadow:0 16px 48px #0004}
-#shortsPage .shorts-video-stage{position:relative;display:grid;place-items:center;width:100%;height:min(72vh,780px);min-height:420px;background:#030508}
+#shortsPage .shorts-video-stage{position:relative;display:grid;place-items:center;width:100%;height:min(72vh,780px);min-height:420px;background:#030508;overflow:hidden}
+.shorts-double-tap-heart{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.25) rotate(-12deg);font-size:clamp(90px,18vw,180px);line-height:1;color:#ff2d55;text-shadow:0 8px 30px #0008;pointer-events:none;animation:shorts-heart-pop .72s cubic-bezier(.18,.85,.25,1) forwards}
+@keyframes shorts-heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-18deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(8deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(0)}}
 #shortsPage .shorts-video{display:block;width:100%;height:100%;object-fit:contain;background:#030508}
 #shortsPage .shorts-video-label{position:absolute;left:18px;right:18px;bottom:18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;text-shadow:0 2px 14px #000}
 #shortsPage .shorts-video-label span{align-self:flex-start;padding:5px 9px;border-radius:999px;background:#eccf9b;color:#17120a;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
@@ -5559,7 +5561,7 @@ body.view-shorts .site-footer{display:none!important}
 
 /* Shorts : colonne sociale verticale inspirée des apps de vidéos courtes, à gauche comme demandé */
 #shortsPage .shorts-video-stage{isolation:isolate}
-#shortsPage .shorts-social-rail{position:absolute;z-index:5;left:12px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:15px;width:54px;color:#fff;text-shadow:0 2px 8px #000b}
+#shortsPage .shorts-social-rail{position:absolute;z-index:5;right:12px;left:auto;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:15px;width:54px;color:#fff;text-shadow:0 2px 8px #000b}
 #shortsPage .shorts-profile-avatar{position:relative;display:grid;place-items:center;width:46px;height:46px;margin-bottom:3px;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#eccf9b,#604b35);box-shadow:0 2px 10px #0008;color:#fff;font-size:20px;font-weight:900;overflow:visible}
 #shortsPage .shorts-profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 #shortsPage .shorts-profile-avatar i{position:absolute;left:50%;bottom:-9px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ff3157;color:#fff;font-size:17px;font-style:normal;font-weight:900;line-height:1;transform:translateX(-50%);text-shadow:none}
