@@ -5730,3 +5730,8 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-video-stage .shorts-progress i{position:absolute!important;left:0!important;top:0!important;bottom:0!important;display:block!important;height:100%!important;width:0;background:#ff3157!important;z-index:101!important;transition:width .12s linear!important}
 #shortsPage .shorts-video::-webkit-media-controls{display:none!important}
 #shortsPage .shorts-video::-webkit-media-controls-enclosure{display:none!important}
+
+/* Shorts: coeur SVG net sur mobile, pas de caractère emoji */
+#shortsPage .shorts-rail-action>span.shorts-icon-like{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;font-size:0!important;line-height:0!important;filter:drop-shadow(0 2px 3px #0008)!important}
+#shortsPage .shorts-rail-action>span.shorts-icon-like svg{display:block!important;width:31px!important;height:31px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#shortsPage .shorts-rail-action.is-liked>span.shorts-icon-like svg{fill:currentColor!important;stroke:currentColor!important}
