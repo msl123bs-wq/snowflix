@@ -2141,13 +2141,35 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 app.get("/api/shorts", async (req, res) => {
   try {
     const userId = req.session.user?.id || null;
-    const result = await pool.query(`
-      SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at,
-        (SELECT COUNT(*)::int FROM shorts_likes l WHERE l.video_id=v.id) AS likes_count,
-        (SELECT COUNT(*)::int FROM shorts_comments c WHERE c.video_id=v.id) AS comments_count,
-        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_likes l WHERE l.video_id=v.id AND l.user_id=$1) END AS liked
-      FROM shorts_videos v WHERE v.published=TRUE ORDER BY v.created_at DESC LIMIT 300
-    `, [userId]);
+    const result = await pool.query(\`
+      WITH recent AS MATERIALIZED (
+        SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at
+        FROM shorts_videos v
+        WHERE v.published=TRUE
+        ORDER BY v.created_at DESC
+        LIMIT 100
+      ),
+      likes AS (
+        SELECT l.video_id,COUNT(*)::int AS likes_count
+        FROM shorts_likes l JOIN recent r ON r.id=l.video_id
+        GROUP BY l.video_id
+      ),
+      comments AS (
+        SELECT c.video_id,COUNT(*)::int AS comments_count
+        FROM shorts_comments c JOIN recent r ON r.id=c.video_id
+        GROUP BY c.video_id
+      )
+      SELECT r.id,r.title,r.caption,r.video_url,r.poster_url,r.category,r.created_at,
+        COALESCE(l.likes_count,0) AS likes_count,
+        COALESCE(c.comments_count,0) AS comments_count,
+        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(
+          SELECT 1 FROM shorts_likes mine WHERE mine.video_id=r.id AND mine.user_id=$1
+        ) END AS liked
+      FROM recent r
+      LEFT JOIN likes l ON l.video_id=r.id
+      LEFT JOIN comments c ON c.video_id=r.id
+      ORDER BY r.created_at DESC
+    \`, [userId]);`, [userId]);
     res.json({ videos: result.rows });
   } catch (err) { console.error("Shorts :", err.message); res.status(500).json({error:"Impossible de charger Shorts."}); }
 });
