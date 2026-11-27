@@ -1535,6 +1535,8 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("view-conditions", state.view === "conditions");
   const passPromo = $("#passPromo");
   if (passPromo) passPromo.hidden = state.view !== "home";
+  const shortsLaunch = $(".shorts-launch-section");
+  if (shortsLaunch) shortsLaunch.hidden = state.view !== "home";
 
   // Pagination des nouveautés : elle n'apparaît que si les articles dépassent une page.
   {
