@@ -3650,10 +3650,9 @@ document.addEventListener("click", event => {
   grid.innerHTML=visible.slice(first,first+PAGE_SIZE).map(channel=>{
    const slug=String(channel.slug||"");
    const name=cleanChannelName(channel.name||slug||"Chaîne TV");
-   const logo=safeHttpsUrl(channel.logo)||safeHttpsUrl(channel.image);
    return '<button type="button" class="tv-channel-card" data-tv-channel="'+escapeHtml(slug)+'" aria-label="Regarder '+escapeHtml(name)+'">'+
-    '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+escapeHtml(logo)+'" alt="">':'<b>'+escapeHtml(name.slice(0,2))+'</b>')+'</span>'+
-    '<span class="tv-card-meta"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(channel.category||channel.country||"TV en direct")+'</small><span class="tv-card-live"><i></i> REGARDER</span></span></button>';
+    '<span class="tv-card-art tv-card-art-title"><strong>'+escapeHtml(name)+'</strong><small>TV EN DIRECT</small></span>'+
+    '<span class="tv-card-meta"><small>'+escapeHtml(channel.category||channel.country||"Chaîne TV")+'</small><span class="tv-card-live"><i></i> REGARDER</span></span></button>';
   }).join("");
   if(empty)empty.hidden=visible.length!==0;
   if(pager){
