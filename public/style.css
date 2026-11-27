@@ -5319,18 +5319,3 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
  body.view-conditions .conditions-group { margin-bottom:22px; }
 }
 
-
-/* Bannière PopCiné entre les séries et les animés */
-.moment-banner-section {
-  padding: 18px clamp(22px, 6vw, 88px) 28px;
-}
-.moment-banner-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 18px;
-}
-@media (max-width: 700px) {
-  .moment-banner-section { padding: 12px 16px 22px; }
-  .moment-banner-image { border-radius: 12px; }
-}
