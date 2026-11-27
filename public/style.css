@@ -5724,3 +5724,9 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-rail-action>span.shorts-icon-favorite{filter:none!important}
 #shortsPage .shorts-rail-action>span.shorts-icon-share{color:#fff!important;filter:none!important}
 #shortsPage .shorts-rail-action>span.shorts-icon-comments{filter:none!important}
+
+/* Shorts progress: make the pink site progress line visible above the video */
+#shortsPage .shorts-video-stage .shorts-progress{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:3px!important;display:block!important;background:rgba(255,255,255,.35)!important;z-index:100!important;pointer-events:none!important;overflow:hidden!important}
+#shortsPage .shorts-video-stage .shorts-progress i{position:absolute!important;left:0!important;top:0!important;bottom:0!important;display:block!important;height:100%!important;width:0;background:#ff3157!important;z-index:101!important;transition:width .12s linear!important}
+#shortsPage .shorts-video::-webkit-media-controls{display:none!important}
+#shortsPage .shorts-video::-webkit-media-controls-enclosure{display:none!important}
