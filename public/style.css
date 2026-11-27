@@ -5094,3 +5094,51 @@ body.view-news .site-footer { margin-top:0; }
 .news-entry-date {
   align-self:center;
 }
+
+
+/* Footer mobile : liens sous le texte de présentation, sans chevauchement ni débordement. */
+@media (max-width:560px) {
+  .site-footer.footer-reference .footer-reference-main {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:18px !important;
+    padding-bottom:22px !important;
+  }
+  .site-footer.footer-reference .footer-reference-brand {
+    width:100% !important;
+    min-width:0 !important;
+  }
+  .site-footer.footer-reference .footer-reference-brand p {
+    width:100% !important;
+    max-width:none !important;
+    overflow-wrap:anywhere;
+  }
+  .site-footer.footer-reference .footer-reference-nav {
+    display:grid !important;
+    width:100% !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    justify-content:stretch !important;
+    align-items:start !important;
+    gap:13px 12px !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .site-footer.footer-reference .footer-reference-nav a,
+  .site-footer.footer-reference .footer-reference-nav button {
+    min-width:0 !important;
+    white-space:normal !important;
+    text-align:left !important;
+    overflow-wrap:anywhere;
+    font-size:13px !important;
+  }
+  .site-footer.footer-reference .footer-reference-socials {
+    justify-content:flex-start !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .site-footer.footer-reference .footer-reference-bottom {
+    min-height:48px !important;
+    font-size:12px !important;
+  }
+}
