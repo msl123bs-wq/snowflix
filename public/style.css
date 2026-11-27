@@ -5739,3 +5739,7 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-rail-action>span.shorts-icon-like svg{fill:#fff!important;stroke:#fff!important}
 #shortsPage .shorts-rail-action.is-liked>span.shorts-icon-like svg{fill:#ff0000!important;stroke:#ff0000!important}
 #shortsPage .shorts-rail-action.is-liked{color:#ff0000!important}
+
+/* Shorts: favori actif en jaune doux */
+#shortsPage .shorts-rail-action.is-favorited{color:#ffe680!important}
+#shortsPage .shorts-rail-action.is-favorited>span.shorts-icon-favorite svg{fill:#ffe680!important;stroke:#ffe680!important}
