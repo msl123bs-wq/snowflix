@@ -5535,3 +5535,19 @@ body.view-shorts .site-footer{display:none!important}
  #shortsPage .shorts-admin-actions{width:100%;margin:7px 0 0}
  #shortsPage .shorts-admin-actions button{flex:1;min-width:0}
 }
+
+
+/* Correctif Shorts : autoriser le geste vertical tactile et un scroll natif fiable */
+#shortsPage .shorts-feed{
+  overflow-y:scroll;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scroll-snap-type:y proximity;
+}
+#shortsPage .shorts-video-stage,
+#shortsPage .shorts-video{
+  touch-action:pan-y;
+}
+#shortsPage .shorts-video-card{
+  scroll-snap-stop:normal;
+}
