@@ -3595,19 +3595,22 @@ document.addEventListener("click", event => {
   goToView(button.dataset.view);
   $(".main-nav")?.classList.remove("open");
 });
-/* TV en direct : catalogue public Fluxora, cache client et iframe officielle */
+/* TV en direct : catalogue Fluxora complet, pagination réseau et affichage paginé */
 {
  const TV_API="https://fluxora.sbs/api/tv/channels";
- const TV_CACHE_KEY="popcine.fluxora.tv.channels.v1";
+ const TV_CACHE_KEY="popcine.fluxora.tv.channels.v2";
  const TV_CACHE_TTL=60*1000;
+ const PAGE_SIZE=100;
  let tvChannels=[];
  let tvCategory="all";
+ let tvCurrentPage=1;
  let tvLoadPromise=null;
  const page=document.getElementById("tvPage");
  const grid=document.getElementById("tvChannelGrid");
  const search=document.getElementById("tvSearchInput");
  const status=document.getElementById("tvCatalogStatus");
  const empty=document.getElementById("tvCatalogEmpty");
+ const pager=document.getElementById("tvCatalogPagination");
  function categoryFor(channel){
   const value=String(channel.category||"").toLocaleLowerCase("fr");
   if(/sport|football|soccer|basket|tennis/.test(value))return "sport";
@@ -3621,66 +3624,89 @@ document.addEventListener("click", event => {
  function safeHttpsUrl(value){
   try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}
  }
- function renderChannels(){
-  if(!grid)return;
+ function escapeHtml(value){
+  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+ }
+ function getVisibleChannels(){
   const q=(search?.value||"").trim().toLocaleLowerCase("fr");
-  const visible=tvChannels.filter(channel=>{
+  return tvChannels.filter(channel=>{
    const category=categoryFor(channel);
    const categoryMatch=tvCategory==="all"||category===tvCategory;
    const text=[channel.name,channel.category,channel.country].filter(Boolean).join(" ").toLocaleLowerCase("fr");
    return categoryMatch&&text.includes(q);
   });
-  grid.innerHTML=visible.map(channel=>{
+ }
+ function renderChannels(){
+  if(!grid)return;
+  const visible=getVisibleChannels();
+  const totalPages=Math.max(1,Math.ceil(visible.length/PAGE_SIZE));
+  tvCurrentPage=Math.min(tvCurrentPage,totalPages);
+  const first=(tvCurrentPage-1)*PAGE_SIZE;
+  grid.innerHTML=visible.slice(first,first+PAGE_SIZE).map(channel=>{
    const slug=String(channel.slug||"");
    const name=String(channel.name||slug||"Chaîne TV");
    const logo=safeHttpsUrl(channel.image||channel.logo);
-   const category=categoryFor(channel);
    return '<div class="tv-channel-card">'+
-    '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+logo.replace(/"/g,"&quot;")+'" alt="">':'<b>'+name.slice(0,2).replace(/</g,"&lt;")+'</b>')+'</span>'+
-    '<span class="tv-card-meta"><strong>'+name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</strong><small>'+String(channel.category||channel.country||"TV en direct").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></div>';
+    '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+escapeHtml(logo)+'" alt="">':'<b>'+escapeHtml(name.slice(0,2))+'</b>')+'</span>'+
+    '<span class="tv-card-meta"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(channel.category||channel.country||"TV en direct")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></div>';
   }).join("");
   if(empty)empty.hidden=visible.length!==0;
+  if(pager){
+   pager.hidden=visible.length===0;
+   pager.innerHTML='<button type="button" data-tv-page="prev" '+(tvCurrentPage<=1?'disabled':'')+'>Précédent</button><span>Page '+tvCurrentPage+' sur '+totalPages+' · '+visible.length.toLocaleString("fr-FR")+' chaînes</span><button type="button" data-tv-page="next" '+(tvCurrentPage>=totalPages?'disabled':'')+'>Suivant</button>';
+  }
+ }
+ async function fetchPage(pageNumber){
+  const url=TV_API+"?source=welcome&page="+pageNumber+"&per_page="+PAGE_SIZE;
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error(response.status===429?"Fluxora limite temporairement les requêtes (429). Réessaie dans un instant.":"Le catalogue Fluxora répond avec l’erreur "+response.status+".");
+  const payload=await response.json();
+  if(!Array.isArray(payload.data))throw new Error("Format du catalogue Fluxora inattendu (liste data absente).");
+  return {channels:payload.data.filter(item=>item&&item.slug&&item.name),totalPages:Math.max(1,Number(payload.pagination?.total_pages)||1),total:Number(payload.pagination?.total)||0};
  }
  async function fetchAllChannels(){
-  const channels=[];
-  let pageNumber=1,totalPages=1;
-  do{
-   const url=TV_API+"?page="+pageNumber+"&per_page=100";
-   const response=await fetch(url,{headers:{Accept:"application/json"}});
-   if(!response.ok)throw new Error(response.status===429?"Trop de requêtes. Réessaie dans un instant.":"Catalogue TV temporairement indisponible.");
-   const data=await response.json();
-   if(!Array.isArray(data.data))throw new Error("Réponse du catalogue TV invalide.");
-   channels.push(...data.data.filter(item=>item&&item.slug&&item.name));
-   totalPages=Math.max(1,Number(data.pagination?.total_pages)||1);
-   pageNumber+=1;
-   if(pageNumber>1000)break;
-  }while(pageNumber<=totalPages);
-  return channels;
+  const first=await fetchPage(1);
+  const pages=Array.from({length:Math.max(0,first.totalPages-1)},(_,i)=>i+2);
+  const rest=[];
+  let cursor=0;
+  async function worker(){
+   while(cursor<pages.length){
+    const pageNumber=pages[cursor++];
+    const result=await fetchPage(pageNumber);
+    rest[pageNumber-2]=result.channels;
+    if(status)status.textContent="Chargement des chaînes… page "+pageNumber+" / "+first.totalPages;
+   }
+  }
+  await Promise.all(Array.from({length:Math.min(6,pages.length)},()=>worker()));
+  return {channels:first.channels.concat(...rest),total:first.total||first.channels.length*first.totalPages,pages:first.totalPages};
  }
  async function loadTvChannels(force=false){
   if(!page||!grid)return;
   if(tvChannels.length&&!force){renderChannels();return;}
   if(tvLoadPromise)return tvLoadPromise;
   tvLoadPromise=(async()=>{
-   if(status)status.textContent="Chargement du catalogue de chaînes…";
+   if(status)status.textContent="Connexion au catalogue Fluxora…";
    try{
     if(!force){
      try{
       const cached=JSON.parse(localStorage.getItem(TV_CACHE_KEY)||"null");
-      if(cached&&Array.isArray(cached.channels)&&Date.now()-cached.savedAt<TV_CACHE_TTL){
+      if(cached&&Array.isArray(cached.channels)&&cached.channels.length&&Date.now()-cached.savedAt<TV_CACHE_TTL){
        tvChannels=cached.channels;renderChannels();
-       if(status)status.textContent=tvChannels.length+" chaînes disponibles.";
+       if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées depuis le cache.";
        return;
       }
      }catch{}
     }
-    tvChannels=await fetchAllChannels();
+    const result=await fetchAllChannels();
+    tvChannels=result.channels;
+    if(!tvChannels.length)throw new Error("Fluxora a répondu, mais aucune chaîne n’a été renvoyée.");
     try{localStorage.setItem(TV_CACHE_KEY,JSON.stringify({savedAt:Date.now(),channels:tvChannels}));}catch{}
-    renderChannels();
-    if(status)status.textContent=tvChannels.length+" chaînes chargées.";
+    tvCurrentPage=1;renderChannels();
+    if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";
    }catch(error){
     if(status)status.textContent=(error.message||"Impossible de charger le catalogue TV.")+" Vérifie ta connexion puis réessaie.";
-    if(grid)grid.innerHTML='<button type="button" class="tv-retry-button" id="tvRetryChannels">Réessayer le chargement</button>';
+    grid.innerHTML='<button type="button" class="tv-retry-button" id="tvRetryChannels">Réessayer le chargement</button>';
+    if(pager)pager.hidden=true;
    }finally{tvLoadPromise=null;}
   })();
   return tvLoadPromise;
@@ -3688,18 +3714,25 @@ document.addEventListener("click", event => {
  page?.querySelector("#tvFilterRow")?.addEventListener("click",event=>{
   const button=event.target.closest("[data-tv-filter]");
   if(!button)return;
-  tvCategory=button.dataset.tvFilter||"all";
+  tvCategory=button.dataset.tvFilter||"all";tvCurrentPage=1;
   page.querySelectorAll("[data-tv-filter]").forEach(item=>item.classList.toggle("active",item===button));
   renderChannels();
  });
- search?.addEventListener("input",renderChannels);
+ search?.addEventListener("input",()=>{tvCurrentPage=1;renderChannels();});
+ pager?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-tv-page]");
+  if(!button)return;
+  if(button.dataset.tvPage==="prev")tvCurrentPage=Math.max(1,tvCurrentPage-1);
+  else tvCurrentPage++;
+  renderChannels();
+  grid.scrollIntoView({behavior:"smooth",block:"start"});
+ });
  grid?.addEventListener("click",event=>{
   const retry=event.target.closest("#tvRetryChannels");
   if(retry)loadTvChannels(true);
  });
  window.loadTvChannels=loadTvChannels;
 }
-
 
 
 $("#myRequestsButton").addEventListener("click", showMyRequests);
