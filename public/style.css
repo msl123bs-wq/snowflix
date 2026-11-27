@@ -5000,11 +5000,26 @@ body.view-news .site-footer { margin-top:0; }
 #newsPager[hidden], .news-entry[hidden] { display:none !important; }
 
 
-/* Home section separators: begin after À la une, stop before the final section. */
+/* Short, centered separators between home sections; leave clear space at both ends. */
 #trendingSection,
 #filmsOfMomentSection,
 #seriesOfMomentSection,
 #animeOfMomentSection,
 #cartoonsOfMomentSection {
-  border-bottom:1px solid rgba(255,255,255,.09);
+  position:relative;
+  border-bottom:0;
+}
+#trendingSection::after,
+#filmsOfMomentSection::after,
+#seriesOfMomentSection::after,
+#animeOfMomentSection::after,
+#cartoonsOfMomentSection::after {
+  content:"";
+  position:absolute;
+  left:10%;
+  bottom:0;
+  width:80%;
+  height:1px;
+  background:rgba(255,255,255,.09);
+  pointer-events:none;
 }
