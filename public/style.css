@@ -3838,7 +3838,8 @@ body.hero-loading-lock {
   display: flex;
   align-items: center;
   min-height: 300px;
-  margin: 42px clamp(18px, 4vw, 64px) 54px;
+  margin: 42px 0 54px;
+  width: 100%;
   padding: clamp(26px, 4vw, 46px);
   overflow: hidden;
   border: 0;
@@ -3940,9 +3941,10 @@ body.hero-loading-lock {
 @media (max-width: 700px) {
   .pass-promo {
     min-height: 0;
-    margin: 28px 14px 38px;
+    margin: 28px 0 38px;
+    width: 100%;
     padding: 25px 20px;
-    border-radius: 17px;
+    border-radius: 0;
   }
   .pass-promo-image { background-position: 62% center; }
   .pass-promo-shade {
