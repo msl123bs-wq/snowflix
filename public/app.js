@@ -45,7 +45,8 @@ function setRoute(path, replace = false) {
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
-  setRoute(ROUTES[view] || "/", Boolean(options.replace));
+  const shortsPathMatch = view === "shorts" ? window.location.pathname.match(/^\/shorts\/(\d+)$/) : null;
+  setRoute(shortsPathMatch ? shortsPathMatch[0] : (ROUTES[view] || "/"), Boolean(options.replace));
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
@@ -92,7 +93,7 @@ function handleRouteChange() {
   if (path === ROUTES.conditions) return goToView("conditions", { replace: true });
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.tv) return goToView("tv", { replace: true });
-  if (path === ROUTES.shorts) return goToView("shorts", { replace: true });
+  if (path === ROUTES.shorts || /^\/shorts\/\d+$/.test(path)) return goToView("shorts", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
   if (path === ROUTES.requests) return goToView("requests", { replace: true });
   if (path === ROUTES.space) return openMySpace(false);
@@ -4161,6 +4162,7 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 let shortsFeedLoaded = false;
 let shortsLoadPromise = null;
 let shortsVideoCache = [];
+function shortsSharedId(){const match=window.location.pathname.match(/^\/shorts\/(\d+)\/?$/);return match?Number(match[1]):null;}
 function shortsOwner(){return String(state.user?.email||"").toLowerCase()==="mazuu.bs@gmail.com";}
 function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR");}
 async function loadShortsFeed(force=false){
@@ -4176,7 +4178,7 @@ async function loadShortsFeed(force=false){
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),15000);
       let response;
-      try{response=await fetch("/api/shorts",{credentials:"same-origin",signal:controller.signal});}
+      try{response=await fetch("/api/shorts"+(shortsSharedId()?"?focus="+shortsSharedId():""),{credentials:"same-origin",signal:controller.signal});}
       finally{clearTimeout(timeout);}
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Impossible de charger Shorts.");
@@ -4221,6 +4223,8 @@ async function loadShortsFeed(force=false){
         feed.querySelectorAll("video.shorts-video").forEach(video=>window.shortsVideoObserver.observe(video));
       }
       shortsFeedLoaded=true;
+      const focusId=shortsSharedId();
+      if(focusId){const target=feed.querySelector('[data-shorts-card="'+focusId+'"]');if(target){const top=target.getBoundingClientRect().top-feed.getBoundingClientRect().top+feed.scrollTop;feed.scrollTo({top,behavior:"auto"});}}
     }catch(error){const message=error.name==="AbortError"?"Le chargement prend trop de temps. Vérifie ta connexion puis réessaie.":(error.message||"Vérifie ta connexion puis actualise.");feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(message)+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
@@ -4323,7 +4327,7 @@ document.addEventListener("click",async event=>{
   const share=event.target.closest("[data-shorts-share]");
   if(share){
     const id=share.dataset.shortsShare;
-    const url=window.location.origin+"/shorts";
+    const url="https://popcine.fr/shorts/"+id;
     try{
       if(navigator.share)await navigator.share({title:"Découvre ce Short sur PopCiné",text:"Regarde ce Short sur PopCiné",url});
       else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Lien Shorts copié.");}
@@ -4426,7 +4430,7 @@ async function init() {
   const initialPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (initialPath === ROUTES.catalogue) state.view = "catalogue";
   else if (initialPath === ROUTES.tv) state.view = "tv";
-  else if (initialPath === ROUTES.shorts) state.view = "shorts";
+  else if (initialPath === ROUTES.shorts || /^\/shorts\/\d+$/.test(initialPath)) state.view = "shorts";
   else if (initialPath === ROUTES.favorites) state.view = "favorites";
   else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
   else if (initialPath === ROUTES.space) state.view = "space";
@@ -4476,7 +4480,7 @@ async function init() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true, noLoad: true });
   else if (path === ROUTES.tv) goToView("tv", { replace: true, noScroll: true });
-  else if (path === ROUTES.shorts) goToView("shorts", { replace: true, noScroll: true });
+  else if (path === ROUTES.shorts || /^\/shorts\/\d+$/.test(path)) goToView("shorts", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
