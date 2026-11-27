@@ -39,7 +39,7 @@ let titlesLoadPromise = null;
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca", conditions: "/conditions" };
+const ROUTES = { home: "/", catalogue: "/catalogue", shorts: "/shorts", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca", conditions: "/conditions" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
@@ -50,6 +50,7 @@ function goToView(view, options = {}) {
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
   if (view === "tv") { if (String(state.user?.email || "").toLowerCase() !== "mazuu.bs@gmail.com") { state.view = "home"; setRoute("/", true); render(); return; } state.view = "tv"; state.filter = "all"; state.search = ""; render(); window.loadTvChannels?.(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "shorts") { state.view = "shorts"; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -91,6 +92,7 @@ function handleRouteChange() {
   if (path === ROUTES.conditions) return goToView("conditions", { replace: true });
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.tv) return goToView("tv", { replace: true });
+  if (path === ROUTES.shorts) return goToView("shorts", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
   if (path === ROUTES.requests) return goToView("requests", { replace: true });
   if (path === ROUTES.space) return openMySpace(false);
@@ -1516,6 +1518,9 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("mobile-home", state.view === "home");
   document.body.classList.toggle("view-home", state.view === "home");
   document.body.classList.toggle("view-tv", state.view === "tv");
+  document.body.classList.toggle("view-shorts", state.view === "shorts");
+  const shortsPage = $("#shortsPage");
+  if (shortsPage) shortsPage.hidden = state.view !== "shorts";
   const canViewTv = String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com";
   document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = !canViewTv; });
   const tvPage = $("#tvPage");
@@ -4156,6 +4161,7 @@ async function init() {
   const initialPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (initialPath === ROUTES.catalogue) state.view = "catalogue";
   else if (initialPath === ROUTES.tv) state.view = "tv";
+  else if (initialPath === ROUTES.shorts) state.view = "shorts";
   else if (initialPath === ROUTES.favorites) state.view = "favorites";
   else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
   else if (initialPath === ROUTES.space) state.view = "space";
