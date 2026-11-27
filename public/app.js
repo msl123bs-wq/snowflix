@@ -3650,9 +3650,9 @@ document.addEventListener("click", event => {
    const slug=String(channel.slug||"");
    const name=String(channel.name||slug||"Chaîne TV");
    const logo=safeHttpsUrl(channel.logo)||safeHttpsUrl(channel.image);
-   return '<div class="tv-channel-card">'+
+   return '<button type="button" class="tv-channel-card" data-tv-channel="'+escapeHtml(slug)+'" aria-label="Regarder '+escapeHtml(name)+'">'+
     '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+escapeHtml(logo)+'" alt="">':'<b>'+escapeHtml(name.slice(0,2))+'</b>')+'</span>'+
-    '<span class="tv-card-meta"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(channel.category||channel.country||"TV en direct")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></div>';
+    '<span class="tv-card-meta"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(channel.category||channel.country||"TV en direct")+'</small><span class="tv-card-live"><i></i> REGARDER</span></span></button>';
   }).join("");
   if(empty)empty.hidden=visible.length!==0;
   if(pager){
@@ -3731,10 +3731,43 @@ document.addEventListener("click", event => {
   renderChannels();
   grid.scrollIntoView({behavior:"smooth",block:"start"});
  });
+ function closeTvPlayer(){
+  const modal=document.getElementById("tvPlayerModal");
+  if(!modal)return;
+  modal.hidden=true;
+  const frame=modal.querySelector("iframe");
+  if(frame)frame.src="about:blank";
+  document.body.classList.remove("tv-player-open");
+ }
+ function openTvPlayer(channel){
+  const slug=String(channel.slug||"").trim();
+  if(!slug)return;
+  const embed=safeHttpsUrl(channel.embed_url)||"https://fluxora.sbs/embed/tv/"+encodeURIComponent(slug);
+  let modal=document.getElementById("tvPlayerModal");
+  if(!modal){
+   modal=document.createElement("div");
+   modal.id="tvPlayerModal";
+   modal.className="tv-player-modal";
+   modal.hidden=true;
+   modal.innerHTML='<div class="tv-player-backdrop" data-tv-player-close></div><section class="tv-player-dialog" role="dialog" aria-modal="true" aria-label="Lecteur TV"><header class="tv-player-header"><strong id="tvPlayerTitle"></strong><button type="button" class="tv-player-close" data-tv-player-close aria-label="Fermer">×</button></header><div class="tv-player-screen"><iframe title="Lecteur TV officiel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
+   document.body.appendChild(modal);
+   modal.addEventListener("click",event=>{if(event.target.closest("[data-tv-player-close]"))closeTvPlayer();});
+  }
+  modal.querySelector("#tvPlayerTitle").textContent=String(channel.name||"TV en direct");
+  modal.querySelector("iframe").src=embed;
+  modal.hidden=false;
+  document.body.classList.add("tv-player-open");
+ }
  grid?.addEventListener("click",event=>{
   const retry=event.target.closest("#tvRetryChannels");
-  if(retry)loadTvChannels(true);
+  if(retry){loadTvChannels(true);return;}
+  const card=event.target.closest("[data-tv-channel]");
+  if(card){
+   const channel=tvChannels.find(item=>String(item.slug)===card.dataset.tvChannel);
+   if(channel)openTvPlayer(channel);
+  }
  });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeTvPlayer();});
  window.loadTvChannels=loadTvChannels;
 }
 
