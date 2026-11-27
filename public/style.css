@@ -5321,9 +5321,3 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
 
 
 
-/* Original PopCiné image: show the whole file, preserving its proportions. */
-body.view-home main > img[src="incroayblext_removed.png"] {
-  display: block;
-  width: 100%;
-  height: auto;
-}
