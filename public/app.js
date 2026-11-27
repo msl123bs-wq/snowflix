@@ -4174,12 +4174,12 @@ async function loadShortsFeed(force=false){
       const response=await fetch("/api/shorts",{credentials:"same-origin"});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Impossible de charger Shorts.");
-      const videos=Array.isArray(payload.videos)?payload.videos:[];
+      const videos=Array.isArray(payload.videos)?payload.videos:[];\n      shortsVideoCache=videos;
       if(!videos.length){feed.innerHTML='<div class="shorts-feed-empty"><strong>Pas encore de Shorts</strong><span>Les extraits publiés apparaîtront ici.</span></div>';shortsFeedLoaded=true;return;}
       feed.innerHTML=videos.map(video=>{
         const id=Number(video.id),title=escapeHtml(video.title||"Extrait"),caption=escapeHtml(video.caption||""),src=escapeHtml(video.video_url||""),poster=escapeHtml(video.poster_url||"");
         const category=escapeHtml(({film:"Film",serie:"Série",anime:"Anime",dessin:"Dessin animé"})[video.category]||"Extrait");
-        return '<article class="shorts-video-card" data-shorts-card="'+id+'"><div class="shorts-video-stage"><video class="shorts-video" src="'+src+'" '+(poster?'poster="'+poster+'"':'')+' playsinline autoplay controls muted loop preload="metadata"></video><div class="shorts-video-label"><span>'+category+'</span><strong>'+title+'</strong></div><div class="shorts-video-error" hidden>Cette vidéo ne peut pas être lue.</div></div><div class="shorts-video-info"><div class="shorts-video-copy"><strong>'+title+'</strong>'+(caption?'<p>'+caption+'</p>':'')+'</div><div class="shorts-video-actions"><button type="button" class="shorts-action'+(video.liked?' is-liked':'')+'" data-shorts-like="'+id+'" aria-pressed="'+(video.liked?'true':'false')+'"><span aria-hidden="true">♥</span><b>'+shortsFormatCount(video.likes_count)+'</b><small>J’aime</small></button><button type="button" class="shorts-action" data-shorts-comments="'+id+'"><span aria-hidden="true">▤</span><b>'+shortsFormatCount(video.comments_count)+'</b><small>Commentaires</small></button></div></div><section class="shorts-comments" data-shorts-comments-panel="'+id+'" hidden><div class="shorts-comments-list" data-shorts-comments-list="'+id+'"><p>Chargement des commentaires…</p></div><form class="shorts-comment-form" data-shorts-comment-form="'+id+'"><input name="body" maxlength="800" required placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"><button type="submit">Envoyer</button></form><p class="shorts-comment-status" data-shorts-comment-status="'+id+'" role="status"></p></section></article>';
+        return '<article class="shorts-video-card" data-shorts-card="'+id+'"><div class="shorts-video-stage"><video class="shorts-video" src="'+src+'" '+(poster?'poster="'+poster+'"':'')+' playsinline autoplay controls muted loop preload="metadata"></video><div class="shorts-video-label"><span>'+category+'</span><strong>'+title+'</strong></div><div class="shorts-video-error" hidden>Cette vidéo ne peut pas être lue.</div></div><div class="shorts-video-info"><div class="shorts-video-copy"><strong>'+title+'</strong>'+(caption?'<p>'+caption+'</p>':'')+'</div><div class="shorts-video-actions"><button type="button" class="shorts-action'+(video.liked?' is-liked':'')+'" data-shorts-like="'+id+'" aria-pressed="'+(video.liked?'true':'false')+'"><span aria-hidden="true">♥</span><b>'+shortsFormatCount(video.likes_count)+'</b><small>J’aime</small></button><button type="button" class="shorts-action" data-shorts-comments="'+id+'"><span aria-hidden="true">▤</span><b>'+shortsFormatCount(video.comments_count)+'</b><small>Commentaires</small></button>'+(shortsOwner()?'<div class="shorts-admin-actions"><button type="button" data-shorts-edit="'+id+'">Modifier</button><button type="button" class="is-danger" data-shorts-delete="'+id+'">Supprimer</button></div>':'')+'</div></div><section class="shorts-comments" data-shorts-comments-panel="'+id+'" hidden><div class="shorts-comments-list" data-shorts-comments-list="'+id+'"><p>Chargement des commentaires…</p></div><form class="shorts-comment-form" data-shorts-comment-form="'+id+'"><input name="body" maxlength="800" required placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"><button type="submit">Envoyer</button></form><p class="shorts-comment-status" data-shorts-comment-status="'+id+'" role="status"></p></section></article>';
       }).join("");
       if(window.shortsVideoObserver)window.shortsVideoObserver.disconnect();
       if("IntersectionObserver" in window){
@@ -4195,6 +4195,40 @@ window.loadShortsFeed=loadShortsFeed;
 document.addEventListener("click",async event=>{
   const refresh=event.target.closest("[data-shorts-refresh]");
   if(refresh){loadShortsFeed(true);return;}
+  const edit=event.target.closest("[data-shorts-edit]");
+  if(edit){
+    if(!shortsOwner())return;
+    const video=shortsVideoCache.find(item=>String(item.id)===edit.dataset.shortsEdit);
+    const form=$("#shortsPublishForm"),panel=$("#shortsPublishPanel"),status=$("#shortsPublishStatus");
+    if(!video||!form)return;
+    form.elements.edit_id.value=String(video.id);
+    form.elements.title.value=video.title||"";
+    form.elements.video_url.value=video.video_url||"";
+    form.elements.poster_url.value=video.poster_url||"";
+    form.elements.category.value=video.category||"film";
+    form.elements.caption.value=video.caption||"";
+    form.querySelector(".shorts-publish-title strong").textContent="Modifier un Short";
+    form.querySelector('[type="submit"]').textContent="Enregistrer les modifications";
+    $("#shortsCancelEdit").hidden=false;
+    if(status)status.textContent="Modification du Short #"+video.id;
+    panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  const remove=event.target.closest("[data-shorts-delete]");
+  if(remove){
+    if(!shortsOwner())return;
+    const id=remove.dataset.shortsDelete;
+    if(!window.confirm("Supprimer définitivement ce Short et ses commentaires/likes ?"))return;
+    remove.disabled=true;
+    try{
+      const response=await fetch("/api/admin/shorts/"+id,{method:"DELETE",credentials:"same-origin"});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||"Suppression impossible.");
+      shortsVideoCache=shortsVideoCache.filter(item=>String(item.id)!==id);
+      shortsFeedLoaded=false;await loadShortsFeed(true);
+    }catch(error){window.alert(error.message||"Suppression impossible.");remove.disabled=false;}
+    return;
+  }
   const like=event.target.closest("[data-shorts-like]");
   if(like){
     if(!state.user){const status=like.closest(".shorts-video-card")?.querySelector(".shorts-comment-status");if(status)status.textContent="Connecte-toi pour liker une vidéo.";return;}
@@ -4223,17 +4257,25 @@ document.addEventListener("click",async event=>{
     }
   }
 });
+$("#shortsCancelEdit")?.addEventListener("click",()=>{
+  const form=$("#shortsPublishForm");if(!form)return;
+  form.reset();form.elements.edit_id.value="";
+  form.querySelector(".shorts-publish-title strong").textContent="Publier un Short";
+  form.querySelector('[type="submit"]').textContent="Publier la vidéo";
+  $("#shortsCancelEdit").hidden=true;
+  const status=$("#shortsPublishStatus");if(status)status.textContent="";
+});
 document.addEventListener("submit",async event=>{
   const publish=event.target.closest("#shortsPublishForm");
   if(publish){
-    event.preventDefault();const status=$("#shortsPublishStatus"),button=publish.querySelector('[type="submit"]');
+    event.preventDefault();const status=$("#shortsPublishStatus"),button=publish.querySelector('[type="submit"]');const editingId=publish.elements.edit_id.value;
     if(status)status.textContent="Publication en cours…";if(button)button.disabled=true;
     const data=Object.fromEntries(new FormData(publish).entries());
     try{
-      const response=await fetch("/api/admin/shorts",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+      const response=await fetch(editingId?"/api/admin/shorts/"+editingId:"/api/admin/shorts",{method:editingId?"PUT":"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Publication impossible.");
-      publish.reset();if(status)status.textContent="Short publié !";
+      publish.reset();publish.elements.edit_id.value="";publish.querySelector(".shorts-publish-title strong").textContent="Publier un Short";publish.querySelector('[type="submit"]').textContent="Publier la vidéo";$("#shortsCancelEdit").hidden=true;if(status)status.textContent=editingId?"Short modifié !":"Short publié !";
       shortsFeedLoaded=false;await loadShortsFeed(true);
     }catch(error){if(status)status.textContent=error.message;}finally{if(button)button.disabled=false;}
     return;
