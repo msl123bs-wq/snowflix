@@ -2221,6 +2221,11 @@ body {
 }
 
  
+/* Sur mobile aussi, le catalogue est une page séparée : ne jamais afficher ses états vides sur l’accueil. */
+@media (max-width: 700px) {
+  body.view-home #catalogue { display: none !important; }
+}
+
 /* Pages distinctes sur ordinateur : Accueil, Catalogue et Ma liste */
 @media (min-width: 701px) {
   body.view-home #catalogue { display: none; }
