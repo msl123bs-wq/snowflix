@@ -4349,6 +4349,8 @@ document.addEventListener("click",async event=>{
         const response=await fetch("/api/shorts/"+id+"/comments",{credentials:"same-origin"}),payload=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(payload.error||"Commentaires indisponibles.");
         list.innerHTML=payload.comments?.length?payload.comments.map(item=>{const author=String(item.author||"Membre"),body=String(item.body||""),date=item.created_at?new Date(item.created_at).toLocaleDateString("fr-FR"):"";return '<article class="shorts-comment"><div class="shorts-comment-avatar">'+escapeHtml(author.trim().charAt(0).toUpperCase())+'</div><div class="shorts-comment-content"><strong>'+escapeHtml(author)+'</strong><p>'+escapeHtml(body)+'</p><small>'+escapeHtml(date)+'</small></div></article>';}).join(""):'<p class="shorts-no-comments">Pas encore de commentaire. Lance la discussion !</p>';
+        const countLabel=panel.querySelector('[data-shorts-comments-count="'+id+'"]');if(countLabel)countLabel.textContent=shortsFormatCount(payload.comments_count??payload.comments?.length??0);
+        const cachedVideo=shortsVideoCache.find(item=>String(item.id)===String(id));if(cachedVideo&&payload.comments_count!=null)cachedVideo.comments_count=Number(payload.comments_count);
         panel.dataset.loaded="true";
       }catch(error){list.textContent=error.message;}
     }
@@ -4398,9 +4400,9 @@ document.addEventListener("submit",async event=>{
       if(!response.ok)throw new Error(payload.error||"Commentaire impossible.");
       const list=document.querySelector('[data-shorts-comments-list="'+id+'"]');
       const empty=list?.querySelector(".shorts-no-comments");empty?.remove();
-      if(list)list.insertAdjacentHTML("beforeend",'<article class="shorts-comment"><strong>'+escapeHtml(payload.comment.author||"Moi")+'</strong><p>'+escapeHtml(payload.comment.body||"")+'</p></article>');
+      if(list){const author=String(payload.comment.author||"Moi");list.insertAdjacentHTML("beforeend",'<article class="shorts-comment"><div class="shorts-comment-avatar">'+escapeHtml(author.trim().charAt(0).toUpperCase())+'</div><div class="shorts-comment-content"><strong>'+escapeHtml(author)+'</strong><p>'+escapeHtml(payload.comment.body||"")+'</p></div></article>');}
       input.value="";if(status)status.textContent="Commentaire envoyé.";
-      const countButton=document.querySelector('[data-shorts-comments="'+id+'"] b');if(countButton)countButton.textContent=shortsFormatCount(Number(countButton.textContent.replace(/\s/g,""))+1);
+      const cachedVideo=shortsVideoCache.find(item=>String(item.id)===String(id));if(cachedVideo)cachedVideo.comments_count=Number(cachedVideo.comments_count||0)+1;const total=Number(cachedVideo?.comments_count||0);const countButton=document.querySelector('[data-shorts-comments="'+id+'"] b');if(countButton)countButton.textContent=shortsFormatCount(total);const countLabel=document.querySelector('[data-shorts-comments-count="'+id+'"]');if(countLabel)countLabel.textContent=shortsFormatCount(total);
     }catch(error){if(status)status.textContent=error.message;}finally{if(button)button.disabled=false;}
   }
 });
