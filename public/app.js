@@ -4160,6 +4160,7 @@ async function checkLifetimeAccess(){if(!state.user)return false;try{const d=awa
 
 let shortsFeedLoaded = false;
 let shortsLoadPromise = null;
+let shortsVideoCache = [];
 function shortsOwner(){return String(state.user?.email||"").toLowerCase()==="mazuu.bs@gmail.com";}
 function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR");}
 async function loadShortsFeed(force=false){
