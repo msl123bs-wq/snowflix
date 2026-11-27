@@ -3614,7 +3614,7 @@ document.addEventListener("click", event => {
  const frenchChannelNames=["tf1","tf1 séries films","france 2","france 3","france 4","france 5","franceinfo","france 24","m6","arte","canal+","cnews","bfmtv","lci","c8","w9","tmc","tfx","nrj 12","gulli","6ter","cstar","lcp","rmc story","rmc découverte","l'équipe","tv5monde"];
  const frenchPopular=["tf1","france 2","france 3","m6","france 5","arte","canal+","bfmtv","cnews","lci","france 24","w9","tmc","c8","tfx","gulli","nrj 12","6ter","rmc story","rmc découverte","france 4","l'équipe","tv5monde","cstar","lcp"];
  const internationalPopular=["bbc one","bbc news","cnn","sky news","al jazeera","fox news","euronews","dw","cnbc","bloomberg","discovery channel","national geographic","nat geo","disney channel","nickelodeon","cartoon network","espn","mtv","cnn international","tv5 monde"];
- function normalizeChannelName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9+ ]/g," ").replace(/\\s+/g," ").trim();}
+ function normalizeChannelName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9+ ]/g," ").replace(/\s+/g," ").trim();}
  function isFrenchChannel(channel){
   const country=normalizeChannelName(channel.country);
   const name=normalizeChannelName(channel.name);
