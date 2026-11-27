@@ -5771,3 +5771,7 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 /* Shorts : conserver exactement l'emplacement des actions après retrait de l'avatar */
 #shortsPage .shorts-social-rail::before{content:"";display:block;flex:0 0 49px;width:46px;height:49px;visibility:hidden;pointer-events:none}
 @media(max-width:600px){#shortsPage .shorts-social-rail::before{flex-basis:45px;width:42px;height:45px}}
+
+
+/* Mobile Shorts: les vidéos verticales natives remplissent leur cadre sans dézoom; autres formats inchangés */
+@media(max-width:650px){#shortsPage .shorts-video.is-portrait-video{object-fit:cover!important;object-position:center center!important}}
