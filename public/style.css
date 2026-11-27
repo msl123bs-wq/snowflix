@@ -5342,3 +5342,8 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
 
 /* La TV est strictement réservée au compte propriétaire. */
 #tvPage[hidden], [data-view="tv"][hidden] { display: none !important; }
+
+/* Affichage du message TV pour les visiteurs non autorisés. */
+#tvPage[hidden], #tvComingSoon[hidden] { display: none !important; }
+.tv-coming-soon { min-height: 55vh; display: grid; place-items: center; text-align: center; padding: 48px 22px; }
+.tv-coming-soon .tv-page-heading { max-width: 650px; margin: auto; }
