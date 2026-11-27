@@ -4252,6 +4252,9 @@ async function loadShortsFeed(force=false){
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
 }
+// Premier appui utilisateur : active le son (autoplay démarre muet pour respecter les navigateurs).
+document.addEventListener("click",event=>{const video=event.target.closest("#shortsPage video.shorts-video");if(!video)return;video.muted=false;video.volume=1;video.play().catch(()=>{});});
+document.addEventListener("touchend",event=>{const video=event.target.closest("#shortsPage video.shorts-video");if(!video)return;video.muted=false;video.volume=1;video.play().catch(()=>{});},{passive:true});
 // Double-tap/double-click sur la vidéo pour liker, façon TikTok.
 {
   let lastTap=0,lastX=0,lastY=0,lastCard=null;
