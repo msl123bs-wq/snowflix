@@ -5449,7 +5449,7 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPublishForm .shorts-publish-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#f7f4ed;font-size:16px}
 #shortsPublishForm .shorts-publish-title span{font-size:10px;letter-spacing:.1em;color:#eccf9b}
 #shortsPublishForm label{display:flex;flex-direction:column;gap:6px;color:#cbd2df;font-size:12px;font-weight:700}
-#shortsPublishForm label:nth-of-type(5){grid-column:1/-1}
+#shortsPublishForm .shorts-caption-label{grid-column:1/-1}#shortsPublishForm .shorts-file-label small{color:#8f9aad;font-size:11px;font-weight:500}#shortsPublishForm input[type=file]{padding:9px;border-style:dashed}
 #shortsPublishForm input,#shortsPublishForm select,#shortsPublishForm textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff20;border-radius:10px;background:#080d17;color:#f7f4ed;font:inherit;font-size:13px}
 #shortsPublishForm button{justify-self:start}
 #shortsPublishStatus{grid-column:1/-1;margin:0;color:#eccf9b;font-size:12px}
