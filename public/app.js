@@ -4253,24 +4253,52 @@ async function loadShortsFeed(force=false){
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
 }
 // Premier appui utilisateur : active le son (autoplay démarre muet pour respecter les navigateurs).
-document.addEventListener("click",event=>{const video=event.target.closest("#shortsPage video.shorts-video");if(!video)return;video.muted=false;video.volume=1;video.play().catch(()=>{});});
-document.addEventListener("touchend",event=>{const video=event.target.closest("#shortsPage video.shorts-video");if(!video)return;video.muted=false;video.volume=1;video.play().catch(()=>{});},{passive:true});
-// Double-tap/double-click sur la vidéo pour liker, façon TikTok.
+// Shorts: tap/clic = pause/reprise, double tap/clic = like.
 {
-  let lastTap=0,lastX=0,lastY=0,lastCard=null;
+  let singleTapTimer=null,lastTap=0,lastX=0,lastY=0,lastCard=null,lastTouchAt=0;
+  const toggleVideo=video=>{
+    if(!video)return;
+    video.muted=false;video.volume=1;
+    if(video.paused)video.play().catch(()=>{});else video.pause();
+  };
+  const likeVideo=video=>{
+    if(!video)return;
+    const card=video.closest(".shorts-video-card");
+    shortsLikeFromGesture(card);
+  };
+  document.addEventListener("click",event=>{
+    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
+    if(!video||event.target.closest(".shorts-social-rail"))return;
+    if(Date.now()-lastTouchAt<750)return;
+    video.muted=false;video.volume=1;
+    if(event.detail>=2){
+      if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}
+      event.preventDefault();likeVideo(video);return;
+    }
+    if(event.detail===1){
+      if(singleTapTimer)clearTimeout(singleTapTimer);
+      singleTapTimer=setTimeout(()=>{singleTapTimer=null;toggleVideo(video);},260);
+    }
+  });
   document.addEventListener("dblclick",event=>{
     const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
     if(!video||event.target.closest(".shorts-social-rail"))return;
-    event.preventDefault();
-    shortsLikeFromGesture(video.closest(".shorts-video-card"));
+    event.preventDefault();if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}likeVideo(video);
   });
   document.addEventListener("touchend",event=>{
     const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
     if(!video||!event.changedTouches?.length)return;
     const touch=event.changedTouches[0],now=Date.now(),card=video.closest(".shorts-video-card");
+    lastTouchAt=now;video.muted=false;video.volume=1;
     const isDouble=lastTap&&now-lastTap<320&&Math.abs(touch.clientX-lastX)<45&&Math.abs(touch.clientY-lastY)<45&&card===lastCard;
     lastTap=now;lastX=touch.clientX;lastY=touch.clientY;lastCard=card;
-    if(isDouble){lastTap=0;event.preventDefault();shortsLikeFromGesture(card);}
+    if(isDouble){
+      lastTap=0;if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}
+      event.preventDefault();likeVideo(video);
+    }else{
+      if(singleTapTimer)clearTimeout(singleTapTimer);
+      singleTapTimer=setTimeout(()=>{singleTapTimer=null;toggleVideo(video);},280);
+    }
   },{passive:false});
 }
 // Geste vertical explicite pour faire défiler les Shorts sur mobile, même si le lecteur vidéo capte le swipe.
