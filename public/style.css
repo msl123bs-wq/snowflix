@@ -3841,10 +3841,10 @@ body.hero-loading-lock {
   margin: 42px clamp(18px, 4vw, 64px) 54px;
   padding: clamp(26px, 4vw, 46px);
   overflow: hidden;
-  border: 1px solid rgba(255, 190, 112, .22);
-  border-radius: 22px;
+  border: 0;
+  border-radius: 0;
   background: #35180f;
-  box-shadow: 0 18px 54px rgba(0,0,0,.28);
+  box-shadow: none;
 }
 .pass-promo-image,
 .pass-promo-shade {
