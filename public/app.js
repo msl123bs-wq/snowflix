@@ -4183,6 +4183,24 @@ async function loadShortsFeed(force=false){
         const category=escapeHtml(({film:"Film",serie:"Série",anime:"Anime",dessin:"Dessin animé"})[video.category]||"Extrait");
         return '<article class="shorts-video-card" data-shorts-card="'+id+'"><div class="shorts-video-stage"><video class="shorts-video" src="'+src+'" '+(poster?'poster="'+poster+'"':'')+' playsinline autoplay controls muted loop preload="metadata"></video><div class="shorts-video-label"><span>'+category+'</span><strong>'+title+'</strong></div><div class="shorts-video-error" hidden>Cette vidéo ne peut pas être lue.</div></div><div class="shorts-video-info"><div class="shorts-video-copy"><strong>'+title+'</strong>'+(caption?'<p>'+caption+'</p>':'')+'</div><div class="shorts-video-actions"><button type="button" class="shorts-action'+(video.liked?' is-liked':'')+'" data-shorts-like="'+id+'" aria-pressed="'+(video.liked?'true':'false')+'"><span aria-hidden="true">♥</span><b>'+shortsFormatCount(video.likes_count)+'</b><small>J’aime</small></button><button type="button" class="shorts-action" data-shorts-comments="'+id+'"><span aria-hidden="true">▤</span><b>'+shortsFormatCount(video.comments_count)+'</b><small>Commentaires</small></button>'+(shortsOwner()?'<div class="shorts-admin-actions"><button type="button" data-shorts-edit="'+id+'">Modifier</button><button type="button" class="is-danger" data-shorts-delete="'+id+'">Supprimer</button></div>':'')+'</div></div><section class="shorts-comments" data-shorts-comments-panel="'+id+'" hidden><div class="shorts-comments-list" data-shorts-comments-list="'+id+'"><p>Chargement des commentaires…</p></div><form class="shorts-comment-form" data-shorts-comment-form="'+id+'"><input name="body" maxlength="800" required placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"><button type="submit">Envoyer</button></form><p class="shorts-comment-status" data-shorts-comment-status="'+id+'" role="status"></p></section></article>';
       }).join("");
+      feed.querySelectorAll(".shorts-video-card").forEach(card=>{
+        const video=shortsVideoCache.find(item=>String(item.id)===card.dataset.shortsCard);
+        const raw=String(video?.video_url||"");
+        let match=null;
+        try{const url=new URL(raw);if(/(^|\\.)tiktok\\.com$/i.test(url.hostname))match=url.pathname.match(/\\/video\\/(\\d+)/)||url.pathname.match(/\\/player\\/v1\\/(\\d+)/);}catch{}
+        if(!match)return;
+        const stage=card.querySelector(".shorts-video-stage");
+        const oldVideo=stage?.querySelector("video.shorts-video");
+        if(!stage||!oldVideo)return;
+        const frame=document.createElement("iframe");
+        frame.className="shorts-video shorts-tiktok-player";
+        frame.src="https://www.tiktok.com/player/v1/"+match[1]+"?autoplay=1&loop=1";
+        frame.title="Vidéo TikTok intégrée";
+        frame.setAttribute("allow","autoplay; encrypted-media; fullscreen; picture-in-picture");
+        frame.setAttribute("allowfullscreen","");
+        frame.setAttribute("loading","lazy");
+        oldVideo.replaceWith(frame);
+      });
       if(window.shortsVideoObserver)window.shortsVideoObserver.disconnect();
       if("IntersectionObserver" in window){
         window.shortsVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=0.6)video.play().catch(()=>{});else video.pause();}),{root:feed,threshold:[0,0.6,1]});
