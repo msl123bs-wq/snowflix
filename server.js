@@ -1404,7 +1404,7 @@ app.use("/api", async (req,res,next) => {
     req.path === "/avatar-orders" ||
     req.path === "/avatar-characters" ||
     isPublicTitleRead ||
-    ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search", "/shorts"].includes(req.path) || /^\\/shorts\\/\\d+\\/comments$/.test(req.path)
+    ["/trending", "/top-rated", "/recent", "/weekly-pick", "/requests", "/requests/search", "/shorts"].includes(req.path) || /^\/shorts\/\d+\/comments$/.test(req.path)
   );
   const requestsFeature = req.path === "/requests" || req.path === "/requests/search" || req.path === "/requests/mine" || /^\/requests\/\d+\/vote$/.test(req.path);
   const favoritesFeature = req.path === "/favorites" || /^\/favorites\/\d+$/.test(req.path);
