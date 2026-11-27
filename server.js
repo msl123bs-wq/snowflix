@@ -2141,7 +2141,7 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 app.get("/api/shorts", async (req, res) => {
   try {
     const userId = req.session.user?.id || null;
-    const result = await pool.query(\`
+    const result = await pool.query(`
       WITH recent AS MATERIALIZED (
         SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at
         FROM shorts_videos v
@@ -2169,7 +2169,7 @@ app.get("/api/shorts", async (req, res) => {
       LEFT JOIN likes l ON l.video_id=r.id
       LEFT JOIN comments c ON c.video_id=r.id
       ORDER BY r.created_at DESC
-    \`, [userId]);`, [userId]);
+    `, [userId]);
     res.json({ videos: result.rows });
   } catch (err) { console.error("Shorts :", err.message); res.status(500).json({error:"Impossible de charger Shorts."}); }
 });
