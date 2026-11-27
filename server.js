@@ -1429,7 +1429,8 @@ app.use("/api", async (req,res,next) => {
   const favoritesFeature = req.path === "/favorites" || /^\/favorites\/\d+$/.test(req.path);
   // La gestion des profils (dont les photos personnelles) reste gratuite ; chaque route applique requireAuth.
   const profilesFeature = req.path === "/profiles" || /^\/profiles\/\d+(?:\/select)?$/.test(req.path);
-  if (publicRead || requestsFeature || favoritesFeature || profilesFeature) return next();
+  const publicShare = req.method === "POST" && /^\/shorts\/\d+\/share$/.test(req.path);
+  if (publicRead || requestsFeature || favoritesFeature || profilesFeature || publicShare) return next();
   if (!req.session.user) return res.status(401).json({error:"Connecte-toi pour accéder à PopCiné."});
   if (isAdminSession(req)) return next();
   try {
