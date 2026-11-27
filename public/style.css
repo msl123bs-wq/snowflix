@@ -5088,3 +5088,9 @@ body.view-news .site-footer { margin-top:0; }
   .back-to-top { right:17px;bottom:88px;width:44px;height:44px; }
   .back-to-top svg { width:20px;height:20px; }
 }
+
+
+/* Centre la date/heure verticalement dans chaque entrée de nouveautés. */
+.news-entry-date {
+  align-self:center;
+}
