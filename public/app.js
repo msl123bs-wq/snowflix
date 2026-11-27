@@ -4178,10 +4178,6 @@ async function shortsLikeFromGesture(card){
     like.classList.toggle("is-liked",payload.liked);like.setAttribute("aria-pressed",String(payload.liked));
     const count=like.querySelector("b");if(count)count.textContent=shortsFormatCount(payload.likes_count);
     const video=shortsVideoCache.find(item=>String(item.id)===String(id));if(video){video.liked=payload.liked;video.likes_count=payload.likes_count;}
-    if(payload.liked){
-      const heart=document.createElement("div");heart.className="shorts-double-tap-heart";heart.textContent="♥";heart.setAttribute("aria-hidden","true");
-      card.querySelector(".shorts-video-stage")?.appendChild(heart);heart.addEventListener("animationend",()=>heart.remove(),{once:true});
-    }
   }catch(error){toast(error.message||"Like impossible.");}finally{like.disabled=false;}
 }
 
