@@ -5499,3 +5499,14 @@ body.view-shorts .site-footer{display:none!important}
  #shortsPage .shorts-action{min-width:46px;padding:7px 6px}
  #shortsPage .shorts-action small{font-size:9px}
 }
+
+/* Shorts : défilement vertical type swipe et lecture de la vidéo visible */
+#shortsPage .shorts-feed{height:calc(100svh - 230px);min-height:440px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:thin}
+#shortsPage .shorts-video-card{flex:0 0 100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+#shortsPage .shorts-video-stage{flex:1 1 auto;height:auto;min-height:0}
+#shortsPage .shorts-video-info{flex:0 0 auto;min-height:82px}
+#shortsPage .shorts-feed-loading,#shortsPage .shorts-feed-empty{flex:0 0 100%;scroll-snap-align:start}
+@media(max-width:650px){
+ #shortsPage .shorts-feed{height:calc(100svh - 205px);min-height:360px}
+ #shortsPage .shorts-video-info{min-height:76px}
+}
