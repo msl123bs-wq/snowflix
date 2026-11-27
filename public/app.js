@@ -1521,6 +1521,20 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   if (!button) return;
   event.preventDefault();
   const page = Math.max(1, Math.min(16, Number(button.dataset.newsPage) || 1));
+  const pageButtons = [...document.querySelectorAll(".news-page-number")];
+  const visibleButtons = pageButtons.slice(0, 4);
+  const windowStart = page <= 4 ? 1 : Math.min(13, page - 1);
+  visibleButtons.forEach((item, index) => {
+    const number = windowStart + index;
+    item.dataset.newsPage = String(number);
+    item.textContent = String(number);
+    item.hidden = false;
+  });
+  const lastButton = pageButtons[4];
+  const ellipsis = document.querySelector(".news-page-ellipsis");
+  const showLast = windowStart + 3 < 16;
+  if (lastButton) { lastButton.dataset.newsPage = "16"; lastButton.textContent = "16"; lastButton.hidden = !showLast; }
+  if (ellipsis) ellipsis.hidden = !showLast;
   document.querySelectorAll("[data-news-page]").forEach(item => {
     const active = Number(item.dataset.newsPage) === page;
     item.classList.toggle("active", active);
