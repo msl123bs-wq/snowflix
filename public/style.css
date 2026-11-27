@@ -3854,10 +3854,10 @@ body.hero-loading-lock {
   z-index: -1;
 }
 .pass-promo-image {
-  inset: 0 0 0 38%;
+  inset: 0;
   background-image: url("https://server.wallpaperalchemy.com/storage/wallpapers/9405/spider-man-across-the-spider-verse-8k-wallpaper-card.webp");
-  background-position: right center;
-  background-size: auto 100%;
+  background-position: 60% center;
+  background-size: cover;
   background-repeat: no-repeat;
   opacity: 1;
 }
@@ -3865,11 +3865,11 @@ body.hero-loading-lock {
   /* Couleur opaque à gauche, qui se fond progressivement dans l'image vers la droite. */
   background: linear-gradient(90deg,
     #5B170C 0%,
-    #5B170C 38%,
-    rgba(91, 23, 12, .96) 48%,
-    rgba(91, 23, 12, .78) 56%,
-    rgba(91, 23, 12, .42) 63%,
-    rgba(91, 23, 12, 0) 70%);
+    #5B170C 43%,
+    rgba(91, 23, 12, .96) 50%,
+    rgba(91, 23, 12, .78) 58%,
+    rgba(91, 23, 12, .42) 66%,
+    rgba(91, 23, 12, 0) 74%);
 }
 .pass-promo-content {
   width: min(650px, 66%);
@@ -3954,9 +3954,9 @@ body.hero-loading-lock {
     padding: 25px 20px;
     border-radius: 0;
   }
-  .pass-promo-image { left: 38%; background-position: right center; background-size: auto 85%; }
+  .pass-promo-image { inset: 0; background-position: 62% center; background-size: cover; }
   .pass-promo-shade {
-    background: linear-gradient(90deg, #5B170C 0%, #5B170C 38%, rgba(91,23,12,.92) 52%, rgba(91,23,12,.55) 68%, rgba(91,23,12,0) 90%);
+    background: linear-gradient(90deg, #5B170C 0%, #5B170C 48%, rgba(91,23,12,.92) 60%, rgba(91,23,12,.55) 76%, rgba(91,23,12,0) 94%);
   }
   .pass-promo-content { width: 100%; }
   .pass-promo-content h2 { font-size: 29px; }
