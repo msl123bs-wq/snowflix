@@ -49,7 +49,7 @@ function goToView(view, options = {}) {
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
-  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; render(); if (String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com") window.loadTvChannels?.(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "tv") { if (String(state.user?.email || "").toLowerCase() !== "mazuu.bs@gmail.com") { state.view = "home"; setRoute("/", true); render(); return; } state.view = "tv"; state.filter = "all"; state.search = ""; render(); window.loadTvChannels?.(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1460,6 +1460,10 @@ async function launchPlayback(title, resumeAt = 0, episodeId = null) {
 }
 
 function render() {
+  if (state.view === "tv" && String(state.user?.email || "").toLowerCase() !== "mazuu.bs@gmail.com") {
+    state.view = "home";
+    setRoute("/", true);
+  }
   const grid = $("#catalogGrid");
   if (!grid) return;
 
@@ -1513,7 +1517,7 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("view-home", state.view === "home");
   document.body.classList.toggle("view-tv", state.view === "tv");
   const canViewTv = String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com";
-  document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = false; });
+  document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = !canViewTv; });
   const tvPage = $("#tvPage");
   if (tvPage) tvPage.hidden = state.view !== "tv" || !canViewTv;
   const tvComingSoon = $("#tvComingSoon");
