@@ -5776,3 +5776,11 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 /* Mobile Shorts: les vidéos verticales natives remplissent leur cadre sans dézoom; autres formats inchangés */
 @media(max-width:650px){#shortsPage .shorts-video.is-portrait-video{object-fit:cover!important;object-position:center center!important}}
 @media(max-width:650px){#shortsPage .shorts-video.is-extra-tall-video{object-fit:contain!important;object-position:center center!important}}
+
+
+/* Mobile Shorts: masquer l'en-tête en avançant, le réafficher en revenant à la vidéo précédente */
+@media(max-width:650px){
+ body.view-shorts .topbar{transition:transform .22s ease,margin-bottom .22s ease}
+ body.view-shorts.shorts-header-hidden .topbar{transform:translateY(-105%);margin-bottom:-66px;pointer-events:none}
+ body.view-shorts.shorts-header-hidden #shortsPage:not([hidden]){height:calc(100dvh - 60px)!important}
+}
