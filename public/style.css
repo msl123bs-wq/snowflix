@@ -5522,3 +5522,16 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-video-card{transition:border-color .2s,box-shadow .2s}
 #shortsPage .shorts-video-card:focus-within{border-color:#eccf9b55;box-shadow:0 18px 52px #0006}
 @media(max-width:650px){#shortsPage .shorts-admin-actions{width:100%;margin:8px 0 0}#shortsPage .shorts-admin-actions button{flex:1}}
+
+
+/* Shorts : actions admin visibles et utilisables sur desktop comme mobile */
+#shortsPage .shorts-video-info{flex-wrap:wrap}
+#shortsPage .shorts-video-actions{flex:1 1 100%;width:100%;min-width:0;justify-content:flex-start;flex-wrap:wrap}
+#shortsPage .shorts-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+#shortsPage .shorts-admin-actions button{min-height:40px;padding:9px 14px;white-space:nowrap;touch-action:manipulation}
+#shortsPage .shorts-video-actions .shorts-action{touch-action:manipulation}
+@media(max-width:650px){
+ #shortsPage .shorts-video-actions{gap:7px}
+ #shortsPage .shorts-admin-actions{width:100%;margin:7px 0 0}
+ #shortsPage .shorts-admin-actions button{flex:1;min-width:0}
+}
