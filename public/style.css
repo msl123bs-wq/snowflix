@@ -4994,3 +4994,7 @@ body.view-news .site-footer { margin-top:0; }
 @media (max-width:700px) {
   .news-entry:not(:first-child) .news-entry-body { grid-column:1; }
 }
+
+
+/* Respect hidden state for the dynamically generated news pagination and entries. */
+#newsPager[hidden], .news-entry[hidden] { display:none !important; }
