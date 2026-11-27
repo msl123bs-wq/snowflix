@@ -5656,3 +5656,28 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
  #shortsPage .shorts-social-rail{right:10px!important;bottom:86px!important;gap:14px!important}
  #shortsPage .shorts-video-info{bottom:12px!important}
 }
+
+/* Final override: keep Shorts action buttons on the RIGHT edge */
+#shortsPage .shorts-video-card .shorts-video-stage .shorts-social-rail{
+ position:absolute!important;
+ left:unset!important;
+ right:12px!important;
+ top:50%!important;
+ bottom:unset!important;
+ transform:translateY(-50%)!important;
+ z-index:20!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ width:54px!important;
+ margin:0!important;
+}
+@media(max-width:650px){
+ #shortsPage .shorts-video-card .shorts-video-stage .shorts-social-rail{
+  left:unset!important;
+  right:10px!important;
+  top:50%!important;
+  bottom:unset!important;
+  transform:translateY(-50%)!important;
+ }
+}
