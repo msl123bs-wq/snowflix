@@ -5409,3 +5409,7 @@ body.tv-player-open{overflow:hidden}
 #tvPage .tv-loading-dots i:nth-child(2){animation-delay:.15s}
 #tvPage .tv-loading-dots i:nth-child(3){animation-delay:.3s}
 @keyframes tvLoadingDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* TV : progression fixe en bas et centrée pendant le chargement */
+#tvPage #tvCatalogStatus.tv-loading-progress{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:10001;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:14px 22px;border:1px solid rgba(236,207,155,.28);border-radius:999px;background:rgba(13,17,29,.94);box-shadow:0 12px 40px rgba(0,0,0,.4);color:#f5ead6;text-align:center;font-size:14px;font-weight:700;backdrop-filter:blur(12px);white-space:normal}
+@media(max-width:600px){#tvPage #tvCatalogStatus.tv-loading-progress{bottom:7vh;padding:12px 16px;font-size:13px}}
