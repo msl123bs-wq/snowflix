@@ -5281,3 +5281,5 @@ body.view-conditions #conditionsPage { display:block !important; }
  .conditions-warning svg { width:18px; height:18px; }
  .conditions-warning p { font-size:13px; line-height:1.75; }
 }
+
+body.view-conditions .conditions-group:first-of-type > .conditions-group-title { display:none; }
