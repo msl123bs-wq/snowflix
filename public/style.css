@@ -5319,12 +5319,3 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
  body.view-conditions .conditions-group { margin-bottom:22px; }
 }
 
-
-/* Affiche la bannière originale entière, sans recadrage ni agrandissement disproportionné */
-body.view-home main > img[src="incroayblext_removed.png"] {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-}
