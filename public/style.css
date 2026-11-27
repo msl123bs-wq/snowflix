@@ -4833,3 +4833,62 @@ body.view-favorites .empty-state{padding:70px 24px;}
   .footer-reference-socials { grid-column:auto; grid-row:auto; justify-content:flex-start; padding:0; }
   .footer-reference-bottom { min-height:52px; font-size:12px; }
 }
+
+/* Fine scale adjustment: match the reference footer more closely */
+.site-footer.footer-reference { padding:34px 32px 0 !important; }
+.footer-reference-main {
+  grid-template-columns:minmax(290px, .95fr) minmax(0, 1.65fr) 82px !important;
+  gap:20px !important;
+  padding-bottom:26px !important;
+}
+.footer-reference-brand .footer-brand { font-size:18px !important; gap:8px !important; }
+.footer-reference-brand .brand-mark,
+.footer-reference-brand .brand-mark img {
+  width:29px !important; height:29px !important;
+  min-width:29px !important; max-width:29px !important;
+  min-height:29px !important; max-height:29px !important;
+}
+.footer-reference-brand p {
+  margin-top:12px !important;
+  max-width:470px !important;
+  font-size:14px !important;
+  line-height:1.55 !important;
+}
+.footer-reference-nav {
+  grid-template-columns:repeat(6,max-content) !important;
+  column-gap:22px !important;
+  row-gap:15px !important;
+  padding-top:7px !important;
+}
+.footer-reference-nav a,
+.footer-reference-nav button {
+  font-size:14px !important;
+  gap:7px !important;
+  min-height:20px !important;
+}
+.footer-ref-icon { width:14px !important; height:15px !important; font-size:14px !important; }
+.footer-reference-socials { gap:22px !important; padding-top:8px !important; }
+.footer-reference-socials svg { width:20px !important; height:20px !important; }
+.footer-reference-bottom { min-height:58px !important; font-size:13px !important; }
+@media(max-width:1250px) {
+  .footer-reference-nav { grid-template-columns:repeat(3,max-content) !important; column-gap:18px !important; }
+}
+@media(max-width:850px) {
+  .site-footer.footer-reference { padding:28px 22px 0 !important; }
+  .footer-reference-nav { grid-template-columns:repeat(3,max-content) !important; }
+}
+@media(max-width:560px) {
+  .site-footer.footer-reference { padding:24px 16px 0 !important; }
+  .footer-reference-brand .footer-brand { font-size:17px !important; }
+  .footer-reference-brand .brand-mark,
+  .footer-reference-brand .brand-mark img {
+    width:27px !important; height:27px !important;
+    min-width:27px !important; max-width:27px !important;
+    min-height:27px !important; max-height:27px !important;
+  }
+  .footer-reference-brand p { font-size:12px !important; }
+  .footer-reference-nav { grid-template-columns:repeat(2,max-content) !important; column-gap:18px !important; row-gap:13px !important; }
+  .footer-reference-nav a,.footer-reference-nav button { font-size:13px !important; }
+  .footer-reference-socials svg { width:19px !important; height:19px !important; }
+  .footer-reference-bottom { min-height:48px !important; font-size:12px !important; }
+}
