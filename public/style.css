@@ -5051,3 +5051,40 @@ body.view-news .site-footer { margin-top:0; }
   border-radius:1px;
   background:#e7c879;
 }
+
+
+/* Bouton flottant élégant pour remonter en haut de page */
+.back-to-top {
+  position:fixed;
+  z-index:1200;
+  right:26px;
+  bottom:28px;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  padding:0;
+  border:1px solid rgba(231,200,121,.55);
+  border-radius:50%;
+  background:linear-gradient(145deg,rgba(30,27,21,.97),rgba(8,9,12,.98));
+  color:#e7c879;
+  box-shadow:0 8px 26px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.07);
+  cursor:pointer;
+  opacity:1;
+  transform:translateY(0);
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.back-to-top[hidden] { display:none !important; }
+.back-to-top svg { width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.back-to-top:hover,.back-to-top:focus-visible {
+  background:linear-gradient(145deg,#e7c879,#c8a653);
+  color:#15120b;
+  border-color:#f5dfa0;
+  box-shadow:0 10px 30px rgba(0,0,0,.48),0 0 18px rgba(231,200,121,.18);
+  transform:translateY(-3px);
+  outline:none;
+}
+@media(max-width:700px) {
+  .back-to-top { right:17px;bottom:88px;width:44px;height:44px; }
+  .back-to-top svg { width:20px;height:20px; }
+}
