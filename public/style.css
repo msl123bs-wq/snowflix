@@ -3868,6 +3868,17 @@ body.hero-loading-lock {
   position: relative;
   z-index: 1;
 }
+.pass-promo-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18px -24px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(20, 10, 8, .30), rgba(20, 10, 8, .12));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
 .pass-promo-kicker {
   margin: 0 0 10px;
   color: #ffd18a;
