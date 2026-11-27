@@ -4164,6 +4164,27 @@ let shortsLoadPromise = null;
 let shortsVideoCache = [];
 function shortsSharedId(){const match=window.location.pathname.match(/^\/shorts\/(\d+)\/?$/);return match?Number(match[1]):null;}
 function shortsOwner(){return String(state.user?.email||"").toLowerCase()==="mazuu.bs@gmail.com";}
+async function shortsLikeFromGesture(card){
+  const id=card?.dataset.shortsCard;
+  if(!id)return;
+  if(!state.user){toast("Connecte-toi pour liker une vidéo.");return;}
+  const like=card.querySelector('[data-shorts-like="'+id+'"]');
+  if(!like||like.disabled)return;
+  like.disabled=true;
+  try{
+    const response=await fetch("/api/shorts/"+id+"/like",{method:"POST",credentials:"same-origin"});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error||"Like impossible.");
+    like.classList.toggle("is-liked",payload.liked);like.setAttribute("aria-pressed",String(payload.liked));
+    const count=like.querySelector("b");if(count)count.textContent=shortsFormatCount(payload.likes_count);
+    const video=shortsVideoCache.find(item=>String(item.id)===String(id));if(video){video.liked=payload.liked;video.likes_count=payload.likes_count;}
+    if(payload.liked){
+      const heart=document.createElement("div");heart.className="shorts-double-tap-heart";heart.textContent="♥";heart.setAttribute("aria-hidden","true");
+      card.querySelector(".shorts-video-stage")?.appendChild(heart);heart.addEventListener("animationend",()=>heart.remove(),{once:true});
+    }
+  }catch(error){toast(error.message||"Like impossible.");}finally{like.disabled=false;}
+}
+
 function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR");}
 async function loadShortsFeed(force=false){
   const feed=$("#shortsFeed"),publish=$("#shortsPublishPanel"),toggle=$("#shortsPublishToggle");
@@ -4228,6 +4249,24 @@ async function loadShortsFeed(force=false){
     }catch(error){const message=error.name==="AbortError"?"Le chargement prend trop de temps. Vérifie ta connexion puis réessaie.":(error.message||"Vérifie ta connexion puis actualise.");feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(message)+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
+}
+// Double-tap/double-click sur la vidéo pour liker, façon TikTok.
+{
+  let lastTap=0,lastX=0,lastY=0,lastCard=null;
+  document.addEventListener("dblclick",event=>{
+    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
+    if(!video||event.target.closest(".shorts-social-rail"))return;
+    event.preventDefault();
+    shortsLikeFromGesture(video.closest(".shorts-video-card"));
+  });
+  document.addEventListener("touchend",event=>{
+    const video=event.target.closest("#shortsPage .shorts-video-stage video.shorts-video");
+    if(!video||!event.changedTouches?.length)return;
+    const touch=event.changedTouches[0],now=Date.now(),card=video.closest(".shorts-video-card");
+    const isDouble=lastTap&&now-lastTap<320&&Math.abs(touch.clientX-lastX)<45&&Math.abs(touch.clientY-lastY)<45&&card===lastCard;
+    lastTap=now;lastX=touch.clientX;lastY=touch.clientY;lastCard=card;
+    if(isDouble){lastTap=0;event.preventDefault();shortsLikeFromGesture(card);}
+  },{passive:false});
 }
 // Geste vertical explicite pour faire défiler les Shorts sur mobile, même si le lecteur vidéo capte le swipe.
 {
