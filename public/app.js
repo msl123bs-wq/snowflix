@@ -4273,7 +4273,7 @@ async function loadShortsFeed(force=false){
     video.muted=false;video.volume=1;
     if(event.detail>=2){
       if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}
-      event.preventDefault();likeVideo(video);return;
+      event.preventDefault();return;
     }
     if(event.detail===1){
       if(singleTapTimer)clearTimeout(singleTapTimer);
