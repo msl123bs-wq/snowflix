@@ -31,7 +31,7 @@ const pool = new Pool({
 });
 
 // Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
-const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads"];
+const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads", "shorts_videos", "shorts_likes", "shorts_comments"];
 const HOME_TITLE_ALIASES = [
   "Odyssée", "L'Odyssée", "The Odyssey", "Malfaisante", "The Beast", "Resident Evil",
   "Heart of the Beast", "Spider-Man: Brand New Day", "PrimeTime", "Prime Time",
@@ -1314,6 +1314,34 @@ async function initDb() {
     [["L'Horizon", "Dernière Escale", "Neon Ronin", "Les Heures Bleues", "Terre Zéro", "Astro Club", "Minuit à Kyoto", "Les Héritiers"]]
   );
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS shorts_videos (
+      id BIGSERIAL PRIMARY KEY,
+      title VARCHAR(180) NOT NULL,
+      caption TEXT NOT NULL DEFAULT '',
+      video_url TEXT NOT NULL,
+      poster_url TEXT,
+      category VARCHAR(24) NOT NULL DEFAULT 'film',
+      published BOOLEAN NOT NULL DEFAULT TRUE,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS shorts_videos_published_idx ON shorts_videos(published, created_at DESC);
+    CREATE TABLE IF NOT EXISTS shorts_likes (
+      video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(video_id,user_id)
+    );
+    CREATE TABLE IF NOT EXISTS shorts_comments (
+      id BIGSERIAL PRIMARY KEY,
+      video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body VARCHAR(800) NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS shorts_comments_video_idx ON shorts_comments(video_id,created_at ASC);
+  `);
   await restoreEncryptedBackup();
 }
 
@@ -2107,6 +2135,71 @@ app.post("/api/heiwa/webhook", async (req, res) => {
   if (event !== "news") return res.sendStatus(200);
   res.sendStatus(200);
   setImmediate(() => processHeiwaNews(req.body?.items).catch(err => console.error("Webhook Heiwa :", err.message)));
+});
+
+// Shorts PopCiné : vidéos publiées par le propriétaire, interactions des comptes connectés.
+app.get("/api/shorts", async (req, res) => {
+  try {
+    const userId = req.session.user?.id || null;
+    const result = await pool.query(`
+      SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at,
+        (SELECT COUNT(*)::int FROM shorts_likes l WHERE l.video_id=v.id) AS likes_count,
+        (SELECT COUNT(*)::int FROM shorts_comments c WHERE c.video_id=v.id) AS comments_count,
+        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_likes l WHERE l.video_id=v.id AND l.user_id=$1) END AS liked
+      FROM shorts_videos v WHERE v.published=TRUE ORDER BY v.created_at DESC LIMIT 300
+    `, [userId]);
+    res.json({ videos: result.rows });
+  } catch (err) { console.error("Shorts :", err.message); res.status(500).json({error:"Impossible de charger Shorts."}); }
+});
+app.post("/api/shorts/:id/like", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({error:"Vidéo invalide."});
+  try {
+    const exists = await pool.query("SELECT id FROM shorts_videos WHERE id=$1 AND published=TRUE", [id]);
+    if (!exists.rowCount) return res.status(404).json({error:"Short introuvable."});
+    const liked = await pool.query("SELECT 1 FROM shorts_likes WHERE video_id=$1 AND user_id=$2", [id,req.session.user.id]);
+    if (liked.rowCount) await pool.query("DELETE FROM shorts_likes WHERE video_id=$1 AND user_id=$2", [id,req.session.user.id]);
+    else await pool.query("INSERT INTO shorts_likes(video_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [id,req.session.user.id]);
+    const count = await pool.query("SELECT COUNT(*)::int AS count FROM shorts_likes WHERE video_id=$1", [id]);
+    res.json({liked:!liked.rowCount,likes_count:count.rows[0].count});
+  } catch (err) { console.error("Shorts like :",err.message); res.status(500).json({error:"Impossible d’enregistrer le like."}); }
+});
+app.get("/api/shorts/:id/comments", async (req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
+  try{
+    const result=await pool.query("SELECT c.id,c.body,c.created_at,u.name AS author FROM shorts_comments c JOIN users u ON u.id=c.user_id WHERE c.video_id=$1 ORDER BY c.created_at ASC LIMIT 200",[id]);
+    res.json({comments:result.rows});
+  }catch(err){console.error("Shorts comments :",err.message);res.status(500).json({error:"Impossible de charger les commentaires."});}
+});
+app.post("/api/shorts/:id/comments", requireAuth, async (req,res)=>{
+  const id=Number(req.params.id),body=safeText(req.body?.body,800);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
+  if(!body)return res.status(400).json({error:"Écris un commentaire avant de l’envoyer."});
+  try{
+    const exists=await pool.query("SELECT id FROM shorts_videos WHERE id=$1 AND published=TRUE",[id]);
+    if(!exists.rowCount)return res.status(404).json({error:"Short introuvable."});
+    const result=await pool.query("INSERT INTO shorts_comments(video_id,user_id,body) VALUES($1,$2,$3) RETURNING id,body,created_at",[id,req.session.user.id,body]);
+    res.status(201).json({comment:{...result.rows[0],author:req.session.user.name}});
+  }catch(err){console.error("Shorts comment :",err.message);res.status(500).json({error:"Impossible d’envoyer le commentaire."});}
+});
+app.post("/api/admin/shorts", requireAdmin, async (req,res)=>{
+  const title=safeText(req.body?.title,180),caption=safeText(req.body?.caption,2000),videoUrl=String(req.body?.video_url||"").trim(),posterUrl=String(req.body?.poster_url||"").trim();
+  const category=["film","serie","anime","dessin"].includes(req.body?.category)?req.body.category:"film";
+  const validHttps=value=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
+  if(!title)return res.status(400).json({error:"Ajoute un titre à la vidéo."});
+  if(!validHttps(videoUrl))return res.status(400).json({error:"La vidéo doit avoir une URL HTTPS directe vers un fichier vidéo hébergé."});
+  if(posterUrl&&!validHttps(posterUrl))return res.status(400).json({error:"L’image de couverture doit être une URL HTTPS."});
+  try{
+    const result=await pool.query("INSERT INTO shorts_videos(title,caption,video_url,poster_url,category,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,title,caption,video_url,poster_url,category,created_at",[title,caption,videoUrl,posterUrl||null,category,req.session.user.id]);
+    res.status(201).json({video:result.rows[0]});
+  }catch(err){console.error("Publication Shorts :",err.message);res.status(500).json({error:"Impossible de publier la vidéo."});}
+});
+app.delete("/api/admin/shorts/:id", requireAdmin, async (req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
+  try{const result=await pool.query("DELETE FROM shorts_videos WHERE id=$1",[id]);if(!result.rowCount)return res.status(404).json({error:"Short introuvable."});res.json({ok:true});}
+  catch(err){console.error("Suppression Shorts :",err.message);res.status(500).json({error:"Impossible de supprimer la vidéo."});}
 });
 
 app.get("/api/titles", async (req, res) => {
