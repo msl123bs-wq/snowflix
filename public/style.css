@@ -5575,3 +5575,27 @@ body.view-shorts .site-footer{display:none!important}
  #shortsPage .shorts-profile-avatar{width:42px;height:42px}
  #shortsPage .shorts-rail-action>span{font-size:30px}
 }
+
+#shortsPage .shorts-comments[hidden]{display:none!important}
+#shortsPage .shorts-comments{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#202124}
+#shortsPage .shorts-comments-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+#shortsPage .shorts-comments-sheet{position:relative;display:flex;flex-direction:column;width:min(100%,520px);height:min(72dvh,720px);min-height:300px;padding:0 14px max(12px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#fff;color:#202124;box-shadow:0 -8px 36px #0003;overflow:hidden}
+#shortsPage .shorts-comments-header{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 48px;border-bottom:1px solid #eee;font-size:13px}
+#shortsPage .shorts-comments-header strong{font-weight:750}
+#shortsPage .shorts-comments-header button{position:absolute;right:0;top:7px;width:34px;height:34px;border:0;background:transparent;color:#242424;font-size:26px;line-height:1;cursor:pointer}
+#shortsPage .shorts-comments-list{flex:1;min-height:0;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:15px;margin:0;padding:16px 0}
+#shortsPage .shorts-comment{display:flex;align-items:flex-start;gap:10px;padding:0;border-radius:0;background:transparent;color:#222}
+#shortsPage .shorts-comment-avatar{flex:0 0 30px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e8e8e8;color:#555;font-size:12px;font-weight:800}
+#shortsPage .shorts-comment-content{flex:1;min-width:0}
+#shortsPage .shorts-comment strong{display:block;color:#656565;font-size:12px;font-weight:600}
+#shortsPage .shorts-comment p{margin:3px 0 5px;color:#222;font-size:13px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#shortsPage .shorts-comment-content small{color:#999;font-size:10px}
+#shortsPage .shorts-no-comments{margin:auto;color:#777;text-align:center;font-size:13px}
+#shortsPage .shorts-comment-quick-reactions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:0 0 42px;border-top:1px solid #f1f1f1}
+#shortsPage .shorts-comment-quick-reactions button{border:0;background:transparent;padding:5px 1px;font-size:21px;cursor:pointer}
+#shortsPage .shorts-comment-form{display:flex;align-items:center;gap:8px;flex:0 0 42px;margin:0;padding:0;border:0}
+#shortsPage .shorts-comment-user-avatar{flex:0 0 27px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ececec;color:#666;font-size:11px;font-weight:800}
+#shortsPage .shorts-comment-form input{flex:1;min-width:0;height:36px;padding:0 13px;border:0;border-radius:20px;background:#f2f2f2;color:#222;font-size:13px}
+#shortsPage .shorts-comment-form button{display:grid;place-items:center;flex:0 0 36px;height:36px;padding:0;border:0;border-radius:50%;background:#f2f2f2;color:#444;font-size:19px;cursor:pointer}
+#shortsPage .shorts-comment-status{flex:0 0 auto;margin:3px 0 0;color:#777;font-size:11px}
+@media(min-width:700px){#shortsPage .shorts-comments-sheet{height:min(68dvh,680px)}}
