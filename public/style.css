@@ -3860,8 +3860,15 @@ body.hero-loading-lock {
   opacity: 1;
 }
 .pass-promo-shade {
-  /* Panneau de couleur opaque sur toute la hauteur à gauche, fondu vers l'image à droite. */
-  background: linear-gradient(90deg, #5B170C 0%, #5B170C 48%, rgba(91, 23, 12, .92) 60%, rgba(91, 23, 12, .55) 78%, rgba(91, 23, 12, .18) 100%);
+  /* Couleur opaque à gauche, qui se fond progressivement dans l'image vers la droite. */
+  background: linear-gradient(90deg,
+    #5B170C 0%,
+    #5B170C 40%,
+    rgba(91, 23, 12, .96) 52%,
+    rgba(91, 23, 12, .82) 62%,
+    rgba(91, 23, 12, .55) 73%,
+    rgba(91, 23, 12, .25) 86%,
+    rgba(91, 23, 12, 0) 100%);
 }
 .pass-promo-content {
   width: min(650px, 66%);
