@@ -4211,6 +4211,7 @@ async function init() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === ROUTES.catalogue) goToView("catalogue", { replace: true, noScroll: true, noLoad: true });
   else if (path === ROUTES.tv) goToView("tv", { replace: true, noScroll: true });
+  else if (path === ROUTES.shorts) goToView("shorts", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
