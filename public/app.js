@@ -4213,7 +4213,7 @@ async function loadShortsFeed(force=false){
       if(window.shortsVideoObserver)window.shortsVideoObserver.disconnect();
       if("IntersectionObserver" in window){
         window.shortsVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=0.6)video.play().catch(()=>{});else video.pause();}),{root:feed,threshold:[0,0.6,1]});
-        feed.querySelectorAll(".shorts-video").forEach(video=>window.shortsVideoObserver.observe(video));
+        feed.querySelectorAll("video.shorts-video").forEach(video=>window.shortsVideoObserver.observe(video));
       }
       shortsFeedLoaded=true;
     }catch(error){feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(error.message||"Vérifie ta connexion puis actualise.")+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
