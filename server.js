@@ -2195,10 +2195,12 @@ app.get("/shorts-media/:id", async (req,res)=>{
 app.get("/api/shorts", async (req, res) => {
   try {
     const userId = req.session.user?.id || null;
+    const focusValue = Number(req.query.focus);
+    const focusId = Number.isSafeInteger(focusValue) && focusValue > 0 ? focusValue : null;
     const result = await pool.query(`
       WITH recent AS MATERIALIZED (
         SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at,v.created_by
-        FROM shorts_videos v WHERE v.published=TRUE ORDER BY v.created_at DESC LIMIT 100
+        FROM shorts_videos v WHERE v.published=TRUE AND (v.id IN (SELECT id FROM shorts_videos WHERE published=TRUE ORDER BY created_at DESC LIMIT 100) OR ($2::bigint IS NOT NULL AND v.id=$2))
       ),
       likes AS (SELECT l.video_id,COUNT(*)::int AS likes_count FROM shorts_likes l JOIN recent r ON r.id=l.video_id GROUP BY l.video_id),
       comments AS (SELECT c.video_id,COUNT(*)::int AS comments_count FROM shorts_comments c JOIN recent r ON r.id=c.video_id GROUP BY c.video_id),
@@ -2216,7 +2218,7 @@ app.get("/api/shorts", async (req, res) => {
       LEFT JOIN likes l ON l.video_id=r.id LEFT JOIN comments c ON c.video_id=r.id
       LEFT JOIN favorites f ON f.video_id=r.id LEFT JOIN shares sh ON sh.video_id=r.id
       ORDER BY r.created_at DESC
-    `, [userId]);
+    `, [userId,focusId]);
     res.json({ videos: result.rows });
   } catch (err) { console.error("Shorts :", err.message); res.status(500).json({error:"Impossible de charger Shorts."}); }
 });
