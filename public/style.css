@@ -5390,3 +5390,15 @@ body.tv-player-open{overflow:hidden}
 #tvPage .tv-channel-card:nth-child(4n+2) .tv-card-art-title{background:linear-gradient(135deg,#3b1e35,#85476b 55%,#21182c)}
 #tvPage .tv-channel-card:nth-child(4n+3) .tv-card-art-title{background:linear-gradient(135deg,#153b3a,#347b78 55%,#14282e)}
 #tvPage .tv-channel-card:nth-child(4n) .tv-card-art-title{background:linear-gradient(135deg,#49351c,#98713a 55%,#261d18)}
+
+
+/* TV : une seule couleur pour toutes les cartes de chaînes */
+#tvPage .tv-card-art-title,
+#tvPage .tv-channel-card:nth-child(4n+2) .tv-card-art-title,
+#tvPage .tv-channel-card:nth-child(4n+3) .tv-card-art-title,
+#tvPage .tv-channel-card:nth-child(4n) .tv-card-art-title{
+  background:linear-gradient(135deg,#202b49 0%,#344b73 55%,#202b49 100%) !important;
+}
+#tvPage .tv-page-heading{margin:0 0 28px}
+#tvPage .tv-page-heading h1{margin:0;color:#f8f5ed;font:800 clamp(30px,4vw,46px)/1.08 var(--display);letter-spacing:-.04em}
+#tvPage .tv-page-heading h1 span{color:#eccf9b}
