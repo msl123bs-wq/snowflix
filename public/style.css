@@ -5442,6 +5442,7 @@ body.view-shorts #shortsPage[hidden]{display:none!important}
 body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-page-heading{max-width:980px;margin:0 auto 18px}
 #shortsPage .shorts-page-heading h1{margin:0;color:#f8f5ed;font:800 clamp(30px,4vw,44px)/1.05 var(--display);letter-spacing:-.04em}
+#shortsPage .shorts-publish-toggle{margin:12px 0 4px}#shortsPage .shorts-publish-toggle[hidden]{display:none!important}
 #shortsPage .shorts-page-heading>p:last-child{margin:8px 0 0;color:#aeb6c5;font-size:14px}
 #shortsPage .shorts-publish-panel{max-width:980px;margin:0 auto 18px;padding:18px;border:1px solid rgba(236,207,155,.2);border-radius:18px;background:rgba(16,21,34,.92)}
 #shortsPage .shorts-publish-panel[hidden]{display:none!important}
