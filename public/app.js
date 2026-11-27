@@ -4164,9 +4164,10 @@ let shortsVideoCache = [];
 function shortsOwner(){return String(state.user?.email||"").toLowerCase()==="mazuu.bs@gmail.com";}
 function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR");}
 async function loadShortsFeed(force=false){
-  const feed=$("#shortsFeed"),publish=$("#shortsPublishPanel");
+  const feed=$("#shortsFeed"),publish=$("#shortsPublishPanel"),toggle=$("#shortsPublishToggle");
   if(!feed)return;
-  if(publish)publish.hidden=!shortsOwner();
+  if(toggle)toggle.hidden=!shortsOwner();
+  if(publish)publish.hidden=true;
   if(shortsLoadPromise&&!force)return shortsLoadPromise;
   if(!force&&shortsFeedLoaded)return;
   feed.innerHTML='<div class="shorts-feed-loading">Chargement des Shorts…</div>';
@@ -4249,6 +4250,16 @@ window.loadShortsFeed=loadShortsFeed;
 document.addEventListener("click",async event=>{
   const refresh=event.target.closest("[data-shorts-refresh]");
   if(refresh){loadShortsFeed(true);return;}
+  const publishToggle=event.target.closest("#shortsPublishToggle");
+  if(publishToggle){
+    if(!shortsOwner())return;
+    const panel=$("#shortsPublishPanel");
+    if(!panel)return;
+    panel.hidden=!panel.hidden;
+    publishToggle.textContent=panel.hidden?"＋ Publier un Short":"✕ Fermer";
+    if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
   const edit=event.target.closest("[data-shorts-edit]");
   if(edit){
     if(!shortsOwner())return;
@@ -4265,7 +4276,7 @@ document.addEventListener("click",async event=>{
     form.querySelector('[type="submit"]').textContent="Enregistrer les modifications";
     $("#shortsCancelEdit").hidden=false;
     if(status)status.textContent="Modification du Short #"+video.id;
-    panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+    panel.hidden=false;const toggle=$("#shortsPublishToggle");if(toggle)toggle.textContent="✕ Fermer";panel.scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   const remove=event.target.closest("[data-shorts-delete]");
