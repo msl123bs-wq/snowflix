@@ -3863,11 +3863,12 @@ body.hero-loading-lock {
   /* Couleur opaque à gauche, qui se fond progressivement dans l'image vers la droite. */
   background: linear-gradient(90deg,
     #5B170C 0%,
-    #5B170C 40%,
-    rgba(91, 23, 12, .96) 52%,
-    rgba(91, 23, 12, .82) 62%,
-    rgba(91, 23, 12, .55) 73%,
-    rgba(91, 23, 12, .25) 86%,
+    #5B170C 38%,
+    rgba(91, 23, 12, .98) 48%,
+    rgba(91, 23, 12, .92) 58%,
+    rgba(91, 23, 12, .78) 68%,
+    rgba(91, 23, 12, .56) 78%,
+    rgba(91, 23, 12, .30) 90%,
     rgba(91, 23, 12, 0) 100%);
 }
 .pass-promo-content {
