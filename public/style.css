@@ -5743,3 +5743,9 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 /* Shorts: favori actif en jaune doux */
 #shortsPage .shorts-rail-action.is-favorited{color:#ffe680!important}
 #shortsPage .shorts-rail-action.is-favorited>span.shorts-icon-favorite svg{fill:#ffe680!important;stroke:#ffe680!important}
+
+/* Shorts: play indicator centered while paused */
+#shortsPage .shorts-pause-indicator{position:absolute;left:50%;top:50%;z-index:5;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;opacity:0;transform:translate(-50%,-50%) scale(.92);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+#shortsPage .shorts-pause-indicator svg{width:38px;height:38px;margin-left:4px;display:block}
+#shortsPage .shorts-video-stage.is-paused .shorts-pause-indicator{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(prefers-reduced-motion:reduce){#shortsPage .shorts-pause-indicator{transition:none}}
