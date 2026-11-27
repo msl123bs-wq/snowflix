@@ -4172,7 +4172,11 @@ async function loadShortsFeed(force=false){
   feed.innerHTML='<div class="shorts-feed-loading">Chargement des Shorts…</div>';
   shortsLoadPromise=(async()=>{
     try{
-      const response=await fetch("/api/shorts",{credentials:"same-origin"});
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),15000);
+      let response;
+      try{response=await fetch("/api/shorts",{credentials:"same-origin",signal:controller.signal});}
+      finally{clearTimeout(timeout);}
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Impossible de charger Shorts.");
       const videos=Array.isArray(payload.videos)?payload.videos:[];
@@ -4216,7 +4220,7 @@ async function loadShortsFeed(force=false){
         feed.querySelectorAll("video.shorts-video").forEach(video=>window.shortsVideoObserver.observe(video));
       }
       shortsFeedLoaded=true;
-    }catch(error){feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(error.message||"Vérifie ta connexion puis actualise.")+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
+    }catch(error){const message=error.name==="AbortError"?"Le chargement prend trop de temps. Vérifie ta connexion puis réessaie.":(error.message||"Vérifie ta connexion puis actualise.");feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(message)+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
 }
