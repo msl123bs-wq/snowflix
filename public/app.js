@@ -1489,15 +1489,6 @@ function render() {
     ? ""
     : `${list.length.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} contenu${list.length > 1 ? "s" : ""}`;
 
-  $("#sectionTitle").innerHTML =
-    state.view === "favorites"
-      ? "Ma <span>liste</span>"
-      : state.search
-        ? "Résultats <span>de recherche</span>"
-        : state.view === "catalogue"
-          ? "Le <span>catalogue</span>"
-          : "À découvrir <span>pour vous</span>";
-
 document.querySelectorAll("[data-filter]").forEach(button => {
     button.classList.toggle(
       "selected",
