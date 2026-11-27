@@ -5349,3 +5349,11 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
 #tvPage[hidden], #tvComingSoon[hidden] { display: none !important; }
 .tv-coming-soon { min-height: 55vh; display: grid; place-items: center; text-align: center; padding: 48px 22px; }
 .tv-coming-soon .tv-page-heading { max-width: 650px; margin: auto; }
+
+/* TV : supprimer définitivement l'ancien grand écran/placeholder du lecteur. */
+#tvPage .tv-selected-player,
+#tvPage .tv-player-panel,
+#tvPage .tv-player-frame,
+#tvPage .tv-player-empty,
+#tvPage .tv-now-playing,
+#tvPage .tv-api-note { display:none !important; }
