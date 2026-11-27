@@ -1340,6 +1340,18 @@ async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY(video_id,user_id)
     );
+    CREATE TABLE IF NOT EXISTS shorts_favorites (
+      video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(video_id,user_id)
+    );
+    CREATE TABLE IF NOT EXISTS shorts_shares (
+      id BIGSERIAL PRIMARY KEY,
+      video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS shorts_shares_video_idx ON shorts_shares(video_id);
     CREATE TABLE IF NOT EXISTS shorts_comments (
       id BIGSERIAL PRIMARY KEY,
       video_id BIGINT NOT NULL REFERENCES shorts_videos(id) ON DELETE CASCADE,
@@ -2184,31 +2196,24 @@ app.get("/api/shorts", async (req, res) => {
     const userId = req.session.user?.id || null;
     const result = await pool.query(`
       WITH recent AS MATERIALIZED (
-        SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at
-        FROM shorts_videos v
-        WHERE v.published=TRUE
-        ORDER BY v.created_at DESC
-        LIMIT 100
+        SELECT v.id,v.title,v.caption,v.video_url,v.poster_url,v.category,v.created_at,v.created_by
+        FROM shorts_videos v WHERE v.published=TRUE ORDER BY v.created_at DESC LIMIT 100
       ),
-      likes AS (
-        SELECT l.video_id,COUNT(*)::int AS likes_count
-        FROM shorts_likes l JOIN recent r ON r.id=l.video_id
-        GROUP BY l.video_id
-      ),
-      comments AS (
-        SELECT c.video_id,COUNT(*)::int AS comments_count
-        FROM shorts_comments c JOIN recent r ON r.id=c.video_id
-        GROUP BY c.video_id
-      )
-      SELECT r.id,r.title,r.caption,r.video_url,r.poster_url,r.category,r.created_at,
-        COALESCE(l.likes_count,0) AS likes_count,
-        COALESCE(c.comments_count,0) AS comments_count,
-        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(
-          SELECT 1 FROM shorts_likes mine WHERE mine.video_id=r.id AND mine.user_id=$1
-        ) END AS liked
+      likes AS (SELECT l.video_id,COUNT(*)::int AS likes_count FROM shorts_likes l JOIN recent r ON r.id=l.video_id GROUP BY l.video_id),
+      comments AS (SELECT c.video_id,COUNT(*)::int AS comments_count FROM shorts_comments c JOIN recent r ON r.id=c.video_id GROUP BY c.video_id),
+      favorites AS (SELECT f.video_id,COUNT(*)::int AS favorites_count FROM shorts_favorites f JOIN recent r ON r.id=f.video_id GROUP BY f.video_id),
+      shares AS (SELECT sh.video_id,COUNT(*)::int AS shares_count FROM shorts_shares sh JOIN recent r ON r.id=sh.video_id GROUP BY sh.video_id)
+      SELECT r.id,r.title,r.caption,r.video_url,r.poster_url,r.category,r.created_at,r.created_by,
+        u.name AS creator_name,p.photo_url AS creator_photo_url,p.avatar AS creator_avatar,
+        COALESCE(l.likes_count,0) AS likes_count,COALESCE(c.comments_count,0) AS comments_count,
+        COALESCE(f.favorites_count,0) AS favorites_count,COALESCE(sh.shares_count,0) AS shares_count,
+        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_likes mine WHERE mine.video_id=r.id AND mine.user_id=$1) END AS liked,
+        CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_favorites mine WHERE mine.video_id=r.id AND mine.user_id=$1) END AS favorited
       FROM recent r
-      LEFT JOIN likes l ON l.video_id=r.id
-      LEFT JOIN comments c ON c.video_id=r.id
+      LEFT JOIN users u ON u.id=r.created_by
+      LEFT JOIN LATERAL (SELECT photo_url,avatar FROM profiles WHERE user_id=r.created_by ORDER BY id LIMIT 1) p ON TRUE
+      LEFT JOIN likes l ON l.video_id=r.id LEFT JOIN comments c ON c.video_id=r.id
+      LEFT JOIN favorites f ON f.video_id=r.id LEFT JOIN shares sh ON sh.video_id=r.id
       ORDER BY r.created_at DESC
     `, [userId]);
     res.json({ videos: result.rows });
@@ -2226,6 +2231,30 @@ app.post("/api/shorts/:id/like", requireAuth, async (req, res) => {
     const count = await pool.query("SELECT COUNT(*)::int AS count FROM shorts_likes WHERE video_id=$1", [id]);
     res.json({liked:!liked.rowCount,likes_count:count.rows[0].count});
   } catch (err) { console.error("Shorts like :",err.message); res.status(500).json({error:"Impossible d’enregistrer le like."}); }
+});
+app.post("/api/shorts/:id/favorite", requireAuth, async (req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
+  try{
+    const exists=await pool.query("SELECT id FROM shorts_videos WHERE id=$1 AND published=TRUE",[id]);
+    if(!exists.rowCount)return res.status(404).json({error:"Short introuvable."});
+    const favorite=await pool.query("SELECT 1 FROM shorts_favorites WHERE video_id=$1 AND user_id=$2",[id,req.session.user.id]);
+    if(favorite.rowCount)await pool.query("DELETE FROM shorts_favorites WHERE video_id=$1 AND user_id=$2",[id,req.session.user.id]);
+    else await pool.query("INSERT INTO shorts_favorites(video_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[id,req.session.user.id]);
+    const count=await pool.query("SELECT COUNT(*)::int AS count FROM shorts_favorites WHERE video_id=$1",[id]);
+    res.json({favorited:!favorite.rowCount,favorites_count:count.rows[0].count});
+  }catch(err){console.error("Shorts favorite :",err.message);res.status(500).json({error:"Impossible d’enregistrer le favori."});}
+});
+app.post("/api/shorts/:id/share", async (req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:"Vidéo invalide."});
+  try{
+    const exists=await pool.query("SELECT id FROM shorts_videos WHERE id=$1 AND published=TRUE",[id]);
+    if(!exists.rowCount)return res.status(404).json({error:"Short introuvable."});
+    await pool.query("INSERT INTO shorts_shares(video_id) VALUES($1)",[id]);
+    const count=await pool.query("SELECT COUNT(*)::int AS count FROM shorts_shares WHERE video_id=$1",[id]);
+    res.json({shares_count:count.rows[0].count});
+  }catch(err){console.error("Shorts share :",err.message);res.status(500).json({error:"Impossible d’enregistrer le partage."});}
 });
 app.get("/api/shorts/:id/comments", async (req,res)=>{
   const id=Number(req.params.id);
