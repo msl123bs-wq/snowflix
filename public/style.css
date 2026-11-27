@@ -5210,3 +5210,19 @@ body.view-dmca .dmca-section ol { margin-top:10px; }
  body.view-dmca .dmca-section h2 { font-size:19px; margin-bottom:12px; }
  body.view-dmca .dmca-section p, body.view-dmca .dmca-section li { font-size:14px; line-height:1.85; }
 }
+
+
+/* DMCA : dernier ajustement pour une lecture plus compacte, surtout sur mobile. */
+body.view-dmca .dmca-page-heading h1 { font-size:clamp(28px,3.6vw,40px); }
+body.view-dmca .dmca-page-heading > p:last-child { font-size:13px; line-height:1.8; }
+body.view-dmca .dmca-section h2 { font-size:clamp(18px,2.1vw,22px); }
+body.view-dmca .dmca-section p,
+body.view-dmca .dmca-section li { font-size:13px; line-height:1.8; }
+body.view-dmca .dmca-section { padding:24px 0 28px; }
+@media(max-width:700px) {
+ body.view-dmca .dmca-page-heading h1 { font-size:28px; }
+ body.view-dmca .dmca-page-heading > p:last-child { font-size:13px; }
+ body.view-dmca .dmca-section h2 { font-size:18px; }
+ body.view-dmca .dmca-section p, body.view-dmca .dmca-section li { font-size:13px; line-height:1.8; }
+ body.view-dmca .dmca-section { padding:21px 0 24px; }
+}
