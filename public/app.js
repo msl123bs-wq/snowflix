@@ -4324,8 +4324,18 @@ document.addEventListener("submit",async event=>{
   if(publish){
     event.preventDefault();const status=$("#shortsPublishStatus"),button=publish.querySelector('[type="submit"]');const editingId=publish.elements.edit_id.value;
     if(status)status.textContent="Publication en cours…";if(button)button.disabled=true;
-    const data=Object.fromEntries(new FormData(publish).entries());
+    const formData=new FormData(publish),file=formData.get("video_file");
+    const data=Object.fromEntries(formData.entries());delete data.video_file;
     try{
+      if(file instanceof File&&file.size){
+        if(status)status.textContent="Envoi de la vidéo…";
+        const upload=await fetch("/api/admin/shorts/upload",{method:"POST",credentials:"same-origin",headers:{"Content-Type":file.type||"video/mp4","X-File-Name":encodeURIComponent(file.name)},body:file});
+        const uploaded=await upload.json().catch(()=>({}));
+        if(!upload.ok)throw new Error(uploaded.error||"Envoi de la vidéo impossible.");
+        data.video_url=uploaded.video_url;
+      }
+      if(!String(data.video_url||"").trim())throw new Error("Choisis une vidéo dans ta galerie ou ajoute un lien vidéo.");
+      if(status)status.textContent="Publication en cours…";
       const response=await fetch(editingId?"/api/admin/shorts/"+editingId:"/api/admin/shorts",{method:editingId?"PUT":"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Publication impossible.");
