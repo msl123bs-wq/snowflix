@@ -5188,3 +5188,25 @@ body.view-dmca .site-footer { margin-top:0; }
 }
 .footer-reference-brand p .footer-dmca-inline:hover,
 .footer-reference-brand p .footer-dmca-inline:focus-visible { color:#f4c95d; }
+
+
+/* DMCA typography and spacing matched to the Nouveautés page. */
+body.view-dmca .dmca-page { width:min(980px,calc(100% - 48px)); padding:62px 0 56px; }
+body.view-dmca .dmca-page-heading { margin:0 0 34px; padding-bottom:22px; }
+body.view-dmca .dmca-page-heading h1 { margin:0 0 12px; font-size:clamp(30px,4vw,44px); letter-spacing:-.035em; }
+body.view-dmca .dmca-page-heading > p:last-child { max-width:760px; font-size:14px; line-height:1.85; }
+body.view-dmca .dmca-section { gap:18px; padding:28px 0 32px; }
+body.view-dmca .dmca-section h2 { margin:0 0 12px; font-size:clamp(19px,2.4vw,25px); line-height:1.25; }
+body.view-dmca .dmca-section p,
+body.view-dmca .dmca-section li { font-size:14px; line-height:1.85; }
+body.view-dmca .dmca-section ol { margin-top:10px; }
+@media(max-width:700px) {
+ body.view-dmca .dmca-page { width:calc(100% - 36px); padding:38px 0 42px; }
+ body.view-dmca .dmca-page-heading { margin:0 0 20px; padding-bottom:22px; }
+ body.view-dmca .dmca-page-heading h1 { font-size:clamp(30px,4vw,44px); margin:0 0 12px; }
+ body.view-dmca .dmca-page-heading > p:last-child { font-size:14px; line-height:1.85; }
+ body.view-dmca .dmca-section { grid-template-columns:22px minmax(0,1fr); gap:15px; padding:24px 0 28px; }
+ body.view-dmca .dmca-icon, body.view-dmca .dmca-icon svg { width:22px; height:22px; }
+ body.view-dmca .dmca-section h2 { font-size:19px; margin-bottom:12px; }
+ body.view-dmca .dmca-section p, body.view-dmca .dmca-section li { font-size:14px; line-height:1.85; }
+}
