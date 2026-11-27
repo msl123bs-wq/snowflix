@@ -2146,7 +2146,7 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 
 // Shorts PopCiné : vidéos publiées par le propriétaire, interactions des comptes connectés.
 // Upload de vidéos depuis la galerie (fichiers conservés dans PostgreSQL).
-app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^video\\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
+app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^video\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
   const file=Buffer.isBuffer(req.body)?req.body:null;
   const mime=String(req.headers["content-type"]||"").split(";")[0].toLowerCase();
   if(!file||!file.length)return res.status(400).json({error:"Choisis une vidéo dans ta galerie."});
@@ -2154,7 +2154,7 @@ app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^
   if(file.length>25*1024*1024)return res.status(413).json({error:"La vidéo doit faire 25 Mo maximum."});
   const rawName=String(req.headers["x-file-name"]||"video").slice(0,255);
   let name="video";
-  try{name=decodeURIComponent(rawName).replace(/[\\\\/\\0-\\x1f]/g,"_").slice(0,255)||"video";}catch{}
+  try{name=decodeURIComponent(rawName).replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,255)||"video";}catch{}
   try{
     const result=await pool.query("INSERT INTO shorts_media(mime_type,file_name,data) VALUES($1,$2,$3) RETURNING id",[mime,name,file]);
     res.status(201).json({video_url:"/shorts-media/"+result.rows[0].id});
