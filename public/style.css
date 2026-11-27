@@ -5339,3 +5339,6 @@ body.view-conditions .conditions-group { margin-bottom:27px; }
 .tv-catalog-empty{padding:22px;color:#a39a89;text-align:center}
 .tv-retry-button{grid-column:1/-1;min-height:44px;padding:12px;border:1px solid #eccf9b55;border-radius:12px;background:#eccf9b14;color:#f3dfb8;font:700 12px var(--font);cursor:pointer}
 @media(max-width:700px){.tv-selected-player{margin-top:22px;border-radius:14px}.tv-now-playing{padding:14px}.tv-api-note{padding:0 14px 14px}}
+
+/* La TV est strictement réservée au compte propriétaire. */
+#tvPage[hidden], [data-view="tv"][hidden] { display: none !important; }
