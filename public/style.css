@@ -4985,3 +4985,12 @@ body.view-news #newsPage { display:block !important; }
 .news-page-ellipsis { padding:0 5px; color:#8c8577; }
 body.view-news .site-footer { margin-top:0; }
 @media(max-width:700px) { .news-page { width:calc(100% - 36px); padding:38px 0 42px; } .news-page-heading { margin-bottom:18px; } .news-entry { grid-template-columns:1fr; gap:14px; padding:22px 0 25px; } .news-entry-date { flex-direction:row; align-items:center; gap:10px; font-size:12px; } .news-entry p { font-size:13px; line-height:1.75; } .news-pagination { gap:5px; } .news-page-number,.news-page-arrow { width:32px; height:32px; } }
+
+
+/* News entries without a visible date keep the same text column as the first entry. */
+@media (min-width:701px) {
+  .news-entry:not(:first-child) .news-entry-body { grid-column:2; }
+}
+@media (max-width:700px) {
+  .news-entry:not(:first-child) .news-entry-body { grid-column:1; }
+}
