@@ -45,6 +45,13 @@ function setRoute(path, replace = false) {
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
+  if (view === "tv" && state.user?.role !== "admin") {
+    setRoute(ROUTES.home, true);
+    state.view = "home";
+    render();
+    if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   setRoute(ROUTES[view] || "/", Boolean(options.replace));
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
@@ -1512,6 +1519,8 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   document.body.classList.toggle("mobile-home", state.view === "home");
   document.body.classList.toggle("view-home", state.view === "home");
   document.body.classList.toggle("view-tv", state.view === "tv");
+  const canViewTv = state.user?.role === "admin";
+  document.querySelectorAll('[data-view="tv"]').forEach(button => { button.hidden = !canViewTv; });
   const tvPage = $("#tvPage");
   if (tvPage) tvPage.hidden = state.view !== "tv";
   document.body.classList.toggle("view-catalogue", state.view === "catalogue");
