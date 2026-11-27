@@ -4175,7 +4175,8 @@ async function loadShortsFeed(force=false){
       const response=await fetch("/api/shorts",{credentials:"same-origin"});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||"Impossible de charger Shorts.");
-      const videos=Array.isArray(payload.videos)?payload.videos:[];\n      shortsVideoCache=videos;
+      const videos=Array.isArray(payload.videos)?payload.videos:[];
+      shortsVideoCache=videos;
       if(!videos.length){feed.innerHTML='<div class="shorts-feed-empty"><strong>Pas encore de Shorts</strong><span>Les extraits publiés apparaîtront ici.</span></div>';shortsFeedLoaded=true;return;}
       feed.innerHTML=videos.map(video=>{
         const id=Number(video.id),title=escapeHtml(video.title||"Extrait"),caption=escapeHtml(video.caption||""),src=escapeHtml(video.video_url||""),poster=escapeHtml(video.poster_url||"");
