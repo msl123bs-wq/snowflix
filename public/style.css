@@ -5432,3 +5432,5 @@ body.view-shorts .site-footer{display:none!important}
 .shorts-launch-section .button{flex-shrink:0}
 @media(max-width:600px){.shorts-launch-section{align-items:flex-start;flex-direction:column;margin:18px 16px;padding:20px}.shorts-launch-section .button{width:100%;justify-content:center}.shorts-empty-space{min-height:50vh;border-radius:16px}}
 @media(max-width:700px){.mobile-bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.nav-mobile-item{font-size:8px!important}}
+
+.shorts-launch-section[hidden]{display:none!important}
