@@ -3629,6 +3629,7 @@ document.addEventListener("click", event => {
  function safeHttpsUrl(value){
   try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}
  }
+ function cleanChannelName(value){return String(value||"").replace(/^\s*FR\s*-\s*/i,"").trim();}
  function escapeHtml(value){
   return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
  }
@@ -3648,7 +3649,7 @@ document.addEventListener("click", event => {
   const first=(tvCurrentPage-1)*PAGE_SIZE;
   grid.innerHTML=visible.slice(first,first+PAGE_SIZE).map(channel=>{
    const slug=String(channel.slug||"");
-   const name=String(channel.name||slug||"Chaîne TV");
+   const name=cleanChannelName(channel.name||slug||"Chaîne TV");
    const logo=safeHttpsUrl(channel.logo)||safeHttpsUrl(channel.image);
    return '<button type="button" class="tv-channel-card" data-tv-channel="'+escapeHtml(slug)+'" aria-label="Regarder '+escapeHtml(name)+'">'+
     '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+escapeHtml(logo)+'" alt="">':'<b>'+escapeHtml(name.slice(0,2))+'</b>')+'</span>'+
@@ -3753,7 +3754,7 @@ document.addEventListener("click", event => {
    document.body.appendChild(modal);
    modal.addEventListener("click",event=>{if(event.target.closest("[data-tv-player-close]"))closeTvPlayer();});
   }
-  modal.querySelector("#tvPlayerTitle").textContent=String(channel.name||"TV en direct");
+  modal.querySelector("#tvPlayerTitle").textContent=cleanChannelName(channel.name||"TV en direct");
   modal.querySelector("iframe").src=embed;
   modal.hidden=false;
   document.body.classList.add("tv-player-open");
