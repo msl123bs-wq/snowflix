@@ -3602,17 +3602,12 @@ document.addEventListener("click", event => {
  const TV_CACHE_TTL=60*1000;
  let tvChannels=[];
  let tvCategory="all";
- let tvSelectedSlug="";
  let tvLoadPromise=null;
  const page=document.getElementById("tvPage");
  const grid=document.getElementById("tvChannelGrid");
  const search=document.getElementById("tvSearchInput");
  const status=document.getElementById("tvCatalogStatus");
  const empty=document.getElementById("tvCatalogEmpty");
- const playerFrame=document.getElementById("tvPlayerFrame");
- const playerEmpty=document.getElementById("tvPlayerEmpty");
- const nowTitle=document.getElementById("tvNowPlayingTitle");
- const nowMeta=document.getElementById("tvNowPlayingMeta");
  function categoryFor(channel){
   const value=String(channel.category||"").toLocaleLowerCase("fr");
   if(/sport|football|soccer|basket|tennis/.test(value))return "sport";
@@ -3639,32 +3634,12 @@ document.addEventListener("click", event => {
    const slug=String(channel.slug||"");
    const name=String(channel.name||slug||"Chaîne TV");
    const logo=safeHttpsUrl(channel.image||channel.logo);
-   const selected=slug===tvSelectedSlug;
    const category=categoryFor(channel);
-   return '<button type="button" class="tv-channel-card'+(selected?' selected':'')+'" data-tv-slug="'+slug.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" aria-pressed="'+selected+'">'+
+   return '<div class="tv-channel-card">'+
     '<span class="tv-card-art tv-card-art-image">'+(logo?'<img loading="lazy" decoding="async" src="'+logo.replace(/"/g,"&quot;")+'" alt="">':'<b>'+name.slice(0,2).replace(/</g,"&lt;")+'</b>')+'</span>'+
-    '<span class="tv-card-meta"><strong>'+name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</strong><small>'+String(channel.category||channel.country||"TV en direct").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></button>';
+    '<span class="tv-card-meta"><strong>'+name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</strong><small>'+String(channel.category||channel.country||"TV en direct").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</small><span class="tv-card-live"><i></i> CATALOGUE</span></span></div>';
   }).join("");
   if(empty)empty.hidden=visible.length!==0;
- }
- function selectChannel(channel){
-  if(!channel||!playerFrame)return;
-  const src=safeHttpsUrl(channel.embed_url)||safeHttpsUrl("https://fluxora.sbs/embed/tv/"+encodeURIComponent(String(channel.slug||"")));
-  if(!src){if(status)status.textContent="Lien de lecture invalide pour cette chaîne.";return;}
-  tvSelectedSlug=String(channel.slug||"");
-  playerFrame.innerHTML="";
-  const iframe=document.createElement("iframe");
-  iframe.src=src;
-  iframe.title="Lecteur TV : "+String(channel.name||"chaîne sélectionnée");
-  iframe.style.cssText="width:100%;height:100%;aspect-ratio:16/9;border:0;display:block;background:#080a0d";
-  iframe.setAttribute("allow","autoplay; fullscreen; encrypted-media; picture-in-picture");
-  iframe.setAttribute("allowfullscreen","");
-  iframe.setAttribute("loading","lazy");
-  playerFrame.appendChild(iframe);
-  if(nowTitle)nowTitle.textContent=String(channel.name||"Chaîne sélectionnée");
-  if(nowMeta)nowMeta.textContent=[channel.category,channel.country].filter(Boolean).join(" · ")||"TV en direct";
-  renderChannels();
-  playerFrame.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
  }
  async function fetchAllChannels(){
   const channels=[];
@@ -3720,11 +3695,7 @@ document.addEventListener("click", event => {
  search?.addEventListener("input",renderChannels);
  grid?.addEventListener("click",event=>{
   const retry=event.target.closest("#tvRetryChannels");
-  if(retry){loadTvChannels(true);return;}
-  const card=event.target.closest("[data-tv-slug]");
-  if(!card)return;
-  const channel=tvChannels.find(item=>String(item.slug)===card.dataset.tvSlug);
-  if(channel)selectChannel(channel);
+  if(retry)loadTvChannels(true);
  });
  window.loadTvChannels=loadTvChannels;
 }
