@@ -49,7 +49,7 @@ function goToView(view, options = {}) {
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "favorites") return loadFavorites(false);
   if (view === "space") return openMySpace(false);
-  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; render(); if (String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com") loadTvChannels(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (view === "tv") { state.view = "tv"; state.filter = "all"; state.search = ""; render(); if (String(state.user?.email || "").toLowerCase() === "mazuu.bs@gmail.com") window.loadTvChannels?.(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (view === "requests") {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
