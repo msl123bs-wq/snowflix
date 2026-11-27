@@ -5734,3 +5734,8 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 #shortsPage .shorts-rail-action>span.shorts-icon-like{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;font-size:0!important;line-height:0!important;filter:drop-shadow(0 2px 3px #0008)!important}
 #shortsPage .shorts-rail-action>span.shorts-icon-like svg{display:block!important;width:31px!important;height:31px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #shortsPage .shorts-rail-action.is-liked>span.shorts-icon-like svg{fill:currentColor!important;stroke:currentColor!important}
+
+/* Shorts: cœur blanc par défaut, rouge plein après un like */
+#shortsPage .shorts-rail-action>span.shorts-icon-like svg{fill:#fff!important;stroke:#fff!important}
+#shortsPage .shorts-rail-action.is-liked>span.shorts-icon-like svg{fill:#ff0000!important;stroke:#ff0000!important}
+#shortsPage .shorts-rail-action.is-liked{color:#ff0000!important}
