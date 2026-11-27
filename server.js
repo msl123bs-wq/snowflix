@@ -2222,7 +2222,7 @@ app.get("/api/titles", async (req, res) => {
     const q = safeText(req.query.q, 100);
     const type = ["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(req.query.type) ? req.query.type : null;
     const params = [];
-    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE (NOT EXISTS (SELECT 1 FROM heiwa_catalog_state WHERE id=1) OR heiwa_available=TRUE)";
+    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE (NOT EXISTS (SELECT 1 FROM heiwa_catalog_state WHERE id=1) OR NOT EXISTS (SELECT 1 FROM titles WHERE heiwa_available=TRUE) OR heiwa_available=TRUE)";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
     if (q) { params.push(`%${q}%`); sql += ` AND (name ILIKE $${params.length} OR genre ILIKE $${params.length})`; }
     sql += " ORDER BY featured DESC, created_at DESC";
