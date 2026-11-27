@@ -5599,3 +5599,29 @@ body.view-shorts .site-footer{display:none!important}
 #shortsPage .shorts-comment-form button{display:grid;place-items:center;flex:0 0 36px;height:36px;padding:0;border:0;border-radius:50%;background:#f2f2f2;color:#444;font-size:19px;cursor:pointer}
 #shortsPage .shorts-comment-status{flex:0 0 auto;margin:3px 0 0;color:#777;font-size:11px}
 @media(min-width:700px){#shortsPage .shorts-comments-sheet{height:min(68dvh,680px)}}
+
+/* Shorts right-side action rail */
+#shortsPage .shorts-social-rail{left:auto!important;right:12px!important}
+@media(max-width:600px){#shortsPage .shorts-social-rail{left:auto!important;right:8px!important}}
+/* Comments sheet is moved to document.body so card overflow cannot hide it */
+body>.shorts-comments-portal[hidden]{display:none!important}
+body>.shorts-comments-portal{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;color:#202124!important}
+body>.shorts-comments-portal .shorts-comments-backdrop{position:absolute!important;inset:0!important;background:rgba(0,0,0,.68)!important;backdrop-filter:blur(2px)!important}
+body>.shorts-comments-portal .shorts-comments-sheet{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:min(100%,520px)!important;height:min(72dvh,720px)!important;min-height:300px!important;max-height:calc(100dvh - 24px)!important;margin:0!important;padding:0 14px max(12px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:18px 18px 0 0!important;background:#fff!important;color:#202124!important;box-shadow:0 -8px 36px #0005!important;overflow:hidden!important}
+body>.shorts-comments-portal .shorts-comments-header{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 48px!important;border-bottom:1px solid #eee!important;color:#202124!important;font-size:13px!important}
+body>.shorts-comments-portal .shorts-comments-header button{position:absolute!important;right:0!important;top:7px!important;width:34px!important;height:34px!important;padding:0!important;border:0!important;background:transparent!important;color:#242424!important;font-size:26px!important;line-height:1!important}
+body>.shorts-comments-portal .shorts-comments-list{flex:1!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:15px!important;margin:0!important;padding:16px 0!important}
+body>.shorts-comments-portal .shorts-comment{display:flex!important;align-items:flex-start!important;gap:10px!important;padding:0!important;border-radius:0!important;background:transparent!important;color:#222!important}
+body>.shorts-comments-portal .shorts-comment-avatar{flex:0 0 30px!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;border-radius:50%!important;background:#e8e8e8!important;color:#555!important;font-size:12px!important;font-weight:800!important}
+body>.shorts-comments-portal .shorts-comment-content{flex:1!important;min-width:0!important}
+body>.shorts-comments-portal .shorts-comment strong{display:block!important;color:#656565!important;font-size:12px!important;font-weight:600!important}
+body>.shorts-comments-portal .shorts-comment p{margin:3px 0 5px!important;color:#222!important;font-size:13px!important;line-height:1.35!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+body>.shorts-comments-portal .shorts-comment-content small{color:#999!important;font-size:10px!important}
+body>.shorts-comments-portal .shorts-no-comments{margin:auto!important;color:#777!important;text-align:center!important;font-size:13px!important}
+body>.shorts-comments-portal .shorts-comment-quick-reactions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;flex:0 0 42px!important;border-top:1px solid #f1f1f1!important}
+body>.shorts-comments-portal .shorts-comment-quick-reactions button{border:0!important;background:transparent!important;padding:5px 1px!important;font-size:21px!important}
+body>.shorts-comments-portal .shorts-comment-form{display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 42px!important;margin:0!important;padding:0!important;border:0!important}
+body>.shorts-comments-portal .shorts-comment-user-avatar{flex:0 0 27px!important;display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border-radius:50%!important;background:#ececec!important;color:#666!important;font-size:11px!important;font-weight:800!important}
+body>.shorts-comments-portal .shorts-comment-form input{flex:1!important;min-width:0!important;height:36px!important;padding:0 13px!important;border:0!important;border-radius:20px!important;background:#f2f2f2!important;color:#222!important;font-size:13px!important}
+body>.shorts-comments-portal .shorts-comment-form button{display:grid!important;place-items:center!important;flex:0 0 36px!important;height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f2f2f2!important;color:#444!important;font-size:19px!important}
+body>.shorts-comments-portal .shorts-comment-status{flex:0 0 auto!important;margin:3px 0 0!important;color:#777!important;font-size:11px!important}
