@@ -86,7 +86,8 @@ function goToView(view, options = {}) {
 function handleRouteChange() {
   closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === ROUTES.news) return goToView("news", { replace: true });\n  if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
+  if (path === ROUTES.news) return goToView("news", { replace: true });
+  if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
   if (path === ROUTES.catalogue) return goToView("catalogue", { replace: true });
   if (path === ROUTES.tv) return goToView("tv", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
@@ -1512,7 +1513,8 @@ document.querySelectorAll("[data-filter]").forEach(button => {
   if (tvPage) tvPage.hidden = state.view !== "tv";
   document.body.classList.toggle("view-catalogue", state.view === "catalogue");
   document.body.classList.toggle("view-favorites", state.view === "favorites");
-  document.body.classList.toggle("view-news", state.view === "news");\n  document.body.classList.toggle("view-dmca", state.view === "dmca");
+  document.body.classList.toggle("view-news", state.view === "news");
+  document.body.classList.toggle("view-dmca", state.view === "dmca");
   const passPromo = $("#passPromo");
   if (passPromo) passPromo.hidden = state.view !== "home";
 
@@ -4015,7 +4017,8 @@ async function init() {
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
-  else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });\n  else if (path === ROUTES.dmca) goToView("dmca", { replace: true, noScroll: true });
+  else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });
+  else if (path === ROUTES.dmca) goToView("dmca", { replace: true, noScroll: true });
   else {
     setRoute(ROUTES.home, true);
     state.view = "home";
