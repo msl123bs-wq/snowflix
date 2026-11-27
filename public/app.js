@@ -3716,8 +3716,8 @@ async function loadTvChannels(force=false){
     tvCurrentPage=1;renderChannels();
     if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";
    }catch(error){
-    if(status)status.textContent=(error.message||"Impossible de charger le catalogue TV.")+" Vérifie ta connexion puis réessaie.";
-    grid.innerHTML='<button type="button" class="tv-retry-button" id="tvRetryChannels">Réessayer le chargement</button>';
+    if(status)status.textContent="La TV n’a pas pu se charger. "+(error.message||"Une erreur réseau est survenue.")+" Vérifie ta connexion puis actualise la page.";
+    grid.innerHTML="";
     if(pager)pager.hidden=true;
    }finally{tvLoadPromise=null;}
   })();
@@ -3767,8 +3767,6 @@ async function loadTvChannels(force=false){
   document.body.classList.add("tv-player-open");
  }
  grid?.addEventListener("click",event=>{
-  const retry=event.target.closest("#tvRetryChannels");
-  if(retry){loadTvChannels(true);return;}
   const card=event.target.closest("[data-tv-channel]");
   if(card){
    const channel=tvChannels.find(item=>String(item.slug)===card.dataset.tvChannel);
