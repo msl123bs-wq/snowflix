@@ -684,7 +684,7 @@ app.use(helmet({
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "blob:"],
       connectSrc: ["'self'", "https://fluxora.sbs"],
-      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://fluxora.sbs", "https://heiwastream.fr"]
+      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://www.tiktok.com", "https://tiktok.com", "https://fluxora.sbs", "https://heiwastream.fr"]
     }
   }
 }));
