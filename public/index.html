@@ -39,9 +39,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=shorts-scaffold-final-20261127">
+  <link rel="stylesheet" href="/style.css?v=shorts-feed-ui-20261127">
 
-  <script src="/app.js?v=shorts-scaffold-final-20261127" defer></script>
+  <script src="/app.js?v=shorts-feed-ui-20261127" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -151,10 +151,25 @@
     <!-- Nouvel espace Shorts : structure de départ -->
     <section class="shorts-page" id="shortsPage" aria-label="Shorts PopCiné" hidden>
       <div class="shorts-page-heading">
-        <p class="section-overline">POPCINÉ · NOUVEL ESPACE</p>
+        <p class="section-overline">POPCINÉ · À DÉCOUVRIR</p>
         <h1>Shorts</h1>
+        <p>Un extrait, une découverte. Swipe pour trouver ton prochain film ou ta prochaine série.</p>
       </div>
-      <div class="shorts-empty-space" aria-label="Espace Shorts en préparation"></div>
+      <section class="shorts-publish-panel" id="shortsPublishPanel" hidden aria-label="Publier un Short">
+        <form id="shortsPublishForm">
+          <div class="shorts-publish-title"><strong>Publier un Short</strong><span>Admin</span></div>
+          <label>Titre<input name="title" maxlength="180" required placeholder="Nom du film, de la série ou de l’animé"></label>
+          <label>Extrait vidéo (URL HTTPS)<input name="video_url" type="url" required placeholder="https://…/extrait.mp4"></label>
+          <label>Couverture (facultatif)<input name="poster_url" type="url" placeholder="https://…/image.jpg"></label>
+          <label>Catégorie<select name="category"><option value="film">Film</option><option value="serie">Série</option><option value="anime">Anime</option><option value="dessin">Dessin animé</option></select></label>
+          <label>Description<textarea name="caption" maxlength="2000" rows="2" placeholder="Une petite description…"></textarea></label>
+          <button class="button button-primary" type="submit">Publier la vidéo</button>
+          <p id="shortsPublishStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <div class="shorts-feed" id="shortsFeed" aria-label="Vidéos Shorts" aria-live="polite">
+        <div class="shorts-feed-loading">Chargement des Shorts…</div>
+      </div>
     </section>
 
     <!-- Hero -->
