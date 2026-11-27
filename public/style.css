@@ -5761,3 +5761,8 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
  #shortsPage .shorts-video-copy p{font-size:13px!important}
  #shortsPage .shorts-progress{border-radius:0 0 20px 20px!important}
 }
+
+/* Keep the action rail outside the rounded video frame */
+#shortsPage .shorts-video-stage{overflow:visible!important}
+#shortsPage .shorts-video{border-radius:22px!important}
+@media(max-width:650px){#shortsPage .shorts-video{border-radius:20px!important}}
