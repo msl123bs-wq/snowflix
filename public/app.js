@@ -4261,7 +4261,7 @@ async function loadShortsFeed(force=false){
     if(!video)return false;
     const wasMuted=video.muted;
     video.muted=false;video.defaultMuted=false;video.volume=1;
-    video.play().catch(()=>{});
+    if(wasMuted)video.play().catch(()=>{});
     return wasMuted;
   };
   const toggleVideo=video=>{
