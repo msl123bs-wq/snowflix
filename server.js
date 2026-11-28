@@ -2160,7 +2160,7 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 
 // Shorts PopCiné : vidéos publiées par le propriétaire, interactions des comptes connectés.
 // Upload de vidéos depuis la galerie (fichiers conservés dans PostgreSQL).
-app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^(?:video|image)\\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
+app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^(?:video|image)\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
   const file=Buffer.isBuffer(req.body)?req.body:null;
   const mime=String(req.headers["content-type"]||"").split(";")[0].toLowerCase();
   if(!file||!file.length)return res.status(400).json({error:"Choisis une vidéo ou une image dans ta galerie."});
