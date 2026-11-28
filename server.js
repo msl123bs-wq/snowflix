@@ -2160,19 +2160,16 @@ app.post("/api/heiwa/webhook", async (req, res) => {
 
 // Shorts PopCiné : vidéos publiées par le propriétaire, interactions des comptes connectés.
 // Upload de vidéos depuis la galerie (fichiers conservés dans PostgreSQL).
-app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^video\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
+app.post("/api/admin/shorts/upload", requireAdmin, express.raw({ type: req => /^(?:video|image)\\//i.test(String(req.headers["content-type"] || "")), limit: "25mb" }), async (req,res)=>{
   const file=Buffer.isBuffer(req.body)?req.body:null;
   const mime=String(req.headers["content-type"]||"").split(";")[0].toLowerCase();
-  if(!file||!file.length)return res.status(400).json({error:"Choisis une vidéo dans ta galerie."});
-  if(!mime.startsWith("video/"))return res.status(415).json({error:"Format vidéo non pris en charge."});
-  if(file.length>25*1024*1024)return res.status(413).json({error:"La vidéo doit faire 25 Mo maximum."});
-  const rawName=String(req.headers["x-file-name"]||"video").slice(0,255);
-  let name="video";
-  try{name=decodeURIComponent(rawName).replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,255)||"video";}catch{}
-  try{
-    const result=await pool.query("INSERT INTO shorts_media(mime_type,file_name,data) VALUES($1,$2,$3) RETURNING id",[mime,name,file]);
-    res.status(201).json({video_url:"/shorts-media/"+result.rows[0].id});
-  }catch(err){console.error("Upload Short :",err.message);res.status(500).json({error:"Impossible de stocker la vidéo. Réessaie avec un fichier plus léger."});}
+  if(!file||!file.length)return res.status(400).json({error:"Choisis une vidéo ou une image dans ta galerie."});
+  if(!mime.startsWith("video/")&&!mime.startsWith("image/"))return res.status(415).json({error:"Format vidéo ou image non pris en charge."});
+  if(file.length>25*1024*1024)return res.status(413).json({error:"Le fichier doit faire 25 Mo maximum."});
+  const rawName=String(req.headers["x-file-name"]||"media").slice(0,255);
+  let name="media";try{name=decodeURIComponent(rawName).replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,255)||"media";}catch{}
+  try{const result=await pool.query("INSERT INTO shorts_media(mime_type,file_name,data) VALUES($1,$2,$3) RETURNING id",[mime,name,file]);res.status(201).json({video_url:"/shorts-media/"+result.rows[0].id,media_type:mime});}
+  catch(err){console.error("Upload Short :",err.message);res.status(500).json({error:"Impossible de stocker le fichier. Réessaie avec un fichier plus léger."});}
 });
 app.get("/shorts-media/:id", async (req,res)=>{
   const id=Number(req.params.id);
@@ -2207,13 +2204,14 @@ app.get("/api/shorts", async (req, res) => {
       comments AS (SELECT c.video_id,COUNT(*)::int AS comments_count FROM shorts_comments c JOIN recent r ON r.id=c.video_id GROUP BY c.video_id),
       favorites AS (SELECT f.video_id,COUNT(*)::int AS favorites_count FROM shorts_favorites f JOIN recent r ON r.id=f.video_id GROUP BY f.video_id),
       shares AS (SELECT sh.video_id,COUNT(*)::int AS shares_count FROM shorts_shares sh JOIN recent r ON r.id=sh.video_id GROUP BY sh.video_id)
-      SELECT r.id,r.title,r.caption,r.video_url,r.poster_url,r.category,r.created_at,r.created_by,
+      SELECT r.id,r.title,r.caption,r.video_url,r.poster_url,r.category,r.created_at,r.created_by,sm.mime_type AS media_type,
         u.name AS creator_name,p.photo_url AS creator_photo_url,p.avatar AS creator_avatar,
         COALESCE(l.likes_count,0) AS likes_count,COALESCE(c.comments_count,0) AS comments_count,
         COALESCE(f.favorites_count,0) AS favorites_count,COALESCE(sh.shares_count,0) AS shares_count,
         CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_likes mine WHERE mine.video_id=r.id AND mine.user_id=$1) END AS liked,
         CASE WHEN $1::int IS NULL THEN FALSE ELSE EXISTS(SELECT 1 FROM shorts_favorites mine WHERE mine.video_id=r.id AND mine.user_id=$1) END AS favorited
       FROM recent r
+      LEFT JOIN shorts_media sm ON sm.id=CASE WHEN r.video_url LIKE '/shorts-media/%' THEN NULLIF(regexp_replace(r.video_url,'^/shorts-media/',''),'')::bigint ELSE NULL END
       LEFT JOIN users u ON u.id=r.created_by
       LEFT JOIN LATERAL (SELECT photo_url,avatar FROM profiles WHERE user_id=r.created_by ORDER BY id LIMIT 1) p ON TRUE
       LEFT JOIN likes l ON l.video_id=r.id LEFT JOIN comments c ON c.video_id=r.id
