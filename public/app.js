@@ -4485,11 +4485,33 @@ document.addEventListener("submit",async event=>{
     const data=Object.fromEntries(formData.entries());delete data.video_file;
     try{
       if(file instanceof File&&file.size){
-        if(status)status.textContent="Envoi de la vidéo…";
-        const upload=await fetch("/api/admin/shorts/upload",{method:"POST",credentials:"same-origin",headers:{"Content-Type":file.type||"video/mp4","X-File-Name":encodeURIComponent(file.name)},body:file});
-        const uploaded=await upload.json().catch(()=>({}));
-        if(!upload.ok)throw new Error(uploaded.error||"Envoi de la vidéo impossible.");
+        const progress=$("#shortsUploadProgress"),bar=$("#shortsUploadProgressBar"),percent=$("#shortsUploadPercent");
+        if(progress)progress.hidden=false;if(bar)bar.value=0;if(percent)percent.textContent="0%";
+        if(status)status.textContent="Envoi de la vidéo… 0%";
+        const uploaded=await new Promise((resolve,reject)=>{
+          const xhr=new XMLHttpRequest();
+          xhr.open("POST","/api/admin/shorts/upload");
+          xhr.withCredentials=true;
+          xhr.setRequestHeader("Content-Type",file.type||"video/mp4");
+          xhr.setRequestHeader("X-File-Name",encodeURIComponent(file.name));
+          xhr.upload.addEventListener("progress",event=>{
+            if(!event.lengthComputable)return;
+            const value=Math.min(100,Math.round(event.loaded/event.total*100));
+            if(bar)bar.value=value;if(percent)percent.textContent=value+"%";
+            if(status)status.textContent="Envoi de la vidéo… "+value+"%";
+          });
+          xhr.addEventListener("load",()=>{
+            let body={};try{body=JSON.parse(xhr.responseText||"{}");}catch{}
+            if(xhr.status>=200&&xhr.status<300)resolve(body);
+            else reject(new Error(body.error||"Envoi de la vidéo impossible."));
+          });
+          xhr.addEventListener("error",()=>reject(new Error("Envoi interrompu. Vérifie ta connexion et réessaie.")));
+          xhr.addEventListener("abort",()=>reject(new Error("Envoi annulé.")));
+          xhr.send(file);
+        });
+        if(bar)bar.value=100;if(percent)percent.textContent="100%";
         data.video_url=uploaded.video_url;
+        if(progress)progress.hidden=true;
       }
       if(!String(data.video_url||"").trim())throw new Error("Choisis une vidéo dans ta galerie ou ajoute un lien vidéo.");
       if(status)status.textContent="Publication en cours…";
@@ -4498,7 +4520,7 @@ document.addEventListener("submit",async event=>{
       if(!response.ok)throw new Error(payload.error||"Publication impossible.");
       publish.reset();publish.elements.edit_id.value="";publish.querySelector(".shorts-publish-title strong").textContent="Publier un Short";publish.querySelector('[type="submit"]').textContent="Publier la vidéo";$("#shortsCancelEdit").hidden=true;if(status)status.textContent=editingId?"Short modifié !":"Short publié !";
       shortsFeedLoaded=false;await loadShortsFeed(true);
-    }catch(error){if(status)status.textContent=error.message;}finally{if(button)button.disabled=false;}
+    }catch(error){if(status)status.textContent=error.message;}finally{const progress=$("#shortsUploadProgress");if(progress)progress.hidden=true;if(button)button.disabled=false;}
     return;
   }
   const commentForm=event.target.closest("[data-shorts-comment-form]");
