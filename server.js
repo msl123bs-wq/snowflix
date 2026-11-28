@@ -1419,6 +1419,7 @@ app.use("/api", async (req,res,next) => {
     titlePathParts.length === 2 && titlePathParts[0] === "titles" ||
     titlePathParts.length === 3 && titlePathParts[0] === "titles" && ["similar", "episodes"].includes(titlePathParts[2]);
   const publicRead = req.method === "GET" && (
+    req.path === "/heiwa/ad-free" ||
     req.path === "/titles" ||
     req.path === "/avatar-orders" ||
     req.path === "/avatar-characters" ||
