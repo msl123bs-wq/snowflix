@@ -4285,7 +4285,7 @@ async function loadShortsFeed(force=false){
 // Premier appui utilisateur : active le son (autoplay démarre muet pour respecter les navigateurs).
 // Shorts: tap/clic = pause/reprise, double tap/clic = like.
 {
-  let singleTapTimer=null,lastTap=0,lastX=0,lastY=0,lastCard=null,lastTouchAt=0;
+  let singleTapTimer=null,lastTap=0,lastX=0,lastY=0,lastCard=null,lastTouchAt=0,touchStartX=0,touchStartY=0,touchStartCard=null;document.addEventListener("touchstart",event=>{const stage=event.target.closest("#shortsPage .shorts-video-stage");if(!stage||!event.touches?.length)return;touchStartX=event.touches[0].clientX;touchStartY=event.touches[0].clientY;touchStartCard=stage.closest(".shorts-video-card");},{passive:true});
   const getShortsVideo=event=>{
     const stage=event.target.closest("#shortsPage .shorts-video-stage");
     if(!stage||event.target.closest(".shorts-social-rail")||event.target.closest(".shorts-sound-toggle"))return null;
@@ -4337,6 +4337,7 @@ async function loadShortsFeed(force=false){
     if(!video||!event.changedTouches?.length)return;
     const touch=event.changedTouches[0],now=Date.now(),card=video.closest(".shorts-video-card");
     lastTouchAt=now;
+    if(card===touchStartCard&&(Math.abs(touch.clientY-touchStartY)>35||Math.abs(touch.clientX-touchStartX)>35)){if(singleTapTimer){clearTimeout(singleTapTimer);singleTapTimer=null;}lastTap=0;return;}
     const wasMuted=enableShortsAudio(video);
     const isDouble=lastTap&&now-lastTap<320&&Math.abs(touch.clientX-lastX)<45&&Math.abs(touch.clientY-lastY)<45&&card===lastCard;
     lastTap=now;lastX=touch.clientX;lastY=touch.clientY;lastCard=card;
@@ -4368,7 +4369,7 @@ async function loadShortsFeed(force=false){
     const next = cards[index + (delta > 0 ? 1 : -1)];
     if (!next) return;
     const top = next.getBoundingClientRect().top - start.feed.getBoundingClientRect().top + start.feed.scrollTop;
-    start.feed.scrollTo({ top, behavior: "smooth" });
+    start.feed.scrollTo({ top, behavior: "auto" });
   }, { passive: true });
 }
 window.loadShortsFeed=loadShortsFeed;
