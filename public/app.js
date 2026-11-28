@@ -4294,7 +4294,7 @@ async function loadShortsFeed(force=false){
   const enableShortsAudio=video=>{
     if(!video)return false;
     const wasMuted=video.muted;
-    window.shortsAudioEnabled=true;
+    saveShortsAudioPreference(true);
     muteOtherShortsVideos(video);
     video.muted=false;video.defaultMuted=false;video.volume=1;
     if(wasMuted)video.play().catch(()=>{});
