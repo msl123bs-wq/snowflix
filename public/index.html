@@ -41,7 +41,7 @@
 
   <link rel="stylesheet" href="/style.css?v=shorts-image-post-v1">
 
-  <script src="/app.js?v=shorts-image-post-v1" defer></script>
+  <script src="/app.js?v=shorts-endcard-no-category-v1" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -164,7 +164,7 @@
           <label class="shorts-file-label">Vidéo ou image depuis ta galerie<input name="video_file" type="file" accept="video/*,image/*"><small>Choisis une vidéo ou une image sur ton téléphone ou ton ordinateur · 25 Mo max.</small></label>
           <label>Ou lien vidéo (facultatif)<input name="video_url" type="url" placeholder="https://…/extrait.mp4 ou TikTok"></label>
           <label>Couverture (facultatif)<input name="poster_url" type="url" placeholder="https://…/image.jpg"></label>
-          <label>Catégorie<select name="category"><option value="film">Film</option><option value="serie">Série</option><option value="anime">Anime</option><option value="dessin">Dessin animé</option><option value="kdrama">K-Drama</option></select></label>
+          <label>Catégorie<select name="category"><option value="film">Film</option><option value="serie">Série</option><option value="anime">Anime</option><option value="dessin">Dessin animé</option><option value="kdrama">K-Drama</option><option value="none">Sans catégorie (image de fin)</option></select></label>
           <label class="shorts-caption-label">Description<textarea name="caption" maxlength="2000" rows="2" placeholder="Une petite description…"></textarea></label>
           <div class="shorts-publish-buttons"><button class="button button-primary" type="submit">Publier la vidéo</button><button class="button button-glass" id="shortsCancelEdit" type="button" hidden>Annuler</button></div>
           <p id="shortsPublishStatus" role="status" aria-live="polite"></p>
