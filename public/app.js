@@ -4164,6 +4164,25 @@ let shortsLoadPromise = null;
 let shortsVideoCache = [];
 function shortsSharedId(){const match=window.location.pathname.match(/^\/shorts\/(\d+)\/?$/);return match?Number(match[1]):null;}
 function shortsOwner(){return String(state.user?.email||"").toLowerCase()==="mazuu.bs@gmail.com";}
+const SHORTS_POSITION_KEY="popcine.shorts.resume.v1";
+function saveShortsPosition(){
+  const feed=$("#shortsFeed");if(!feed)return;
+  const cards=[...feed.querySelectorAll(".shorts-video-card")];if(!cards.length)return;
+  const feedTop=feed.getBoundingClientRect().top;let active=cards[0],distance=Infinity;
+  for(const card of cards){const d=Math.abs(card.getBoundingClientRect().top-feedTop);if(d<distance){distance=d;active=card;}}
+  const cardTop=active.getBoundingClientRect().top-feedTop+feed.scrollTop;
+  try{localStorage.setItem(SHORTS_POSITION_KEY,JSON.stringify({id:String(active.dataset.shortsCard),offset:Math.max(0,feed.scrollTop-cardTop)}));}catch{}
+}
+function restoreShortsPosition(feed,focusId){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(SHORTS_POSITION_KEY)||"null");}catch{}
+  const id=focusId||saved?.id;if(!id)return;
+  const target=feed.querySelector('[data-shorts-card="'+String(id).replace(/[^0-9]/g,"")+'"]');if(!target)return;
+  const top=target.getBoundingClientRect().top-feed.getBoundingClientRect().top+feed.scrollTop;
+  feed.scrollTo({top:top+(focusId?0:Number(saved?.offset)||0),behavior:"auto"});
+}
+window.addEventListener("pagehide",saveShortsPosition);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveShortsPosition();});
+
 async function shortsLikeFromGesture(card){
   const id=card?.dataset.shortsCard;
   if(!id)return;
@@ -4185,6 +4204,7 @@ function shortsFormatCount(value){return Number(value||0).toLocaleString("fr-FR"
 async function loadShortsFeed(force=false){
   const feed=$("#shortsFeed"),publish=$("#shortsPublishPanel"),toggle=$("#shortsPublishToggle");
   if(!feed)return;
+  if(!feed.dataset.resumePositionBound){feed.addEventListener("scroll",saveShortsPosition,{passive:true});feed.dataset.resumePositionBound="true";}
   if(window.matchMedia("(max-width:650px)").matches){
     document.body.classList.add("shorts-header-hidden");
     if(!feed.dataset.headerDirectionBound){
@@ -4254,7 +4274,7 @@ async function loadShortsFeed(force=false){
       }
       shortsFeedLoaded=true;
       const focusId=shortsSharedId();
-      if(focusId){const target=feed.querySelector('[data-shorts-card="'+focusId+'"]');if(target){const top=target.getBoundingClientRect().top-feed.getBoundingClientRect().top+feed.scrollTop;feed.scrollTo({top,behavior:"auto"});}}
+      restoreShortsPosition(feed,focusId);
     }catch(error){const message=error.name==="AbortError"?"Le chargement prend trop de temps. Vérifie ta connexion puis réessaie.":(error.message||"Vérifie ta connexion puis actualise.");feed.innerHTML='<div class="shorts-feed-empty"><strong>Shorts ne peut pas se charger</strong><span>'+escapeHtml(message)+'</span><button type="button" data-shorts-refresh>Réessayer</button></div>';shortsFeedLoaded=false;}
   })();
   try{await shortsLoadPromise;}finally{shortsLoadPromise=null;}
