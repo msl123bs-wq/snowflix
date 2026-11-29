@@ -3468,18 +3468,20 @@ async function openTitle(id, options = {}) {
     $("#favoriteTitle").onclick = async () => {
       if (!state.user) return openAuth("login");
       const button = $("#favoriteTitle");
+      const currentlyFav = state.favorites.some(t => String(t.id) === String(title.id));
       button.disabled = true;
       try {
-        if (isFav) {
+        if (currentlyFav) {
           await api(`/api/favorites/${encodeURIComponent(id)}`, { method: "DELETE" });
           state.favorites = state.favorites.filter(t => String(t.id) !== String(id));
         } else {
           await api(`/api/favorites/${encodeURIComponent(id)}`, { method: "POST" });
           await refreshFavorites();
         }
-        button.textContent = isFav ? "＋ Ajouter à ma liste" : "✓ Dans ma liste";
+        const nowFav = state.favorites.some(t => String(t.id) === String(title.id));
+        button.textContent = nowFav ? "✓ Dans ma liste" : "＋ Ajouter à ma liste";
         button.disabled = false;
-        toast(isFav ? "Retiré de ta liste." : "Ajouté à ta liste.");
+        toast(nowFav ? "Ajouté à ta liste." : "Retiré de ta liste.");
       } catch (e) {
         button.disabled = false;
         toast(e.message);
