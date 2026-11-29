@@ -3442,14 +3442,42 @@ async function openTitle(id, options = {}) {
             </div>
           </div>
         </div>
+        <nav class="detail-tabs" aria-label="Sections de la fiche">
+          ${isEpisodic ? '<button class="detail-tab" type="button" data-detail-tab="episodes" aria-selected="true">Épisodes</button>' : ""}
+          <button class="detail-tab" type="button" data-detail-tab="synopsis" aria-selected="${isEpisodic ? "false" : "true"}">Synopsis</button>
+          <button class="detail-tab" type="button" data-detail-tab="casting" aria-selected="false">Casting</button>
+          <button class="detail-tab" type="button" data-detail-tab="similar" aria-selected="false">Contenu similaire</button>
+        </nav>
         <div class="detail-body">
-          <section class="detail-about">
+          ${isEpisodic ? '<section class="detail-episodes detail-tab-panel" id="detailEpisodes" data-detail-panel="episodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
+          <section class="detail-about detail-tab-panel" data-detail-panel="synopsis" ${isEpisodic ? "hidden" : ""}>
             <h3>Synopsis</h3>
             <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
           </section>
-          ${isEpisodic ? '<section class="detail-episodes" id="detailEpisodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
+          <section class="detail-casting detail-tab-panel" data-detail-panel="casting" hidden>
+            <h3>Casting</h3>
+            ${Array.isArray(title.cast) && title.cast.length ? '<ul class="detail-cast-list">' + title.cast.map(person => '<li>' + escapeHtml(typeof person === "string" ? person : person.name || person.actor || "") + '</li>').join("") + '</ul>' : '<p class="detail-description">Les informations de casting ne sont pas renseignées pour ce titre.</p>'}
+          </section>
+          <section class="detail-similar-panel detail-tab-panel" data-detail-panel="similar" hidden>
+            <h3>Contenu similaire</h3>
+            <p class="detail-description">Chargement des suggestions…</p>
+          </section>
         </div>
       </div>`;
+    const setDetailTab = key => {
+      detailPage.querySelectorAll(".detail-tab").forEach(tab => {
+        const active = tab.dataset.detailTab === key;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      detailPage.querySelectorAll(".detail-tab-panel").forEach(panel => {
+        panel.hidden = panel.dataset.detailPanel !== key;
+      });
+    };
+    detailPage.querySelectorAll(".detail-tab").forEach(tab => {
+      tab.onclick = () => setDetailTab(tab.dataset.detailTab);
+    });
+    setDetailTab(isEpisodic ? "episodes" : "synopsis");
     state.view = "detail";
     document.title = title.name + " | PopCiné";
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -3537,7 +3565,11 @@ async function loadTitleEpisodes(title) {
     const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/episodes");
     const episodes = Array.isArray(data.episodes) ? data.episodes : [];
     if (!episodes.length) {
+      section.hidden = true;
       section.innerHTML = '<h3>Épisodes</h3><p class="modal-lead">Aucun épisode disponible pour le moment.</p>';
+      const tab = document.querySelector('.detail-tab[data-detail-tab="episodes"]');
+      tab?.remove();
+      document.querySelector('.detail-tab[data-detail-tab="synopsis"]')?.click();
       return;
     }
     const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
@@ -3574,7 +3606,10 @@ async function loadTitleEpisodes(title) {
       playButton.onclick = () => launchPlayback(title, 0, firstEpisode.id);
     }
   } catch (e) {
+    section.hidden = true;
     section.innerHTML = '<h3>Épisodes</h3><p class="form-error">' + escapeHtml(e.message) + '</p>';
+    document.querySelector('.detail-tab[data-detail-tab="episodes"]')?.remove();
+    document.querySelector('.detail-tab[data-detail-tab="synopsis"]')?.click();
   }
 }
 
@@ -3589,9 +3624,17 @@ async function loadSimilarTitles(id) {
     const currentScreen = findScreen();
     if (!currentScreen || !titles.length) return;
     const section = document.createElement("section");
-    section.className = "similar-section";
-    section.innerHTML = '<h3>Tu pourrais aussi aimer</h3><div class="similar-grid">' + titles.map(card).join("") + '</div>';
-    currentScreen.appendChild(section);
+    section.className = "similar-section detail-tab-panel";
+    section.dataset.detailPanel = "similar";
+    section.innerHTML = '<h3>Contenu similaire</h3><div class="similar-grid">' + titles.map(card).join("") + '</div>';
+    const similarPanel = currentScreen.querySelector('[data-detail-panel="similar"]');
+    if (similarPanel) {
+      similarPanel.replaceWith(section);
+      section.hidden = true;
+    } else {
+      currentScreen.querySelector(".detail-body")?.appendChild(section);
+      section.hidden = true;
+    }
     section.querySelectorAll("[data-title]").forEach(item => {
       item.addEventListener("click", () => openTitle(item.dataset.title));
     });
