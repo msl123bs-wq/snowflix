@@ -2787,10 +2787,6 @@ body.view-favorites .mobile-catalog-search {
 
 
 /* Lecteur vidéo PopCiné : grand format cinéma */
-.modal:has(.heiwa-player-screen) { padding-left:0; padding-right:0; }
-@media(max-width:700px) {
-  .modal-backdrop:has(.heiwa-player-screen) .modal { padding-left:0; padding-right:0; }
-}
 .modal:has(.player-screen) {
   box-sizing:border-box;
   width:min(1280px,96vw);
