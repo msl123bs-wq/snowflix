@@ -6132,3 +6132,6 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   pointer-events:auto;
   z-index:1;
 }
+
+/* Icône marque-page du bouton Ma liste sur les fiches */
+#favoriteTitle .detail-list-icon{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:middle;margin-right:7px}
