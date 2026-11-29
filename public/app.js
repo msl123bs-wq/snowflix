@@ -3411,9 +3411,6 @@ async function openTitle(id, options = {}) {
       ? title.trailerKey
       : "";
     const isEpisodic = ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type);
-    const trailerSection = trailerKey
-      ? `<section class="detail-trailer"><h3>Bande-annonce</h3><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}" title="Bande-annonce de ${escapeHtml(title.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
-      : "";
 
     const detailPage = $("#titleDetailPage");
     if (!detailPage) throw new Error("La page de détail est indisponible.");
@@ -3440,6 +3437,7 @@ async function openTitle(id, options = {}) {
             <div class="detail-actions">
               <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Regarder</button>
               <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ma liste"}</button>
+              ${trailerKey ? '<button class="button button-glass" id="trailerTitle">Bande-annonce</button>' : ""}
             </div>
           </div>
         </div>
@@ -3449,7 +3447,6 @@ async function openTitle(id, options = {}) {
             <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
           </section>
           ${isEpisodic ? '<section class="detail-episodes" id="detailEpisodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
-          ${trailerSection}
         </div>
       </div>`;
     state.view = "detail";
@@ -3461,6 +3458,12 @@ async function openTitle(id, options = {}) {
     };
 
     $("#playTitle").onclick = () => launchPlayback(title);
+    if (trailerKey) {
+      $("#trailerTitle").onclick = () => {
+        showModal('<div class="player-screen trailer-player-screen"><button class="button button-glass" id="closeTrailer" type="button">← Retour</button><h2>Bande-annonce · ' + escapeHtml(title.name) + '</h2><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(trailerKey) + '?autoplay=1" title="Bande-annonce de ' + escapeHtml(title.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>');
+        $("#closeTrailer").onclick = closeModal;
+      };
+    }
     if (isEpisodic) loadTitleEpisodes(title);
     $("#favoriteTitle").onclick = async () => {
       if (!state.user) return openAuth("login");
