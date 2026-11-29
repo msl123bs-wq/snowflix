@@ -5793,3 +5793,113 @@ body.view-shorts #shortsPage:not([hidden]){display:flex!important;flex-direction
 .shorts-upload-progress span{min-width:42px;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
 
 #shortsPage .shorts-end-card .shorts-video-stage{position:relative}#shortsPage .shorts-end-card-message{position:absolute;inset:auto 8% 10%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#fff;text-shadow:0 2px 14px #000;pointer-events:none}#shortsPage .shorts-end-card-message strong{font-size:clamp(22px,5vw,38px);font-weight:900}#shortsPage .shorts-end-card-message span{font-size:clamp(14px,3vw,20px);font-weight:700}
+
+
+/* Fiches films et séries en pages dédiées */
+.title-detail-page[hidden] { display: none !important; }
+body.title-detail-route main > :not(#titleDetailPage) { display: none !important; }
+body.title-detail-route main #titleDetailPage { display: block !important; }
+.title-detail-page {
+  width: 100%;
+  min-height: calc(100vh - 82px);
+  color: var(--text, #fefcf6);
+  background: var(--bg, #110e08);
+}
+.title-detail-page .detail-screen {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 82px);
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg, #110e08);
+}
+.title-detail-page .detail-hero {
+  min-height: min(650px, calc(100vh - 82px));
+  padding: 82px max(5%, calc((100% - 1220px) / 2)) 70px;
+  align-items: center;
+  gap: clamp(24px, 4vw, 58px);
+  background:
+    linear-gradient(90deg,rgba(17,14,8,.97) 0%,rgba(17,14,8,.80) 45%,rgba(17,14,8,.26) 100%),
+    var(--detail-backdrop,linear-gradient(135deg,#645228,#201b0e));
+  background-position: center;
+  background-size: cover;
+}
+.title-detail-page .detail-hero-shade {
+  background: linear-gradient(0deg,#110e08 0%,rgba(17,14,8,.08) 55%,rgba(17,14,8,.25) 100%);
+}
+.title-detail-page .detail-poster {
+  width: clamp(170px, 22vw, 260px);
+  border-radius: 14px;
+}
+.title-detail-page .detail-hero-copy {
+  max-width: 700px;
+  padding-bottom: 0;
+}
+.title-detail-page .detail-hero-copy h2 {
+  font-size: clamp(36px, 5.2vw, 68px);
+}
+.title-detail-page .detail-meta { font-size: 14px; gap: 10px 18px; }
+.title-detail-page .detail-genres { font-size: 14px; }
+.title-detail-page .detail-screen .detail-actions { margin-top: 28px; }
+.detail-back-button {
+  position: absolute;
+  z-index: 3;
+  top: 24px;
+  left: max(5%, calc((100% - 1220px) / 2));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  color: #f9e7bf;
+  background: rgba(17,14,8,.68);
+  border: 1px solid rgba(249,231,191,.22);
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+}
+.detail-back-button:hover { background: rgba(249,231,191,.12); }
+.title-detail-page .detail-body {
+  width: min(1220px, 90%);
+  margin: 0 auto;
+  padding: 42px 0 55px;
+  gap: 38px;
+}
+.title-detail-page .detail-body h3 { color: #f9e7bf; }
+.title-detail-page .detail-description { color: #d7cebb; }
+.title-detail-page #detailEpisodes { grid-column: 1 / -1; }
+.title-detail-page .similar-section {
+  width: min(1220px, 90%);
+  margin: 0 auto;
+  padding: 0 0 55px;
+}
+.title-detail-page .similar-section h3 { color: #f9e7bf; }
+@media (max-width: 700px) {
+  .title-detail-page { min-height: calc(100vh - 60px); }
+  .title-detail-page .detail-screen { min-height: calc(100vh - 60px); }
+  .title-detail-page .detail-hero {
+    min-height: 620px;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 76px 20px 34px;
+    background-position: center;
+  }
+  .title-detail-page .detail-poster { width: 112px; border-radius: 9px; }
+  .title-detail-page .detail-hero-copy h2 { font-size: 29px; }
+  .title-detail-page .detail-meta { gap: 7px 10px; font-size: 11px; }
+  .title-detail-page .detail-genres { font-size: 11px; }
+  .detail-back-button { top: 18px; left: 18px; }
+  .title-detail-page .detail-body {
+    width: auto;
+    margin: 0;
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 28px 20px 36px;
+  }
+  .title-detail-page .detail-body h3 { font-size: 18px; }
+  .title-detail-page .similar-section { width: auto; margin: 0; padding: 0 20px 36px; }
+}
