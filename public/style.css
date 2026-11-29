@@ -6168,27 +6168,3 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-hero-shade {
   background:linear-gradient(0deg,rgba(17,14,8,.76) 0%,rgba(17,14,8,.02) 58%,rgba(17,14,8,.08) 100%);
 }
-
-
-/* Fiche titre : la bannière se termine juste après les actions */
-.title-detail-page .detail-hero {
-  min-height: 0;
-  height: auto;
-  padding-top: 82px;
-  padding-bottom: 18px;
-  align-items: flex-end;
-}
-@media (max-width: 700px) {
-  .title-detail-page .detail-hero {
-    min-height: 0;
-    height: auto;
-    padding-top: 76px;
-    padding-bottom: 16px;
-  }
-}
-
-
-/* Correction : garder le haut de la bannière, ne couper que le bas */
-.title-detail-page .detail-hero {
-  background-position: center top !important;
-}
