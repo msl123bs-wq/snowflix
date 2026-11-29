@@ -3403,9 +3403,6 @@ async function openTitle(id, options = {}) {
     const backdropUrl = typeof title.backdrop === "string" && /^https:\/\//i.test(title.backdrop.trim())
       ? title.backdrop.trim()
       : (typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim()) ? title.poster.trim() : "");
-    const posterUrl = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
-      ? title.poster.trim()
-      : "";
     const runtime = Number(title.duration);
     const durationLabel = Number.isFinite(runtime) && runtime > 0
       ? (title.type === "film" ? `${runtime} min` : `${runtime} min / épisode`)
@@ -3429,7 +3426,6 @@ async function openTitle(id, options = {}) {
         <button class="detail-back-button" id="detailBackButton" type="button">← Retour</button>
         <div class="detail-hero" ${backdropUrl ? `style="--detail-backdrop:url('${escapeHtml(backdropUrl)}')"` : ""}>
           <div class="detail-hero-shade"></div>
-          ${posterUrl ? `<img class="detail-poster" src="${escapeHtml(posterUrl)}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer">` : ""}
           <div class="detail-hero-copy">
             <span class="detail-kicker">À L’AFFICHE SUR POPCINÉ</span>
             <h2>${escapeHtml(title.name)}</h2>
