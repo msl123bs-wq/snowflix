@@ -6201,3 +6201,87 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
     height: 220px;
   }
 }
+
+
+/* Navigation des sections de la fiche, dans la transition sous la bannière */
+.title-detail-page .detail-tabs {
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:stretch;
+  gap:clamp(22px,3.2vw,42px);
+  padding:0 42px;
+  margin:0;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  background:transparent;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.title-detail-page .detail-tabs::-webkit-scrollbar { display:none; }
+.title-detail-page .detail-tab {
+  position:relative;
+  flex:0 0 auto;
+  min-height:62px;
+  padding:0 3px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:rgba(255,255,255,.58);
+  font-size:15px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.title-detail-page .detail-tab:hover { color:#fff; }
+.title-detail-page .detail-tab.is-active {
+  color:#c7a0ff;
+}
+.title-detail-page .detail-tab.is-active::after {
+  content:"";
+  position:absolute;
+  left:-5px;
+  right:-5px;
+  bottom:-1px;
+  height:3px;
+  border-radius:3px 3px 0 0;
+  background:#a879f5;
+}
+.title-detail-page .detail-body {
+  display:block;
+  padding:28px 42px 44px;
+}
+.title-detail-page .detail-tab-panel[hidden] { display:none !important; }
+.title-detail-page .detail-tab-panel { min-width:0; }
+.title-detail-page .detail-episodes { margin-top:0; }
+.title-detail-page .detail-similar-panel .similar-section,
+.title-detail-page .detail-similar-panel { padding:0; }
+.title-detail-page .detail-similar-panel h3 { margin:0 0 16px; }
+.title-detail-page .detail-similar-panel .similar-grid { display:grid; }
+.title-detail-page .detail-cast-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.title-detail-page .detail-cast-list li {
+  padding:9px 13px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:9px;
+  background:rgba(255,255,255,.045);
+  color:#e7e1f1;
+  font-size:13px;
+}
+@media (max-width:700px) {
+  .title-detail-page .detail-tabs {
+    gap:22px;
+    padding:0 20px;
+  }
+  .title-detail-page .detail-tab {
+    min-height:56px;
+    font-size:13px;
+  }
+  .title-detail-page .detail-body {
+    padding:24px 20px 34px;
+  }
+}
