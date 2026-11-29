@@ -6134,11 +6134,11 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 }
 
 /* Ma liste : icônes CSS nettes, toujours visibles à côté du texte */
-#favoriteTitle.list-icon-button{height:40px;min-width:0;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1;border-radius:8px;white-space:nowrap}
-#favoriteTitle.list-icon-button .list-icon-box{position:relative;width:28px;height:28px;flex:0 0 28px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:transparent;color:#fff;overflow:hidden}
+#favoriteTitle.list-icon-button{height:34px;min-height:34px;min-width:0;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;border-radius:8px;white-space:nowrap;font-size:10px}
+#favoriteTitle.list-icon-button .list-icon-box{position:relative;width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;background:transparent;color:#fff;overflow:hidden}
 #favoriteTitle.list-icon-button.is-favorite .list-icon-box{background:transparent;color:#fff}
-#favoriteTitle.list-icon-button .list-icon-plus::before,#favoriteTitle.list-icon-button .list-icon-plus::after{content:"";position:absolute;display:block;background:#fff;border-radius:1px;width:14px;height:2px;left:50%;top:50%;transform:translate(-50%,-50%)}
+#favoriteTitle.list-icon-button .list-icon-plus::before,#favoriteTitle.list-icon-button .list-icon-plus::after{content:"";position:absolute;display:block;background:#fff;border-radius:1px;width:10px;height:1.5px;left:50%;top:50%;transform:translate(-50%,-50%)}
 #favoriteTitle.list-icon-button .list-icon-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
-#favoriteTitle.list-icon-button .list-icon-bookmark::before{content:"";position:absolute;display:block;width:13px;height:18px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+#favoriteTitle.list-icon-button .list-icon-bookmark::before{content:"";position:absolute;display:block;width:10px;height:14px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
 #favoriteTitle.list-icon-button .list-button-label{display:inline-block;font-size:inherit;font-weight:inherit;line-height:1}
 #favoriteTitle.list-icon-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
