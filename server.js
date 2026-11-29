@@ -2343,15 +2343,10 @@ app.get("/api/titles/:id/reactions", async (req, res) => {
     return res.status(400).json({ error: "Réaction invalide." });
   }
   try {
-    const result = await pool.query(
-      "SELECT reaction, COUNT(*) FILTER (WHERE reaction='like') OVER()::int AS likes, COUNT(*) FILTER (WHERE reaction='dislike') OVER()::int AS dislikes FROM title_reactions WHERE title_id=$1",
-      [titleId]
-    );
     const counts = await pool.query(
       "SELECT COUNT(*) FILTER (WHERE reaction='like')::int AS likes, COUNT(*) FILTER (WHERE reaction='dislike')::int AS dislikes FROM title_reactions WHERE title_id=$1",
       [titleId]
     );
-    const own = result.rows.find(row => row.reaction && false);
     const selected = await pool.query("SELECT reaction FROM title_reactions WHERE title_id=$1 AND voter_key=$2", [titleId, voterKey]);
     res.json({ likes: counts.rows[0].likes, dislikes: counts.rows[0].dislikes, reaction: selected.rows[0]?.reaction || null });
   } catch (err) {
