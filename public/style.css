@@ -6040,3 +6040,27 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-reactions .trailer-reaction { border-radius:8px; }
 
 
+
+
+/* Habillage du lecteur de film/episode assorti a la bande-annonce, sans changer ses dimensions */
+.heiwa-player-screen .trailer-player-heading {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding-right:58px;
+}
+.heiwa-player-screen .trailer-player-heading h2 {
+  min-width:0;
+  padding:16px 0 12px 24px;
+  margin:0;
+  color:#fff;
+  font-size:clamp(18px,1.5vw,24px);
+}
+.heiwa-player-screen .heiwa-player-frame {
+  border:1px solid rgba(247,226,178,.18);
+  border-radius:12px;
+}
+@media(max-width:700px) {
+  .heiwa-player-screen .trailer-player-heading { padding-right:42px; }
+  .heiwa-player-screen .trailer-player-heading h2 { padding:12px 0 10px 12px; font-size:18px; }
+}
