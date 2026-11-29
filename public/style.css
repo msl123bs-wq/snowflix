@@ -6168,3 +6168,39 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-hero-shade {
   background:linear-gradient(0deg,rgba(17,14,8,.76) 0%,rgba(17,14,8,.02) 58%,rgba(17,14,8,.08) 100%);
 }
+
+
+/* Bannière de fiche : prolonger uniquement le fond sous Synopsis */
+.title-detail-page .detail-hero {
+  overflow: visible;
+  isolation: isolate;
+}
+.title-detail-page .detail-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: -190px;
+  height: 190px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,rgba(17,14,8,.34) 0%,rgba(17,14,8,.68) 58%,#110e08 100%),
+    var(--detail-backdrop,linear-gradient(135deg,#645228,#201b0e));
+  background-size: cover;
+  background-position: center bottom;
+}
+.title-detail-page .detail-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.title-detail-page .detail-body {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 700px) {
+  .title-detail-page .detail-hero::after {
+    bottom: -220px;
+    height: 220px;
+  }
+}
