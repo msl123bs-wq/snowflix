@@ -6232,8 +6232,10 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   white-space:nowrap;
 }
 .title-detail-page .detail-tab:hover { color:#fff; }
-.title-detail-page .detail-tab.is-active {
-  color:#c7a0ff;
+.title-detail-page .detail-tab.is-active,
+.title-detail-page .detail-tab[aria-selected="true"],
+.title-detail-page .detail-tab:active {
+  color:#c7a0ff !important;
 }
 .title-detail-page .detail-tab.is-active::after {
   content:"";
