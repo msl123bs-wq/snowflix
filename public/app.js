@@ -3438,6 +3438,7 @@ async function openTitle(id, options = {}) {
               <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Lecture</button>
               <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ma liste"}</button>
               ${trailerKey ? '<button class="button button-glass" id="trailerTitle">Bande-annonce</button>' : ""}
+              <div class="title-reactions" aria-label="Réactions au titre"><button class="trailer-reaction" id="titleLike" type="button" aria-label="J’aime" aria-pressed="false">👍 <span id="titleLikeCount">0</span></button><button class="trailer-reaction" id="titleDislike" type="button" aria-label="Je n’aime pas" aria-pressed="false">👎 <span id="titleDislikeCount">0</span></button></div>
             </div>
           </div>
         </div>
@@ -3460,45 +3461,46 @@ async function openTitle(id, options = {}) {
     $("#playTitle").onclick = () => launchPlayback(title);
     if (trailerKey) {
       $("#trailerTitle").onclick = () => {
-        let voterKey = localStorage.getItem("popcine.title.reaction.key");
-        if (!voterKey) {
-          voterKey = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-          localStorage.setItem("popcine.title.reaction.key", voterKey);
-        }
-        showModal('<div class="player-screen trailer-player-screen"><div class="trailer-player-heading"><h2>Bande-annonce · ' + escapeHtml(title.name) + '</h2><div class="trailer-reactions"><button class="trailer-reaction" id="trailerLike" type="button" aria-label="J’aime" aria-pressed="false">👍 <span id="trailerLikeCount">0</span></button><button class="trailer-reaction" id="trailerDislike" type="button" aria-label="Je n’aime pas" aria-pressed="false">👎 <span id="trailerDislikeCount">0</span></button></div></div><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(trailerKey) + '?autoplay=1" title="Bande-annonce de ' + escapeHtml(title.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>');
-        const likeButton = $("#trailerLike");
-        const dislikeButton = $("#trailerDislike");
-        const updateReactionUI = data => {
-          $("#trailerLikeCount").textContent = Number(data.likes || 0).toLocaleString("fr-FR");
-          $("#trailerDislikeCount").textContent = Number(data.dislikes || 0).toLocaleString("fr-FR");
-          likeButton.classList.toggle("selected", data.reaction === "like");
-          dislikeButton.classList.toggle("selected", data.reaction === "dislike");
-          likeButton.setAttribute("aria-pressed", String(data.reaction === "like"));
-          dislikeButton.setAttribute("aria-pressed", String(data.reaction === "dislike"));
-        };
-        const sendReaction = async reaction => {
-          likeButton.disabled = true;
-          dislikeButton.disabled = true;
-          try {
-            const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/reactions", {
-              method: "POST",
-              body: JSON.stringify({ voterKey, reaction })
-            });
-            updateReactionUI(data);
-          } catch (error) {
-            toast(error.message || "Impossible d’enregistrer la réaction.");
-          } finally {
-            likeButton.disabled = false;
-            dislikeButton.disabled = false;
-          }
-        };
-        likeButton.onclick = () => sendReaction("like");
-        dislikeButton.onclick = () => sendReaction("dislike");
-        api("/api/titles/" + encodeURIComponent(title.id) + "/reactions?voterKey=" + encodeURIComponent(voterKey))
-          .then(updateReactionUI)
-          .catch(error => console.warn("Réactions bande-annonce :", error.message));;
+        showModal('<div class="player-screen trailer-player-screen"><div class="trailer-player-heading"><h2>Bande-annonce · ' + escapeHtml(title.name) + '</h2></div><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(trailerKey) + '?autoplay=1" title="Bande-annonce de ' + escapeHtml(title.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>');
       };
     }
+    const reactionKeyStorage = "popcine.title.reaction.key";
+    let voterKey = localStorage.getItem(reactionKeyStorage);
+    if (!voterKey) {
+      voterKey = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      localStorage.setItem(reactionKeyStorage, voterKey);
+    }
+    const likeButton = $("#titleLike");
+    const dislikeButton = $("#titleDislike");
+    const updateReactionUI = data => {
+      $("#titleLikeCount").textContent = Number(data.likes || 0).toLocaleString("fr-FR");
+      $("#titleDislikeCount").textContent = Number(data.dislikes || 0).toLocaleString("fr-FR");
+      likeButton.classList.toggle("selected", data.reaction === "like");
+      dislikeButton.classList.toggle("selected", data.reaction === "dislike");
+      likeButton.setAttribute("aria-pressed", String(data.reaction === "like"));
+      dislikeButton.setAttribute("aria-pressed", String(data.reaction === "dislike"));
+    };
+    const sendReaction = async reaction => {
+      likeButton.disabled = true;
+      dislikeButton.disabled = true;
+      try {
+        const data = await api("/api/titles/" + encodeURIComponent(title.id) + "/reactions", {
+          method: "POST",
+          body: JSON.stringify({ voterKey, reaction })
+        });
+        updateReactionUI(data);
+      } catch (error) {
+        toast(error.message || "Impossible d’enregistrer la réaction.");
+      } finally {
+        likeButton.disabled = false;
+        dislikeButton.disabled = false;
+      }
+    };
+    likeButton.onclick = () => sendReaction("like");
+    dislikeButton.onclick = () => sendReaction("dislike");
+    api("/api/titles/" + encodeURIComponent(title.id) + "/reactions?voterKey=" + encodeURIComponent(voterKey))
+      .then(updateReactionUI)
+      .catch(error => console.warn("Réactions titre :", error.message));
     if (isEpisodic) loadTitleEpisodes(title);
     $("#favoriteTitle").onclick = async () => {
       if (!state.user) return openAuth("login");
