@@ -92,7 +92,7 @@ function goToView(view, options = {}) {
 function handleRouteChange() {
   closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const titleRoute = path.match(/^\/(film|serie)\/(\d+)$/);
+  const titleRoute = path.match(/^\/(film|serie|anime|dessin|jeunesse|kdrama)\/(\d+)$/);
   if (titleRoute) { openTitle(titleRoute[2], { fromRoute: true }); return; }
   if (path === ROUTES.news) return goToView("news", { replace: true });
   if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
@@ -3417,7 +3417,8 @@ async function openTitle(id, options = {}) {
 
     const detailPage = $("#titleDetailPage");
     if (!detailPage) throw new Error("La page de détail est indisponible.");
-    const route = "/" + (title.type === "film" ? "film" : "serie") + "/" + encodeURIComponent(title.id);
+    const detailType = ["film","serie","anime","dessin","jeunesse","kdrama"].includes(String(title.type || "").toLowerCase()) ? String(title.type).toLowerCase() : "serie";
+    const route = "/" + detailType + "/" + encodeURIComponent(title.id);
     setRoute(route, Boolean(options.fromRoute));
     document.body.classList.add("title-detail-route");
     detailPage.hidden = false;
@@ -4601,7 +4602,7 @@ async function init() {
   else if (initialPath === ROUTES.news) state.view = "news";
   else if (initialPath === ROUTES.dmca) state.view = "dmca";
   else if (initialPath === ROUTES.conditions) state.view = "conditions";
-  else if (/^\/(film|serie)\/\d+$/.test(initialPath)) state.view = "detail";
+  else if (/^\/(film|serie|anime|dessin|jeunesse|kdrama)\/\d+$/.test(initialPath)) state.view = "detail";
   else state.view = "home";
   const heroLoadingStartedAt = Date.now();
   // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
