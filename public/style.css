@@ -5958,3 +5958,64 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
     height: 38px;
   }
 }
+
+/* Réactions à la bande-annonce */
+.trailer-player-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding-right:58px;
+}
+.trailer-player-heading h2 {
+  min-width:0;
+  padding:16px 0 12px 24px;
+  margin:0;
+}
+.trailer-reactions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.trailer-reaction {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-width:58px;
+  height:36px;
+  padding:0 10px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:999px;
+  color:#eee;
+  background:rgba(255,255,255,.07);
+  font-size:15px;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.trailer-reaction span {
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.trailer-reaction:hover { background:rgba(255,255,255,.15); transform:translateY(-1px); }
+.trailer-reaction.selected {
+  color:#fff;
+  background:rgba(244,205,111,.2);
+  border-color:#e8c46c;
+}
+.trailer-reaction:disabled { opacity:.55; cursor:wait; }
+@media(max-width:700px) {
+  .trailer-player-heading {
+    flex-wrap:wrap;
+    gap:0 8px;
+    padding-right:48px;
+  }
+  .trailer-player-heading h2 {
+    flex:1 1 100%;
+    padding:12px 0 8px 14px;
+    font-size:16px;
+  }
+  .trailer-reactions { padding:0 0 10px 14px; }
+  .trailer-reaction { height:32px; min-width:52px; }
+}
