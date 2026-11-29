@@ -3460,8 +3460,7 @@ async function openTitle(id, options = {}) {
     $("#playTitle").onclick = () => launchPlayback(title);
     if (trailerKey) {
       $("#trailerTitle").onclick = () => {
-        showModal('<div class="player-screen trailer-player-screen"><button class="button button-glass" id="closeTrailer" type="button">← Retour</button><h2>Bande-annonce · ' + escapeHtml(title.name) + '</h2><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(trailerKey) + '?autoplay=1" title="Bande-annonce de ' + escapeHtml(title.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>');
-        $("#closeTrailer").onclick = closeModal;
+        showModal('<div class="player-screen trailer-player-screen"><h2>Bande-annonce · ' + escapeHtml(title.name) + '</h2><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(trailerKey) + '?autoplay=1" title="Bande-annonce de ' + escapeHtml(title.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>');
       };
     }
     if (isEpisodic) loadTitleEpisodes(title);
