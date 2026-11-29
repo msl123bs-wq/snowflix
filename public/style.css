@@ -6249,6 +6249,9 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 }
 .title-detail-page .detail-body {
   display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
   padding:28px 42px 44px;
 }
 .title-detail-page .detail-tab-panel[hidden] { display:none !important; }
