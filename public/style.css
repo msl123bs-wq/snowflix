@@ -5903,3 +5903,58 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   .title-detail-page .detail-body h3 { font-size: 18px; }
   .title-detail-page .similar-section { width: auto; margin: 0; padding: 0 20px 36px; }
 }
+
+/* Bande-annonce : fenêtre cinéma large, comme un lecteur intégré */
+.modal:has(.trailer-player-screen) {
+  width: min(70vw, 1280px);
+  max-width: 96vw;
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  border-color: rgba(245,218,155,.2);
+  border-radius: 14px;
+}
+.modal:has(.trailer-player-screen) .modal-close {
+  z-index: 5;
+  top: 10px;
+  right: 12px;
+  color: #fff;
+  background: rgba(0,0,0,.55);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.trailer-player-screen h2 {
+  margin: 0;
+  padding: 16px 64px 12px 24px;
+  color: #fff;
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+.trailer-player-screen .detail-trailer-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 700px) {
+  .modal-backdrop:has(.trailer-player-screen) {
+    padding: 12px;
+  }
+  .modal:has(.trailer-player-screen) {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 90dvh;
+    border-radius: 10px;
+  }
+  .trailer-player-screen h2 {
+    padding: 14px 58px 10px 16px;
+    font-size: 17px;
+  }
+  .modal:has(.trailer-player-screen) .modal-close {
+    top: 6px;
+    right: 6px;
+    width: 38px;
+    height: 38px;
+  }
+}
