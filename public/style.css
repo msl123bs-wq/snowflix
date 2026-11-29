@@ -6235,7 +6235,7 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-tab.is-active,
 .title-detail-page .detail-tab[aria-selected="true"],
 .title-detail-page .detail-tab:active {
-  color:#c7a0ff !important;
+  color:#f6dea5 !important;
 }
 .title-detail-page .detail-tab.is-active::after {
   content:"";
@@ -6245,7 +6245,7 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   bottom:-1px;
   height:3px;
   border-radius:3px 3px 0 0;
-  background:#a879f5;
+  background:var(--accent2,#e8c572);
 }
 .title-detail-page .detail-body {
   display:block;
