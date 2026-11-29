@@ -47,6 +47,7 @@ function setRoute(path, replace = false) {
 function goToView(view, options = {}) {
   const detailPage = $("#titleDetailPage");
   document.body.classList.remove("title-detail-route");
+  document.title = "PopCiné 🍿";
   if (detailPage) { detailPage.hidden = true; detailPage.replaceChildren(); }
   const shortsPathMatch = view === "shorts" ? window.location.pathname.match(/^\/shorts\/(\d+)$/) : null;
   setRoute(shortsPathMatch ? shortsPathMatch[0] : (ROUTES[view] || "/"), Boolean(options.replace));
@@ -3425,6 +3426,7 @@ async function openTitle(id, options = {}) {
     detailPage.hidden = false;
     detailPage.innerHTML = `
       <div class="detail-screen" data-detail-title="${escapeHtml(title.id)}">
+        <button class="detail-back-button" id="detailBackButton" type="button">← Retour</button>
         <div class="detail-hero" ${backdropUrl ? `style="--detail-backdrop:url('${escapeHtml(backdropUrl)}')"` : ""}>
           <div class="detail-hero-shade"></div>
           ${posterUrl ? `<img class="detail-poster" src="${escapeHtml(posterUrl)}" alt="Affiche de ${escapeHtml(title.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer">` : ""}
@@ -3456,6 +3458,10 @@ async function openTitle(id, options = {}) {
     state.view = "detail";
     document.title = title.name + " | PopCiné";
     window.scrollTo({ top: 0, behavior: "auto" });
+    $("#detailBackButton").onclick = () => {
+      if (window.history.length > 1) window.history.back();
+      else goToView("home");
+    };
 
     $("#playTitle").onclick = () => launchPlayback(title);
     if (isEpisodic) loadTitleEpisodes(title);
