@@ -6034,3 +6034,6 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   .title-reactions { gap:6px; }
   .title-reactions .trailer-reaction { height:38px; min-width:54px; }
 }
+
+.title-reactions .reaction-thumb-icon { width:18px; height:18px; display:block; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.title-reactions .trailer-reaction { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
