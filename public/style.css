@@ -6233,22 +6233,19 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 }
 .title-detail-page .detail-tab:hover { color:#fff; }
 .title-detail-page .detail-tab.is-active,
-.title-detail-page .detail-tab[aria-selected="true"] {
-  color:#d8baff !important;
-  background:rgba(168,121,245,.16) !important;
-  box-shadow:inset 0 0 0 1px rgba(168,121,245,.22);
-  border-radius:9px 9px 0 0;
+.title-detail-page .detail-tab[aria-selected="true"],
+.title-detail-page .detail-tab:active {
+  color:#c7a0ff !important;
 }
-.title-detail-page .detail-tab.is-active::after,
-.title-detail-page .detail-tab[aria-selected="true"]::after {
+.title-detail-page .detail-tab.is-active::after {
   content:"";
   position:absolute;
-  left:0;
-  right:0;
+  left:-5px;
+  right:-5px;
   bottom:-1px;
   height:3px;
   border-radius:3px 3px 0 0;
-  background:#b58aff;
+  background:#a879f5;
 }
 .title-detail-page .detail-body {
   display:block;
