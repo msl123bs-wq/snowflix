@@ -6133,10 +6133,10 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   z-index:1;
 }
 
-/* Bouton Ma liste : + sombre, marque-page rouge quand ajouté */
-#favoriteTitle.list-icon-button{width:36px;height:40px;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;line-height:1;border:0;border-radius:6px;background:#333;color:#fff;box-shadow:none}
-#favoriteTitle.list-icon-button:hover{background:#444}
-#favoriteTitle.list-icon-button.is-favorite{background:#d32f32;color:#fff}
-#favoriteTitle.list-icon-button.is-favorite:hover{background:#e03a3d}
-#favoriteTitle.list-icon-button .detail-list-icon{width:20px;height:20px;flex:0 0 20px;display:block;margin:0;vertical-align:unset}
+/* Ma liste : icône de référence à côté du libellé */
+#favoriteTitle.list-icon-button{height:40px;min-width:0;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1;border-radius:8px;white-space:nowrap}
+#favoriteTitle.list-icon-button .list-icon-box{width:28px;height:28px;flex:0 0 28px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:#333;color:#fff}
+#favoriteTitle.list-icon-button.is-favorite .list-icon-box{background:#d32f32;color:#fff}
+#favoriteTitle.list-icon-button .detail-list-icon{width:18px;height:18px;flex:0 0 18px;display:block;margin:0;vertical-align:unset}
+#favoriteTitle.list-icon-button .list-button-label{display:inline-block;font-size:inherit;font-weight:inherit;line-height:1}
 #favoriteTitle.list-icon-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
