@@ -45,6 +45,9 @@ function setRoute(path, replace = false) {
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
 function goToView(view, options = {}) {
+  const detailPage = $("#titleDetailPage");
+  document.body.classList.remove("title-detail-route");
+  if (detailPage) { detailPage.hidden = true; detailPage.replaceChildren(); }
   const shortsPathMatch = view === "shorts" ? window.location.pathname.match(/^\/shorts\/(\d+)$/) : null;
   setRoute(shortsPathMatch ? shortsPathMatch[0] : (ROUTES[view] || "/"), Boolean(options.replace));
   if (view === "news" || view === "dmca" || view === "conditions") { state.view = view; state.filter = "all"; state.search = ""; render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -88,6 +91,8 @@ function goToView(view, options = {}) {
 function handleRouteChange() {
   closeModal();
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const titleRoute = path.match(/^\/(film|serie)\/(\d+)$/);
+  if (titleRoute) { openTitle(titleRoute[2], { fromRoute: true }); return; }
   if (path === ROUTES.news) return goToView("news", { replace: true });
   if (path === ROUTES.dmca) return goToView("dmca", { replace: true });
   if (path === ROUTES.conditions) return goToView("conditions", { replace: true });
@@ -3383,7 +3388,7 @@ function openAuth(mode = "login", onGuestContinue = null) {
   };
 }
 
-async function openTitle(id) {
+async function openTitle(id, options = {}) {
   try {
     const { title } = await api(
       `/api/titles/${encodeURIComponent(id)}`
@@ -3412,7 +3417,13 @@ async function openTitle(id) {
       ? `<section class="detail-trailer"><h3>Bande-annonce</h3><div class="detail-trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}" title="Bande-annonce de ${escapeHtml(title.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
       : "";
 
-    showModal(`
+    const detailPage = $("#titleDetailPage");
+    if (!detailPage) throw new Error("La page de détail est indisponible.");
+    const route = "/" + (title.type === "film" ? "film" : "serie") + "/" + encodeURIComponent(title.id);
+    setRoute(route, Boolean(options.fromRoute));
+    document.body.classList.add("title-detail-route");
+    detailPage.hidden = false;
+    detailPage.innerHTML = `
       <div class="detail-screen" data-detail-title="${escapeHtml(title.id)}">
         <div class="detail-hero" ${backdropUrl ? `style="--detail-backdrop:url('${escapeHtml(backdropUrl)}')"` : ""}>
           <div class="detail-hero-shade"></div>
@@ -3441,8 +3452,10 @@ async function openTitle(id) {
           ${isEpisodic ? '<section class="detail-episodes" id="detailEpisodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
           ${trailerSection}
         </div>
-      </div>
-    `);
+      </div>`;
+    state.view = "detail";
+    document.title = title.name + " | PopCiné";
+    window.scrollTo({ top: 0, behavior: "auto" });
 
     $("#playTitle").onclick = () => launchPlayback(title);
     if (isEpisodic) loadTitleEpisodes(title);
@@ -3458,8 +3471,8 @@ async function openTitle(id) {
           await api(`/api/favorites/${encodeURIComponent(id)}`, { method: "POST" });
           await refreshFavorites();
         }
-        closeModal();
-        render();
+        button.textContent = isFav ? "＋ Ajouter à ma liste" : "✓ Dans ma liste";
+        button.disabled = false;
         toast(isFav ? "Retiré de ta liste." : "Ajouté à ta liste.");
       } catch (e) {
         button.disabled = false;
@@ -3517,11 +3530,13 @@ async function loadTitleEpisodes(title) {
 
 async function loadSimilarTitles(id) {
   const selector = '.detail-screen[data-detail-title="' + String(id).replace(/[^0-9]/g, '') + '"]';
-  if (!modalContent.querySelector(selector)) return;
+  const detailPage = $("#titleDetailPage");
+  const findScreen = () => detailPage?.querySelector(selector) || modalContent.querySelector(selector);
+  if (!findScreen()) return;
   try {
     const data = await api("/api/titles/" + encodeURIComponent(id) + "/similar");
     const titles = Array.isArray(data.titles) ? data.titles : [];
-    const currentScreen = modalContent.querySelector(selector);
+    const currentScreen = findScreen();
     if (!currentScreen || !titles.length) return;
     const section = document.createElement("section");
     section.className = "similar-section";
@@ -4582,6 +4597,7 @@ async function init() {
   else if (initialPath === ROUTES.news) state.view = "news";
   else if (initialPath === ROUTES.dmca) state.view = "dmca";
   else if (initialPath === ROUTES.conditions) state.view = "conditions";
+  else if (/^\/(film|serie)\/\d+$/.test(initialPath)) state.view = "detail";
   else state.view = "home";
   const heroLoadingStartedAt = Date.now();
   // Restaure le catalogue en premier pour éviter le loader au retour sur le site.
@@ -4631,7 +4647,10 @@ async function init() {
   else if (path === ROUTES.space) openMySpace(false);
   else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });
   else if (path === ROUTES.dmca) goToView("dmca", { replace: true, noScroll: true });
-  else {
+  else if (/^\/(film|serie)\/(\d+)$/.test(path)) {
+    const titleRoute = path.match(/^\/(film|serie)\/(\d+)$/);
+    await openTitle(titleRoute[2], { fromRoute: true });
+  } else {
     setRoute(ROUTES.home, true);
     state.view = "home";
     render();
