@@ -3435,7 +3435,7 @@ async function openTitle(id, options = {}) {
             </div>
             ${title.genre ? `<p class="detail-genres">${escapeHtml(title.genre)}</p>` : ""}
             <div class="detail-actions">
-              <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Regarder</button>
+              <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Lecture</button>
               <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ma liste"}</button>
               ${trailerKey ? '<button class="button button-glass" id="trailerTitle">Bande-annonce</button>' : ""}
             </div>
@@ -3530,7 +3530,12 @@ async function loadTitleEpisodes(title) {
     $("#detailSeasonSelect").onchange = renderSeason;
     renderSeason();
     const playButton = $("#playTitle");
-    if (playButton) playButton.hidden = true;
+    if (playButton) {
+      const firstEpisode = [...episodes].sort((a, b) => Number(a.seasonNumber) - Number(b.seasonNumber) || Number(a.episodeNumber) - Number(b.episodeNumber))[0];
+      playButton.hidden = false;
+      playButton.innerHTML = '<span class="button-play-icon" aria-hidden="true"></span>Lire le premier épisode';
+      playButton.onclick = () => launchPlayback(title, 0, firstEpisode.id);
+    }
   } catch (e) {
     section.innerHTML = '<h3>Épisodes</h3><p class="form-error">' + escapeHtml(e.message) + '</p>';
   }
