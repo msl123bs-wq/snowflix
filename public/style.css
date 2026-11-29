@@ -6186,3 +6186,9 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
     padding-bottom: 16px;
   }
 }
+
+
+/* Correction : garder le haut de la bannière, ne couper que le bas */
+.title-detail-page .detail-hero {
+  background-position: center top !important;
+}
