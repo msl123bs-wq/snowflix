@@ -6044,15 +6044,72 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 
 
 
-/* Lecture Heiwa : conserver la taille d'origine et masquer le débordement horizontal */
+/* Lecture Heiwa : même finition cinéma que la bande-annonce, largeur proche du lecteur d'origine */
 .modal:has(.heiwa-player-screen) {
-  overflow-x:hidden;
-}
-.heiwa-player-screen,
-.heiwa-player-screen .player-video-frame {
   box-sizing:border-box;
+  width:min(1280px,96vw);
+  max-width:96vw;
+  max-height:96vh;
+  padding:0;
+  overflow:hidden;
+  background:#000;
+  border-color:rgba(245,218,155,.2);
+  border-radius:14px;
+}
+.modal:has(.heiwa-player-screen) .modal-close {
+  z-index:5;
+  top:10px;
+  right:12px;
+  color:#fff;
+  background:rgba(0,0,0,.55);
+  border-radius:50%;
+  width:42px;
+  height:42px;
+}
+.heiwa-player-screen {
+  width:100%;
   max-width:100%;
+  box-sizing:border-box;
+}
+.heiwa-player-screen h2 {
+  margin:0;
+  padding:16px 64px 12px 24px;
+  color:#fff;
+  font-size:clamp(18px,1.5vw,24px);
+}
+.heiwa-player-screen .player-video-frame {
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  border-radius:0 !important;
+  background:#000;
 }
 .heiwa-player-screen iframe {
+  display:block;
   max-width:100%;
+}
+@media (max-width:700px) {
+  .modal-backdrop:has(.heiwa-player-screen) {
+    padding:12px;
+  }
+  .modal-backdrop:has(.heiwa-player-screen) .modal {
+    box-sizing:border-box;
+    width:calc(100vw - 24px);
+    max-width:calc(100vw - 24px);
+    max-height:90dvh;
+    padding:0;
+    border:1px solid rgba(245,218,155,.2);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .heiwa-player-screen h2 {
+    padding:14px 58px 10px 16px;
+    font-size:17px;
+  }
+  .modal:has(.heiwa-player-screen) .modal-close {
+    top:6px;
+    right:6px;
+    width:38px;
+    height:38px;
+  }
 }
