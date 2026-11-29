@@ -3622,7 +3622,12 @@ async function loadSimilarTitles(id) {
     const data = await api("/api/titles/" + encodeURIComponent(id) + "/similar");
     const titles = Array.isArray(data.titles) ? data.titles : [];
     const currentScreen = findScreen();
-    if (!currentScreen || !titles.length) return;
+    if (!currentScreen) return;
+    if (!titles.length) {
+      const emptyPanel = currentScreen.querySelector('[data-detail-panel="similar"]');
+      if (emptyPanel) emptyPanel.innerHTML = '<h3>Contenu similaire</h3><p class="detail-description">Aucune suggestion disponible pour le moment.</p>';
+      return;
+    }
     const section = document.createElement("section");
     section.className = "similar-section detail-tab-panel";
     section.dataset.detailPanel = "similar";
