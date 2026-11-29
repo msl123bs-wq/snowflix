@@ -6155,3 +6155,16 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 #favoriteTitle.list-icon-button.is-favorite .list-icon-bookmark::before {
   background: #f6dea5;
 }
+
+
+/* Fiche titre : bannière plus lumineuse, l'image reste bien visible */
+.title-detail-page .detail-hero {
+  background:
+    linear-gradient(90deg,rgba(17,14,8,.72) 0%,rgba(17,14,8,.48) 45%,rgba(17,14,8,.10) 100%),
+    var(--detail-backdrop,linear-gradient(135deg,#645228,#201b0e));
+  background-position:center;
+  background-size:cover;
+}
+.title-detail-page .detail-hero-shade {
+  background:linear-gradient(0deg,rgba(17,14,8,.76) 0%,rgba(17,14,8,.02) 58%,rgba(17,14,8,.08) 100%);
+}
