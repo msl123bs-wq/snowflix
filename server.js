@@ -31,7 +31,7 @@ const pool = new Pool({
 });
 
 // Sauvegarde chiffrée du catalogue et des données PopCiné vers un dépôt GitHub privé.
-const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads", "shorts_videos", "shorts_likes", "shorts_comments"];
+const BACKUP_TABLES = ["users", "titles", "title_episodes", "favorites", "profiles", "profile_favorites", "weekly_pick", "title_requests", "title_request_votes", "notifications", "notification_reads", "shorts_videos", "shorts_likes", "shorts_comments", "title_reactions"];
 const HOME_TITLE_ALIASES = [
   "Odyssée", "L'Odyssée", "The Odyssey", "Malfaisante", "The Beast", "Resident Evil",
   "Heart of the Beast", "Spider-Man: Brand New Day", "PrimeTime", "Prime Time",
@@ -1169,6 +1169,14 @@ async function initDb() {
     -- On conserve les fiches, épisodes, miniatures et liens de téléchargement.
     UPDATE titles SET video_url = NULL, video_added_at = NULL WHERE video_url IS NOT NULL;
     UPDATE title_episodes SET video_url = NULL WHERE video_url IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS title_reactions (
+      title_id INTEGER NOT NULL REFERENCES titles(id) ON DELETE CASCADE,
+      voter_key VARCHAR(64) NOT NULL,
+      reaction VARCHAR(8) NOT NULL CHECK (reaction IN ('like','dislike')),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(title_id, voter_key)
+    );
+    CREATE INDEX IF NOT EXISTS title_reactions_title_idx ON title_reactions(title_id);
     CREATE TABLE IF NOT EXISTS favorites (
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       title_id INTEGER REFERENCES titles(id) ON DELETE CASCADE,
@@ -2326,6 +2334,61 @@ app.get("/api/titles", async (req, res) => {
     const result = await pool.query(sql, params);
     res.json({ titles: result.rows });
   } catch (err) { console.error(err); res.status(500).json({ error: "Impossible de charger le catalogue." }); }
+});
+
+app.get("/api/titles/:id/reactions", async (req, res) => {
+  const titleId = Number(req.params.id);
+  const voterKey = String(req.query.voterKey || "");
+  if (!Number.isSafeInteger(titleId) || titleId < 1 || !/^[a-zA-Z0-9-]{16,64}$/.test(voterKey)) {
+    return res.status(400).json({ error: "Réaction invalide." });
+  }
+  try {
+    const result = await pool.query(
+      "SELECT reaction, COUNT(*) FILTER (WHERE reaction='like') OVER()::int AS likes, COUNT(*) FILTER (WHERE reaction='dislike') OVER()::int AS dislikes FROM title_reactions WHERE title_id=$1",
+      [titleId]
+    );
+    const counts = await pool.query(
+      "SELECT COUNT(*) FILTER (WHERE reaction='like')::int AS likes, COUNT(*) FILTER (WHERE reaction='dislike')::int AS dislikes FROM title_reactions WHERE title_id=$1",
+      [titleId]
+    );
+    const own = result.rows.find(row => row.reaction && false);
+    const selected = await pool.query("SELECT reaction FROM title_reactions WHERE title_id=$1 AND voter_key=$2", [titleId, voterKey]);
+    res.json({ likes: counts.rows[0].likes, dislikes: counts.rows[0].dislikes, reaction: selected.rows[0]?.reaction || null });
+  } catch (err) {
+    console.error("Titre reactions :", err.message);
+    res.status(500).json({ error: "Impossible de charger les réactions." });
+  }
+});
+
+app.post("/api/titles/:id/reactions", async (req, res) => {
+  const titleId = Number(req.params.id);
+  const voterKey = String(req.body?.voterKey || "");
+  const reaction = req.body?.reaction;
+  if (!Number.isSafeInteger(titleId) || titleId < 1 || !/^[a-zA-Z0-9-]{16,64}$/.test(voterKey) || !["like","dislike"].includes(reaction)) {
+    return res.status(400).json({ error: "Réaction invalide." });
+  }
+  try {
+    const exists = await pool.query("SELECT id FROM titles WHERE id=$1", [titleId]);
+    if (!exists.rowCount) return res.status(404).json({ error: "Contenu introuvable." });
+    const previous = await pool.query("SELECT reaction FROM title_reactions WHERE title_id=$1 AND voter_key=$2", [titleId, voterKey]);
+    if (previous.rows[0]?.reaction === reaction) {
+      await pool.query("DELETE FROM title_reactions WHERE title_id=$1 AND voter_key=$2", [titleId, voterKey]);
+    } else {
+      await pool.query(
+        "INSERT INTO title_reactions(title_id,voter_key,reaction) VALUES($1,$2,$3) ON CONFLICT(title_id,voter_key) DO UPDATE SET reaction=EXCLUDED.reaction,updated_at=NOW()",
+        [titleId, voterKey, reaction]
+      );
+    }
+    const counts = await pool.query(
+      "SELECT COUNT(*) FILTER (WHERE reaction='like')::int AS likes, COUNT(*) FILTER (WHERE reaction='dislike')::int AS dislikes FROM title_reactions WHERE title_id=$1",
+      [titleId]
+    );
+    const selected = previous.rows[0]?.reaction === reaction ? null : reaction;
+    res.json({ likes: counts.rows[0].likes, dislikes: counts.rows[0].dislikes, reaction: selected });
+  } catch (err) {
+    console.error("Titre reaction :", err.message);
+    res.status(500).json({ error: "Impossible d’enregistrer la réaction." });
+  }
 });
 
 app.get("/api/titles/:id", async (req, res) => {
