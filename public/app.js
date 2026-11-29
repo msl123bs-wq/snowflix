@@ -3442,7 +3442,7 @@ async function openTitle(id, options = {}) {
             ${title.genre ? `<p class="detail-genres">${escapeHtml(title.genre)}</p>` : ""}
             <div class="detail-actions">
               <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Regarder</button>
-              <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ajouter à ma liste"}</button>
+              <button class="button button-glass" id="favoriteTitle">${isFav ? "✓ Dans ma liste" : "＋ Ma liste"}</button>
             </div>
           </div>
         </div>
@@ -3479,7 +3479,7 @@ async function openTitle(id, options = {}) {
           await refreshFavorites();
         }
         const nowFav = state.favorites.some(t => String(t.id) === String(title.id));
-        button.textContent = nowFav ? "✓ Dans ma liste" : "＋ Ajouter à ma liste";
+        button.textContent = nowFav ? "✓ Dans ma liste" : "＋ Ma liste";
         button.disabled = false;
         toast(nowFav ? "Ajouté à ta liste." : "Retiré de ta liste.");
       } catch (e) {
