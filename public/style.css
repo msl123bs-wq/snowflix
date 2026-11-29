@@ -6184,11 +6184,8 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   bottom: -190px;
   height: 190px;
   pointer-events: none;
-  background:
-    linear-gradient(180deg,rgba(17,14,8,.34) 0%,rgba(17,14,8,.68) 58%,#110e08 100%),
-    var(--detail-backdrop,linear-gradient(135deg,#645228,#201b0e));
-  background-size: cover;
-  background-position: center bottom;
+  /* Prolonger la transition sous la bannière sans redessiner l'image */
+  background: linear-gradient(180deg,rgba(17,14,8,.34) 0%,rgba(17,14,8,.68) 58%,#110e08 100%);
 }
 .title-detail-page .detail-hero-copy {
   position: relative;
