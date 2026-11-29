@@ -6019,3 +6019,18 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   .trailer-reactions { padding:0 0 10px 14px; }
   .trailer-reaction { height:32px; min-width:52px; }
 }
+
+.title-reactions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.title-reactions .trailer-reaction {
+  height:42px;
+  min-width:62px;
+}
+@media(max-width:700px) {
+  .title-reactions { gap:6px; }
+  .title-reactions .trailer-reaction { height:38px; min-width:54px; }
+}
