@@ -6044,3 +6044,16 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-reactions .trailer-reaction { border-radius:8px; }
 
 
+
+
+/* Lecture Heiwa : vidéo sans espace latéral autour du bloc */
+.modal-backdrop:has(.heiwa-player-screen) {
+  padding:0;
+}
+.modal-backdrop:has(.heiwa-player-screen) .modal {
+  box-sizing:border-box;
+  width:100vw;
+  max-width:100vw;
+  padding-left:0;
+  padding-right:0;
+}
