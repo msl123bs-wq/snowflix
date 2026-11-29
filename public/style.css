@@ -6142,3 +6142,16 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 #favoriteTitle.list-icon-button .list-icon-bookmark::before{content:"";position:absolute;display:block;width:11px;height:15px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
 #favoriteTitle.list-icon-button .list-button-label{display:inline-block;font-size:inherit;font-weight:inherit;line-height:1}
 #favoriteTitle.list-icon-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Ma liste : état ajouté clairement visible, sans changer les dimensions */
+#favoriteTitle.list-icon-button.is-favorite {
+  background: rgba(232,197,114,.18);
+  border-color: rgba(242,207,125,.68);
+  color: #f6dea5;
+  box-shadow: inset 0 0 0 1px rgba(242,207,125,.12);
+}
+#favoriteTitle.list-icon-button.is-favorite .list-icon-plus::before,
+#favoriteTitle.list-icon-button.is-favorite .list-icon-plus::after,
+#favoriteTitle.list-icon-button.is-favorite .list-icon-bookmark::before {
+  background: #f6dea5;
+}
