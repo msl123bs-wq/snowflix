@@ -3436,7 +3436,7 @@ async function openTitle(id, options = {}) {
             ${title.genre ? `<p class="detail-genres">${escapeHtml(title.genre)}</p>` : ""}
             <div class="detail-actions">
               <button class="button button-primary" id="playTitle"><span class="button-play-icon" aria-hidden="true"></span>Lecture</button>
-              <button class="button button-glass list-icon-button${isFav ? " is-favorite" : ""}" id="favoriteTitle" type="button" aria-label="Ma liste" title="Ma liste"><span class="list-icon-box"><svg class="detail-list-icon" viewBox="0 0 24 24" aria-hidden="true">${isFav ? '<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V4.5a1 1 0 0 1 1-1Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' : '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg></span><span class="list-button-label">Ma liste</span></button>
+              <button class="button button-glass list-icon-button${isFav ? " is-favorite" : ""}" id="favoriteTitle" type="button" aria-label="Ma liste" title="Ma liste"><span class="list-icon-box ${isFav ? "list-icon-bookmark" : "list-icon-plus"}" aria-hidden="true"></span><span class="list-button-label">Ma liste</span></button>
               ${trailerKey ? '<button class="button button-glass" id="trailerTitle">Bande-annonce</button>' : ""}
               <div class="title-reactions" aria-label="Réactions au titre"><button class="trailer-reaction" id="titleLike" type="button" aria-label="J’aime" aria-pressed="false"><svg class="reaction-thumb-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="5" height="13" rx="1"/><path d="M7 10l5-8a3 3 0 0 1 3 3.9L14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H7"/></svg><span id="titleLikeCount">0</span></button><button class="trailer-reaction" id="titleDislike" type="button" aria-label="Je n’aime pas" aria-pressed="false"><svg class="reaction-thumb-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="17" y="2" width="5" height="13" rx="1"/><path d="M17 14l-5 8a3 3 0 0 1-3-3.9L10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-8A2 2 0 0 1 6.5 2H17"/></svg><span id="titleDislikeCount">0</span></button></div>
             </div>
@@ -3516,7 +3516,7 @@ async function openTitle(id, options = {}) {
           await refreshFavorites();
         }
         const nowFav = state.favorites.some(t => String(t.id) === String(title.id));
-        button.classList.toggle("is-favorite", nowFav); button.setAttribute("aria-label", "Ma liste"); button.title = "Ma liste"; button.innerHTML = `<span class="list-icon-box"><svg class="detail-list-icon" viewBox="0 0 24 24" aria-hidden="true">${nowFav ? '<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V4.5a1 1 0 0 1 1-1Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' : '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg></span><span class="list-button-label">Ma liste</span>`;
+        button.classList.toggle("is-favorite", nowFav); button.setAttribute("aria-label", "Ma liste"); button.title = "Ma liste"; const listIcon = button.querySelector(".list-icon-box"); if (listIcon) listIcon.className = "list-icon-box " + (nowFav ? "list-icon-bookmark" : "list-icon-plus");
         button.disabled = false;
         toast(nowFav ? "Ajouté à ta liste." : "Retiré de ta liste.");
       } catch (e) {
