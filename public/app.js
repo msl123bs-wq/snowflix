@@ -1283,8 +1283,8 @@ async function launchHeiwaPlayback(title, episodeId = null) {
   try {
     const playback = await buildHeiwaPlayback(title, episodeId);
     recordSettingsPlay(title, episodeId);
-    const reader = '<div class="player-video-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Heiwa Stream — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
-    showModal('<div class="player-screen heiwa-player-screen"><h2>' + escapeHtml(playback.titleLabel) + '</h2>' + reader + '</div>');
+    const reader = '<div class="player-video-frame detail-trailer-frame heiwa-player-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px"><iframe title="Lecteur Heiwa Stream — ' + escapeHtml(playback.titleLabel) + '" src="' + escapeHtml(playback.url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0" frameborder="0" referrerpolicy="origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+    showModal('<div class="player-screen heiwa-player-screen"><div class="trailer-player-heading"><h2>' + escapeHtml(playback.titleLabel) + '</h2></div>' + reader + '</div>');
   } catch (error) {
     console.error("Lecture Heiwa Stream :", error);
     toast(error.message || "Impossible de lancer le lecteur Heiwa Stream.");
