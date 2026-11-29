@@ -6046,14 +6046,17 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 
 
 
-/* Lecture Heiwa : vidéo sans espace latéral autour du bloc */
-.modal-backdrop:has(.heiwa-player-screen) {
-  padding:0;
+
+
+/* Lecture Heiwa : conserver la taille d'origine et masquer le débordement horizontal */
+.modal:has(.heiwa-player-screen) {
+  overflow-x:hidden;
 }
-.modal-backdrop:has(.heiwa-player-screen) .modal {
+.heiwa-player-screen,
+.heiwa-player-screen .player-video-frame {
   box-sizing:border-box;
-  width:100vw;
-  max-width:100vw;
-  padding-left:0;
-  padding-right:0;
+  max-width:100%;
+}
+.heiwa-player-screen iframe {
+  max-width:100%;
 }
