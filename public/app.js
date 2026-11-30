@@ -3472,7 +3472,7 @@ async function openTitle(id, options = {}) {
           </section>
           <section class="detail-casting detail-tab-panel" data-detail-panel="casting" hidden>
             <h3>Casting</h3>
-            ${Array.isArray(title.cast) && title.cast.length ? '<ul class="detail-cast-list">' + title.cast.map(person => '<li>' + escapeHtml(typeof person === "string" ? person : person.name || person.actor || "") + '</li>').join("") + '</ul>' : '<p class="detail-description">Les informations de casting ne sont pas renseignées pour ce titre.</p>'}
+            ${Array.isArray(title.cast) && title.cast.length ? '<div class="detail-cast-grid">' + title.cast.map(person => { const name = typeof person === "string" ? person : person.name || person.actor || ""; const character = typeof person === "object" ? person.character || "" : ""; const photo = typeof person === "object" && person.profileUrl ? '<img src="' + escapeHtml(person.profileUrl) + '" alt="" loading="lazy">' : '<span class="detail-cast-photo-fallback" aria-hidden="true">👤</span>'; return '<article class="detail-cast-card">' + photo + '<div class="detail-cast-copy"><strong>' + escapeHtml(name) + '</strong>' + (character ? '<span>' + escapeHtml(character) + '</span>' : '') + '</div></article>'; }).join("") + '</div>' : '<p class="detail-description">Le casting TMDB n’est pas disponible pour ce titre.</p>'}
           </section>
           <section class="detail-similar-panel detail-tab-panel" data-detail-panel="similar" hidden>
             <h3>Contenu similaire</h3>
