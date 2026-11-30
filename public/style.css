@@ -6507,3 +6507,12 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
     gap: 16px 18px;
   }
 }
+
+
+
+/* Mobile nav fix: force columns to match visible items */
+@media (max-width:700px) {
+  .mobile-bottom-nav:not(.has-admin) { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
+}
