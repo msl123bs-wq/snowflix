@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const helmet = require("helmet");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
@@ -1399,7 +1400,16 @@ function requireAuth(req, res, next) {
   if (!req.session.user) return res.status(401).json({ error: "Connecte-toi pour continuer." });
   next();
 }
+function adminPanelEnabled() {
+  try {
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, "admin-access.json"), "utf8"));
+    return config.adminPanelEnabled === true;
+  } catch {
+    return false;
+  }
+}
 async function requireAdmin(req, res, next) {
+  if (!adminPanelEnabled()) return res.status(404).json({ error: "Administration temporairement désactivée." });
   if (!req.session.user) return res.status(403).json({ error: "Accès réservé à l'administration." });
   try {
     // Seule l’adresse définie comme ADMIN_EMAIL peut obtenir les droits admin.
