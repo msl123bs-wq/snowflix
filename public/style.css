@@ -6263,41 +6263,60 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-similar-panel .similar-grid { display:grid; }
 .title-detail-page .detail-cast-grid {
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  grid-template-columns:repeat(6,minmax(0,1fr));
   gap:16px;
 }
 .title-detail-page .detail-cast-card {
   min-width:0;
   overflow:hidden;
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:12px;
-  background:rgba(255,255,255,.045);
+  padding:0 0 8px;
+  border:1px solid transparent;
+  border-radius:18px;
+  background:transparent;
+  transition:background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.title-detail-page .detail-cast-card:hover {
+  background:#141212;
+  border-color:rgba(255,255,255,.035);
+  transform:translateY(-2px);
 }
 .title-detail-page .detail-cast-card > img,
 .title-detail-page .detail-cast-photo-fallback {
   display:flex;
   width:100%;
-  aspect-ratio:2/3;
+  aspect-ratio:1/1;
   object-fit:cover;
   align-items:center;
   justify-content:center;
+  border-radius:18px;
   background:rgba(255,255,255,.07);
 }
 .title-detail-page .detail-cast-copy {
   display:flex;
   flex-direction:column;
-  gap:4px;
-  padding:10px;
+  gap:5px;
+  padding:12px 0 0;
 }
 .title-detail-page .detail-cast-copy strong {
   color:#fff;
-  font-size:13px;
+  font-size:16px;
   line-height:1.35;
 }
 .title-detail-page .detail-cast-copy span {
-  color:#aaa3b3;
-  font-size:12px;
-  line-height:1.35;
+  color:#888;
+  font-size:14px;
+  line-height:1.4;
+}
+@media(max-width:1100px) {
+  .title-detail-page .detail-cast-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  .title-detail-page .detail-cast-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .title-detail-page .detail-cast-copy strong { font-size:13px; }
+  .title-detail-page .detail-cast-copy span { font-size:12px; }
+}
+@media(max-width:480px) {
+  .title-detail-page .detail-cast-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .title-detail-page .detail-cast-list {
   display:flex;
