@@ -6278,6 +6278,7 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-cast-card:hover {
   background:rgba(232,197,114,.055);
   border-color:rgba(255,255,255,.035);
+  box-shadow:0 0 22px rgba(232,197,114,.16);
   transform:translateY(-2px);
 }
 .title-detail-page .detail-cast-card > img,
