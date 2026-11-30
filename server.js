@@ -2494,11 +2494,11 @@ app.get("/api/titles/:id", async (req, res) => {
         }
         title.cast = (details.credits?.cast || [])
           .filter(person => person.name)
-          .slice(0, 18)
+          .slice(0, 24)
           .map(person => ({
             name: person.name,
             character: person.character || "",
-            profileUrl: person.profile_path ? "https://image.tmdb.org/t/p/w185" + person.profile_path : null
+            profileUrl: person.profile_path ? "https://image.tmdb.org/t/p/w342" + person.profile_path : null
           }));
         title.trailerKey = trailer?.key || null;
       }
