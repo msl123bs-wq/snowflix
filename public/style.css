@@ -6261,6 +6261,44 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .title-detail-page .detail-similar-panel { padding:0; }
 .title-detail-page .detail-similar-panel h3 { margin:0 0 16px; }
 .title-detail-page .detail-similar-panel .similar-grid { display:grid; }
+.title-detail-page .detail-cast-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:16px;
+}
+.title-detail-page .detail-cast-card {
+  min-width:0;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:12px;
+  background:rgba(255,255,255,.045);
+}
+.title-detail-page .detail-cast-card > img,
+.title-detail-page .detail-cast-photo-fallback {
+  display:flex;
+  width:100%;
+  aspect-ratio:2/3;
+  object-fit:cover;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.07);
+}
+.title-detail-page .detail-cast-copy {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:10px;
+}
+.title-detail-page .detail-cast-copy strong {
+  color:#fff;
+  font-size:13px;
+  line-height:1.35;
+}
+.title-detail-page .detail-cast-copy span {
+  color:#aaa3b3;
+  font-size:12px;
+  line-height:1.35;
+}
 .title-detail-page .detail-cast-list {
   display:flex;
   flex-wrap:wrap;
