@@ -1429,6 +1429,15 @@ async function requireAdmin(req, res, next) {
 function isAdminSession(req) {
   return Boolean(req.session.user && String(req.session.user.email || "").toLowerCase() === ADMIN_EMAIL);
 }
+// Mode maintenance global : activé uniquement par SITE_MAINTENANCE=true.
+app.use((req, res, next) => {
+  if (String(process.env.SITE_MAINTENANCE || "").toLowerCase() !== "true") return next();
+  if (req.path === "/api/health" || req.path === "/health") return next();
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.set("Retry-After", "3600");
+  if (req.path.startsWith("/api/")) return res.status(503).json({ maintenance: true, error: "PopCiné est en maintenance. Réessaie plus tard." });
+  return res.status(503).type("html").send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PopCiné — Maintenance</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#090b10;color:#f5f5f5;font:16px system-ui,sans-serif;text-align:center}.wrap{padding:32px;max-width:560px}h1{font-size:clamp(2rem,7vw,3.5rem);margin:0 0 16px}p{color:#b8bdc7;line-height:1.7}.mark{font-weight:800;letter-spacing:.08em;color:#e5b64b}</style></head><body><main class="wrap"><div class="mark">POPCINÉ</div><h1>Site en maintenance</h1><p>PopCiné est temporairement indisponible pour une maintenance.<br>Merci de revenir un peu plus tard.</p></main></body></html>`);
+});
 app.use("/api", async (req,res,next) => {
   if (req.path === "/health" || req.path === "/heiwa/webhook" || req.path.startsWith("/auth/") || req.path.startsWith("/access/") || req.path.startsWith("/admin/")) return next();
   // Le catalogue et ses visuels restent consultables gratuitement, même sans compte.
