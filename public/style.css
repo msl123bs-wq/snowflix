@@ -6281,7 +6281,8 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   transform:translateY(-2px);
 }
 .title-detail-page .detail-cast-card > img,
-.title-detail-page .detail-cast-photo-fallback {
+.title-detail-page .detail-cast-photo-fallback,
+.title-detail-page .cast__portrait--absent {
   display:flex;
   width:100%;
   aspect-ratio:1/1;
@@ -6291,6 +6292,8 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   border-radius:18px;
   background:rgba(255,255,255,.07);
 }
+.title-detail-page .cast__portrait--absent { color:rgba(255,255,255,.58); }
+.title-detail-page .cast__portrait--absent svg { width:28px; height:28px; }
 .title-detail-page .detail-cast-copy {
   display:flex;
   flex-direction:column;
