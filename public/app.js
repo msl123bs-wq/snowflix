@@ -3449,7 +3449,7 @@ async function openTitle(id, options = {}) {
           <button class="detail-tab" type="button" data-detail-tab="similar" aria-selected="false">Contenu similaire</button>
         </nav>
         <div class="detail-body">
-          ${isEpisodic ? '<section class="detail-episodes detail-tab-panel" id="detailEpisodes" data-detail-panel="episodes"><h3>Épisodes</h3><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
+          ${isEpisodic ? '<section class="detail-episodes detail-tab-panel" id="detailEpisodes" data-detail-panel="episodes"><p class="modal-lead">Chargement des épisodes…</p></section>' : ""}
           <section class="detail-about detail-tab-panel" data-detail-panel="synopsis" ${isEpisodic ? "hidden" : ""}>
             <h3>Synopsis</h3>
             <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
@@ -3573,7 +3573,7 @@ async function loadTitleEpisodes(title) {
       return;
     }
     const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
-    section.innerHTML = '<div class="detail-episodes-heading"><h3>Épisodes</h3><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
+    section.innerHTML = '<div class="detail-episodes-heading"><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
     const renderSeason = () => {
       const season = Number($("#detailSeasonSelect").value);
       const list = episodes.filter(item => Number(item.seasonNumber) === season);
