@@ -2436,7 +2436,7 @@ app.get("/api/titles/:id", async (req, res) => {
   if (title.tmdb_id && process.env.TMDB_API_KEY) {
     try {
       const mediaType = title.tmdb_media_type || (title.type === "film" ? "movie" : "tv");
-      const details = await tmdbRequest(`${mediaType}/${title.tmdb_id}?append_to_response=videos`);
+      const details = await tmdbRequest(`${mediaType}/${title.tmdb_id}?append_to_response=videos,credits`);
       if (details) {
         const videos = details.videos?.results || [];
         const trailer = videos.find(video => video.site === "YouTube" && video.type === "Trailer" && video.official)
@@ -2492,6 +2492,14 @@ app.get("/api/titles/:id", async (req, res) => {
           title.ageRating = null;
           console.warn("Classe d'âge TMDB indisponible pour le titre", title.id, ratingError.message);
         }
+        title.cast = (details.credits?.cast || [])
+          .filter(person => person.name)
+          .slice(0, 18)
+          .map(person => ({
+            name: person.name,
+            character: person.character || "",
+            profileUrl: person.profile_path ? "https://image.tmdb.org/t/p/w185" + person.profile_path : null
+          }));
         title.trailerKey = trailer?.key || null;
       }
     } catch (err) {
