@@ -2465,6 +2465,33 @@ app.get("/api/titles/:id", async (req, res) => {
         title.duration = mediaType === "movie"
           ? (details.runtime || null)
           : (details.episode_run_time?.[0] || null);
+        title.releaseDate = details.release_date || details.first_air_date || null;
+        title.episodeCount = mediaType === "tv" ? (details.number_of_episodes || null) : null;
+        title.voteAverage = Number.isFinite(Number(details.vote_average)) ? Number(details.vote_average) : null;
+        title.voteCount = Number.isFinite(Number(details.vote_count)) ? Number(details.vote_count) : null;
+        title.tmdbGenres = Array.isArray(details.genres) ? details.genres.map(item => item.name).filter(Boolean) : [];
+        try {
+          let ageRating = "";
+          if (mediaType === "tv") {
+            const ratings = await tmdbRequest(`tv/${title.tmdb_id}/content_ratings`);
+            const entries = ratings?.results || [];
+            const selected = entries.find(item => item.iso_3166_1 === "FR" && item.rating)
+              || entries.find(item => item.iso_3166_1 === "US" && item.rating)
+              || entries.find(item => item.rating);
+            ageRating = selected?.rating || "";
+          } else {
+            const releases = await tmdbRequest(`movie/${title.tmdb_id}/release_dates`);
+            const entries = releases?.results || [];
+            const selected = entries.find(item => item.iso_3166_1 === "FR" && item.release_dates?.some(date => date.certification))
+              || entries.find(item => item.iso_3166_1 === "US" && item.release_dates?.some(date => date.certification))
+              || entries.find(item => item.release_dates?.some(date => date.certification));
+            ageRating = selected?.release_dates?.find(date => date.certification)?.certification || "";
+          }
+          title.ageRating = ageRating || null;
+        } catch (ratingError) {
+          title.ageRating = null;
+          console.warn("Classe d'âge TMDB indisponible pour le titre", title.id, ratingError.message);
+        }
         title.trailerKey = trailer?.key || null;
       }
     } catch (err) {
