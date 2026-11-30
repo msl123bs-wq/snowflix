@@ -3573,9 +3573,16 @@ async function loadTitleEpisodes(title) {
       return;
     }
     const seasons = [...new Set(episodes.map(item => Number(item.seasonNumber)))].sort((a,b) => a-b);
-    section.innerHTML = '<div class="detail-episodes-heading"><select id="detailSeasonSelect" aria-label="Choisir une saison">' + seasons.map(n => '<option value="' + n + '">Saison ' + n + '</option>').join("") + '</select></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
-    const renderSeason = () => {
-      const season = Number($("#detailSeasonSelect").value);
+    section.innerHTML = '<div class="detail-episodes-heading"><div class="detail-season-picker" id="detailSeasonPicker"><button class="detail-season-trigger" id="detailSeasonTrigger" type="button" aria-expanded="false">Saison ' + seasons[0] + '<span aria-hidden="true">⌄</span></button><div class="detail-season-menu" id="detailSeasonMenu" hidden>' + seasons.map(n => '<button class="detail-season-option" type="button" data-season="' + n + '"' + (n === seasons[0] ? ' aria-current="true"' : '') + '>Saison ' + n + '</button>').join("") + '</div></div></div><div class="detail-episode-list" id="detailEpisodeList"></div>';
+    const renderSeason = seasonValue => {
+      const season = Number(seasonValue ?? seasons[0]);
+      const trigger = $("#detailSeasonTrigger");
+      trigger.innerHTML = 'Saison ' + season + '<span aria-hidden="true">⌄</span>';
+      $("#detailSeasonMenu").hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      $("#detailSeasonMenu").querySelectorAll(".detail-season-option").forEach(option => {
+        option.toggleAttribute("aria-current", Number(option.dataset.season) === season);
+      });
       const list = episodes.filter(item => Number(item.seasonNumber) === season);
       $("#detailEpisodeList").innerHTML = list.map(item => {
         const thumb = item.thumbnailUrl || title.backdrop || title.poster || "";
@@ -3596,8 +3603,15 @@ async function loadTitleEpisodes(title) {
         button.onclick = () => launchPlayback(title, 0, button.dataset.requestEpisode);
       });
     };
-    $("#detailSeasonSelect").onchange = renderSeason;
-    renderSeason();
+    $("#detailSeasonTrigger").onclick = () => {
+      const menu = $("#detailSeasonMenu");
+      menu.hidden = !menu.hidden;
+      $("#detailSeasonTrigger").setAttribute("aria-expanded", String(!menu.hidden));
+    };
+    $("#detailSeasonMenu").querySelectorAll(".detail-season-option").forEach(option => {
+      option.onclick = () => renderSeason(option.dataset.season);
+    });
+    renderSeason(seasons[0]);
     const playButton = $("#playTitle");
     if (playButton) {
       const firstEpisode = [...episodes].sort((a, b) => Number(a.seasonNumber) - Number(b.seasonNumber) || Number(a.episodeNumber) - Number(b.episodeNumber))[0];
