@@ -2777,6 +2777,8 @@ app.get("/api/titles/:id/similar", async (req, res) => {
   }
 });
 
+const tmdbEpisodeImageSyncAttempted = new Set();
+
 app.get("/api/titles/:id/episodes", async (req, res) => {
   const titleId = Number(req.params.id);
   if (!Number.isInteger(titleId) || titleId < 1) return res.status(400).json({ error: "Identifiant invalide." });
@@ -2785,7 +2787,8 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
       `SELECT id,title_id AS "titleId",season_number AS "seasonNumber",episode_number AS "episodeNumber",name,thumbnail_url AS "thumbnailUrl",description,download_url AS "downloadUrl",heiwa_languages AS "heiwaLanguages",heiwa_quality AS "heiwaQuality",heiwa_sources AS "heiwaSources",heiwa_mobile AS "heiwaMobile",(video_url IS NOT NULL AND btrim(video_url)<>'' ) AS "hasVideo" FROM title_episodes WHERE title_id=$1 ORDER BY season_number,episode_number`,
       [titleId]
     );
-    if (!result.rowCount && process.env.TMDB_API_KEY) {
+    if ((!result.rowCount || result.rows.some(episode => !episode.thumbnailUrl)) && process.env.TMDB_API_KEY && !tmdbEpisodeImageSyncAttempted.has(titleId)) {
+      tmdbEpisodeImageSyncAttempted.add(titleId);
       try {
         await syncTitleEpisodesFromTmdb(titleId);
         result = await pool.query(
@@ -2793,7 +2796,8 @@ app.get("/api/titles/:id/episodes", async (req, res) => {
           [titleId]
         );
       } catch (syncError) {
-        console.warn("TMDB episode sync on detail open failed:", syncError.message);
+        tmdbEpisodeImageSyncAttempted.delete(titleId);
+        console.warn("TMDB episode image sync on detail open failed:", syncError.message);
       }
     }
     res.json({ episodes: result.rows });
