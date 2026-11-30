@@ -6371,8 +6371,8 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   border-radius: 9px;
 }
 .detail-episode-main:hover .detail-episode-thumb {
-  transform: translateY(-7px) scale(1.015);
-  box-shadow: 0 22px 48px rgba(0,0,0,.42), 0 0 0 1px rgba(232,197,114,.24);
+  transform: none;
+  box-shadow: none;
 }
 .detail-episode-copy { gap: 8px; padding: 12px 0 4px; }
 .detail-episode-copy strong { font-size: 17px; line-height: 1.3; }
