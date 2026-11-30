@@ -3410,6 +3410,14 @@ async function openTitle(id, options = {}) {
     const trailerKey = typeof title.trailerKey === "string" && /^[a-zA-Z0-9_-]{6,20}$/.test(title.trailerKey)
       ? title.trailerKey
       : "";
+    const synopsisReleaseDate = title.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(title.releaseDate)
+      ? new Date(title.releaseDate + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })
+      : (title.year ? String(title.year) : "—");
+    const synopsisGenres = (Array.isArray(title.tmdbGenres) && title.tmdbGenres.length ? title.tmdbGenres : String(title.genre || "").split(",")).map(value => String(value).trim()).filter(Boolean);
+    const synopsisVote = Number.isFinite(Number(title.voteAverage)) && title.voteAverage !== null
+      ? Number(title.voteAverage).toFixed(1) + "/10" + (Number(title.voteCount) > 0 ? " (" + Number(title.voteCount).toLocaleString("fr-FR") + " votes)" : "")
+      : (title.rating ? String(title.rating).replace(/\s*\/10$/, "") + "/10" : "—");
+    const synopsisEpisodeCount = Number(title.episodeCount) > 0 ? Number(title.episodeCount).toLocaleString("fr-FR") + " épisodes" : "—";
     const isEpisodic = ["serie","anime","dessin","jeunesse","kdrama"].includes(title.type);
 
     const detailPage = $("#titleDetailPage");
@@ -3453,6 +3461,14 @@ async function openTitle(id, options = {}) {
           <section class="detail-about detail-tab-panel" data-detail-panel="synopsis" ${isEpisodic ? "hidden" : ""}>
             <h3>Synopsis</h3>
             <p class="detail-description">${escapeHtml(title.description || "Aucun résumé disponible pour le moment.")}</p>
+            <div class="detail-facts" aria-label="Informations sur le titre">
+              <div class="detail-fact"><span>Type</span><strong>${escapeHtml(typeLabel(title.type))}</strong></div>
+              <div class="detail-fact"><span>Sortie</span><strong>${escapeHtml(synopsisReleaseDate)}</strong></div>
+              ${isEpisodic ? `<div class="detail-fact"><span>Épisodes</span><strong>${escapeHtml(synopsisEpisodeCount)}</strong></div>` : ""}
+              <div class="detail-fact"><span>Note TMDB</span><strong>${escapeHtml(synopsisVote)}</strong></div>
+              <div class="detail-fact"><span>Genres</span><strong>${escapeHtml(synopsisGenres.length ? synopsisGenres.join(" · ") : "—")}</strong></div>
+              <div class="detail-fact"><span>Classe d'âge</span><strong>${escapeHtml(title.ageRating || "—")}</strong></div>
+            </div>
           </section>
           <section class="detail-casting detail-tab-panel" data-detail-panel="casting" hidden>
             <h3>Casting</h3>
