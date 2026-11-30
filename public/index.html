@@ -61,7 +61,6 @@
 
       <button class="nav-link active" data-view="home" type="button">Accueil</button>
       <button class="nav-link" data-view="catalogue" type="button">Catalogue</button>
-      <button class="nav-link" data-view="shorts" type="button">Shorts</button>
       <button class="nav-link" data-view="tv" type="button">TV</button>
       <button class="nav-link" data-view="favorites" type="button">Ma liste</button>
       <button class="nav-link" data-view="requests" type="button">Demandes</button>
@@ -150,34 +149,6 @@
       </section>
     </section>
 
-    <!-- Nouvel espace Shorts : structure de départ -->
-    <section class="shorts-page" id="shortsPage" aria-label="Shorts PopCiné" hidden>
-      <div class="shorts-page-heading">
-        
-        
-        <button class="button button-primary shorts-publish-toggle" id="shortsPublishToggle" type="button" hidden>＋ Publier un Short</button>
-        
-      </div>
-      <section class="shorts-publish-panel" id="shortsPublishPanel" hidden aria-label="Publier un Short">
-        <form id="shortsPublishForm">
-          <input type="hidden" name="edit_id" value="">
-          <div class="shorts-publish-title"><strong>Publier un Short</strong><span>ADMIN · GESTION</span></div>
-          <label>Titre<input name="title" maxlength="180" required placeholder="Nom du film, de la série ou de l’animé"></label>
-          <label class="shorts-file-label">Vidéo ou image depuis ta galerie<input name="video_file" type="file" accept="video/*,image/*"><small>Choisis une vidéo ou une image sur ton téléphone ou ton ordinateur · 25 Mo max.</small></label>
-          <label>Ou lien vidéo (facultatif)<input name="video_url" type="url" placeholder="https://…/extrait.mp4 ou TikTok"></label>
-          <label>Couverture (facultatif)<input name="poster_url" type="url" placeholder="https://…/image.jpg"></label>
-          <label>Catégorie<select name="category"><option value="film">Film</option><option value="serie">Série</option><option value="anime">Anime</option><option value="dessin">Dessin animé</option><option value="kdrama">K-Drama</option><option value="none">Sans catégorie (image de fin)</option></select></label>
-          <label class="shorts-caption-label">Description<textarea name="caption" maxlength="2000" rows="2" placeholder="Une petite description…"></textarea></label>
-          <div class="shorts-publish-buttons"><button class="button button-primary" type="submit">Publier la vidéo</button><button class="button button-glass" id="shortsCancelEdit" type="button" hidden>Annuler</button></div>
-          <p id="shortsPublishStatus" role="status" aria-live="polite"></p>
-          <div class="shorts-upload-progress" id="shortsUploadProgress" hidden><progress id="shortsUploadProgressBar" max="100" value="0" aria-label="Progression de l’envoi"></progress><span id="shortsUploadPercent">0%</span></div>
-        </form>
-      </section>
-      <div class="shorts-feed" id="shortsFeed" aria-label="Vidéos Shorts" aria-live="polite">
-        <div class="shorts-feed-loading">Chargement des Shorts…</div>
-      </div>
-    </section>
-
     <!-- Hero -->
     <section class="hero" id="hero" aria-label="À la une sur PopCiné">
       <div class="hero-image" id="heroImage" aria-hidden="true"></div>
@@ -197,16 +168,6 @@
         </div>
       </div>
       <div class="hero-index" id="heroCounter">01 / 05</div>
-    </section>
-
-    <!-- Accès Shorts depuis l'accueil -->
-    <section class="shorts-launch-section" aria-label="Découvrir Shorts">
-      <div class="shorts-launch-copy">
-        <p class="section-overline">NOUVEAU SUR POPCINÉ</p>
-        <h2>Shorts</h2>
-        <p>Un nouvel espace à découvrir.</p>
-      </div>
-      <button class="button button-primary" type="button" data-view="shorts">Ouvrir Shorts <span aria-hidden="true">→</span></button>
     </section>
 
     <!-- Reprendre la lecture : visible uniquement si le profil a un historique -->
@@ -570,7 +531,6 @@
       <nav class="footer-reference-nav" aria-label="Liens du pied de page">
         <a href="#catalogue"><span class="footer-ref-icon" aria-hidden="true">▦</span>Catalogue</a>
         <button type="button" data-view="tv"><span class="footer-ref-icon" aria-hidden="true">▣</span>TV</button>
-        <button type="button" data-view="shorts"><span class="footer-ref-icon" aria-hidden="true">▶</span>Shorts</button>
         <button type="button" data-view="favorites"><span class="footer-ref-icon" aria-hidden="true">♧</span>Ma liste</button>
         <button type="button" id="footerSpaceButton" data-view="space"><span class="footer-ref-icon" aria-hidden="true">◎</span>Mon espace</button>
         <button type="button" data-view="requests"><span class="footer-ref-icon" aria-hidden="true">ϟ</span>Demandes</button>
@@ -639,7 +599,6 @@
   <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
     <button class="nav-mobile-item active" data-view="home" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Accueil</span></button>
     <button class="nav-mobile-item" data-view="catalogue" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Catalogue</span></button>
-    <button class="nav-mobile-item" data-view="shorts" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span>Shorts</span></button>
     <button class="nav-mobile-item" data-view="tv" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 2 4 3 4-3"/></svg></span><span>TV</span></button>
     <button class="nav-mobile-item" data-view="favorites" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></span><span>Ma liste</span></button>
     <button class="nav-mobile-item" data-view="requests" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span>Demandes</span></button>
