@@ -1979,9 +1979,6 @@ async function openAdminPanel() {
 function adminShell(active, title, subtitle, body) {
   const items = [
     ["dashboard","Vue d’ensemble","layout-dashboard"],
-    ["contents","Contenus","clapperboard"],
-    ["users","Utilisateurs","users"],
-    ["payments","Paiements","wallet"],
     ["tools","Outils du catalogue","database"],
     ["avatars","Organisation des avatars","images"],
     ["notifications","Notifications clients","bell"]
@@ -1998,12 +1995,10 @@ function adminShell(active, title, subtitle, body) {
 
 async function openAdminSection(section) {
   if (state.user?.role !== "admin") return openAdminPanel();
-  if (section === "contents") return openAdminContents();
-  if (section === "users") return openAdminUsers();
-  if (section === "payments") return openAdminPayments();
   if (section === "tools") return openAdminTools();
   if (section === "avatars") return openAdminAvatarOrder();
   if (section === "notifications") return openAdminNotifications();
+  if (section === "dashboard") return openAdminDashboard();
   return openAdminDashboard();
 }
 
@@ -2013,10 +2008,7 @@ async function openAdminDashboard() {
     adminShell("dashboard", 'Le cockpit <span>PopCiné</span>', "Toutes les commandes de ton site au même endroit.", 
       '<div class="admin-stat-grid">' +
       [['Contenus',data.titles,'▣'],['Comptes',data.users,'♙'],['Profils',data.profiles,'◉'],['Vidéos configurées',data.videos,'▶']].map(([label,value,ico]) => '<div class="admin-stat-card"><span>' + ico + '</span><small>' + label + '</small><strong>' + Number(value || 0).toLocaleString("fr-FR") + '</strong></div>').join("") +
-      '</div><h3 class="admin-block-title">Accès rapides</h3><div class="admin-quick-grid">' +
-      '<button type="button" data-admin-section="contents"><span>▣</span><strong>Gérer les contenus</strong><small>Ajouter, modifier, classer ou retirer</small></button>' +
-      '<button type="button" data-admin-section="users"><span>♙</span><strong>Gérer les utilisateurs</strong><small>Consulter les comptes et leur activité</small></button>' +
-      '<button type="button" data-admin-section="tools"><span>⚙</span><strong>Outils du catalogue</strong><small>Synchronisation et état du catalogue</small></button></div>' +
+      '</div>' +
       '<div class="admin-note"><strong>Connecté en administrateur</strong><span>' + escapeHtml(state.user?.email || "") + '</span></div>');
     modalContent.querySelectorAll("[data-admin-section]").forEach(button => {
       button.onclick = () => openAdminSection(button.dataset.adminSection);
