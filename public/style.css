@@ -6345,3 +6345,66 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   color:#f6dea5;
   background:rgba(232,197,114,.13);
 }
+
+
+/* Présentation des épisodes : une carte large, sans grille de petits blocs */
+.detail-episode-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.detail-episode-card {
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(43, 32, 66, .42);
+  box-shadow: none;
+}
+.detail-episode-main {
+  width: 100%;
+}
+.detail-episode-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
+}
+.detail-episode-main:hover .detail-episode-thumb {
+  transform: none;
+  box-shadow: none;
+}
+.detail-episode-copy {
+  gap: 8px;
+  padding: 14px 0 4px;
+}
+.detail-episode-copy strong {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.detail-episode-description {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.detail-episode-download {
+  margin: 8px 0 0;
+}
+@media (max-width: 600px) {
+  .detail-episode-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .detail-episode-card {
+    padding: 16px;
+  }
+  .detail-episode-copy {
+    padding: 13px 0 4px;
+  }
+  .detail-episode-copy strong {
+    font-size: 19px;
+  }
+  .detail-episode-description {
+    font-size: 15px;
+  }
+}
