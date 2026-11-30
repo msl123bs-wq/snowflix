@@ -6276,7 +6276,7 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   transition:background .2s ease, border-color .2s ease, transform .2s ease;
 }
 .title-detail-page .detail-cast-card:hover {
-  background:rgba(232,197,114,.16);
+  background:rgba(232,197,114,.055);
   border-color:rgba(255,255,255,.035);
   transform:translateY(-2px);
 }
