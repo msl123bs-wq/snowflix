@@ -6290,3 +6290,58 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
     padding:24px 20px 34px;
   }
 }
+
+
+/* Sélecteur de saison PopCiné */
+.title-detail-page .detail-episodes-heading { display:flex; justify-content:flex-start; margin:0 0 18px; }
+.title-detail-page .detail-season-picker { position:relative; z-index:5; }
+.title-detail-page .detail-season-trigger {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  min-width:155px;
+  justify-content:space-between;
+  padding:11px 15px;
+  color:#f6dea5;
+  background:rgba(232,197,114,.09);
+  border:1px solid rgba(232,197,114,.34);
+  border-radius:10px;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  transition:background .18s,border-color .18s;
+}
+.title-detail-page .detail-season-trigger:hover { background:rgba(232,197,114,.15); border-color:rgba(232,197,114,.58); }
+.title-detail-page .detail-season-trigger span { font-size:17px; color:#f6dea5; }
+.title-detail-page .detail-season-menu {
+  position:absolute;
+  top:calc(100% + 7px);
+  left:0;
+  min-width:100%;
+  max-height:260px;
+  overflow:auto;
+  padding:6px;
+  border:1px solid rgba(232,197,114,.25);
+  border-radius:12px;
+  background:#17140e;
+  box-shadow:0 14px 34px rgba(0,0,0,.5);
+}
+.title-detail-page .detail-season-menu[hidden] { display:none !important; }
+.title-detail-page .detail-season-option {
+  display:block;
+  width:100%;
+  padding:10px 12px;
+  border:0;
+  border-radius:7px;
+  text-align:left;
+  color:#e7dfce;
+  background:transparent;
+  font-size:13px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.title-detail-page .detail-season-option:hover,
+.title-detail-page .detail-season-option[aria-current="true"] {
+  color:#f6dea5;
+  background:rgba(232,197,114,.13);
+}
