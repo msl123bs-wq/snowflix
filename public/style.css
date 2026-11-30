@@ -6347,7 +6347,7 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 }
 
 
-/* Présentation des épisodes : grille de 4 cartes */
+/* Épisodes : sobres au repos, carte PopCiné au survol */
 .detail-episode-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6358,10 +6358,11 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   min-width: 0;
   padding: 14px;
   overflow: hidden;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: rgba(43, 32, 66, .42);
+  background: transparent;
   box-shadow: none;
+  transition: background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s ease;
 }
 .detail-episode-main { width: 100%; }
 .detail-episode-thumb {
@@ -6377,6 +6378,19 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
 .detail-episode-copy strong { font-size: 17px; line-height: 1.3; }
 .detail-episode-description { font-size: 14px; line-height: 1.5; }
 .detail-episode-download { margin: 8px 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  .detail-episode-card:hover {
+    background: rgba(232, 197, 114, .055);
+    border-color: rgba(232, 197, 114, .13);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .24);
+    transform: translateY(-5px);
+  }
+}
+.detail-episode-card:focus-within {
+  background: rgba(232, 197, 114, .055);
+  border-color: rgba(232, 197, 114, .18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
 @media (max-width: 900px) {
   .detail-episode-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
