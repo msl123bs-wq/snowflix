@@ -7090,3 +7090,147 @@ body.view-pass .neo-pass-keybox > strong { gap: 7px; }
 body.view-pass .neo-pass-keybox > strong svg { transform: translateY(-1px); }
 body.view-pass .neo-pass-trust span { gap: 6px; }
 body.view-pass .neo-pass-trust span svg { transform: translateY(-1px); }
+
+/* PopCiné Pass palette: deep cinema black + champagne gold.
+   Deliberately scoped to the Pass page; site navigation and other views stay unchanged. */
+html:has(body.view-pass) {
+  background: #0e0c06 !important;
+}
+body.view-pass {
+  background: #0e0c06 !important;
+  color: #fbf9f5;
+}
+body.view-pass #passPage {
+  color: #fbf9f5;
+  background:
+    radial-gradient(ellipse at 78% 12%, rgba(232,197,114,.15), transparent 34rem),
+    radial-gradient(ellipse at 12% 68%, rgba(166,127,45,.09), transparent 30rem),
+    linear-gradient(145deg, #0e0c06 0%, #100d08 52%, #0b0905 100%);
+}
+body.view-pass .neo-pass-heading p,
+body.view-pass .neo-pass-overline {
+  color: #e8c572;
+}
+body.view-pass .neo-pass-heading div {
+  color: #bdb39d;
+}
+body.view-pass .neo-pass-pricing {
+  border-color: rgba(232,197,114,.24);
+  background: linear-gradient(145deg, rgba(42,34,18,.88), rgba(24,20,11,.94));
+  box-shadow: 0 22px 65px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,244,218,.035);
+}
+body.view-pass .neo-pass-plan {
+  border-color: rgba(249,233,196,.11);
+  background: linear-gradient(115deg, rgba(255,255,255,.025), rgba(255,255,255,.012));
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+body.view-pass .neo-pass-plan:hover {
+  border-color: rgba(232,197,114,.38);
+  background: rgba(232,197,114,.045);
+}
+body.view-pass .neo-pass-plan.is-popular,
+body.view-pass .neo-pass-plan:has(input:checked) {
+  border-color: #d7b25f;
+  background: linear-gradient(115deg, rgba(232,197,114,.14), rgba(188,145,54,.07));
+  box-shadow: inset 0 0 0 1px rgba(232,197,114,.12), 0 8px 26px rgba(0,0,0,.12);
+}
+body.view-pass .neo-pass-radio {
+  border-color: #77694b;
+}
+body.view-pass .neo-pass-plan input:checked + .neo-pass-radio {
+  border-color: #e8c572;
+}
+body.view-pass .neo-pass-plan input:checked + .neo-pass-radio:after {
+  background: linear-gradient(145deg, #fff2d0, #d5ad55);
+}
+body.view-pass .neo-pass-plan-copy small {
+  color: #bdb39d;
+}
+body.view-pass .neo-pass-plan-copy em {
+  color: #f3d996;
+  background: rgba(232,197,114,.13);
+}
+body.view-pass .neo-pass-plan-copy b {
+  color: #1b1508;
+  background: linear-gradient(115deg, #f8edcf, #d9b45e);
+  box-shadow: 0 3px 12px rgba(201,156,66,.15);
+}
+body.view-pass .neo-pass-total {
+  border-top-color: rgba(249,233,196,.13);
+}
+body.view-pass .neo-pass-total small,
+body.view-pass .neo-pass-total-detail span {
+  color: #b6a98d;
+}
+body.view-pass .neo-pass-subscribe {
+  background: linear-gradient(115deg, #fff4d8 0%, #e8c572 52%, #c99c42 100%);
+  color: #1b1508;
+  box-shadow: 0 12px 30px rgba(201,156,66,.19), inset 0 1px 0 rgba(255,255,255,.65);
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+body.view-pass .neo-pass-subscribe:hover {
+  background: linear-gradient(115deg, #fff8e7 0%, #f0d48f 52%, #d7ad58 100%);
+  filter: brightness(1.03);
+  box-shadow: 0 15px 34px rgba(201,156,66,.27), inset 0 1px 0 rgba(255,255,255,.75);
+  transform: translateY(-1px);
+}
+body.view-pass .neo-pass-payment-note {
+  color: #b6a98d;
+}
+body.view-pass .neo-pass-benefits li {
+  color: #f0eadc;
+}
+body.view-pass .neo-pass-benefits li span {
+  border-color: rgba(232,197,114,.22);
+  background: linear-gradient(145deg, rgba(232,197,114,.10), rgba(232,197,114,.035));
+  color: #e8c572;
+  box-shadow: inset 0 1px 0 rgba(255,244,218,.035);
+}
+body.view-pass .neo-pass-keybox {
+  border-color: rgba(232,197,114,.19);
+  background: linear-gradient(145deg, rgba(22,19,11,.82), rgba(15,13,8,.78));
+}
+body.view-pass .neo-pass-keybox p {
+  color: #b6a98d;
+}
+body.view-pass .neo-pass-keybox input {
+  border-color: rgba(249,233,196,.15);
+  background: rgba(0,0,0,.28);
+  color: #fbf9f5;
+}
+body.view-pass .neo-pass-keybox input::placeholder {
+  color: #817762;
+}
+body.view-pass .neo-pass-keybox input:focus {
+  border-color: #d7b25f;
+  box-shadow: 0 0 0 3px rgba(232,197,114,.10);
+}
+body.view-pass .neo-pass-keybox button {
+  background: linear-gradient(115deg, #f5e5bb, #d7b25f);
+  color: #1b1508;
+  box-shadow: 0 6px 18px rgba(201,156,66,.12);
+  transition: filter .2s ease, transform .2s ease;
+}
+body.view-pass .neo-pass-keybox button:hover {
+  background: linear-gradient(115deg, #fff0cd, #e6c477);
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+body.view-pass .neo-pass-trust {
+  color: #b6a98d;
+}
+body.view-pass .neo-pass-keybox > strong svg[style*="color"],
+body.view-pass .neo-pass-trust svg[style*="color"] {
+  color: #e8c572 !important;
+}
+body.view-pass .neo-pass-keybox #neoPassKeyStatus {
+  color: #e8c572;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.view-pass .neo-pass-plan,
+  body.view-pass .neo-pass-subscribe,
+  body.view-pass .neo-pass-keybox button {
+    transition: none;
+  }
+}
+
