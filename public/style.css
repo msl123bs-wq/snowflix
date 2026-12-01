@@ -6538,12 +6538,12 @@ body.view-pass .site-footer { display:none !important; }
 }
 
 /* Screenshot-matched subscription page (reference layout, purple palette) */
-body.view-pass { background:#100d1c !important; color:#f4f1fb; }
-body.view-pass .topbar,body.view-pass .mobile-bottom-nav,body.view-pass .ambient,body.view-pass .site-footer { display:none !important; }
+body.view-pass { color:#f4f1fb; }
+body.view-pass .ambient,body.view-pass .site-footer { display:none !important; }
 body.view-pass main { margin:0 !important; padding:0 !important; max-width:none !important; }
 body.view-pass main > section:not(#passPage) { display:none !important; }
 body.view-pass #passPage { display:block !important; }
-.pass-page { width:100%; max-width:none; min-height:100vh; margin:0; padding:0; color:#f4f1fb; background:radial-gradient(ellipse at 42% 42%,#211635 0%,#151020 43%,#100d1c 75%); font-family:"DM Sans",Arial,sans-serif; }
+.pass-page { width:100%; max-width:none; min-height:calc(100vh - 70px); margin:0; padding:0; color:#f4f1fb; background:radial-gradient(ellipse at 42% 42%,#211635 0%,#151020 43%,#100d1c 75%); font-family:"DM Sans",Arial,sans-serif; }
 .pass-page[hidden] { display:none !important; }
 .neo-pass-topbar { height:70px; padding:0 2.2%; display:flex; align-items:center; gap:34px; border-bottom:1px solid rgba(255,255,255,.07); background:rgba(13,10,20,.82); position:relative; z-index:2; }
 .neo-pass-brand { display:flex; align-items:center; gap:12px; color:#7441e8; text-decoration:none; font-size:29px; font-weight:800; letter-spacing:-1.3px; white-space:nowrap; }
