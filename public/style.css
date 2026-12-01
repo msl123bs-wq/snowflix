@@ -7265,9 +7265,16 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 }
 
 
-/* Final mobile navigation override: keep all six tabs, including Pass, on one row. */
+/* Mobile navigation: automatically fill the row with only visible tabs. */
 @media (max-width:700px) {
-  .mobile-bottom-nav:not(.has-admin) { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
-  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav {
+    grid-template-columns:repeat(auto-fit,minmax(0,1fr)) !important;
+    grid-auto-flow:column !important;
+    grid-auto-columns:minmax(0,1fr) !important;
+  }
   .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
+  .mobile-bottom-nav .nav-mobile-item {
+    width:100%;
+    justify-self:stretch;
+  }
 }
