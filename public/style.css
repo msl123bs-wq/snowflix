@@ -7083,10 +7083,10 @@ body.view-pass .neo-pass-trust span svg {
   transform: translateY(1px);
 }
 
-/* Pass: keep inline icons close to their labels with subtle baseline alignment. */
+/* Pass: lift inline icons slightly so they sit visually centered beside the text. */
 body.view-pass .neo-pass-payment-note { gap: 6px; }
-body.view-pass .neo-pass-payment-note svg { transform: translateY(1px); }
+body.view-pass .neo-pass-payment-note svg { transform: translateY(-1px); }
 body.view-pass .neo-pass-keybox > strong { gap: 7px; }
-body.view-pass .neo-pass-keybox > strong svg { transform: translateY(1px); }
+body.view-pass .neo-pass-keybox > strong svg { transform: translateY(-1px); }
 body.view-pass .neo-pass-trust span { gap: 6px; }
-body.view-pass .neo-pass-trust span svg { transform: translateY(1px); }
+body.view-pass .neo-pass-trust span svg { transform: translateY(-1px); }
