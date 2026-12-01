@@ -7019,3 +7019,11 @@ body.view-pass #passPage { display:block !important; }
     font-size:11.5px;
   }
 }
+
+/* Fill the empty top/bottom edges of the Pass page with its own background tone. */
+html:has(body.view-pass) {
+  background: #100d1c !important;
+}
+body.view-pass {
+  background: #100d1c !important;
+}
