@@ -7082,3 +7082,11 @@ body.view-pass .neo-pass-trust span {
 body.view-pass .neo-pass-trust span svg {
   transform: translateY(1px);
 }
+
+/* Pass: make the requested inline icon spacing/alignment visibly clearer. */
+body.view-pass .neo-pass-payment-note { gap: 12px; }
+body.view-pass .neo-pass-payment-note svg { transform: translateY(2px); }
+body.view-pass .neo-pass-keybox > strong { gap: 12px; }
+body.view-pass .neo-pass-keybox > strong svg { transform: translateY(2px); }
+body.view-pass .neo-pass-trust span { gap: 12px; }
+body.view-pass .neo-pass-trust span svg { transform: translateY(2px); }
