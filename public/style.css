@@ -6635,8 +6635,14 @@ body.view-pass #passPage { display:block !important; }
    The original PopCiné site header remains untouched. */
 @media (min-width:761px) {
   body.view-pass .neo-pass-content {
-    zoom:.86;
-    max-width:1735px;
+    zoom:1;
+    width:100%;
+    max-width:1495px;
+    box-sizing:border-box;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:24px;
+    padding-right:24px;
   }
 }
 @media (max-width:760px) {
