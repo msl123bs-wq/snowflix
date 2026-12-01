@@ -39,9 +39,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css?v=pass-layout-fix-20261201">
+  <link rel="stylesheet" href="/style.css?v=neocine-pass-ref-20261201">
 
-  <script src="/app.js?v=pass-page-20261201" defer></script>
+  <script src="/app.js?v=neocine-pass-ref-20261201" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -307,33 +307,72 @@
       <div class="my-requests-panel" id="myRequestsPanel" hidden><div class="requests-list-heading"><div><p class="section-overline">TON ESPACE</p><h2>Mes <span>demandes</span></h2></div><button class="text-button" id="closeMyRequests" type="button">Fermer ×</button></div><div id="myRequestsList" class="requests-list"></div></div>
     </section>
 
-    <!-- Passe PopCiné -->
-    <!-- Passe PopCiné : offre actuelle et paiement existant -->
-    <section class="pass-page" id="passPage" hidden aria-label="Passe PopCiné">
-      <header class="pass-page-heading">
-        <p class="section-overline">POPCINÉ · LE PASS</p>
-        <h1>Tout PopCiné, <span>sans limites</span></h1>
-        <p>Un paiement unique pour profiter des avantages du Passe PopCiné, sans renouvellement automatique.</p>
+    <!-- Pass subscription page based on the supplied reference screenshot -->
+    <section class="pass-page" id="passPage" hidden aria-label="Neocine abonnement">
+      <header class="neo-pass-topbar">
+        <a class="neo-pass-brand" href="/" data-view="home" aria-label="neocine accueil"><span class="neo-pass-logo">♜</span><span>neocine</span></a>
+        <nav class="neo-pass-nav" aria-label="Navigation">
+          <button data-view="home" type="button"><span>⌂</span> Accueil</button>
+          <button data-view="catalogue" type="button"><span>▤</span> Catalogue</button>
+          <button data-view="tv" type="button"><span>▣</span> TV</button>
+          <button data-view="requests" type="button"><span>✧</span> Suggestions</button>
+          <button data-view="requests" type="button"><span>▦</span> Calendrier</button>
+          <button data-view="favorites" type="button"><span>♧</span> Ma liste</button>
+        </nav>
+        <div class="neo-pass-tools"><button type="button" aria-label="Rechercher" id="neoPassSearch">⌕</button><button type="button" aria-label="Notifications">♧</button><button type="button" class="neo-pass-user" aria-label="Compte">SS</button></div>
       </header>
-      <div class="pass-page-grid">
-        <article class="pass-offer-card">
-          <div class="pass-offer-topline"><span class="pass-offer-kicker">LE PASSE POPCINÉ</span><span class="pass-offer-badge">ACCÈS À VIE</span></div>
-          <h2>Le Passe <span>PopCiné</span></h2>
-          <p class="pass-offer-description">Débloque les avantages réservés aux membres du Passe.</p>
-          <div class="pass-price"><strong>4,99 €</strong><span>en un seul paiement</span></div>
-          <button class="button button-primary pass-purchase-button" id="passPurchaseButton" type="button">Obtenir le Passe · 4,99 €</button>
-          <p class="pass-payment-note"><span aria-hidden="true">⌑</span> Paiement unique · Jamais renouvelé automatiquement</p>
-        </article>
-        <section class="pass-benefits-card" aria-label="Avantages du Passe">
-          <p class="section-overline">AU PROGRAMME</p>
-          <ul class="pass-benefits-list">
-            <li><span class="pass-benefit-icon" aria-hidden="true">✦</span><span><strong>Demandes prioritaires</strong><small>Tes demandes de contenus passent en priorité.</small></span></li>
-            <li><span class="pass-benefit-icon" aria-hidden="true">⚑</span><span><strong>Signalements prioritaires</strong><small>Les liens morts que tu signales sont examinés en premier.</small></span></li>
-            <li><span class="pass-benefit-icon" aria-hidden="true">⇩</span><span><strong>Téléchargements</strong><small>Jusqu’à 5 téléchargements selon les avantages du Passe.</small></span></li>
-            <li><span class="pass-benefit-icon" aria-hidden="true">✧</span><span><strong>Badge doré</strong><small>Un badge spécial sur ton profil PopCiné.</small></span></li>
-          </ul>
-          <div class="pass-activation-note"><span aria-hidden="true">✓</span><span><strong>Activation après vérification</strong><small>Une fois le paiement vérifié par le staff, le Passe est activé sur ton compte.</small></span></div>
-        </section>
+      <div class="neo-pass-content">
+        <header class="neo-pass-heading">
+          <p>ABONNEMENT</p>
+          <h1>Tout neocine, sans limites</h1>
+          <div>Zéro pub, cinq profils, demandes prioritaires. Un seul paiement, et tu arrêtes quand tu veux.</div>
+        </header>
+        <div class="neo-pass-columns">
+          <section class="neo-pass-pricing" aria-label="Choisir une formule">
+            <div class="neo-pass-plans">
+              <label class="neo-pass-plan">
+                <input type="radio" name="neoPassDuration" value="1" data-price="3.99" data-monthly="3.99" checked>
+                <span class="neo-pass-radio"></span><span class="neo-pass-plan-copy"><strong>1 mois</strong><small>à l’unité</small></span><strong class="neo-pass-plan-price">3,99 €</strong>
+              </label>
+              <label class="neo-pass-plan">
+                <input type="radio" name="neoPassDuration" value="3" data-price="10.99" data-monthly="3.66">
+                <span class="neo-pass-radio"></span><span class="neo-pass-plan-copy"><strong>3 mois <em>-8 %</em></strong><small>3,66 €/mois</small></span><strong class="neo-pass-plan-price">10,99 €</strong>
+              </label>
+              <label class="neo-pass-plan">
+                <input type="radio" name="neoPassDuration" value="6" data-price="19.99" data-monthly="3.33">
+                <span class="neo-pass-radio"></span><span class="neo-pass-plan-copy"><strong>6 mois <em>-16 %</em></strong><small>3,33 €/mois</small></span><strong class="neo-pass-plan-price">19,99 €</strong>
+              </label>
+              <label class="neo-pass-plan is-popular">
+                <input type="radio" name="neoPassDuration" value="12" data-price="34.99" data-monthly="2.92" checked>
+                <span class="neo-pass-radio"></span><span class="neo-pass-plan-copy"><strong>1 an <em>-27 %</em> <b>LE PLUS CHOISI</b></strong><small>2,92 €/mois</small></span><strong class="neo-pass-plan-price">34,99 €</strong>
+              </label>
+            </div>
+            <div class="neo-pass-total">
+              <div><small>TOTAL À PAYER</small><strong id="neoPassTotal">34,99 €</strong></div>
+              <div class="neo-pass-total-detail"><strong id="neoPassSummary">Abonnement 1 an</strong><span id="neoPassMonthly">soit 2,92 €/mois</span></div>
+            </div>
+            <button type="button" class="neo-pass-subscribe" id="neoPassSubscribe">S’abonner · 34,99 €</button>
+            <p class="neo-pass-payment-note">♙ Paiement unique · jamais renouvelé automatiquement</p>
+          </section>
+          <section class="neo-pass-benefits" aria-label="Avantages de l’abonnement">
+            <p class="neo-pass-overline">AU PROGRAMME</p>
+            <ul>
+              <li><span>✧</span><strong>Zéro pub, navigation sans aucune interruption</strong></li>
+              <li><span>☆</span><strong>Demandes de contenu et signalements prioritaires</strong></li>
+              <li><span>♧</span><strong>Jusqu’à 5 profils pour toute la famille</strong></li>
+              <li><span>◉</span><strong>Profil personnalisé : bannière et nom coloré</strong></li>
+              <li><span>⇩</span><strong>Téléchargements hors-ligne illimités : tes titres restent sur ton appareil</strong></li>
+              <li><span>⚐</span><strong>Liens morts remontés en haut de la pile du staff</strong></li>
+            </ul>
+            <div class="neo-pass-keybox">
+              <strong>⚿ &nbsp;Tu as reçu une clé ?</strong>
+              <p>Entre-la ici pour activer ou prolonger ton abonnement.</p>
+              <div><input id="neoPassKey" type="text" placeholder="NEO-XXXX-XXXX" autocomplete="off" maxlength="40"><button type="button" id="neoPassActivate">✓ &nbsp; Activer</button></div>
+              <p id="neoPassKeyStatus" aria-live="polite"></p>
+            </div>
+            <div class="neo-pass-trust"><span>ϟ &nbsp; Activé dès le paiement</span><span>♧ &nbsp; Paiement sécurisé</span><span>➤ &nbsp; Staff joignable en direct</span></div>
+          </section>
+        </div>
       </div>
     </section>
 
