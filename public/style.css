@@ -7020,10 +7020,10 @@ body.view-pass #passPage { display:block !important; }
   }
 }
 
-/* Fill the empty top/bottom edges of the Pass page with its own background tone. */
+/* Match the Neocine page theme background at the top and bottom edges. */
 html:has(body.view-pass) {
-  background: #100d1c !important;
+  background: #0b0812 !important;
 }
 body.view-pass {
-  background: #100d1c !important;
+  background: #0b0812 !important;
 }
