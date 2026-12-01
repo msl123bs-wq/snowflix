@@ -1946,7 +1946,6 @@ function adminShell(active, title, subtitle, body) {
   const items = [
     ["dashboard","Vue d’ensemble","layout-dashboard"],
     ["tools","Outils du catalogue","database"],
-    ["avatars","Organisation des avatars","images"],
     ["notifications","Notifications clients","bell"]
   ];
   showModal('<div class="profile-screen admin-screen admin-dashboard">' +
@@ -1962,7 +1961,6 @@ function adminShell(active, title, subtitle, body) {
 async function openAdminSection(section) {
   if (state.user?.role !== "admin") return openAdminPanel();
   if (section === "tools") return openAdminTools();
-  if (section === "avatars") return openAdminAvatarOrder();
   if (section === "notifications") return openAdminNotifications();
   if (section === "dashboard") return openAdminDashboard();
   return openAdminDashboard();
@@ -2168,74 +2166,6 @@ async function loadAvatarOrders() {
   try { const data=await api("/api/avatar-orders",{cache:"no-store"}); applyAvatarOrder(data.libraryOrder); applyCharacterOrder(); }
   catch(error) { console.warn("Ordre des avatars indisponible :",error.message); }
 }
-async function openAdminAvatarOrder() {
-  try {
-    const data=await api("/api/avatar-orders",{cache:"no-store"});
-    if(Array.isArray(data.libraryOrder))applyAvatarOrder(data.libraryOrder);
-    applyCharacterOrder();
-    const renderTiles=items=>items.map(item=>'<button type="button" class="avatar-order-tile" data-avatar-order-tile data-image="'+escapeHtml(item.image)+'" title="Maintiens puis déplace '+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.image)+'" alt=""><span>'+escapeHtml(item.name)+'</span><small>Maintenir pour déplacer</small></button>').join("");
-    adminShell("avatars",'Organisation des <span>avatars</span>',"Déplace les avatars dans l’ordre souhaité. Les 8 premiers seront automatiquement affichés dans la rangée des profils.",
-      '<section class="avatar-order-section"><h3>Toute la bibliothèque</h3><p>Les 8 premiers avatars de cette liste seront visibles dans les profils.</p><div class="avatar-order-grid" data-avatar-order-grid="library">'+renderTiles(PROFILE_LIBRARY_OPTIONS)+'</div></section>'+
-      '<button type="button" class="button button-primary form-submit" id="saveAvatarOrder">Enregistrer l’ordre pour tout le monde</button><p class="form-error" id="avatarOrderError" aria-live="polite"></p>');
-    let holdTimer=null, dragging=null, startX=0, startY=0, activeGrid=null, activePointerId=null, holdCancelled=false;
-    modalContent.querySelectorAll("[data-avatar-order-tile]").forEach(tile=>{
-      tile.draggable=false;
-      const image=tile.querySelector("img"); if(image) image.draggable=false;
-    });
-    modalContent.querySelectorAll("[data-avatar-order-grid]").forEach(grid=>{
-      grid.addEventListener("pointerdown",event=>{
-        const tile=event.target.closest("[data-avatar-order-tile]");
-        if(!tile || (event.pointerType==="mouse" && event.button!==0)) return;
-        clearTimeout(holdTimer); holdCancelled=false;
-        startX=event.clientX; startY=event.clientY; activeGrid=grid; activePointerId=event.pointerId;
-        try{grid.setPointerCapture(event.pointerId);}catch{}
-        event.preventDefault();
-        holdTimer=setTimeout(()=>{
-          if(activeGrid!==grid || holdCancelled) return;
-          dragging=tile;
-          tile.classList.add("is-avatar-dragging");
-          grid.classList.add("is-avatar-reordering");
-        },450);
-      });
-      grid.addEventListener("pointermove",event=>{
-        if(activeGrid!==grid || event.pointerId!==activePointerId) return;
-        if(!dragging){
-          if(Math.hypot(event.clientX-startX,event.clientY-startY)>14){
-            holdCancelled=true; clearTimeout(holdTimer); holdTimer=null;
-          }
-          return;
-        }
-        event.preventDefault();
-        const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-avatar-order-tile]");
-        if(!target || target===dragging || target.parentElement!==grid) return;
-        const rect=target.getBoundingClientRect();
-        const after=event.clientY>rect.top+rect.height/2 ||
-          (Math.abs(event.clientY-(rect.top+rect.height/2))<rect.height/2 && event.clientX>rect.left+rect.width/2);
-        grid.insertBefore(dragging,after?target.nextSibling:target);
-      });
-      const finish=event=>{
-        if(event && activePointerId!==null && event.pointerId!==activePointerId) return;
-        clearTimeout(holdTimer); holdTimer=null;
-        if(dragging){dragging.classList.remove("is-avatar-dragging");grid.classList.remove("is-avatar-reordering");}
-        dragging=null; activeGrid=null; activePointerId=null; holdCancelled=false;
-      };
-      grid.addEventListener("pointerup",finish);
-      grid.addEventListener("pointercancel",finish);
-      grid.addEventListener("lostpointercapture",finish);
-      grid.addEventListener("click",event=>{if(holdCancelled || dragging) {event.preventDefault();event.stopPropagation();}},true);
-    });
-    $("#saveAvatarOrder").onclick=async()=>{
-      const button=$("#saveAvatarOrder"),error=$("#avatarOrderError");
-      const readOrder=key=>Array.from(modalContent.querySelector('[data-avatar-order-grid="'+key+'"]').querySelectorAll("[data-avatar-order-tile]")).map(tile=>tile.dataset.image);
-      const libraryOrder=readOrder("library");
-      const payload={characterOrder:libraryOrder.slice(0,8),libraryOrder};
-      button.disabled=true;button.textContent="Enregistrement…";error.textContent="";
-      try{await api("/api/admin/avatar-orders",{method:"PUT",body:JSON.stringify(payload)});applyAvatarOrder(payload.libraryOrder);applyCharacterOrder();toast("Ordre des avatars enregistré pour tout le monde.");button.textContent="Ordre enregistré ✓";}
-      catch(e){error.textContent=e.message;button.disabled=false;button.textContent="Enregistrer l’ordre pour tout le monde";}
-    };
-  }catch(e){adminShell("avatars",'Organisation des <span>avatars</span>',"Impossible de charger les avatars.",'<p class="form-error">'+escapeHtml(e.message)+'</p><button class="button button-primary" id="retryAvatarOrder">Réessayer</button>');$("#retryAvatarOrder").onclick=openAdminAvatarOrder;}
-}
-
 async function openAdminTools() {
   try {
     const data=await api("/api/admin/overview");
