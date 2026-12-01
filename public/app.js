@@ -4636,6 +4636,7 @@ function initNeoPassPage(){
   const radios=[...document.querySelectorAll('input[name="neoPassDuration"]')];
   const total=$("#neoPassTotal"),summary=$("#neoPassSummary"),monthly=$("#neoPassMonthly"),subscribe=$("#neoPassSubscribe");
   const euro=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+  if(radios.length&&!radios.some(r=>r.checked))radios[3].checked=true;
   function update(){
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price),per=Number(selected.dataset.monthly);
@@ -4643,9 +4644,19 @@ function initNeoPassPage(){
     if(summary)summary.textContent="Abonnement "+(months===12?"1 an":months+" mois");
     if(monthly)monthly.textContent="soit "+euro(per)+"/mois";
     if(subscribe)subscribe.textContent="S’abonner · "+euro(price);
-    document.querySelectorAll(".neo-pass-plan").forEach(label=>label.classList.toggle("is-popular",label.querySelector("input").value==="12"));
+    document.querySelectorAll(".neo-pass-plan").forEach(label=>{
+      const radio=label.querySelector("input");
+      label.classList.toggle("is-selected",radio===selected);
+      label.classList.toggle("is-popular",radio.value==="12");
+    });
   }
-  radios.forEach(r=>r.addEventListener("change",update));
+  radios.forEach(r=>{
+    r.addEventListener("change",update);
+    r.closest(".neo-pass-plan")?.addEventListener("click",()=>{
+      r.checked=true;
+      update();
+    });
+  });
   update();
   if(subscribe)subscribe.addEventListener("click",()=>{
     const selected=radios.find(r=>r.checked)||radios[3];
