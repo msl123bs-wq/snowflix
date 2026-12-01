@@ -6630,3 +6630,37 @@ body.view-pass #passPage { display:block !important; }
   .neo-pass-keybox button { min-height:50px; }
   .neo-pass-trust { gap:14px; font-size:11px; }
 }
+
+/* Reduce the entire subscription content to the reference's more compact scale.
+   The original PopCiné site header remains untouched. */
+@media (min-width:761px) {
+  body.view-pass .neo-pass-content {
+    zoom:.86;
+    max-width:1735px;
+  }
+}
+@media (max-width:760px) {
+  body.view-pass .neo-pass-content {
+    padding:24px 12px 30px;
+  }
+  body.view-pass .neo-pass-heading h1 { font-size:28px; }
+  body.view-pass .neo-pass-heading div { font-size:12px; }
+  body.view-pass .neo-pass-heading { margin-bottom:22px; }
+  body.view-pass .neo-pass-pricing { padding:13px; }
+  body.view-pass .neo-pass-plans { gap:8px; }
+  body.view-pass .neo-pass-plan { min-height:68px; padding:11px 10px; }
+  body.view-pass .neo-pass-plan-copy strong { font-size:12px; }
+  body.view-pass .neo-pass-plan-copy small { font-size:10px; }
+  body.view-pass .neo-pass-plan-price { font-size:14px; }
+  body.view-pass .neo-pass-total { margin-top:18px; padding-top:18px; }
+  body.view-pass .neo-pass-total > div:first-child strong { font-size:30px; }
+  body.view-pass .neo-pass-subscribe { min-height:50px; margin-top:18px; font-size:13px; }
+  body.view-pass .neo-pass-benefits li { font-size:12px; min-height:40px; }
+  body.view-pass .neo-pass-benefits li span { width:36px; height:36px; flex-basis:36px; font-size:17px; }
+  body.view-pass .neo-pass-keybox { margin-top:22px; padding:14px; }
+  body.view-pass .neo-pass-keybox > strong { font-size:14px; }
+  body.view-pass .neo-pass-keybox p { font-size:12px; }
+  body.view-pass .neo-pass-keybox input { height:48px; font-size:13px; }
+  body.view-pass .neo-pass-keybox button { min-height:44px; font-size:13px; }
+  body.view-pass .neo-pass-trust { margin-top:20px; font-size:10px; }
+}
