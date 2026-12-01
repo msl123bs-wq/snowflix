@@ -17,8 +17,6 @@ const state = {
   cartoonsOfMoment: [],
   topRatedTitles: [],
   topRatedLoaded: false,
-  weeklyPick: null,
-  weeklyPickLoaded: false,
   heroTitles: [],
   heroIndex: 0,
   heroTimer: null,
@@ -809,7 +807,6 @@ function saveHomeSectionsCache() {
       animeOfMoment: keepArray(state.animeOfMoment, "animeOfMoment"),
       cartoonsOfMoment: keepArray(state.cartoonsOfMoment, "cartoonsOfMoment"),
       topRatedTitles: keepArray(state.topRatedTitles, "topRatedTitles"),
-      weeklyPick: state.weeklyPick || previous?.weeklyPick || null
     };
     localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(snapshot));
   } catch (error) {
@@ -827,14 +824,12 @@ function restoreHomeSectionsCache() {
     state.animeOfMoment = Array.isArray(cached.animeOfMoment) ? cached.animeOfMoment : [];
     state.cartoonsOfMoment = Array.isArray(cached.cartoonsOfMoment) ? cached.cartoonsOfMoment : [];
     state.topRatedTitles = Array.isArray(cached.topRatedTitles) ? cached.topRatedTitles : [];
-    state.weeklyPick = cached.weeklyPick || null;
     renderTrending();
     renderFilmsOfMoment();
     renderSeriesOfMoment();
     renderAnimeOfMoment();
     renderCartoonsOfMoment();
     renderTopRated();
-    renderWeeklyPick();
     return true;
   } catch {
     return false;
@@ -906,30 +901,6 @@ async function loadTopRated() {
     saveHomeSectionsCache();
   } catch (e) {
     console.warn("Meilleurs contenus notés indisponibles :", e.message);
-  }
-}
-
-function renderWeeklyPick() {
-  const section = $("#weeklyPickSection");
-  const cardEl = $("#weeklyPickCard");
-  if (!section || !cardEl) return;
-  const title = state.weeklyPick;
-  const visible = state.view === "home" && !state.search && Boolean(title);
-  section.hidden = !visible;
-  if (!visible) return;
-  cardEl.innerHTML = '<div class="weekly-pick-art" style="' + (title.backdrop && /^https:\/\/\//i.test(title.backdrop) ? 'background-image:linear-gradient(90deg,rgba(15,7,22,.96),rgba(15,7,22,.62) 58%,rgba(15,7,22,.18)),url(&quot;' + escapeHtml(title.backdrop) + '&quot;)' : '') + '"><div class="weekly-pick-copy"><span class="weekly-pick-kicker">LA SÉLECTION DE LA SEMAINE</span><h2>' + escapeHtml(title.name) + '</h2><p>' + escapeHtml([typeLabel(title.type), title.year, title.rating].filter(Boolean).join(" · ")) + '</p><p class="weekly-pick-description">' + escapeHtml(title.description || "La recommandation de la semaine par PopCiné.") + '</p><button class="button button-primary" type="button" data-title="' + escapeHtml(title.id) + '">Découvrir ce contenu <span aria-hidden="true">→</span></button></div></div>';
-}
-
-async function loadWeeklyPick() {
-  if (state.weeklyPickLoaded) return;
-  state.weeklyPickLoaded = true;
-  try {
-    const data = await api("/api/weekly-pick");
-    state.weeklyPick = data.title || null;
-    renderWeeklyPick();
-    saveHomeSectionsCache();
-  } catch (e) {
-    console.warn("Choix de la semaine indisponible :", e.message);
   }
 }
 
@@ -1617,7 +1588,6 @@ document.querySelectorAll("[data-view]").forEach(button => {
   renderAnimeOfMoment();
   renderCartoonsOfMoment();
   renderTopRated();
-  renderWeeklyPick();
   document.body.classList.toggle("view-requests", state.view === "requests");
   renderRequests();
 }
@@ -1680,10 +1650,6 @@ document.querySelectorAll("[data-view]").forEach(button => {
 $("#heroDots").addEventListener("click", e => {
   const dot = e.target.closest("[data-hero-index]");
   if (dot) renderFeaturedHero(Number(dot.dataset.heroIndex));
-});
-$("#weeklyPickCard").addEventListener("click", e => {
-  const item = e.target.closest("[data-title]");
-  if (item) openTitle(item.dataset.title);
 });
 
 // Défilement horizontal par maintien + glissement à la souris.
@@ -2059,9 +2025,8 @@ async function openAdminNotifications(){
 
 async function openAdminContents() {
   try {
-    const [data, weeklyData] = await Promise.all([api("/api/admin/titles"), api("/api/weekly-pick")]);
+    const data = await api("/api/admin/titles");
     const titles = Array.isArray(data.titles) ? data.titles : [];
-    let weeklyPickId = weeklyData.title ? String(weeklyData.title.id) : "";
     let visibleAdminCount = 40;
     let filteredTitles = titles;
     adminShell("contents", 'Gestion des <span>contenus</span>', "Ajoute, modifie et organise les films, séries et autres contenus.",
@@ -2077,36 +2042,10 @@ async function openAdminContents() {
         '<div class="admin-title-meta"><strong>' + escapeHtml(t.name) + '</strong><small>' + escapeHtml(typeLabel(t.type)) + (t.year ? ' · ' + escapeHtml(t.year) : '') + '</small></div>' +
         '<select class="admin-category-select" data-admin-category="' + t.id + '" aria-label="Déplacer ' + escapeHtml(t.name) + ' vers une catégorie">' +
         [['film','Film'],['serie','Série'],['anime','Anime'],['dessin','Dessin animé'],['jeunesse','Jeunesse'],['kdrama','K-Drama'],['documentaire','Documentaire'],['reality','Télé-réalité'],['talkshow','Talk-show']].map(([value,label]) => '<option value="' + value + '" ' + (t.type===value?'selected':'') + '>' + label + '</option>').join("") +
-        '</select><button class="button button-glass admin-weekly-pick ' + (weeklyPickId===String(t.id)?'selected':'') + '" data-admin-weekly-pick="' + t.id + '" type="button">' + (weeklyPickId===String(t.id)?'★ Choisi':'☆ Choisir semaine') + '</button><button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' + (["serie","anime","dessin","jeunesse","kdrama"].includes(t.type) ? '<button class="button button-glass" data-admin-episodes="' + t.id + '" type="button">Gérer les épisodes / TMDB</button>' : '<button class="button button-glass" data-admin-tmdb-movie="' + t.id + '" type="button">Remplacer la fiche par TMDB</button>') + '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
+        '</select><button class="button button-glass admin-edit" data-admin-edit="' + t.id + '" type="button">Modifier</button>' + (["serie","anime","dessin","jeunesse","kdrama"].includes(t.type) ? '<button class="button button-glass" data-admin-episodes="' + t.id + '" type="button">Gérer les épisodes / TMDB</button>' : '<button class="button button-glass" data-admin-tmdb-movie="' + t.id + '" type="button">Remplacer la fiche par TMDB</button>') + '<button class="button button-glass admin-delete" data-admin-delete="' + t.id + '" type="button" aria-label="Supprimer ' + escapeHtml(t.name) + '">×</button></div>'
       ).join("") : '<p class="empty-state">Aucun contenu trouvé.</p>';
       more.hidden = shown.length >= filteredTitles.length;
       more.textContent = "Afficher " + Math.min(40,filteredTitles.length-shown.length) + " contenus de plus";
-      list.querySelectorAll("[data-admin-weekly-pick]").forEach(button => {
-        button.onclick = async () => {
-          const title = titles.find(t => String(t.id) === button.dataset.adminWeeklyPick);
-          if (!title) return;
-          button.disabled = true;
-          try {
-            if (weeklyPickId === String(title.id)) {
-              await api("/api/admin/weekly-pick", { method: "DELETE" });
-              weeklyPickId = "";
-              state.weeklyPick = null;
-              toast("Choix de la semaine retiré.");
-            } else {
-              await api("/api/admin/weekly-pick/" + encodeURIComponent(title.id), { method: "PUT" });
-              weeklyPickId = String(title.id);
-              state.weeklyPick = title;
-              toast(title.name + " est le choix de la semaine !");
-            }
-            state.weeklyPickLoaded = true;
-            renderWeeklyPick();
-            renderAdminList();
-          } catch (e) {
-            button.disabled = false;
-            toast(e.message);
-          }
-        };
-      });
       list.querySelectorAll("[data-admin-edit]").forEach(button => button.onclick = () => openAdminEditor(titles.find(t => String(t.id)===button.dataset.adminEdit)));
       list.querySelectorAll("[data-admin-episodes]").forEach(button => button.onclick = () => { const title=titles.find(t=>String(t.id)===button.dataset.adminEpisodes); if(title) openAdminEpisodes(title.id,title.name); });
       list.querySelectorAll("[data-admin-tmdb-movie]").forEach(button => {
@@ -4775,7 +4714,7 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
-  await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated()]);
+  await Promise.all([loadTrending(), loadTopRated()]);
   if (!$("#hero")?.classList.contains("is-ready")) {
     // Si aucune sélection « À la une » n'est disponible, garder le loader
     // visible au moins une seconde avant d'afficher le fallback.
