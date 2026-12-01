@@ -4601,6 +4601,7 @@ async function init() {
   else if (path === ROUTES.tv) goToView("tv", { replace: true, noScroll: true });
   else if (path === ROUTES.shorts || /^\/shorts\/\d+$/.test(path)) goToView("shorts", { replace: true, noScroll: true });
   else if (path === ROUTES.requests) goToView("requests", { replace: true, noScroll: true });
+  else if (path === ROUTES.pass) goToView("pass", { replace: true, noScroll: true });
   else if (path === ROUTES.favorites && state.user && state.activeProfile) await loadFavorites(false);
   else if (path === ROUTES.space) openMySpace(false);
   else if (path === ROUTES.news) goToView("news", { replace: true, noScroll: true });
