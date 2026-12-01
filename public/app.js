@@ -37,7 +37,7 @@ let titlesLoadPromise = null;
 
 const backdrop = $("#modalBackdrop");
 
-const ROUTES = { home: "/", catalogue: "/catalogue", shorts: "/shorts", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca", conditions: "/conditions" };
+const ROUTES = { home: "/", catalogue: "/catalogue", shorts: "/shorts", favorites: "/ma-liste", tv: "/tv", requests: "/demandes", pass: "/pass", space: "/mon-espace", news: "/nouveautes", dmca: "/dmca", conditions: "/conditions" };
 function setRoute(path, replace = false) {
   if (window.location.pathname === path) return;
   window.history[replace ? "replaceState" : "pushState"]({}, "", path);
@@ -58,6 +58,11 @@ function goToView(view, options = {}) {
     state.view = "requests"; state.filter = "all"; state.search = ""; state.requestsLoading = true;
     render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     loadRequests(); return;
+  }
+  if (view === "pass") {
+    state.view = "pass"; state.filter = "all"; state.search = "";
+    render(); if (!options.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
   }
   state.view = view === "catalogue" ? "catalogue" : "home";
   state.filter = "all";
@@ -100,6 +105,7 @@ function handleRouteChange() {
   if (path === ROUTES.shorts || /^\/shorts\/\d+$/.test(path)) return goToView("shorts", { replace: true });
   if (path === ROUTES.favorites) return loadFavorites(false);
   if (path === ROUTES.requests) return goToView("requests", { replace: true });
+  if (path === ROUTES.pass) return goToView("pass", { replace: true });
   if (path === ROUTES.space) return openMySpace(false);
   closeModal();
   goToView("home", { replace: true });
@@ -1589,6 +1595,9 @@ document.querySelectorAll("[data-view]").forEach(button => {
   renderCartoonsOfMoment();
   renderTopRated();
   document.body.classList.toggle("view-requests", state.view === "requests");
+  document.body.classList.toggle("view-pass", state.view === "pass");
+  const passPage = $("#passPage");
+  if (passPage) passPage.hidden = state.view !== "pass";
   renderRequests();
 }
 
@@ -4541,6 +4550,7 @@ async function init() {
   else if (initialPath === ROUTES.shorts || /^\/shorts\/\d+$/.test(initialPath)) state.view = "shorts";
   else if (initialPath === ROUTES.favorites) state.view = "favorites";
   else if (initialPath === ROUTES.requests) { state.view = "requests"; state.requestsLoading = true; }
+  else if (initialPath === ROUTES.pass) state.view = "pass";
   else if (initialPath === ROUTES.space) state.view = "space";
   else if (initialPath === ROUTES.news) state.view = "news";
   else if (initialPath === ROUTES.dmca) state.view = "dmca";
@@ -4622,9 +4632,11 @@ async function init() {
 
 document.addEventListener("click", event => {
   const discoverPassBanner = event.target.closest("#discoverPassBanner");
-  if (!discoverPassBanner) return;
+  const passPurchaseButton = event.target.closest("#passPurchaseButton");
+  if (!discoverPassBanner && !passPurchaseButton) return;
   event.preventDefault();
   event.stopPropagation();
+  if (passPurchaseButton && !state.user) return openAuth("login");
   openLifetimeAccess().catch(error => {
     console.error("Ouverture du Passe PopCiné impossible :", error);
     toast("Impossible d’ouvrir le Passe pour le moment. Réessaie dans un instant.");
