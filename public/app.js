@@ -834,7 +834,7 @@ function restoreHomeSectionsCache() {
     renderAnimeOfMoment();
     renderCartoonsOfMoment();
     renderTopRated();
-
+    renderWeeklyPick();
     return true;
   } catch {
     return false;
@@ -906,6 +906,30 @@ async function loadTopRated() {
     saveHomeSectionsCache();
   } catch (e) {
     console.warn("Meilleurs contenus notés indisponibles :", e.message);
+  }
+}
+
+function renderWeeklyPick() {
+  const section = $("#weeklyPickSection");
+  const cardEl = $("#weeklyPickCard");
+  if (!section || !cardEl) return;
+  const title = state.weeklyPick;
+  const visible = state.view === "home" && !state.search && Boolean(title);
+  section.hidden = !visible;
+  if (!visible) return;
+  cardEl.innerHTML = '<div class="weekly-pick-art" style="' + (title.backdrop && /^https:\/\/\//i.test(title.backdrop) ? 'background-image:linear-gradient(90deg,rgba(15,7,22,.96),rgba(15,7,22,.62) 58%,rgba(15,7,22,.18)),url(&quot;' + escapeHtml(title.backdrop) + '&quot;)' : '') + '"><div class="weekly-pick-copy"><span class="weekly-pick-kicker">LA SÉLECTION DE LA SEMAINE</span><h2>' + escapeHtml(title.name) + '</h2><p>' + escapeHtml([typeLabel(title.type), title.year, title.rating].filter(Boolean).join(" · ")) + '</p><p class="weekly-pick-description">' + escapeHtml(title.description || "La recommandation de la semaine par PopCiné.") + '</p><button class="button button-primary" type="button" data-title="' + escapeHtml(title.id) + '">Découvrir ce contenu <span aria-hidden="true">→</span></button></div></div>';
+}
+
+async function loadWeeklyPick() {
+  if (state.weeklyPickLoaded) return;
+  state.weeklyPickLoaded = true;
+  try {
+    const data = await api("/api/weekly-pick");
+    state.weeklyPick = data.title || null;
+    renderWeeklyPick();
+    saveHomeSectionsCache();
+  } catch (e) {
+    console.warn("Choix de la semaine indisponible :", e.message);
   }
 }
 
@@ -1593,7 +1617,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
   renderAnimeOfMoment();
   renderCartoonsOfMoment();
   renderTopRated();
-
+  renderWeeklyPick();
   document.body.classList.toggle("view-requests", state.view === "requests");
   renderRequests();
 }
@@ -2075,7 +2099,7 @@ async function openAdminContents() {
               toast(title.name + " est le choix de la semaine !");
             }
             state.weeklyPickLoaded = true;
-
+            renderWeeklyPick();
             renderAdminList();
           } catch (e) {
             button.disabled = false;
@@ -4751,7 +4775,7 @@ async function init() {
     render();
     if (state.user && !state.activeProfile) showProfileChooser();
   }
-  await Promise.all([loadTrending(), loadTopRated()]);
+  await Promise.all([loadWeeklyPick(), loadTrending(), loadTopRated()]);
   if (!$("#hero")?.classList.contains("is-ready")) {
     // Si aucune sélection « À la une » n'est disponible, garder le loader
     // visible au moins une seconde avant d'afficher le fallback.
