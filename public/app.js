@@ -4668,7 +4668,7 @@ function initNeoPassPage(){
   if(activate)activate.addEventListener("click",()=>{
     const input=$("#neoPassKey"),status=$("#neoPassKeyStatus"),key=String(input?.value||"").trim().toUpperCase();
     if(!key){if(status)status.textContent="Entre ta clé d’abonnement.";return;}
-    if(status)status.textContent="L’activation des clés NEO doit être reliée à la vérification serveur. Aucune clé n’a été activée.";
+    if(status)status.textContent="L’activation des clés POP doit être reliée à la vérification serveur. Aucune clé n’a été activée.";
   });
   const search=$("#neoPassSearch");
   if(search)search.addEventListener("click",()=>{const input=$("#searchInput");if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}});
