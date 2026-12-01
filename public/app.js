@@ -4630,6 +4630,39 @@ async function init() {
   }
 }
 
+
+/* Pass page selection and UI actions */
+function initNeoPassPage(){
+  const radios=[...document.querySelectorAll('input[name="neoPassDuration"]')];
+  const total=$("#neoPassTotal"),summary=$("#neoPassSummary"),monthly=$("#neoPassMonthly"),subscribe=$("#neoPassSubscribe");
+  const euro=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+  function update(){
+    const selected=radios.find(r=>r.checked)||radios[3];
+    const months=Number(selected.value),price=Number(selected.dataset.price),per=Number(selected.dataset.monthly);
+    if(total)total.textContent=euro(price);
+    if(summary)summary.textContent="Abonnement "+(months===12?"1 an":months+" mois");
+    if(monthly)monthly.textContent="soit "+euro(per)+"/mois";
+    if(subscribe)subscribe.textContent="S’abonner · "+euro(price);
+    document.querySelectorAll(".neo-pass-plan").forEach(label=>label.classList.toggle("is-popular",label.querySelector("input").value==="12"));
+  }
+  radios.forEach(r=>r.addEventListener("change",update));
+  update();
+  if(subscribe)subscribe.addEventListener("click",()=>{
+    const selected=radios.find(r=>r.checked)||radios[3];
+    const months=Number(selected.value),price=Number(selected.dataset.price);
+    toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
+  });
+  const activate=$("#neoPassActivate");
+  if(activate)activate.addEventListener("click",()=>{
+    const input=$("#neoPassKey"),status=$("#neoPassKeyStatus"),key=String(input?.value||"").trim().toUpperCase();
+    if(!key){if(status)status.textContent="Entre ta clé d’abonnement.";return;}
+    if(status)status.textContent="L’activation des clés NEO doit être reliée à la vérification serveur. Aucune clé n’a été activée.";
+  });
+  const search=$("#neoPassSearch");
+  if(search)search.addEventListener("click",()=>{const input=$("#searchInput");if(input){input.focus();input.scrollIntoView({behavior:"smooth",block:"center"});}});
+}
+initNeoPassPage();
+
 document.addEventListener("click", event => {
   const discoverPassBanner = event.target.closest("#discoverPassBanner");
   const passPurchaseButton = event.target.closest("#passPurchaseButton");
