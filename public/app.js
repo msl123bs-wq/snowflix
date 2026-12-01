@@ -1946,7 +1946,6 @@ function adminShell(active, title, subtitle, body) {
   const items = [
     ["dashboard","Vue d’ensemble","layout-dashboard"],
     ["tools","Outils du catalogue","database"],
-    ["notifications","Notifications clients","bell"]
   ];
   showModal('<div class="profile-screen admin-screen admin-dashboard">' +
     '<div class="admin-brand-row"><div><p class="section-overline">POPCINÉ STUDIO · ADMINISTRATION</p><h2>' + title + '</h2><p class="modal-lead">' + subtitle + '</p></div><span class="admin-live-mark">ADMIN</span></div>' +
@@ -1961,7 +1960,6 @@ function adminShell(active, title, subtitle, body) {
 async function openAdminSection(section) {
   if (state.user?.role !== "admin") return openAdminPanel();
   if (section === "tools") return openAdminTools();
-  if (section === "notifications") return openAdminNotifications();
   if (section === "dashboard") return openAdminDashboard();
   return openAdminDashboard();
 }
@@ -1981,44 +1979,6 @@ async function openAdminDashboard() {
     adminShell("dashboard", 'Le cockpit <span>PopCiné</span>', "Les statistiques n’ont pas pu être chargées.", '<p class="form-error">' + escapeHtml(e.message) + '</p><button class="button button-primary form-submit" id="adminOverviewRetry">Réessayer</button>');
     $("#adminOverviewRetry").onclick = openAdminDashboard;
   }
-}
-
-async function openAdminNotifications(){
-  try{
-    const data=await api("/api/admin/notifications");
-    const notifications=Array.isArray(data.notifications)?data.notifications:[];
-    adminShell("notifications",'Notifications <span>clients</span>',"Publie et gère les annonces visibles par tous les comptes PopCiné.",
-      '<form id="adminNotificationForm" class="admin-notification-form"><input type="hidden" name="id" value=""><label class="form-field"><span id="adminNotificationFormTitle">Titre de l’annonce</span><input name="title" maxlength="100" minlength="3" placeholder="Ex. Maintenance prévue" required></label><label class="form-field"><span>Ton message</span><textarea name="message" maxlength="3000" minlength="3" rows="5" placeholder="Écris ton message pour les clients..." required></textarea></label><p class="form-error" id="adminNotificationError" aria-live="polite"></p><div class="admin-notification-form-actions"><button class="button button-primary form-submit" id="adminNotificationSubmit" type="submit">Publier la notification</button><button class="text-button" id="adminNotificationCancel" type="button" hidden>Annuler la modification</button></div></form><h3 class="admin-block-title">Annonces publiées</h3><div class="admin-notification-list">'+(notifications.length?notifications.map(item=>'<article class="admin-notification-row"><div class="admin-notification-row-content"><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.message)+'</p><small>Publiée le '+escapeHtml(item.createdAt?new Date(item.createdAt).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"")+' · Visible par tous les clients</small></div><div class="admin-notification-actions"><button type="button" class="text-button" data-notification-edit="'+Number(item.id)+'">Modifier</button><button type="button" class="text-button admin-notification-delete" data-notification-delete="'+Number(item.id)+'">Supprimer</button></div></article>').join(""):'<p class="empty-state">Tu n’as encore publié aucune annonce.</p>')+'</div>');
-    const form=$("#adminNotificationForm"),titleInput=form.elements.title,messageInput=form.elements.message,idInput=form.elements.id;
-    const submit=$("#adminNotificationSubmit"),cancel=$("#adminNotificationCancel"),error=$("#adminNotificationError");
-    const resetForm=()=>{form.reset();idInput.value="";$("#adminNotificationFormTitle").textContent="Titre de l’annonce";submit.textContent="Publier la notification";cancel.hidden=true;error.textContent="";};
-    cancel.onclick=resetForm;
-    modalContent.querySelectorAll("[data-notification-edit]").forEach(button=>button.onclick=()=>{
-      const item=notifications.find(entry=>Number(entry.id)===Number(button.dataset.notificationEdit));
-      if(!item)return;
-      idInput.value=String(item.id);titleInput.value=item.title;messageInput.value=item.message;
-      $("#adminNotificationFormTitle").textContent="Modifier l’annonce";submit.textContent="Enregistrer les modifications";cancel.hidden=false;error.textContent="";
-      form.scrollIntoView({behavior:"smooth",block:"center"});titleInput.focus();
-    });
-    modalContent.querySelectorAll("[data-notification-delete]").forEach(button=>button.onclick=async()=>{
-      const id=button.dataset.notificationDelete;
-      if(!confirm("Supprimer définitivement cette notification ? Elle disparaîtra aussi chez les clients."))return;
-      button.disabled=true;
-      try{await api("/api/admin/notifications/"+encodeURIComponent(id),{method:"DELETE"});toast("Notification supprimée.");openAdminNotifications();}
-      catch(err){toast(err.message||"Impossible de supprimer la notification.");button.disabled=false;}
-    });
-    form.onsubmit=async e=>{
-      e.preventDefault();
-      const editing=Boolean(idInput.value);
-      const values={title:titleInput.value,message:messageInput.value};
-      submit.disabled=true;cancel.disabled=true;error.textContent="";
-      try{
-        if(editing)await api("/api/admin/notifications/"+encodeURIComponent(idInput.value),{method:"PATCH",body:JSON.stringify(values)});
-        else await api("/api/admin/notifications",{method:"POST",body:JSON.stringify(values)});
-        toast(editing?"Notification modifiée.":"Notification publiée pour tous les clients.");openAdminNotifications();
-      }catch(err){error.textContent=err.message;submit.disabled=false;cancel.disabled=false;}
-    };
-  }catch(err){adminShell("notifications",'Notifications <span>clients</span>',"Impossible de charger les annonces.",'<p class="form-error">'+escapeHtml(err.message)+'</p><button class="button button-primary form-submit" id="adminNotificationsRetry">Réessayer</button>');$("#adminNotificationsRetry").onclick=openAdminNotifications;}
 }
 
 async function openAdminContents() {
