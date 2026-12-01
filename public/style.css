@@ -7263,3 +7263,11 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     flex:0 0 11px;
   }
 }
+
+
+/* Final mobile navigation override: keep all six tabs, including Pass, on one row. */
+@media (max-width:700px) {
+  .mobile-bottom-nav:not(.has-admin) { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
+}
