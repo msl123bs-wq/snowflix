@@ -4671,7 +4671,7 @@ body.view-favorites .empty-state{padding:70px 24px;}
 
 /* Mobile bottom navigation: match the number of visible tabs, no empty slot at the right. */
 @media (max-width:700px) {
-  .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
   .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
   .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
 }
@@ -7128,7 +7128,7 @@ body.view-pass .neo-pass-plan:hover {
   border-color: rgba(232,197,114,.38);
   background: rgba(232,197,114,.045);
 }
-body.view-pass .neo-pass-plan:has(input:checked) {
+body.view-pass .neo-pass-plan.is-selected {
   border-color: #d7b25f;
   background: linear-gradient(115deg, rgba(232,197,114,.14), rgba(188,145,54,.07));
   box-shadow: inset 0 0 0 1px rgba(232,197,114,.12), 0 8px 26px rgba(0,0,0,.12);
