@@ -4644,7 +4644,21 @@ function initNeoPassPage(){
     if(total)total.textContent=euro(price);
     if(summary)summary.textContent="Abonnement "+(months===12?"1 an":months+" mois");
     if(monthly)monthly.textContent="soit "+euro(per)+"/mois";
-    if(subscribe)subscribe.textContent="S’abonner · "+euro(price);
+    if(subscribe){
+      subscribe.textContent="S’abonner · "+euro(price);
+      const isSellAuthPlan=months===1&&price===3.99;
+      if(isSellAuthPlan){
+        subscribe.setAttribute("data-sellauth-shop","284777");
+        subscribe.setAttribute("data-sellauth-shop-url","https://popcine.mysellauth.com");
+        subscribe.setAttribute("data-sellauth-cart",'[{"productId":1010191,"variantId":2169648,"quantity":1}]');
+        subscribe.setAttribute("data-sellauth-theme","dark");
+        subscribe.setAttribute("data-sellauth-currency","EUR");
+        subscribe.setAttribute("data-sellauth-locale","fr");
+        subscribe.setAttribute("data-sellauth-modal","true");
+      }else{
+        ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
+      }
+    }
     document.querySelectorAll(".neo-pass-plan").forEach(label=>{
       const radio=label.querySelector("input");
       label.classList.toggle("is-selected",radio===selected);
@@ -4662,22 +4676,7 @@ function initNeoPassPage(){
   if(subscribe)subscribe.addEventListener("click",()=>{
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
-    if(months===1&&price===3.99){
-      if(!window.sellAuth||typeof window.sellAuth.open!=="function"){
-        toast("Le paiement SellAuth n’a pas pu se charger. Réessaie dans un instant.");
-        return;
-      }
-      window.sellAuth.open({
-        shopId:284777,
-        shopUrl:"https://popcine.mysellauth.com",
-        cart:[{productId:1010191,variantId:2169648,quantity:1}],
-        theme:"dark",
-        currency:"EUR",
-        locale:"fr",
-        modal:true
-      });
-      return;
-    }
+    if(months===1&&price===3.99)return;
     toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
   });
   const activate=$("#neoPassActivate");
