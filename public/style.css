@@ -7246,3 +7246,21 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     align-self:center;
   }
 }
+
+
+/* Pass mobile: keep the complete one-time-payment note on a single line. */
+@media (max-width:760px) {
+  body.view-pass .neo-pass-payment-note {
+    display:flex;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+    width:100%;
+    max-width:100%;
+    gap:5px;
+    font-size:9px;
+    line-height:1.4;
+  }
+  body.view-pass .neo-pass-payment-note svg {
+    flex:0 0 11px;
+  }
+}
