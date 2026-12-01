@@ -7062,3 +7062,23 @@ body.view-pass .neo-pass-trust svg {
   flex:0 0 auto;
   margin:0;
 }
+
+/* Pass: fine-tune the exact inline icons named in the visual feedback. */
+body.view-pass .neo-pass-payment-note {
+  gap: 8px;
+}
+body.view-pass .neo-pass-payment-note svg {
+  transform: translateY(1px);
+}
+body.view-pass .neo-pass-keybox > strong {
+  gap: 10px;
+}
+body.view-pass .neo-pass-keybox > strong svg {
+  transform: translateY(1px);
+}
+body.view-pass .neo-pass-trust span {
+  gap: 10px;
+}
+body.view-pass .neo-pass-trust span svg {
+  transform: translateY(1px);
+}
