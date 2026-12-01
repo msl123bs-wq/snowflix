@@ -41,7 +41,7 @@
 
   <link rel="stylesheet" href="/style.css?v=no-week-section-20261201">
 
-  <script src="/app.js?v=admin-nav-clean-20261201" defer></script>
+  <script src="/app.js?v=pass-page-20261201" defer></script>
 </head>
 
 <body class="hero-loading-lock">
@@ -64,6 +64,7 @@
       <button class="nav-link" data-view="tv" type="button">TV</button>
       <button class="nav-link" data-view="favorites" type="button">Ma liste</button>
       <button class="nav-link" data-view="requests" type="button">Demandes</button>
+      <button class="nav-link" data-view="pass" type="button">Pass</button>
       
 
     </nav>
@@ -304,6 +305,36 @@
       </div>
       <div id="requestsList" class="requests-list" aria-live="polite"><div class="loading-state">Chargement des demandes...</div></div>
       <div class="my-requests-panel" id="myRequestsPanel" hidden><div class="requests-list-heading"><div><p class="section-overline">TON ESPACE</p><h2>Mes <span>demandes</span></h2></div><button class="text-button" id="closeMyRequests" type="button">Fermer ×</button></div><div id="myRequestsList" class="requests-list"></div></div>
+    </section>
+
+    <!-- Passe PopCiné -->
+    <!-- Passe PopCiné : offre actuelle et paiement existant -->
+    <section class="pass-page" id="passPage" hidden aria-label="Passe PopCiné">
+      <header class="pass-page-heading">
+        <p class="section-overline">POPCINÉ · LE PASS</p>
+        <h1>Tout PopCiné, <span>sans limites</span></h1>
+        <p>Un paiement unique pour profiter des avantages du Passe PopCiné, sans renouvellement automatique.</p>
+      </header>
+      <div class="pass-page-grid">
+        <article class="pass-offer-card">
+          <div class="pass-offer-topline"><span class="pass-offer-kicker">LE PASSE POPCINÉ</span><span class="pass-offer-badge">ACCÈS À VIE</span></div>
+          <h2>Le Passe <span>PopCiné</span></h2>
+          <p class="pass-offer-description">Débloque les avantages réservés aux membres du Passe.</p>
+          <div class="pass-price"><strong>4,99 €</strong><span>en un seul paiement</span></div>
+          <button class="button button-primary pass-purchase-button" id="passPurchaseButton" type="button">Obtenir le Passe · 4,99 €</button>
+          <p class="pass-payment-note"><span aria-hidden="true">⌑</span> Paiement unique · Jamais renouvelé automatiquement</p>
+        </article>
+        <section class="pass-benefits-card" aria-label="Avantages du Passe">
+          <p class="section-overline">AU PROGRAMME</p>
+          <ul class="pass-benefits-list">
+            <li><span class="pass-benefit-icon" aria-hidden="true">✦</span><span><strong>Demandes prioritaires</strong><small>Tes demandes de contenus passent en priorité.</small></span></li>
+            <li><span class="pass-benefit-icon" aria-hidden="true">⚑</span><span><strong>Signalements prioritaires</strong><small>Les liens morts que tu signales sont examinés en premier.</small></span></li>
+            <li><span class="pass-benefit-icon" aria-hidden="true">⇩</span><span><strong>Téléchargements</strong><small>Jusqu’à 5 téléchargements selon les avantages du Passe.</small></span></li>
+            <li><span class="pass-benefit-icon" aria-hidden="true">✧</span><span><strong>Badge doré</strong><small>Un badge spécial sur ton profil PopCiné.</small></span></li>
+          </ul>
+          <div class="pass-activation-note"><span aria-hidden="true">✓</span><span><strong>Activation après vérification</strong><small>Une fois le paiement vérifié par le staff, le Passe est activé sur ton compte.</small></span></div>
+        </section>
+      </div>
     </section>
 
     <!-- Catalogue -->
@@ -593,6 +624,7 @@
     <button class="nav-mobile-item" data-view="tv" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 2 4 3 4-3"/></svg></span><span>TV</span></button>
     <button class="nav-mobile-item" data-view="favorites" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></span><span>Ma liste</span></button>
     <button class="nav-mobile-item" data-view="requests" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span>Demandes</span></button>
+    <button class="nav-mobile-item" data-view="pass" type="button"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-2 13H6L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><span>Pass</span></button>
     
     
   </nav>
