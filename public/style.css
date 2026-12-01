@@ -6670,3 +6670,166 @@ body.view-pass #passPage { display:block !important; }
   body.view-pass .neo-pass-keybox button { min-height:44px; font-size:13px; }
   body.view-pass .neo-pass-trust { margin-top:20px; font-size:10px; }
 }
+
+/* Exact desktop proportions transcribed from the supplied Neocine page DOM. */
+@media (min-width:761px) {
+  body.view-pass main {
+    min-height:100vh;
+    padding:64px 0 112px !important;
+    display:flex;
+    flex-direction:column;
+  }
+  body.view-pass #passPage {
+    width:100%;
+    margin:auto;
+  }
+  body.view-pass .neo-pass-content {
+    width:100%;
+    max-width:1100px;
+    box-sizing:border-box;
+    margin:0 auto;
+    padding:24px 20px;
+    zoom:1;
+  }
+  body.view-pass .neo-pass-heading { margin:0 auto; }
+  body.view-pass .neo-pass-heading p {
+    margin:0;
+    font-size:10px;
+    letter-spacing:.24em;
+  }
+  body.view-pass .neo-pass-heading h1 {
+    margin:12px 0 0;
+    font-size:clamp(26px,3vw,38px);
+    line-height:1.2;
+    letter-spacing:-.025em;
+  }
+  body.view-pass .neo-pass-heading div {
+    max-width:660px;
+    margin:10px auto 0;
+    font-size:13px;
+    line-height:1.375;
+  }
+  body.view-pass .neo-pass-columns {
+    grid-template-columns:440px minmax(0,1fr);
+    column-gap:48px;
+    row-gap:0;
+    margin-top:28px;
+    align-items:stretch;
+  }
+  body.view-pass .neo-pass-pricing {
+    padding:24px;
+    border-radius:16px;
+  }
+  body.view-pass .neo-pass-plans { gap:8px; }
+  body.view-pass .neo-pass-plan {
+    min-height:0;
+    padding:12px 16px;
+    gap:12px;
+    border-radius:12px;
+  }
+  body.view-pass .neo-pass-radio {
+    width:18px;
+    height:18px;
+    flex-basis:18px;
+    border-width:2px;
+  }
+  body.view-pass .neo-pass-plan input:checked + .neo-pass-radio:after {
+    width:8px;
+    height:8px;
+  }
+  body.view-pass .neo-pass-plan-copy { gap:2px; }
+  body.view-pass .neo-pass-plan-copy strong { font-size:13.5px; }
+  body.view-pass .neo-pass-plan-copy small { font-size:11px; }
+  body.view-pass .neo-pass-plan-copy em {
+    padding:1px 4px;
+    font-size:9px;
+    margin-left:0;
+  }
+  body.view-pass .neo-pass-plan-copy b {
+    padding:2px 8px;
+    font-size:8.5px;
+    margin-left:0;
+    border-radius:6px;
+  }
+  body.view-pass .neo-pass-plan-price { font-size:15px; }
+  body.view-pass .neo-pass-total {
+    margin-top:20px;
+    padding-top:20px;
+    gap:16px;
+  }
+  body.view-pass .neo-pass-total > div:first-child { gap:8px; }
+  body.view-pass .neo-pass-total small {
+    font-size:10px;
+    letter-spacing:.22em;
+  }
+  body.view-pass .neo-pass-total > div:first-child strong { font-size:28px; }
+  body.view-pass .neo-pass-total-detail { gap:4px; }
+  body.view-pass .neo-pass-total-detail strong { font-size:12.5px; }
+  body.view-pass .neo-pass-total-detail span { font-size:11.5px; }
+  body.view-pass .neo-pass-subscribe {
+    min-height:0;
+    height:auto;
+    margin-top:20px;
+    padding:14px 12px;
+    border-radius:8px;
+    font-size:14px;
+  }
+  body.view-pass .neo-pass-payment-note {
+    margin-top:12px;
+    font-size:10.5px;
+  }
+  body.view-pass .neo-pass-overline {
+    margin:0;
+    font-size:10px;
+    letter-spacing:.22em;
+  }
+  body.view-pass .neo-pass-benefits ul {
+    margin-top:16px;
+    gap:12px;
+  }
+  body.view-pass .neo-pass-benefits li {
+    min-height:0;
+    gap:14px;
+    font-size:13px;
+    line-height:1.375;
+  }
+  body.view-pass .neo-pass-benefits li span {
+    width:36px;
+    height:36px;
+    flex-basis:36px;
+    border-radius:9px;
+    font-size:16px;
+  }
+  body.view-pass .neo-pass-keybox {
+    margin-top:24px;
+    padding:20px;
+    border-radius:12px;
+  }
+  body.view-pass .neo-pass-keybox > strong { font-size:12.5px; }
+  body.view-pass .neo-pass-keybox p {
+    margin:4px 0 0;
+    font-size:11.5px;
+    line-height:1.375;
+  }
+  body.view-pass .neo-pass-keybox > div {
+    gap:8px;
+    margin-top:10px;
+  }
+  body.view-pass .neo-pass-keybox input {
+    height:40px;
+    padding:0 14px;
+    font-size:12.5px;
+  }
+  body.view-pass .neo-pass-keybox button {
+    min-width:0;
+    height:40px;
+    padding:0 16px;
+    font-size:12px;
+  }
+  body.view-pass .neo-pass-trust {
+    gap:28px;
+    margin-top:auto;
+    padding-top:20px;
+    font-size:11.5px;
+  }
+}
