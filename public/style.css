@@ -7233,3 +7233,16 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     transition: none;
   }
 }
+
+
+/* Pass mobile: center the payment lock exactly on the text line. */
+@media (max-width:760px) {
+  body.view-pass .neo-pass-payment-note {
+    align-items:center;
+    line-height:1.4;
+  }
+  body.view-pass .neo-pass-payment-note svg {
+    transform:none;
+    align-self:center;
+  }
+}
