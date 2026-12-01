@@ -2098,9 +2098,9 @@ body {
 }
 
 @media (max-width:700px) {
-  /* 4 onglets standards, 5 quand l’onglet Admin est autorisé. */
-  .mobile-bottom-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  /* 5 onglets standards, 6 quand l’onglet Admin est autorisé. */
+  .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .nav-mobile-item[hidden] { display:none !important; }
   .admin-mobile-item { color:#f4e4bf; }
   .admin-mobile-item .mobile-nav-icon { color:#f4e4bf; }
@@ -6489,4 +6489,50 @@ body.title-detail-route main #titleDetailPage { display: block !important; }
   .mobile-bottom-nav:not(.has-admin) { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
   .mobile-bottom-nav.has-admin { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
   .mobile-bottom-nav .nav-mobile-item[hidden] { display:none !important; }
+}
+
+
+/* Page Pass PopCiné : présentation de l’offre actuelle */
+.pass-page { max-width:1180px; min-height:calc(100vh - 100px); margin:0 auto; padding:56px clamp(18px,5vw,68px) 90px; color:var(--text); }
+.pass-page[hidden] { display:none !important; }
+.pass-page-heading { max-width:760px; margin:0 auto 38px; text-align:center; }
+.pass-page-heading .section-overline { color:var(--accent2); letter-spacing:.22em; font-weight:800; }
+.pass-page-heading h1 { margin:12px 0 16px; font:800 clamp(32px,5vw,56px)/1.08 var(--display); letter-spacing:-.055em; }
+.pass-page-heading h1 span,.pass-offer-card h2 span { color:var(--accent2); }
+.pass-page-heading > p:last-child { max-width:650px; margin:0 auto; color:var(--muted); font-size:14px; line-height:1.75; }
+.pass-page-grid { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:28px; align-items:stretch; }
+.pass-offer-card,.pass-benefits-card { min-width:0; border:1px solid var(--line); border-radius:24px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)); box-shadow:0 24px 70px rgba(0,0,0,.2); }
+.pass-offer-card { padding:clamp(22px,3vw,34px); display:flex; flex-direction:column; }
+.pass-offer-topline { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.pass-offer-kicker { color:var(--muted); font-size:10px; font-weight:900; letter-spacing:.18em; }
+.pass-offer-badge { padding:6px 10px; border:1px solid rgba(232,197,114,.3); border-radius:7px; color:var(--accent2); background:rgba(232,197,114,.1); font-size:9px; font-weight:900; letter-spacing:.12em; }
+.pass-offer-card h2 { margin:30px 0 12px; font:800 clamp(25px,3vw,36px)/1.12 var(--display); letter-spacing:-.04em; }
+.pass-offer-description { margin:0; color:var(--muted); font-size:13px; line-height:1.7; }
+.pass-price { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:28px 0 24px; padding:22px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.pass-price strong { font:800 clamp(38px,5vw,54px)/1 var(--display); letter-spacing:-.05em; }
+.pass-price span { color:var(--muted); font-size:12px; }
+.pass-purchase-button { width:100%; min-height:58px; border-radius:14px; font-size:14px; font-weight:900; }
+.pass-payment-note { display:flex; justify-content:center; align-items:center; gap:8px; margin:16px 0 0; color:var(--muted); font-size:11px; text-align:center; }
+.pass-payment-note span { color:var(--accent2); }
+.pass-benefits-card { padding:clamp(22px,3vw,34px); background:radial-gradient(ellipse at 95% 0,rgba(232,197,114,.09),transparent 42%),rgba(255,255,255,.025); }
+.pass-benefits-card > .section-overline { margin:0 0 22px; color:var(--muted); font-size:10px; font-weight:900; letter-spacing:.2em; }
+.pass-benefits-list { display:grid; gap:17px; margin:0; padding:0; list-style:none; }
+.pass-benefits-list li { display:flex; align-items:center; gap:15px; }
+.pass-benefit-icon { flex:0 0 46px; width:46px; height:46px; display:grid; place-items:center; border:1px solid rgba(232,197,114,.18); border-radius:13px; background:rgba(232,197,114,.06); color:var(--accent2); font-size:19px; }
+.pass-benefits-list li > span:last-child,.pass-activation-note > span:last-child { display:flex; flex-direction:column; gap:5px; }
+.pass-benefits-list strong,.pass-activation-note strong { color:var(--text); font-size:13px; font-weight:800; }
+.pass-benefits-list small,.pass-activation-note small { color:var(--muted); font-size:11px; line-height:1.6; }
+.pass-activation-note { display:flex; align-items:flex-start; gap:12px; margin-top:26px; padding:17px; border:1px solid rgba(232,197,114,.16); border-radius:14px; background:rgba(232,197,114,.045); }
+.pass-activation-note > span:first-child { flex:0 0 26px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:rgba(232,197,114,.13); color:var(--accent2); font-weight:900; }
+body.view-pass main > section:not(#passPage) { display:none !important; }
+body.view-pass #passPage { display:block; }
+body.view-pass .site-footer { display:none !important; }
+@media(max-width:760px) {
+  .pass-page { padding:32px 16px 96px; }
+  .pass-page-heading { margin-bottom:24px; text-align:left; }
+  .pass-page-heading > p:last-child { margin:0; font-size:12px; }
+  .pass-page-grid { grid-template-columns:1fr; gap:16px; }
+  .pass-offer-card,.pass-benefits-card { border-radius:18px; }
+  .pass-offer-card h2 { margin-top:23px; }
+  .pass-benefits-list { gap:14px; }
 }
