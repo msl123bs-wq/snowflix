@@ -7027,3 +7027,38 @@ html:has(body.view-pass) {
 body.view-pass {
   background: #0b0812 !important;
 }
+
+
+/* Pass: align inline icons to the text baseline and add consistent breathing room. */
+body.view-pass .neo-pass-payment-note {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+body.view-pass .neo-pass-payment-note svg {
+  display:block;
+  flex:0 0 auto;
+  margin:0;
+}
+body.view-pass .neo-pass-keybox > strong {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+body.view-pass .neo-pass-keybox > strong svg {
+  display:block;
+  flex:0 0 auto;
+  margin:0;
+}
+body.view-pass .neo-pass-trust span {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  line-height:1.4;
+}
+body.view-pass .neo-pass-trust svg {
+  display:block;
+  flex:0 0 auto;
+  margin:0;
+}
