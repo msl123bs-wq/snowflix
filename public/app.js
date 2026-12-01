@@ -4662,6 +4662,11 @@ function initNeoPassPage(){
   if(subscribe)subscribe.addEventListener("click",()=>{
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
+    if(months===1&&price===3.99){
+      const checkoutUrl="https://popcine.mysellauth.com/checkout-link?cart[0][productId]=1010191&cart[0][variantId]=2169648&cart[0][quantity]=1";
+      window.open(checkoutUrl,"_blank","noopener,noreferrer");
+      return;
+    }
     toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
   });
   const activate=$("#neoPassActivate");
