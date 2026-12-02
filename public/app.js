@@ -4637,17 +4637,14 @@ function initNeoPassPage(){
   const radios=[...document.querySelectorAll('input[name="neoPassDuration"]')];
   const total=$("#neoPassTotal"),summary=$("#neoPassSummary"),monthly=$("#neoPassMonthly"),subscribe=$("#neoPassSubscribe");
   const euro=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-  if(radios.length&&!radios.some(r=>r.checked))radios[0].checked=true;
+  if(radios.length&&!radios.some(r=>r.checked))radios[3].checked=true;
   function update(){
-    const selected=radios.find(r=>r.checked)||radios[0];
+    const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price),per=Number(selected.dataset.monthly);
     if(total)total.textContent=euro(price);
     if(summary)summary.textContent="Abonnement "+(months===12?"1 an":months+" mois");
     if(monthly)monthly.textContent="soit "+euro(per)+"/mois";
-    if(subscribe){
-      subscribe.textContent="S’abonner · "+euro(price);
-      ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
-    }
+    if(subscribe)subscribe.textContent="S’abonner · "+euro(price);
     document.querySelectorAll(".neo-pass-plan").forEach(label=>{
       const radio=label.querySelector("input");
       label.classList.toggle("is-selected",radio===selected);
@@ -4663,32 +4660,9 @@ function initNeoPassPage(){
   });
   update();
   if(subscribe)subscribe.addEventListener("click",()=>{
-    const selected=radios.find(r=>r.checked)||radios[0];
+    const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
-    if(months===1&&price===3.99){
-      const checkout=window.sellAuth&&window.sellAuth.open;
-      if(typeof checkout==="function"){
-        try{
-          checkout.call(window.sellAuth,{
-            shopId:284777,
-            shopUrl:"https://popcine.mysellauth.com",
-            cart:[{productId:1010191,variantId:2169648,quantity:1}],
-            currency:"EUR",
-            locale:"fr",
-            theme:"dark",
-            modal:true
-          });
-          return;
-        }catch(error){
-          console.error("SellAuth modal failed to open:",error);
-        }
-      }else{
-        console.error("SellAuth v3 script did not load.");
-      }
-      toast("Le paiement intégré n’a pas chargé. Reste sur PopCiné et recharge la page, puis réessaie.");
-      return;
-    }
-    toast("Cette formule n’est pas encore reliée au paiement SellAuth. Aucun paiement n’a été lancé.");
+    toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
   });
   const activate=$("#neoPassActivate");
   if(activate)activate.addEventListener("click",()=>{
