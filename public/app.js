@@ -231,7 +231,7 @@ function card(title, isFirstTrending = false) {
     </article>`;
   }
     return `
-    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}" data-preview-duration="${escapeHtml(title.duration || "")}" data-preview-release-date="${escapeHtml(title.releaseDate || "")}" data-preview-first-trending="${isFirstTrending ? "true" : "false"}">
+    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}" data-preview-duration="${escapeHtml(title.duration || "")}" data-preview-release-date="${escapeHtml(title.releaseDate || "")}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
         <span class="poster-badge">
@@ -518,73 +518,6 @@ function showPosterPreview(card) {
     }
   });
 }
-
-// Sur mobile, le premier tap sur la première affiche des tendances révèle son panneau.
-let firstTrendingTouchCard = null;
-let firstTrendingTouchPanel = null;
-function closeFirstTrendingTouchPanel() {
-  if (firstTrendingTouchPanel) firstTrendingTouchPanel.remove();
-  firstTrendingTouchPanel = null;
-  firstTrendingTouchCard = null;
-}
-function showFirstTrendingTouchPanel(card) {
-  closeFirstTrendingTouchPanel();
-  const rect = card.querySelector(".poster")?.getBoundingClientRect();
-  if (!rect) return;
-  const panel = document.createElement("div");
-  panel.className = "poster-hover-preview-info trending-first-hover-info";
-  const title = document.createElement("strong");
-  title.textContent = card.dataset.previewName || "";
-  title.style.cssText = "display:block;margin:0 0 10px;color:#fff;font-size:18px;line-height:1.25;font-weight:400";
-  const meta = document.createElement("div");
-  meta.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px";
-  const runtime = Number(card.dataset.previewDuration);
-  const duration = Number.isFinite(runtime) && runtime > 0
-    ? (Math.floor(runtime / 60) ? Math.floor(runtime / 60) + "h" + String(runtime % 60).padStart(2, "0") : runtime + " min") : "";
-  const date = card.dataset.previewReleaseDate;
-  const release = date && /^\d{4}-\d{2}-\d{2}$/.test(date)
-    ? new Date(date + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"})
-    : card.dataset.previewYear || "";
-  [card.dataset.previewType, duration, release].filter(Boolean).forEach(value => {
-    const chip = document.createElement("span");
-    chip.textContent = value;
-    chip.style.cssText = "display:inline-flex;align-items:center;min-height:26px;padding:5px 8px;border-radius:3px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;line-height:1;font-weight:500";
-    meta.appendChild(chip);
-  });
-  const description = document.createElement("p");
-  description.textContent = card.dataset.previewDescription || "";
-  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin:0;color:#f0eee9;font-size:14px;font-weight:500;line-height:1.4;max-height:5.6em";
-  panel.append(title, meta, description);
-  const width = Math.min(rect.width, window.innerWidth - 24);
-  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-  panel.style.cssText = "position:fixed;top:" + Math.max(8, rect.top - 8) + "px;left:" + left + "px;width:" + width + "px;box-sizing:border-box;z-index:2147483002;padding:16px 20px;border-radius:0 0 10px 10px;background:rgb(31,43,71);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.38);opacity:0;transform:translateY(-8px);transition:top 750ms cubic-bezier(.22,.75,.25,1),opacity 750ms ease;pointer-events:none";
-  document.body.appendChild(panel);
-  panel.getBoundingClientRect();
-  requestAnimationFrame(() => {
-    panel.style.top = Math.round(rect.bottom) + "px";
-    panel.style.opacity = "1";
-    panel.style.transform = "translateY(0)";
-  });
-  firstTrendingTouchCard = card;
-  firstTrendingTouchPanel = panel;
-}
-document.addEventListener("click", event => {
-  if (!window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
-  const card = event.target.closest && event.target.closest('.title-card[data-preview-first-trending="true"]');
-  if (card) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (firstTrendingTouchCard === card) {
-      const id = card.dataset.title;
-      closeFirstTrendingTouchPanel();
-      openTitle(id);
-    } else {
-      showFirstTrendingTouchPanel(card);
-    }
-    return;
-  }
-  if (firstTrendingTouchPanel && !firstTrendingTouchPanel.contains(event.target)) closeFirstTrendingTouchPanel();
-}, true);
 
 // Un clic doit toujours ouvrir la fiche normalement : on annule immédiatement
 // tout aperçu en attente ou en cours dès l'appui, avant que le clic soit distribué.
