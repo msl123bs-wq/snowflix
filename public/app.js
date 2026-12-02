@@ -217,7 +217,7 @@ function card(title, isFirstTrending = false) {
   const trendingDurationLabel = Number.isFinite(trendingRuntime) && trendingRuntime > 0
     ? (Math.floor(trendingRuntime / 60) ? Math.floor(trendingRuntime / 60) + "h" + String(trendingRuntime % 60).padStart(2, "0") : trendingRuntime + " min")
     : title.duration || "";
-  const trendingReleaseLabel = title.releaseDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(title.releaseDate)
+  const trendingReleaseLabel = title.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(title.releaseDate)
     ? new Date(title.releaseDate + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"})
     : title.year || "";
   if (state.view === "favorites") {
