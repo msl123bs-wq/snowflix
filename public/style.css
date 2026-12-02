@@ -7307,11 +7307,12 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 .account-button .avatar { box-shadow: none; }
 
 
-/* Première affiche des tendances : panneau large qui se déploie à droite. */
+/* Première affiche des tendances : panneau sous l'affiche, comme le script d'origine. */
 @media (hover: hover) and (pointer: fine) {
   #trendingGrid .trending-first-title-card {
     position: relative;
     z-index: 1;
+    overflow: visible;
   }
   #trendingGrid .trending-first-title-card:hover {
     z-index: 20;
@@ -7319,7 +7320,7 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
   .trending-first-poster-wrap {
     position: relative;
     z-index: 1;
-    isolation: isolate;
+    overflow: visible;
   }
   .trending-first-title-card:hover .trending-first-poster-wrap {
     z-index: 20;
@@ -7333,38 +7334,35 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
   }
   .trending-first-info {
     position: absolute;
-    top: 0;
-    left: 8px;
-    width: 440px;
-    height: 100%;
-    min-height: 240px;
+    top: 8px;
+    left: 0;
+    width: 100%;
     box-sizing: border-box;
     margin: 0;
-    padding: 22px 26px;
-    border-radius: 12px;
+    padding: 16px 20px 16px;
+    border-radius: 0 0 8px 8px;
     background: rgb(71, 35, 31);
     box-shadow: 0 20px 38px rgba(0,0,0,.38);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 13px;
-    z-index: 0;
+    gap: 8px;
+    z-index: 10;
     opacity: 0;
     pointer-events: none;
     overflow: hidden;
-    transition: left 450ms cubic-bezier(.22,.75,.25,1), opacity 450ms ease;
+    transition: top 450ms ease, opacity 450ms ease;
   }
   .trending-first-title-card:hover .trending-first-info {
-    left: calc(100% + 14px);
+    top: 100%;
     opacity: 1;
     pointer-events: auto;
     transition-duration: 750ms;
   }
   .trending-first-title {
     color: #fff;
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.25;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
   }
   .trending-first-meta {
     display: flex;
@@ -7375,7 +7373,7 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    padding: 7px 10px;
+    padding: 6px 8px;
     border-radius: 4px;
     background: rgba(0,0,0,.22);
     color: #fff;
@@ -7391,7 +7389,7 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     color: #f0eee9;
     font-size: 14px;
     font-weight: 500;
-    line-height: 1.6;
+    line-height: 1.5;
   }
 }
 @media (hover: none), (pointer: coarse) {
