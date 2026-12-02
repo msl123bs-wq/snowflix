@@ -4655,7 +4655,7 @@ function initNeoPassPage(){
         subscribe.setAttribute("data-sellauth-currency","EUR");
         subscribe.setAttribute("data-sellauth-locale","fr");
         subscribe.setAttribute("data-sellauth-modal","true");
-        subscribe.setAttribute("onclick","sellauth.checkout({ productId: 1010191, variantId: 2169648, quantity: 1 })");
+        subscribe.removeAttribute("onclick");
       }else{
         subscribe.removeAttribute("onclick");
         ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
@@ -4678,7 +4678,17 @@ function initNeoPassPage(){
   if(subscribe)subscribe.addEventListener("click",()=>{
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
-    if(months===1&&price===3.99)return;
+    if(months===1&&price===3.99){
+      const checkout=window.sellauth&&window.sellauth.checkout;
+      if(typeof checkout==="function"){
+        try{checkout.call(window.sellauth,{productId:1010191,variantId:2169648,quantity:1});}
+        catch(error){console.error("SellAuth checkout failed:",error);toast("SellAuth n’a pas pu ouvrir le paiement. Vérifie le script de checkout dans la console.");}
+      }else{
+        console.error("SellAuth script loaded but window.sellauth.checkout is unavailable.",window.sellauth);
+        toast("Le checkout SellAuth n’est pas chargé. Recharge la page ou vérifie le script SellAuth.");
+      }
+      return;
+    }
     toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
   });
   const activate=$("#neoPassActivate");
