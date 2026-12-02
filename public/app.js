@@ -459,7 +459,7 @@ function showPosterPreview(card) {
     ? (Math.floor(runtime / 60) ? Math.floor(runtime / 60) + "h" + String(runtime % 60).padStart(2, "0") : runtime + " min")
     : "";
   const releaseDate = card.dataset.previewReleaseDate;
-  const releaseText = releaseDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(releaseDate)
+  const releaseText = releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(releaseDate)
     ? new Date(releaseDate + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })
     : card.dataset.previewYear || "";
   const previewMeta = isFirstTrending
