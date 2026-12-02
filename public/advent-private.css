@@ -300,20 +300,27 @@
 }}
 @media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift.is-opening{animation:none!important}}
 
-/* Actual camera move is applied to the entire stage, not only the present. */
-#privateAdventRoot .advent-gift-stage.is-camera-moving{animation:adventCameraRise 4.25s cubic-bezier(.16,.62,.22,1) both!important;transform-origin:50% 58%}
-@keyframes adventCameraRise{
-0%{transform:perspective(1100px) translate3d(0,0,0) rotateX(0deg) scale(1)}
-18%{transform:perspective(1100px) translate3d(0,8px,0) rotateX(7deg) scale(.96)}
-42%{transform:perspective(1100px) translate3d(0,22px,0) rotateX(18deg) scale(.87)}
-68%{transform:perspective(900px) translate3d(0,40px,0) rotateX(32deg) scale(.75)}
-100%{transform:perspective(760px) translate3d(0,58px,0) rotateX(48deg) scale(.64)}
+/* Camera ascent: keep the present fixed in its world; move the viewpoint up and pitch down. */
+#privateAdventRoot .advent-gift-stage{perspective:1500px;transform-style:preserve-3d}
+#privateAdventRoot .advent-gift.is-opening{animation:none!important}
+#privateAdventRoot .advent-gift-stage.is-camera-moving{
+  animation:adventCameraRise 4.25s cubic-bezier(.16,.62,.22,1) both!important;
+  transform-origin:50% 58%;
 }
-@media(max-width:600px){@keyframes adventCameraRise{
-0%{transform:perspective(1000px) translate3d(0,0,0) rotateX(0) scale(.98)}
-18%{transform:perspective(1000px) translate3d(0,7px,0) rotateX(7deg) scale(.93)}
-42%{transform:perspective(900px) translate3d(0,18px,0) rotateX(18deg) scale(.83)}
-68%{transform:perspective(800px) translate3d(0,30px,0) rotateX(32deg) scale(.72)}
-100%{transform:perspective(700px) translate3d(0,42px,0) rotateX(48deg) scale(.60)}
-}}
+@keyframes adventCameraRise{
+  0%{transform:perspective(1500px) translate3d(0,0,0) rotateX(0deg) scale(1)}
+  22%{transform:perspective(1400px) translate3d(0,-8px,0) rotateX(-12deg) scale(.94)}
+  48%{transform:perspective(1200px) translate3d(0,-22px,0) rotateX(-28deg) scale(.84)}
+  74%{transform:perspective(1000px) translate3d(0,-38px,0) rotateX(-44deg) scale(.73)}
+  100%{transform:perspective(850px) translate3d(0,-48px,0) rotateX(-56deg) scale(.66)}
+}
+@media(max-width:600px){
+  @keyframes adventCameraRise{
+    0%{transform:perspective(1200px) translate3d(0,0,0) rotateX(0deg) scale(.98)}
+    22%{transform:perspective(1100px) translate3d(0,-6px,0) rotateX(-12deg) scale(.92)}
+    48%{transform:perspective(950px) translate3d(0,-16px,0) rotateX(-28deg) scale(.81)}
+    74%{transform:perspective(800px) translate3d(0,-28px,0) rotateX(-44deg) scale(.69)}
+    100%{transform:perspective(700px) translate3d(0,-36px,0) rotateX(-56deg) scale(.60)}
+  }
+}
 @media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift-stage.is-camera-moving{animation:none!important}}
