@@ -213,6 +213,13 @@ function card(title, isFirstTrending = false) {
   const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
+  const trendingRuntime = Number(title.duration);
+  const trendingDurationLabel = Number.isFinite(trendingRuntime) && trendingRuntime > 0
+    ? (Math.floor(trendingRuntime / 60) ? Math.floor(trendingRuntime / 60) + "h" + String(trendingRuntime % 60).padStart(2, "0") : trendingRuntime + " min")
+    : title.duration || "";
+  const trendingReleaseLabel = title.releaseDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(title.releaseDate)
+    ? new Date(title.releaseDate + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"})
+    : title.year || "";
   if (state.view === "favorites") {
     const addedAt = title.addedAt ? new Date(title.addedAt) : null;
     let addedLabel = "Ajouté à ta liste";
@@ -240,7 +247,7 @@ function card(title, isFirstTrending = false) {
         </span>
         <span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span>
       </div>
-      ${isFirstTrending ? `<div class="trending-first-info"><span class="trending-first-title">${escapeHtml(title.name)}</span><div class="trending-first-meta"><span>${escapeHtml(typeLabel(title.type))}</span>${title.duration ? `<span>${escapeHtml(title.duration)}</span>` : ""}${title.releaseDate ? `<span>${escapeHtml(new Date(title.releaseDate).toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"}))}</span>` : title.year ? `<span>${escapeHtml(title.year)}</span>` : ""}</div><p>${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}</p></div>` : ""}
+      ${isFirstTrending ? `<div class="trending-first-info"><span class="trending-first-title">${escapeHtml(title.name)}</span><div class="trending-first-meta"><span>${escapeHtml(typeLabel(title.type))}</span>${trendingDurationLabel ? `<span>${escapeHtml(trendingDurationLabel)}</span>` : ""}${trendingReleaseLabel ? `<span>${escapeHtml(trendingReleaseLabel)}</span>` : ""}</div><p>${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}</p></div>` : ""}
       </div>
 
       <div class="card-info">
