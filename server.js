@@ -2114,11 +2114,9 @@ async function syncHeiwaCatalog() {
     const client=await pool.connect();let deleted=0;
     try{
       await client.query("BEGIN");
-      const result=await client.query(`DELETE FROM titles WHERE tmdb_id IS NOT NULL AND (
-        ((tmdb_media_type='movie' OR (tmdb_media_type IS NULL AND type='film')) AND NOT (tmdb_id=ANY($1::bigint[])))
-        OR ((tmdb_media_type='tv' OR (tmdb_media_type IS NULL AND type<>'film')) AND NOT (tmdb_id=ANY($2::bigint[])))
-        ) AND tmdb_id=ANY($3::bigint[]) RETURNING id`,[[...available.movie],[...available.tv],job.snapshot_ids]);
-      deleted=result.rowCount;
+      // Keep the full PopCiné catalog. Availability is metadata; a title absent from
+      // Heiwa must not be deleted or hidden from the site catalog.
+      deleted=0;
       await client.query("UPDATE titles SET heiwa_available=FALSE,heiwa_languages=ARRAY[]::TEXT[],heiwa_quality=NULL WHERE tmdb_id=ANY($1::bigint[])",[job.snapshot_ids]);
       for(const [tmdb,meta] of Object.entries(metadata))await client.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_quality=$2,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",[meta.languages||[],meta.quality||null,meta.type,Number(tmdb)]);
       await client.query("INSERT INTO heiwa_catalog_state(id,synced_at) VALUES(1,NOW()) ON CONFLICT(id) DO UPDATE SET synced_at=NOW()");
@@ -2346,7 +2344,7 @@ app.get("/api/titles", async (req, res) => {
     const q = safeText(req.query.q, 100);
     const type = ["film","serie","anime","dessin","jeunesse","kdrama","documentaire","reality","talkshow"].includes(req.query.type) ? req.query.type : null;
     const params = [];
-    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles WHERE (NOT EXISTS (SELECT 1 FROM heiwa_catalog_state WHERE id=1) OR NOT EXISTS (SELECT 1 FROM titles WHERE heiwa_available=TRUE) OR heiwa_available=TRUE)";
+    let sql = "SELECT id,name,type,year,rating,description,genre,poster,backdrop,featured FROM titles";
     if (type) { params.push(type); sql += ` AND type=$${params.length}`; }
     if (q) { params.push(`%${q}%`); sql += ` AND (name ILIKE $${params.length} OR genre ILIKE $${params.length})`; }
     sql += " ORDER BY featured DESC, created_at DESC";
