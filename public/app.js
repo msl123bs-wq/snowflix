@@ -479,18 +479,18 @@ function showPosterPreview(card) {
     // puis accompagne son agrandissement au lieu d'apparaître déjà à destination.
     "position:fixed", "top:" + Math.round(rect.top + rect.height) + "px", "left:" + Math.round(rect.left) + "px",
     "width:" + Math.round(rect.width) + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
-    "padding:15px 17px 17px", "border-radius:0 0 14px 14px", "color:#fff",
+    "padding:16px 20px 16px", "border-radius:0 0 10px 10px", "color:#fff",
     "background:" + (card.dataset.previewFirstTrending === "true" ? "rgb(31,43,71)" : "#292a27"), "box-shadow:0 14px 30px rgba(0,0,0,.38)",
     "opacity:0", "transform:translateY(8px)",
     "transition:top .34s cubic-bezier(.22,.75,.25,1),left .34s cubic-bezier(.22,.75,.25,1),width .34s cubic-bezier(.22,.75,.25,1),opacity .28s ease,transform .32s ease",
     "pointer-events:none"
   ].join(";");
-  title.style.cssText = "display:block;margin:0 0 11px;color:#fff;font-size:20px;line-height:1.2;font-weight:800";
-  meta.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px";
+  title.style.cssText = "display:block;margin:0 0 10px;color:#fff;font-size:18px;line-height:1.25;font-weight:400";
+  meta.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px";
   Array.from(meta.children).forEach(chip => {
-    chip.style.cssText = "display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600";
+    chip.style.cssText = "display:inline-flex;align-items:center;min-height:26px;padding:5px 8px;border-radius:3px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;line-height:1;font-weight:500";
   });
-  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:" + (isFirstTrending ? "4" : "3") + ";overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:" + (isFirstTrending ? "6em" : "4.5em") + ";white-space:normal;overflow-wrap:anywhere";
+  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:" + (isFirstTrending ? "4" : "3") + ";overflow:hidden;margin:0;color:#f0eee9;font-size:" + (isFirstTrending ? "14px" : "13px") + ";font-weight:500;line-height:1.4;max-height:" + (isFirstTrending ? "5.6em" : "4.5em") + ";white-space:normal;overflow-wrap:anywhere";
   document.body.appendChild(info);
   // Force le navigateur à peindre les dimensions initiales avant de lancer
   // les transitions : garantit la même ouverture douce en haut et en bas.
