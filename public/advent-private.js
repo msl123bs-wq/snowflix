@@ -45,7 +45,7 @@
   const grid=root.querySelector(".advent-grid"),special=new Set([5,9,12,16,19,22,24]);
   let opened=[];try{opened=JSON.parse(localStorage.getItem("popcine.privateAdvent.opened.v1")||"[]");if(!Array.isArray(opened))opened=[];}catch{}
   let openTimer=null;
-  function closeGift(){root.querySelector(".advent-overlay").hidden=true;root.querySelector(".advent-gift").classList.remove("is-opening");root.querySelector(".advent-reveal").classList.remove("is-visible");root.querySelector(".advent-gift-stage").classList.remove("is-revealing");clearTimeout(openTimer);}
+  function closeGift(){root.querySelector(".advent-overlay").hidden=true;root.querySelector(".advent-gift").classList.remove("is-opening");root.querySelector(".advent-reveal").classList.remove("is-visible");root.querySelector(".advent-gift-stage").classList.remove("is-revealing","is-camera-moving");clearTimeout(openTimer);}
   function openGift(n){
     if(n>day)return;
     const overlay=root.querySelector(".advent-overlay"),gift=root.querySelector(".advent-gift"),reveal=root.querySelector(".advent-reveal");
@@ -53,7 +53,7 @@
     root.querySelector(".advent-reveal h2").textContent=n===day?"Le cadeau du jour":"Case du "+n+" décembre";
     root.querySelector(".advent-reveal p").textContent=rewards[n-1]||"Une belle surprise t'attend.";
     const emptyGift=n===2,inside=gift.querySelector(".gift-inside");inside.classList.toggle("is-empty",emptyGift);inside.querySelector(".gift-inside-label").textContent=emptyGift?"RIEN CETTE FOIS":"SURPRISE";inside.querySelector(".gift-inside-mark").textContent=emptyGift?"☁":"✦";
-    const stage=root.querySelector(".advent-gift-stage");stage.classList.remove("is-revealing");
+    const stage=root.querySelector(".advent-gift-stage");stage.classList.remove("is-revealing");stage.classList.add("is-camera-moving");
     void gift.offsetWidth;gift.classList.add("is-opening");
     openTimer=setTimeout(()=>{stage.classList.add("is-revealing");reveal.classList.add("is-visible");if(!opened.includes(n)){opened.push(n);localStorage.setItem("popcine.privateAdvent.opened.v1",JSON.stringify(opened));}const b=grid.querySelector('[data-day="'+n+'"]');if(b){b.classList.remove("is-missed","is-today");b.classList.add("is-opened");const status=b.querySelector(".advent-status");if(status)status.textContent="OUVERT";b.setAttribute("aria-label",n+" décembre, ouvert");}},4400);
   }
