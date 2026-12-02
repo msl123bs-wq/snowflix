@@ -209,7 +209,7 @@ function posterStyle(title) {
   return "background-image:linear-gradient(145deg,#30414c,#121722 60%,#9b7770)";
 }
 
-function card(title) {
+function card(title, isFirstTrending = false) {
   const posterImage = typeof title.poster === "string" && /^https:\/\//i.test(title.poster.trim())
     ? `<img src="${escapeHtml(title.poster.trim())}" alt="Affiche de ${escapeHtml(title.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">`
     : "";
@@ -231,7 +231,7 @@ function card(title) {
     </article>`;
   }
     return `
-    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}">
+    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}" data-preview-duration="${escapeHtml(title.duration || "")}" data-preview-release-date="${escapeHtml(title.releaseDate || "")}" data-preview-first-trending="${isFirstTrending ? "true" : "false"}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
         <span class="poster-badge">
@@ -447,13 +447,25 @@ function showPosterPreview(card) {
   if (play) play.style.display = "none";
 
   const info = document.createElement("div");
-  info.className = "poster-hover-preview-info";
+  info.className = "poster-hover-preview-info" + (card.dataset.previewFirstTrending === "true" ? " trending-first-hover-info" : "");
   const title = document.createElement("strong");
   title.className = "poster-hover-preview-title";
   title.textContent = card.dataset.previewName || "";
   const meta = document.createElement("div");
   meta.className = "poster-hover-preview-meta";
-  [card.dataset.previewType, card.dataset.previewRating, card.dataset.previewYear].filter(Boolean).forEach(value => {
+  const isFirstTrending = card.dataset.previewFirstTrending === "true";
+  const runtime = Number(card.dataset.previewDuration);
+  const durationText = Number.isFinite(runtime) && runtime > 0
+    ? (Math.floor(runtime / 60) ? Math.floor(runtime / 60) + "h" + String(runtime % 60).padStart(2, "0") : runtime + " min")
+    : "";
+  const releaseDate = card.dataset.previewReleaseDate;
+  const releaseText = releaseDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(releaseDate)
+    ? new Date(releaseDate + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })
+    : card.dataset.previewYear || "";
+  const previewMeta = isFirstTrending
+    ? [card.dataset.previewType, durationText, releaseText]
+    : [card.dataset.previewType, card.dataset.previewRating, card.dataset.previewYear];
+  previewMeta.filter(Boolean).forEach(value => {
     const chip = document.createElement("span");
     chip.textContent = value;
     meta.appendChild(chip);
@@ -468,7 +480,7 @@ function showPosterPreview(card) {
     "position:fixed", "top:" + Math.round(rect.top + rect.height) + "px", "left:" + Math.round(rect.left) + "px",
     "width:" + Math.round(rect.width) + "px", "box-sizing:border-box", "z-index:2147483001", "display:block",
     "padding:15px 17px 17px", "border-radius:0 0 14px 14px", "color:#fff",
-    "background:#292a27", "box-shadow:0 14px 30px rgba(0,0,0,.38)",
+    "background:" + (card.dataset.previewFirstTrending === "true" ? "rgb(31,43,71)" : "#292a27"), "box-shadow:0 14px 30px rgba(0,0,0,.38)",
     "opacity:0", "transform:translateY(8px)",
     "transition:top .34s cubic-bezier(.22,.75,.25,1),left .34s cubic-bezier(.22,.75,.25,1),width .34s cubic-bezier(.22,.75,.25,1),opacity .28s ease,transform .32s ease",
     "pointer-events:none"
@@ -478,7 +490,7 @@ function showPosterPreview(card) {
   Array.from(meta.children).forEach(chip => {
     chip.style.cssText = "display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600";
   });
-  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:4.5em;white-space:normal;overflow-wrap:anywhere";
+  description.style.cssText = "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:" + (isFirstTrending ? "4" : "3") + ";overflow:hidden;margin:0;color:#f0eee9;font-size:13px;line-height:1.5;max-height:" + (isFirstTrending ? "6em" : "4.5em") + ";white-space:normal;overflow-wrap:anywhere";
   document.body.appendChild(info);
   // Force le navigateur à peindre les dimensions initiales avant de lancer
   // les transitions : garantit la même ouverture douce en haut et en bas.
@@ -848,7 +860,7 @@ function renderTrending() {
   if (!section || !grid) return;
   const visible = state.view === "home" && !state.search && state.trendingTitles.length > 0;
   section.hidden = !visible;
-  if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
+  if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map((title, index) => card(title, index === 0)).join("");
   // Le hero est rendu uniquement après le chargement de la sélection ordonnée.
 }
 
