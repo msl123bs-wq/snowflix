@@ -3325,6 +3325,8 @@ app.delete("/api/admin/titles/:id", requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
+app.get("/api/admin/advent-calendar", requireAdmin, (_req, res) => res.json({ ok: true }));
+
 app.use(express.static(path.join(__dirname, "public")));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
