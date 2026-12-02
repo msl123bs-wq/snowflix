@@ -4668,6 +4668,7 @@ function initNeoPassPage(){
     const products={
       "1":{price:3.99,productId:1010191,variantId:2169648},
       "3":{price:10.99,productId:1012568,variantId:2174999}
+      ,"6":{price:19.99,productId:1012570,variantId:2175002}
     };
     const product=products[String(months)];
     if(product&&price===product.price){
