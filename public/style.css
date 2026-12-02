@@ -7299,3 +7299,9 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     background:rgba(22,19,11,.98) !important;
   }
 }
+
+
+/* Header account: remove the pill/frame around avatar and username. */
+.account-button { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.account-button:hover { background: transparent; }
+.account-button .avatar { box-shadow: none; }
