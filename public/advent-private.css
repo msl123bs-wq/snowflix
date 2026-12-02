@@ -244,3 +244,38 @@
 #privateAdventRoot .advent-reveal{position:relative;z-index:3}
 @media(max-width:600px){#privateAdventRoot .advent-gift-stage{height:270px}#privateAdventRoot .advent-gift{height:210px;width:min(290px,76vw)}#privateAdventRoot .gift-box{height:132px}#privateAdventRoot .gift-lid{top:34px;height:62px}}
 @media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift-stage,#privateAdventRoot .advent-gift,#privateAdventRoot .gift-lid,#privateAdventRoot .gift-inside,#privateAdventRoot .gift-inside-mark{animation:none!important;transition:none!important}}
+
+
+/* Rebuilt gift scene: larger scale, aligned lid, tall reveal viewport and
+   readable open cavity. Overrides the earlier experimental animation. */
+#privateAdventRoot .advent-modal{width:min(760px,100%);padding:24px 18px 34px}
+#privateAdventRoot .advent-gift-stage{height:430px;min-height:430px;perspective:1400px;display:grid;place-items:center;overflow:visible;transform:none!important}
+#privateAdventRoot .advent-gift{width:min(370px,78vw);height:340px;position:relative;transform-style:preserve-3d;transform:none!important;animation:none!important;filter:drop-shadow(0 28px 25px rgba(0,0,0,.45))!important}
+#privateAdventRoot .gift-box{position:absolute;left:5%;right:5%;top:135px;bottom:0;height:205px;clip-path:none;overflow:visible;border:1px solid #d5ad5c;border-radius:8px 8px 16px 16px;background:linear-gradient(90deg,#78521d 0%,#b58b3b 12%,#e7c56e 30%,#f2d991 50%,#d4ad58 76%,#80591f 100%);box-shadow:inset 0 0 0 2px #fff0b7,0 16px 24px #0005;transform:translateZ(0)}
+#privateAdventRoot .gift-box:before{left:43%;width:14%;height:100%;background:linear-gradient(90deg,#f9e9b5,#fff7d9,#e8c66d);z-index:5}
+#privateAdventRoot .gift-box:after{left:0;top:31%;width:100%;height:13%;background:linear-gradient(#fff4c8,#d6ad56);z-index:5}
+#privateAdventRoot .gift-inside{inset:5px 10px 12px;z-index:2;opacity:0;background:linear-gradient(180deg,#100d08 0%,#352714 58%,#171109 100%);border:2px solid #d0a64f;border-radius:7px 7px 12px 12px;transition:opacity .25s ease}
+#privateAdventRoot .gift-inside:before{content:"";position:absolute;left:0;right:0;top:0;height:35px;background:linear-gradient(180deg,#090805,#241b0e);border-bottom:1px solid #9b783a}
+#privateAdventRoot .gift-inside-glow{width:230px;height:170px;background:radial-gradient(ellipse,rgba(255,222,140,.85),rgba(235,190,84,.18) 45%,transparent 72%);filter:blur(4px);transition:opacity .35s ease,transform .5s ease}
+#privateAdventRoot .gift-inside-label{font-size:13px;letter-spacing:.28em;color:#ffedc0}
+#privateAdventRoot .gift-inside-mark{font-size:52px;color:#ffe4a0;text-shadow:0 0 25px rgba(255,220,130,.9)}
+#privateAdventRoot .gift-inside.is-empty .gift-inside-glow{opacity:.04}
+#privateAdventRoot .gift-inside.is-empty .gift-inside-mark{color:#8f8065;text-shadow:none}
+#privateAdventRoot .gift-ribbon-front{left:43%;width:14%;z-index:6;background:linear-gradient(90deg,#f9e9b5,#fff7d9,#e8c66d)}
+#privateAdventRoot .gift-lid{position:absolute;z-index:8;left:2%;top:111px;width:96%;height:82px;border-radius:9px;border:2px solid #f4d98e;background:linear-gradient(90deg,#876024,#d7b15b 18%,#f7dfa0 48%,#d8b15c 82%,#80591f);box-shadow:0 13px 20px rgba(0,0,0,.4);transform-origin:50% 100%;transform:rotateX(0deg) translateZ(8px);transition:transform 1.15s cubic-bezier(.16,.78,.2,1),filter .7s;backface-visibility:visible}
+#privateAdventRoot .gift-lid:before{left:43%;width:14%;background:linear-gradient(90deg,#f9e9b5,#fff7d9,#e8c66d)}
+#privateAdventRoot .gift-lid:after{left:0;top:38%;width:100%;height:14%;background:linear-gradient(#fff4c8,#d6ad56)}
+#privateAdventRoot .gift-lid-ribbon{left:43%;width:14%;background:linear-gradient(90deg,#f9e9b5,#fff7d9,#e8c66d)}
+#privateAdventRoot .gift-bow{z-index:10;top:91px;left:50%;width:96px;height:44px;transform:translateX(-50%);transition:transform 1s cubic-bezier(.16,.78,.2,1),opacity .5s}
+#privateAdventRoot .gift-bow:before,#privateAdventRoot .gift-bow:after{border-color:#fff0c7;filter:drop-shadow(0 3px 4px #78521d)}
+#privateAdventRoot .advent-gift.is-opening{animation:giftBodyReveal 1.55s cubic-bezier(.2,.7,.2,1) both!important}
+#privateAdventRoot .advent-gift.is-opening .gift-lid{transform:rotateX(-148deg) translateY(-14px) translateZ(14px) rotateZ(-2deg);filter:brightness(1.18)}
+#privateAdventRoot .advent-gift.is-opening .gift-bow{transform:translateX(-50%) translateY(-35px) translateZ(65px) rotate(-13deg);opacity:.2}
+#privateAdventRoot .advent-gift.is-opening .gift-inside{opacity:1;transition:opacity .3s .62s}
+#privateAdventRoot .advent-gift.is-opening .gift-inside-glow{opacity:1;transform:scale(1);transition-delay:.72s}
+#privateAdventRoot .advent-gift.is-opening .gift-inside-mark{opacity:1;transform:translateY(-3px) scale(1);transition-delay:.85s}
+#privateAdventRoot .advent-gift-stage.is-revealing{transform:none!important}
+@keyframes giftBodyReveal{0%{transform:translateY(18px) scale(.92)}22%{transform:translateY(-16px) scale(1.03)}45%{transform:translateY(-6px) scale(1.01)}68%{transform:translateY(-9px) scale(1.015)}100%{transform:translateY(0) scale(1)}}
+#privateAdventRoot .advent-reveal{margin-top:0;position:relative;z-index:12}
+@media(max-width:600px){#privateAdventRoot .advent-gift-stage{height:390px;min-height:390px}#privateAdventRoot .advent-gift{width:min(330px,84vw);height:310px}#privateAdventRoot .gift-box{top:125px;height:185px}#privateAdventRoot .gift-lid{top:103px;height:72px}#privateAdventRoot .gift-bow{top:84px}}
+@media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift.is-opening{animation:none!important}}
