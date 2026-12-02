@@ -7278,3 +7278,24 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     justify-self:stretch;
   }
 }
+
+
+/* Stabilise la barre mobile pendant le scroll (notamment Safari iOS). */
+@media (max-width:700px) {
+  .mobile-bottom-nav {
+    position:fixed !important;
+    inset-inline:0 !important;
+    bottom:0 !important;
+    top:auto !important;
+    width:100% !important;
+    height:calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height:calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing:border-box !important;
+    padding:8px 5px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    transform:translate3d(0,0,0) !important;
+    margin:0 !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    background:rgba(22,19,11,.98) !important;
+  }
+}
