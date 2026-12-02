@@ -4663,10 +4663,9 @@ function initNeoPassPage(){
   });
   update();
   if(subscribe)subscribe.addEventListener("click",()=>{
-    const selected=radios.find(r=>r.checked)||radios[3];
+    const selected=radios.find(r=>r.checked)||radios[0];
     const months=Number(selected.value),price=Number(selected.dataset.price);
     if(months===1&&price===3.99){
-      const fallbackUrl="https://popcine.mysellauth.com/checkout-link?cart%5B0%5D%5BproductId%5D=1010191&cart%5B0%5D%5BvariantId%5D=2169648&cart%5B0%5D%5Bquantity%5D=1";
       const checkout=window.sellAuth&&window.sellAuth.open;
       if(typeof checkout==="function"){
         try{
@@ -4681,15 +4680,15 @@ function initNeoPassPage(){
           });
           return;
         }catch(error){
-          console.error("SellAuth embed failed; opening hosted checkout:",error);
+          console.error("SellAuth modal failed to open:",error);
         }
       }else{
-        console.error("SellAuth v3 script unavailable; opening hosted checkout instead.");
+        console.error("SellAuth v3 script did not load.");
       }
-      window.location.assign(fallbackUrl);
+      toast("Le paiement intégré n’a pas chargé. Reste sur PopCiné et recharge la page, puis réessaie.");
       return;
     }
-    toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
+    toast("Cette formule n’est pas encore reliée au paiement SellAuth. Aucun paiement n’a été lancé.");
   });
   const activate=$("#neoPassActivate");
   if(activate)activate.addEventListener("click",()=>{
