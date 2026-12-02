@@ -4664,28 +4664,17 @@ function initNeoPassPage(){
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
     if(months!==1||price!==3.99){
-      toast("Cette formule n’est pas encore reliée au paiement SellAuth. Aucun paiement n’a été lancé.");
+      toast("Cette formule n’est pas encore reliée au paiement SellAuth.");
       return;
     }
-    const checkout=window.sellAuth&&window.sellAuth.open;
-    if(typeof checkout==="function"){
-      try{
-        checkout.call(window.sellAuth,{
-          shopId:284777,
-          shopUrl:"https://popcine.mysellauth.com",
-          cart:[{productId:1010191,variantId:2169648,quantity:1}],
-          email:state.user.email,
-          currency:"EUR",
-          locale:"fr",
-          theme:"dark",
-          modal:true
-        });
-        return;
-      }catch(error){
-        console.error("SellAuth modal failed to open:",error);
-      }
-    }
-    toast("Le paiement SellAuth n’a pas chargé. Recharge la page puis réessaie.");
+    const params=new URLSearchParams();
+    params.set("cart[0][productId]","1010191");
+    params.set("cart[0][variantId]","2169648");
+    params.set("cart[0][quantity]","1");
+    params.set("email",String(state.user.email).trim());
+    params.set("currency","EUR");
+    params.set("locale","fr");
+    window.location.assign("https://popcine.mysellauth.com/checkout-link?"+params.toString());
   });
   const activate=$("#neoPassActivate");
   if(activate)activate.addEventListener("click",()=>{
