@@ -4637,9 +4637,9 @@ function initNeoPassPage(){
   const radios=[...document.querySelectorAll('input[name="neoPassDuration"]')];
   const total=$("#neoPassTotal"),summary=$("#neoPassSummary"),monthly=$("#neoPassMonthly"),subscribe=$("#neoPassSubscribe");
   const euro=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-  if(radios.length&&!radios.some(r=>r.checked))radios[3].checked=true;
+  if(radios.length&&!radios.some(r=>r.checked))radios[0].checked=true;
   function update(){
-    const selected=radios.find(r=>r.checked)||radios[3];
+    const selected=radios.find(r=>r.checked)||radios[0];
     const months=Number(selected.value),price=Number(selected.dataset.price),per=Number(selected.dataset.monthly);
     if(total)total.textContent=euro(price);
     if(summary)summary.textContent="Abonnement "+(months===12?"1 an":months+" mois");
