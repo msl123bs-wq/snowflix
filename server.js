@@ -2029,6 +2029,19 @@ async function importHeiwaCatalogItemFromAll(item){
  const result=await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,$11,$12,NOW()) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",[safeText(name,180),type,mediaType,tmdb,year,rating,safeText(details?.overview,5000),safeText(genres.join(", "),100),poster,backdrop,languages,safeText(item.quality,20)||null]);
  return {inserted:result.rowCount>0,skipped:result.rowCount===0};
 }
+async function ensureCourageTitle(){
+ try{
+  let courage=null;
+  try{courage=await tmdbImportDetails("tv",2085);}catch(err){console.warn("TMDB Courage details unavailable:",err.message);}
+  const release=String(courage?.first_air_date||"1999");
+  const genres=Array.isArray(courage?.genres)?courage.genres.map(g=>g.name).filter(Boolean).slice(0,5):["Animation","Familial","Comédie"];
+  const posterPath=courage?.poster_path||null,backdropPath=courage?.backdrop_path||null;
+  const poster=posterPath?(/^https:\/\//i.test(posterPath)?posterPath:"https://image.tmdb.org/t/p/w500"+posterPath):null;
+  const backdrop=backdropPath?(/^https:\/\//i.test(backdropPath)?backdropPath:"https://image.tmdb.org/t/p/w1280"+backdropPath):null;
+  await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available) VALUES($1,'dessin','tv',2085,$2,$3,$4,$5,$6,$7,FALSE) ON CONFLICT(tmdb_id) DO UPDATE SET name='Courage le chien froussard',tmdb_media_type='tv',type=CASE WHEN titles.type_override THEN titles.type ELSE 'dessin' END,year=COALESCE(titles.year,EXCLUDED.year),description=COALESCE(NULLIF(titles.description,''),EXCLUDED.description),genre=COALESCE(NULLIF(titles.genre,''),EXCLUDED.genre),poster=COALESCE(titles.poster,EXCLUDED.poster),backdrop=COALESCE(titles.backdrop,EXCLUDED.backdrop)",["Courage le chien froussard",Number(release.slice(0,4))||1999,courage?.vote_average?Number(courage.vote_average).toFixed(1)+"/10":null,safeText(courage?.overview,5000),safeText(genres.join(", "),100),poster,backdrop]);
+  console.log("Fiche Courage le chien froussard vérifiée dans le catalogue.");
+ }catch(err){console.warn("Fiche Courage ajout/mise à jour impossible :",err.message);}
+}
 async function importHeiwaCatalog(){
  if(heiwaImportRunning)return;heiwaImportRunning=true;let lockClient,locked=false;
  try{
@@ -2050,17 +2063,6 @@ async function importHeiwaCatalog(){
    for(const result of results){processed++;if(result.inserted)inserted++;else skipped++;}
    cursor+=batch.length;await pool.query("UPDATE heiwa_import_jobs SET processed=$1,inserted=$2,skipped=$3,year_index=0,media_index=0,genre_index=0,page=$4 WHERE id=1",[processed,inserted,skipped,cursor]);
   }
-  // Ensure this requested French cartoon series exists even when Heiwa omits it.
-  try{
-   let courage=null;
-   try{courage=await tmdbImportDetails("tv",2085);}catch(err){console.warn("TMDB Courage details unavailable:",err.message);}
-   const release=String(courage?.first_air_date||"1999");
-   const genres=Array.isArray(courage?.genres)?courage.genres.map(g=>g.name).filter(Boolean).slice(0,5):["Animation","Familial","Comédie"];
-   const posterPath=courage?.poster_path||null,backdropPath=courage?.backdrop_path||null;
-   const poster=posterPath?(/^https:\/\//i.test(posterPath)?posterPath:"https://image.tmdb.org/t/p/w500"+posterPath):null;
-   const backdrop=backdropPath?(/^https:\/\//i.test(backdropPath)?backdropPath:"https://image.tmdb.org/t/p/w1280"+backdropPath):null;
-   await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available) VALUES($1,'dessin','tv',2085,$2,$3,$4,$5,$6,$7,FALSE) ON CONFLICT(tmdb_id) DO UPDATE SET name='Courage le chien froussard',tmdb_media_type='tv',type=CASE WHEN titles.type_override THEN titles.type ELSE 'dessin' END,year=COALESCE(titles.year,EXCLUDED.year),description=COALESCE(NULLIF(titles.description,''),EXCLUDED.description),genre=COALESCE(NULLIF(titles.genre,''),EXCLUDED.genre),poster=COALESCE(titles.poster,EXCLUDED.poster),backdrop=COALESCE(titles.backdrop,EXCLUDED.backdrop)",["Courage le chien froussard",Number(release.slice(0,4))||1999,courage?.vote_average?Number(courage.vote_average).toFixed(1)+"/10":null,safeText(courage?.overview,5000),safeText(genres.join(", "),100),poster,backdrop]);
-  }catch(err){console.warn("Fiche Courage ajout/mise à jour impossible :",err.message);}
   await pool.query("UPDATE heiwa_import_jobs SET status='done',finished_at=NOW(),error=NULL,page=$1 WHERE id=1",[items.length]);
   await restorePendingCatalogRelations();
   console.log("Import /catalog/all terminé : "+inserted+" ajoutées, "+skipped+" déjà présentes/ignorées.");
@@ -3343,6 +3345,7 @@ initDb().then(() => {
   // La première sauvegarde attend la fin des migrations et d'une éventuelle restauration.
   scheduleBackup(30000);
   app.listen(PORT, "0.0.0.0", () => console.log(`Snowflix écoute sur le port ${PORT}`));
+  setTimeout(()=>ensureCourageTitle(),2000);
   // La synchronisation complète TMDB charge plusieurs milliers de fiches
   // et peut dépasser la mémoire disponible du conteneur Railway.
   // On conserve le catalogue existant et on évite de lancer ce traitement au démarrage.
