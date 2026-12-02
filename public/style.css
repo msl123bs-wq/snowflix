@@ -7316,6 +7316,9 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 .trending-first-title-card:hover .trending-first-poster-wrap {
   z-index: 8;
 }
+.trending-first-title-card:hover .poster {
+  transform: none;
+}
 .trending-first-poster-wrap > .poster {
   position: relative;
   z-index: 1;
