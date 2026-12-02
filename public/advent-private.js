@@ -1,8 +1,15 @@
 (async function(){
   if(new URLSearchParams(location.search).get("avent-prive")!=="1")return;
-  let access=false;
-  try{const response=await fetch("/api/admin/advent-calendar",{credentials:"same-origin",headers:{Accept:"application/json"}});access=response.ok;}catch{}
-  if(!access){history.replaceState({}, "", location.pathname);return;}
+  let access=false,accessStatus=0;
+  try{const response=await fetch("/api/admin/advent-calendar",{credentials:"same-origin",headers:{Accept:"application/json"}});access=response.ok;accessStatus=response.status;}catch{}
+  if(!access){
+    const gate=document.createElement("main");
+    gate.id="privateAdventRoot";
+    gate.innerHTML='<section style="min-height:100vh;display:grid;place-items:center;padding:28px;text-align:center"><div style="max-width:520px"><div style="font-size:42px;margin-bottom:18px">🎁</div><p style="letter-spacing:.2em;color:#d9bd73;font-weight:800;font-size:12px">POPCINÉ · APERÇU PRIVÉ</p><h1 style="font-size:clamp(30px,7vw,48px);margin:12px 0">Ton calendrier t’attend</h1><p style="color:#d0c6df;line-height:1.7">Cet aperçu est réservé au compte administrateur PopCiné. Connecte-toi avec ce compte, puis rouvre cette page.</p><p style="color:#9e91b1;font-size:12px;margin:18px 0">Code de vérification : '+(accessStatus||"connexion")+'</p><button id="adventLogin" style="border:0;border-radius:12px;padding:14px 22px;background:#d7b45f;color:#21172d;font-weight:800;font-size:14px;cursor:pointer">Retourner à PopCiné pour me connecter</button></div></section>';
+    document.body.prepend(gate);
+    document.getElementById("adventLogin").addEventListener("click",()=>location.href="/");
+    return;
+  }
   const rewards=[
     "Bienvenue dans ton calendrier de décembre. Que la magie commence !",
     "Rien pour aujourd'hui, retente ta chance demain.",
