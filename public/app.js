@@ -4655,7 +4655,9 @@ function initNeoPassPage(){
         subscribe.setAttribute("data-sellauth-currency","EUR");
         subscribe.setAttribute("data-sellauth-locale","fr");
         subscribe.setAttribute("data-sellauth-modal","true");
+        subscribe.setAttribute("onclick","sellauth.checkout({ productId: 1010191, variantId: 2169648, quantity: 1 })");
       }else{
+        subscribe.removeAttribute("onclick");
         ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
       }
     }
