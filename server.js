@@ -679,13 +679,13 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "https://static.sellauth.com"],
+      scriptSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "blob:"],
       connectSrc: ["'self'", "https://fluxora.sbs"],
-      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://www.tiktok.com", "https://tiktok.com", "https://fluxora.sbs", "https://heiwastream.fr", "https://popcine.mysellauth.com"]
+      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://www.tiktok.com", "https://tiktok.com", "https://fluxora.sbs", "https://heiwastream.fr"]
     }
   }
 }));
