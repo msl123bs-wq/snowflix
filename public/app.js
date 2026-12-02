@@ -4660,9 +4660,32 @@ function initNeoPassPage(){
   });
   update();
   if(subscribe)subscribe.addEventListener("click",()=>{
+    if(!state.user?.email)return openAuth("login");
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
-    toast("Formule "+(months===12?"1 an":months+" mois")+" · "+euro(price)+". Le paiement de ces formules doit être relié au système d’abonnement avant encaissement. Aucun paiement n’a été lancé.");
+    if(months!==1||price!==3.99){
+      toast("Cette formule n’est pas encore reliée au paiement SellAuth. Aucun paiement n’a été lancé.");
+      return;
+    }
+    const checkout=window.sellAuth&&window.sellAuth.open;
+    if(typeof checkout==="function"){
+      try{
+        checkout.call(window.sellAuth,{
+          shopId:284777,
+          shopUrl:"https://popcine.mysellauth.com",
+          cart:[{productId:1010191,variantId:2169648,quantity:1}],
+          email:state.user.email,
+          currency:"EUR",
+          locale:"fr",
+          theme:"dark",
+          modal:true
+        });
+        return;
+      }catch(error){
+        console.error("SellAuth modal failed to open:",error);
+      }
+    }
+    toast("Le paiement SellAuth n’a pas chargé. Recharge la page puis réessaie.");
   });
   const activate=$("#neoPassActivate");
   if(activate)activate.addEventListener("click",()=>{
