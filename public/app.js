@@ -231,14 +231,16 @@ function card(title, isFirstTrending = false) {
     </article>`;
   }
     return `
-    <article class="title-card" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}" data-preview-duration="${escapeHtml(title.duration || "")}" data-preview-release-date="${escapeHtml(title.releaseDate || "")}">
+    <article class="title-card${isFirstTrending ? " trending-first-title-card" : ""}" data-title="${escapeHtml(title.id)}" data-preview-name="${escapeHtml(title.name)}" data-preview-type="${escapeHtml(typeLabel(title.type))}" data-preview-year="${escapeHtml(title.year || "")}" data-preview-backdrop="${escapeHtml(title.backdrop || "")}" data-preview-rating="${escapeHtml(title.rating || "")}" data-preview-description="${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}" data-preview-duration="${escapeHtml(title.duration || "")}" data-preview-release-date="${escapeHtml(title.releaseDate || "")}">
+      <div class="${isFirstTrending ? "trending-first-poster-wrap" : ""}">
       <div class="poster" style="${posterStyle(title)}">
         ${posterImage}
         <span class="poster-badge">
           ${escapeHtml(typeLabel(title.type))}
         </span>
         <span class="poster-play"><span class="poster-play-icon" aria-hidden="true"></span></span>
-
+      </div>
+      ${isFirstTrending ? `<div class="trending-first-info"><span class="trending-first-title">${escapeHtml(title.name)}</span><div class="trending-first-meta"><span>${escapeHtml(typeLabel(title.type))}</span>${title.duration ? `<span>${escapeHtml(title.duration)}</span>` : ""}${title.releaseDate ? `<span>${escapeHtml(new Date(title.releaseDate).toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"}))}</span>` : title.year ? `<span>${escapeHtml(title.year)}</span>` : ""}</div><p>${escapeHtml(title.description || title.genre || "Découvre ce contenu sur PopCiné.")}</p></div>` : ""}
       </div>
 
       <div class="card-info">
@@ -570,7 +572,7 @@ document.addEventListener("pointerover", event => {
   if (event.pointerType !== "mouse") return;
   const poster = event.target.closest && event.target.closest(".title-card .poster");
   const card = poster && poster.closest(".title-card[data-preview-name]");
-  if (!card || card.contains(event.relatedTarget)) return;
+  if (!card || card.classList.contains("trending-first-title-card") || card.contains(event.relatedTarget)) return;
   schedulePosterPreview(card);
 });
 document.addEventListener("pointerout", event => {
@@ -592,7 +594,7 @@ document.addEventListener("pointermove", event => {
   const nextCard = underPointer && underPointer.closest
     ? underPointer.closest(".title-card[data-preview-name]")
     : null;
-  if (nextCard && nextCard !== activePosterCard) schedulePosterPreview(nextCard);
+  if (nextCard && !nextCard.classList.contains("trending-first-title-card") && nextCard !== activePosterCard) schedulePosterPreview(nextCard);
   if (activePosterCard && !activePosterCard.matches(":hover")) closePosterPreview();
 });
 window.addEventListener("scroll", closePosterPreview, { passive: true });
