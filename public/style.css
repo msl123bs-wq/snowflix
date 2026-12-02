@@ -7305,3 +7305,84 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 .account-button { padding: 0; border: 0; border-radius: 0; background: transparent; }
 .account-button:hover { background: transparent; }
 .account-button .avatar { box-shadow: none; }
+
+
+/* Première affiche de « Les tendances PopCiné » : panneau fidèle à l'effet hover demandé. */
+.trending-first-poster-wrap {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+.trending-first-title-card:hover .trending-first-poster-wrap {
+  z-index: 8;
+}
+.trending-first-poster-wrap > .poster {
+  position: relative;
+  z-index: 1;
+}
+.trending-first-info {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px 20px 16px;
+  border-radius: 0 0 9px 9px;
+  background: rgb(71, 35, 31);
+  box-shadow: 0 20px 30px rgba(0,0,0,.32);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 450ms ease, top 450ms cubic-bezier(.22,.75,.25,1);
+}
+.trending-first-title-card:hover .trending-first-info {
+  top: 100%;
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 750ms;
+}
+.trending-first-title {
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.trending-first-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.trending-first-meta span {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: rgba(0,0,0,.22);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+.trending-first-info p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin: 0;
+  color: #f0eee9;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+@media (hover: hover) and (pointer: fine) {
+  #trendingGrid {
+    padding-bottom: 165px;
+    margin-bottom: -153px;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .trending-first-info { display: none !important; }
+}
