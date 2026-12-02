@@ -187,3 +187,8 @@
  #privateAdventRoot .advent-gift{height:195px}
  #privateAdventRoot .gift-box{height:128px}
 }
+
+
+/* Compact SVG info icon for the private advent calendar help button. */
+#privateAdventRoot .advent-how{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#privateAdventRoot .advent-how-icon{width:18px;height:18px;flex:0 0 18px;display:block}
