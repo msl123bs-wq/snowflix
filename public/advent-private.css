@@ -1,0 +1,74 @@
+
+#privateAdventRoot{position:fixed;inset:0;z-index:999999;overflow:auto;overflow-x:hidden;color:#f8f4ff;background:radial-gradient(ellipse at 50% 12%,rgba(72,34,132,.34),transparent 42%),linear-gradient(160deg,#090b18 0%,#100c20 52%,#1b1030 100%);font-family:"DM Sans",Manrope,system-ui,sans-serif;isolation:isolate}
+#privateAdventRoot *{box-sizing:border-box}
+#privateAdventRoot .advent-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#privateAdventRoot .snowflake{position:absolute;top:-18px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.72;box-shadow:0 0 9px 2px rgba(255,255,255,.55);animation:adventSnow linear infinite}
+@keyframes adventSnow{to{transform:translate3d(var(--drift),110vh,0);opacity:.08}}
+#privateAdventRoot .advent-shell{position:relative;z-index:3;max-width:1120px;margin:0 auto;padding:30px 26px 90px}
+#privateAdventRoot .advent-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:38px}
+#privateAdventRoot .advent-brand{font-size:13px;font-weight:800;letter-spacing:.18em;color:#d9c5ff}
+#privateAdventRoot .advent-exit{border:1px solid #ffffff24;background:#ffffff0b;color:#e9ddff;border-radius:999px;padding:10px 15px;font:600 13px inherit;cursor:pointer}
+#privateAdventRoot .advent-hero{text-align:center;max-width:760px;margin:0 auto 34px}
+#privateAdventRoot .advent-eyebrow{font-size:11px;letter-spacing:.28em;color:#d2ae58;font-weight:800;margin:0 0 16px}
+#privateAdventRoot .advent-hero h1{font-size:clamp(34px,6vw,66px);line-height:1.04;letter-spacing:-.045em;margin:0 auto 15px;font-weight:800;text-shadow:0 4px 35px #0009}
+#privateAdventRoot .advent-hero h1 span{color:#e6c36e}
+#privateAdventRoot .advent-subtitle{color:#c6bdd4;font-size:15px;line-height:1.65;margin:0 auto;max-width:540px}
+#privateAdventRoot .advent-how{margin:24px auto 0;border:1px solid #9b64e966;background:linear-gradient(110deg,#6325b9aa,#34126c99);color:#e7d6ff;border-radius:13px;padding:13px 22px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 10px 34px #5b1ca533}
+#privateAdventRoot .advent-progress{margin:34px auto 25px;max-width:500px}
+#privateAdventRoot .advent-progress-label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;color:#b9adc9;margin-bottom:9px}
+#privateAdventRoot .advent-progress-track{height:5px;border-radius:99px;background:#ffffff16;overflow:hidden}
+#privateAdventRoot .advent-progress-fill{height:100%;background:linear-gradient(90deg,#9b60ff,#f1cc73);border-radius:99px}
+#privateAdventRoot .advent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:760px;margin:0 auto}
+#privateAdventRoot .advent-day{position:relative;min-width:0;aspect-ratio:.83;border-radius:21px;border:1px solid #b6a8d52c;background:linear-gradient(145deg,#ffffff0b,#ffffff03 58%,#00000022);box-shadow:inset 0 0 0 1px #ffffff08,0 13px 25px #0002;overflow:hidden;color:#f7f3ff;text-align:left;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s;padding:14px;isolation:isolate}
+#privateAdventRoot .advent-day:before{content:"";position:absolute;inset:7px;border:1px solid #ffffff12;border-radius:15px;background:repeating-linear-gradient(45deg,transparent 0 10px,#ffffff08 10px 11px);z-index:-1}
+#privateAdventRoot .advent-day:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 18%,#ffffff0d,transparent 34%);pointer-events:none}
+#privateAdventRoot .advent-day:active{transform:scale(.97)}
+#privateAdventRoot .advent-day.is-special{border-color:#d6ad526f;background:linear-gradient(145deg,#d9a83b19,#ffffff03 65%,#00000020);box-shadow:inset 0 0 0 1px #d6ad5220,0 10px 28px #0003}
+#privateAdventRoot .advent-day.is-special:before{border-color:#d6ad524d}
+#privateAdventRoot .advent-day.is-opened{border-color:#a66bff99;background:linear-gradient(145deg,#5424a94c,#211537aa)}
+#privateAdventRoot .advent-day.is-locked{cursor:default;opacity:.78}
+#privateAdventRoot .advent-month{position:absolute;top:17px;left:18px;font-size:10px;letter-spacing:.2em;color:#a89bb8;font-weight:700}
+#privateAdventRoot .is-special .advent-month{color:#d9b75e}
+#privateAdventRoot .advent-number{position:absolute;left:18px;bottom:13px;font-size:clamp(32px,5vw,58px);line-height:1;font-weight:800;letter-spacing:-.05em}
+#privateAdventRoot .is-special .advent-number{color:#e8c46e}
+#privateAdventRoot .advent-spark{position:absolute;right:17px;top:15px;color:#d8b45d;font-size:19px;text-shadow:0 0 15px #eac45b99}
+#privateAdventRoot .advent-day.is-today{background:linear-gradient(145deg,#6e31d9,#43159b 70%,#2b1268);border:2px solid #e6c46c;box-shadow:0 0 0 5px #d9b45a25,0 14px 40px #4c1a8b88,inset 0 0 0 1px #ffffff4a;transform:translateY(-3px)}
+#privateAdventRoot .advent-day.is-today:before{inset:8px;border:1px solid #f5d875a6;background:repeating-linear-gradient(45deg,transparent 0 13px,#ffffff0b 13px 14px)}
+#privateAdventRoot .advent-day.is-today .advent-month{color:#e8d8ff}
+#privateAdventRoot .advent-day.is-today .advent-number{left:50%;top:50%;bottom:auto;transform:translate(-50%,-40%) rotate(-7deg);font-size:38px;color:#56318a;background:#edc75d;padding:12px 19px;border-radius:12px;box-shadow:0 7px 16px #16092c88}
+#privateAdventRoot .advent-today-label{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#170c28;color:#f5d875;border-radius:9px;padding:7px 13px;font-size:11px;font-weight:900;letter-spacing:.09em}
+#privateAdventRoot .advent-day.is-opened .advent-number{color:#e9d8ff}
+#privateAdventRoot .advent-day.is-opened .advent-spark{color:#d9b65c}
+#privateAdventRoot .advent-footnote{text-align:center;color:#8f829f;font-size:12px;margin:27px 0 0}
+#privateAdventRoot .advent-overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 38%,#24133bd9,#05050bf2 70%);backdrop-filter:blur(8px)}
+#privateAdventRoot .advent-overlay[hidden]{display:none}
+#privateAdventRoot .advent-modal{width:min(680px,100%);text-align:center;position:relative;padding:28px 20px 34px}
+#privateAdventRoot .advent-gift-stage{height:310px;display:grid;place-items:center;perspective:1000px;position:relative}
+#privateAdventRoot .advent-gift{position:relative;width:min(330px,68vw);height:210px;transform-style:preserve-3d;filter:drop-shadow(0 26px 28px #0008)}
+#privateAdventRoot .gift-box{position:absolute;left:0;right:0;bottom:0;height:145px;background:linear-gradient(110deg,#5d24ce,#7b39ed 45%,#4312a4);border:2px solid #9b65ff;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);border-radius:4px}
+#privateAdventRoot .gift-box:before{content:"";position:absolute;left:44%;top:0;width:13%;height:100%;background:#fff}
+#privateAdventRoot .gift-box:after{content:"";position:absolute;left:0;top:35%;width:100%;height:13%;background:#fff}
+#privateAdventRoot .gift-lid{position:absolute;z-index:3;left:-4%;top:15px;width:108%;height:76px;background:linear-gradient(115deg,#6b2ce1,#8b4cff 55%,#5418bb);border:2px solid #a87aff;transform-origin:12% 90%;transform:rotateX(0) translateZ(8px);transition:transform 1.05s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 18px #09041488}
+#privateAdventRoot .gift-lid:before{content:"";position:absolute;left:43%;top:0;width:14%;height:100%;background:#fff}
+#privateAdventRoot .gift-lid:after{content:"";position:absolute;left:0;top:39%;width:100%;height:15%;background:#fff}
+#privateAdventRoot .gift-bow{position:absolute;z-index:5;left:50%;top:-4px;transform:translateX(-50%);width:84px;height:40px}
+#privateAdventRoot .gift-bow:before,#privateAdventRoot .gift-bow:after{content:"";position:absolute;width:37px;height:25px;border:7px solid #fff;border-radius:70% 70% 10% 70%;top:0}
+#privateAdventRoot .gift-bow:before{right:39px;transform:rotate(22deg)}
+#privateAdventRoot .gift-bow:after{left:39px;transform:scaleX(-1) rotate(22deg)}
+#privateAdventRoot .advent-gift.is-opening .gift-lid{transform:rotateX(125deg) translateY(-30px) translateZ(25px)}
+#privateAdventRoot .advent-gift.is-opening{animation:giftLift .9s ease-in-out}
+@keyframes giftLift{50%{transform:translateY(-22px) rotate(-2deg)}}
+#privateAdventRoot .advent-gift.is-opening:after{content:"✦";position:absolute;left:50%;top:-38px;color:#f4d276;font-size:55px;animation:giftSpark .9s ease-out both}
+@keyframes giftSpark{from{opacity:0;transform:translate(-50%,25px) scale(.2)}to{opacity:1;transform:translate(-50%,-35px) scale(1.3)}}
+#privateAdventRoot .advent-reveal{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+#privateAdventRoot .advent-reveal.is-visible{opacity:1;transform:none}
+#privateAdventRoot .advent-reveal h2{font-size:clamp(24px,5vw,34px);margin:0 0 12px}
+#privateAdventRoot .advent-reveal p{color:#c8bfd1;font-size:16px;line-height:1.65;margin:0 auto 23px;max-width:480px}
+#privateAdventRoot .advent-reveal .gold{color:#efc76d}
+#privateAdventRoot .advent-continue{border:0;border-radius:13px;padding:14px 29px;background:linear-gradient(110deg,#7c32df,#5421b6);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 30px #4d1aa655}
+#privateAdventRoot .advent-close{position:absolute;right:10px;top:0;border:0;background:#ffffff12;color:white;border-radius:50%;width:40px;height:40px;font-size:23px;cursor:pointer}
+#privateAdventRoot .advent-info{max-width:430px;border:1px solid #ffffff22;border-radius:22px;background:#160f25;padding:28px;text-align:center;box-shadow:0 25px 80px #0008}
+#privateAdventRoot .advent-info h2{margin:0 0 12px}
+#privateAdventRoot .advent-info p{color:#c6bbd1;line-height:1.6}
+@media(max-width:600px){#privateAdventRoot .advent-shell{padding:24px 16px 70px}#privateAdventRoot .advent-top{margin-bottom:30px}#privateAdventRoot .advent-grid{gap:12px}#privateAdventRoot .advent-day{border-radius:17px;padding:10px}#privateAdventRoot .advent-day:before{inset:5px;border-radius:12px}#privateAdventRoot .advent-month{left:12px;top:13px;font-size:9px}#privateAdventRoot .advent-number{left:13px;bottom:11px;font-size:clamp(28px,9vw,44px)}#privateAdventRoot .advent-spark{right:11px;top:10px;font-size:15px}#privateAdventRoot .advent-day.is-today .advent-number{font-size:30px;padding:10px 15px}#privateAdventRoot .advent-today-label{font-size:9px;padding:6px 9px;bottom:10px}#privateAdventRoot .advent-gift-stage{height:270px}#privateAdventRoot .advent-gift{height:185px}#privateAdventRoot .gift-box{height:128px}#privateAdventRoot .advent-modal{padding:20px 8px 26px}}
+@media(prefers-reduced-motion:reduce){#privateAdventRoot *,#privateAdventRoot *:before,#privateAdventRoot *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
