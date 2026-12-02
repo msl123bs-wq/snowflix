@@ -279,3 +279,23 @@
 #privateAdventRoot .advent-reveal{margin-top:0;position:relative;z-index:12}
 @media(max-width:600px){#privateAdventRoot .advent-gift-stage{height:390px;min-height:390px}#privateAdventRoot .advent-gift{width:min(330px,84vw);height:310px}#privateAdventRoot .gift-box{top:125px;height:185px}#privateAdventRoot .gift-lid{top:103px;height:72px}#privateAdventRoot .gift-bow{top:84px}}
 @media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift.is-opening{animation:none!important}}
+
+/* Drone-like camera ascent: rising viewpoint and gradual overhead reveal. */
+#privateAdventRoot .advent-gift-stage{perspective:1800px;transform-style:preserve-3d}
+#privateAdventRoot .advent-gift.is-opening{animation:adventDroneAscend 4.2s cubic-bezier(.18,.65,.25,1) both!important;transform-origin:50% 62%}
+#privateAdventRoot .advent-gift.is-opening .gift-lid{transition:transform 1.25s cubic-bezier(.12,.72,.2,1),filter .7s}
+@keyframes adventDroneAscend{
+0%{transform:translate3d(0,12px,0) scale(1) rotateX(0deg)}
+24%{transform:translate3d(0,-12px,0) scale(.96) rotateX(8deg)}
+48%{transform:translate3d(0,-28px,0) scale(.86) rotateX(22deg)}
+72%{transform:translate3d(0,-52px,0) scale(.72) rotateX(42deg)}
+100%{transform:translate3d(0,-72px,0) scale(.62) rotateX(58deg)}
+}
+@media(max-width:600px){@keyframes adventDroneAscend{
+0%{transform:translate3d(0,10px,0) scale(.98) rotateX(0)}
+24%{transform:translate3d(0,-10px,0) scale(.92) rotateX(8deg)}
+48%{transform:translate3d(0,-25px,0) scale(.82) rotateX(22deg)}
+72%{transform:translate3d(0,-42px,0) scale(.68) rotateX(42deg)}
+100%{transform:translate3d(0,-55px,0) scale(.58) rotateX(58deg)}
+}}
+@media(prefers-reduced-motion:reduce){#privateAdventRoot .advent-gift.is-opening{animation:none!important}}
