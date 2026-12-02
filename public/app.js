@@ -4646,20 +4646,7 @@ function initNeoPassPage(){
     if(monthly)monthly.textContent="soit "+euro(per)+"/mois";
     if(subscribe){
       subscribe.textContent="S’abonner · "+euro(price);
-      const isSellAuthPlan=months===1&&price===3.99;
-      if(isSellAuthPlan){
-        subscribe.setAttribute("data-sellauth-shop","284777");
-        subscribe.setAttribute("data-sellauth-shop-url","https://popcine.mysellauth.com");
-        subscribe.setAttribute("data-sellauth-cart",'[{"productId":1010191,"variantId":2169648,"quantity":1}]');
-        subscribe.setAttribute("data-sellauth-theme","dark");
-        subscribe.setAttribute("data-sellauth-currency","EUR");
-        subscribe.setAttribute("data-sellauth-locale","fr");
-        subscribe.setAttribute("data-sellauth-modal","true");
-        subscribe.removeAttribute("onclick");
-      }else{
-        subscribe.removeAttribute("onclick");
-        ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
-      }
+      ["shop","shop-url","cart","theme","currency","locale","modal"].forEach(name=>subscribe.removeAttribute("data-sellauth-"+name));
     }
     document.querySelectorAll(".neo-pass-plan").forEach(label=>{
       const radio=label.querySelector("input");
@@ -4679,13 +4666,25 @@ function initNeoPassPage(){
     const selected=radios.find(r=>r.checked)||radios[3];
     const months=Number(selected.value),price=Number(selected.dataset.price);
     if(months===1&&price===3.99){
-      const checkout=window.sellauth&&window.sellauth.checkout;
+      const checkout=window.sellAuth&&window.sellAuth.open;
       if(typeof checkout==="function"){
-        try{checkout.call(window.sellauth,{productId:1010191,variantId:2169648,quantity:1});}
-        catch(error){console.error("SellAuth checkout failed:",error);toast("SellAuth n’a pas pu ouvrir le paiement. Vérifie le script de checkout dans la console.");}
+        try{
+          checkout.call(window.sellAuth,{
+            shopId:284777,
+            shopUrl:"https://popcine.mysellauth.com",
+            cart:[{productId:1010191,variantId:2169648,quantity:1}],
+            currency:"EUR",
+            locale:"fr",
+            theme:"dark",
+            modal:true
+          });
+        }catch(error){
+          console.error("SellAuth checkout failed:",error);
+          toast("SellAuth n’a pas pu ouvrir le paiement. Réessaie et vérifie la console.");
+        }
       }else{
-        console.error("SellAuth script loaded but window.sellauth.checkout is unavailable.",window.sellauth);
-        toast("Le checkout SellAuth n’est pas chargé. Recharge la page ou vérifie le script SellAuth.");
+        console.error("SellAuth v3 is not loaded. window.sellAuth:",window.sellAuth);
+        toast("Le script SellAuth v3 ne s’est pas chargé. Réessaie dans un instant.");
       }
       return;
     }
