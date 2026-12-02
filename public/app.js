@@ -4665,14 +4665,19 @@ function initNeoPassPage(){
   if(subscribe)subscribe.addEventListener("click",()=>{
     const selected=radios.find(r=>r.checked)||radios[0];
     const months=Number(selected.value),price=Number(selected.dataset.price);
-    if(months===1&&price===3.99){
+    const products={
+      "1":{price:3.99,productId:1010191,variantId:2169648},
+      "3":{price:10.99,productId:1012568,variantId:2174999}
+    };
+    const product=products[String(months)];
+    if(product&&price===product.price){
       const checkout=window.sellAuth&&window.sellAuth.open;
       if(typeof checkout==="function"){
         try{
           checkout.call(window.sellAuth,{
             shopId:284777,
             shopUrl:"https://popcine.mysellauth.com",
-            cart:[{productId:1010191,variantId:2169648,quantity:1}],
+            cart:[{productId:product.productId,variantId:product.variantId,quantity:1}],
             currency:"EUR",
             locale:"fr",
             theme:"dark",
