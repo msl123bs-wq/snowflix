@@ -7305,3 +7305,39 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 .account-button { padding: 0; border: 0; border-radius: 0; background: transparent; }
 .account-button:hover { background: transparent; }
 .account-button .avatar { box-shadow: none; }
+
+
+/* Neige de Noël — couche CSS de secours, indépendante du canvas. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -120px 0 0;
+  z-index: 99999;
+  pointer-events: none;
+  background-repeat: repeat;
+  will-change: background-position;
+}
+body::before {
+  opacity: .78;
+  background-image:
+    radial-gradient(3px 3px at 24px 36px, #fff 98%, transparent),
+    radial-gradient(2px 2px at 88px 112px, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(3px 3px at 151px 71px, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(2px 2px at 205px 155px, #fff 98%, transparent);
+  background-size: 240px 210px;
+  animation: popcineSnowFall 9s linear infinite;
+}
+body::after {
+  opacity: .55;
+  background-image:
+    radial-gradient(2px 2px at 45px 80px, #fff 98%, transparent),
+    radial-gradient(3px 3px at 130px 25px, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(2px 2px at 190px 140px, #fff 98%, transparent);
+  background-size: 280px 250px;
+  animation: popcineSnowFall 15s linear infinite;
+}
+@keyframes popcineSnowFall {
+  from { background-position: 0 -250px; }
+  to { background-position: 70px 100vh; }
+}
