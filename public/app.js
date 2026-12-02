@@ -542,7 +542,7 @@ function showFirstTrendingTouchPanel(card) {
   const duration = Number.isFinite(runtime) && runtime > 0
     ? (Math.floor(runtime / 60) ? Math.floor(runtime / 60) + "h" + String(runtime % 60).padStart(2, "0") : runtime + " min") : "";
   const date = card.dataset.previewReleaseDate;
-  const release = date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+  const release = date && /^\d{4}-\d{2}-\d{2}$/.test(date)
     ? new Date(date + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric",month:"short",year:"numeric"})
     : card.dataset.previewYear || "";
   [card.dataset.previewType, duration, release].filter(Boolean).forEach(value => {
