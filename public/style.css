@@ -4191,7 +4191,7 @@ body.view-favorites .favorites-bottom-tools {
   text-align: left;
   cursor: pointer;
 }
-.favorites-sort-icon { flex: 0 0 17px; width: 17px; height: 17px; color: #e34c4c; }
+.favorites-sort-icon { flex: 0 0 17px; width: 17px; height: 17px; color: #e8c572; }
 .favorites-sort-chevron {
   display: block;
   flex: 0 0 16px;
