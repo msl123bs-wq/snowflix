@@ -7305,3 +7305,37 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
 .account-button { padding: 0; border: 0; border-radius: 0; background: transparent; }
 .account-button:hover { background: transparent; }
 .account-button .avatar { box-shadow: none; }
+
+
+/* Raccourci de recherche dans l'enveloppe compacte de l'ancien champ mobile. */
+.top-actions .popcine-search-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 10px;
+  background: rgba(255,255,255,.055);
+  color: #d8d0bf;
+  text-decoration: none;
+  cursor: pointer;
+}
+.top-actions .popcine-search-button:hover {
+  border-color: rgba(249,231,191,.35);
+  background: rgba(255,255,255,.09);
+  color: #fff;
+}
+.top-actions .popcine-search-button .popcine-search-icon {
+  display: block;
+  flex: none;
+}
+@media (max-width: 700px) {
+  .top-actions .popcine-search-button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 30px;
+  }
+}
