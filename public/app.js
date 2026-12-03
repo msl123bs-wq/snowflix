@@ -1622,6 +1622,7 @@ document.querySelectorAll("[data-view]").forEach(button => {
   renderContinueWatching();
   renderTrending();
   renderFilmsOfMoment();
+  renderChristmasPicks();
   renderSeriesOfMoment();
   renderAnimeOfMoment();
   renderCartoonsOfMoment();
