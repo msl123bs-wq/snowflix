@@ -7339,3 +7339,32 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
     border-radius: 30px;
   }
 }
+
+
+/* Sélection saisonnière Pépites de Noël */
+.christmas-picks-section {
+  position: relative;
+  overflow: hidden;
+}
+.christmas-picks-section .section-overline {
+  color: #c9a66a;
+}
+.christmas-picks-section .trending-heading h2 {
+  color: #f7eee1;
+}
+.christmas-picks-section .trending-heading h2 span {
+  color: #d7b878;
+}
+.christmas-picks-period {
+  color: #d8bd83;
+  border-color: rgba(190, 151, 83, .28);
+  background: rgba(93, 34, 39, .24);
+}
+.christmas-picks-grid .christmas-pick-card {
+  position: relative;
+}
+@media (max-width: 700px) {
+  .christmas-picks-section .trending-heading {
+    gap: 12px;
+  }
+}
