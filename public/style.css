@@ -3082,13 +3082,13 @@ body.view-requests .requests-page { display:block; }
 .request-search-box > span { color:#8b8b8b; font-size:16px; }
 .request-search-box input { height:38px; font-size:12px; }
 .request-search-box input::placeholder { color:#858585; opacity:1; }
-.my-requests-banner { display:flex; align-items:center; gap:24px; min-height:102px; margin:0 0 54px; padding:18px 22px; border-radius:22px; background:#211416; }
-.my-requests-icon { display:grid; flex:0 0 60px; width:60px; height:60px; place-items:center; border-radius:15px; color:#ff555e; background:#3a1b20; font-size:28px; }
+.my-requests-banner { display:flex; align-items:center; gap:24px; min-height:102px; margin:0 0 54px; padding:18px 22px; border-radius:22px; background:#211d16; }
+.my-requests-icon { display:grid; flex:0 0 60px; width:60px; height:60px; place-items:center; border-radius:15px; color:#d8b76a; background:#3a3020; font-size:28px; }
 .my-requests-copy { display:grid; flex:1; gap:8px; min-width:0; }
 .my-requests-copy strong { color:#fff; font-size:20px; font-weight:800; }
 .my-requests-copy span { color:#c7c3b9; font-size:16px; line-height:1.4; }
-.my-requests-cta { display:flex; align-items:center; justify-content:center; gap:18px; flex:0 0 auto; min-width:228px; min-height:58px; padding:0 20px; border:0; border-radius:13px; color:#fff; background:#332629; font:inherit; font-size:19px; font-weight:800; cursor:pointer; transition:background .2s,transform .2s; }
-.my-requests-cta:hover { background:#493338; transform:translateY(-1px); }
+.my-requests-cta { display:flex; align-items:center; justify-content:center; gap:18px; flex:0 0 auto; min-width:228px; min-height:58px; padding:0 20px; border:0; border-radius:13px; color:#fff; background:#332b20; font:inherit; font-size:19px; font-weight:800; cursor:pointer; transition:background .2s,transform .2s; }
+.my-requests-cta:hover { background:#493d2b; transform:translateY(-1px); }
 .my-requests-cta span { font-size:30px; font-weight:400; line-height:1; }
 .requests-list-heading { margin-top:0; }
 @media(max-width:700px) {
