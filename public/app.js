@@ -974,7 +974,6 @@ async function loadTrending() {
     ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderSeriesOfMoment();
     const requestedAnimeOfMoment = [
-      ["Bleach"],
       ["JoJo's Bizarre Adventure", "JoJo's Bizarre Adventure", "JoJo no Kimyou na Bouken", "JoJo's Bizarre Adventure"],
       ["Dragon Ball Z", "Dragon Ball Z Kai", "Dragon Ball"],
       ["Naruto Shippuden", "Naruto: Shippuden"],
@@ -985,9 +984,10 @@ async function loadTrending() {
       ["Classroom of the Elite", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e"],
       ["Baki", "Baki Hanma"]
     ];
-    state.animeOfMoment = requestedAnimeOfMoment.map(aliases =>
-      findCatalogTitle(availableTitles, aliases)
-    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    state.animeOfMoment = [
+      findCatalogTitle(availableTitles, ["My Hero Academia", "Boku no Hero Academia"], { year: 2016 }),
+      ...requestedAnimeOfMoment.map(aliases => findCatalogTitle(availableTitles, aliases))
+    ].filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
     const requestedCartoonsOfMoment = [
       ["Oggy et les cafards", "Oggy & the Cockroaches", "Oggy and the Cockroaches"],
