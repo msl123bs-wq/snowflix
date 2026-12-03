@@ -980,13 +980,13 @@ async function loadTrending() {
       ["One Piece"],
       ["Jujutsu Kaisen", "JujutsuKaisen"],
       ["Hunter x Hunter", "Hunter × Hunter"],
-      ["L'Attaque des Titans", "Attaque des Titans", "Attack on Titan", "Shingeki no Kyojin"],
+      ["L'Attaque des Titans - Junior High School", "Attack on Titan: Junior High", "Shingeki! Kyojin Chuugakkou", "L'Attaque des Titans Junior High School"],
       ["Classroom of the Elite", "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e"],
       ["Baki", "Baki Hanma"]
     ];
     state.animeOfMoment = [
       findCatalogTitle(availableTitles, ["My Hero Academia", "Boku no Hero Academia"], { year: 2016 }),
-      ...requestedAnimeOfMoment.map((aliases, index) => findCatalogTitle(availableTitles, aliases, index === 3 ? { year: 1999 } : {}))
+      ...requestedAnimeOfMoment.map((aliases, index) => findCatalogTitle(availableTitles, aliases, index === 3 ? { year: 1999 } : index === 6 ? { year: 2015 } : {}))
     ].filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
     const requestedCartoonsOfMoment = [
