@@ -856,6 +856,13 @@ function renderTrending() {
   // Le hero est rendu uniquement après le chargement de la sélection ordonnée.
 }
 
+// Les cartes de Pépites de Noël sont hors de #catalogGrid : leur propre
+// délégation garantit l'ouverture de la fiche, notamment dans l'app iOS installée.
+$("#christmasPicksGrid")?.addEventListener("click", event => {
+  const item = event.target.closest("[data-title]");
+  if (item) openTitle(item.dataset.title);
+});
+
 function renderChristmasPicks() {
   const section = $("#christmasPicksSection");
   const grid = $("#christmasPicksGrid");
