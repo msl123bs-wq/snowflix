@@ -1252,7 +1252,12 @@ async function initDb() {
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS banner_url TEXT");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(160) NOT NULL DEFAULT ''");
   await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS preferred_genres TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]");
-  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT UNIQUE");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS tmdb_id BIGINT");
+  // Les identifiants TMDB sont propres à leur type : un film et une série peuvent partager le même numéro.
+  await pool.query("ALTER TABLE titles DROP CONSTRAINT IF EXISTS titles_tmdb_id_key");
+  await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_catalog_key TEXT");
+  await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS titles_heiwa_catalog_key_unique ON titles(heiwa_catalog_key) WHERE heiwa_catalog_key IS NOT NULL");
+  await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS titles_tmdb_identity_unique ON titles(tmdb_media_type,tmdb_id) WHERE tmdb_id IS NOT NULL");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS poster_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS backdrop_override BOOLEAN NOT NULL DEFAULT FALSE");
   await pool.query("ALTER TABLE titles ADD COLUMN IF NOT EXISTS heiwa_available BOOLEAN NOT NULL DEFAULT FALSE");
@@ -2008,26 +2013,35 @@ async function tmdbImportDetails(mediaType,tmdb){
  return null;
 }
 async function importHeiwaCatalogItemFromAll(item){
- const tmdb=Number(item?.tmdb),mediaType=item?.type==="movie"?"movie":item?.type==="tv"?"tv":null;
- if(!mediaType||!Number.isSafeInteger(tmdb)||tmdb<1)return {inserted:false,skipped:true};
+ const rawTmdb=Number(item?.tmdb),tmdb=Number.isSafeInteger(rawTmdb)&&rawTmdb>0?rawTmdb:null;
+ const mediaType=item?.type==="movie"?"movie":item?.type==="tv"?"tv":null;
+ const sourceName=safeText(item?.title||item?.name,180);
+ if(!mediaType||!sourceName)return {inserted:false,skipped:true,reason:!mediaType?"type_invalide":"titre_absent"};
+ // L'identité TMDB inclut le type de média ; les entrées sans TMDB gardent une clé Heiwa stable.
+ const identity=mediaType+":"+(tmdb||String(item?.id||"").trim()||[sourceName.toLocaleLowerCase("fr-FR"),item?.year||item?.release_date||""].join("|"));
+ const catalogKey=crypto.createHash("sha256").update(identity).digest("hex");
  const languages=Array.isArray(item.languages)?item.languages.filter(v=>typeof v==="string").slice(0,12):[];
- const existing=await pool.query("SELECT id FROM titles WHERE tmdb_id=$1",[tmdb]);
+ const existing=tmdb
+  ? await pool.query("SELECT id FROM titles WHERE tmdb_id=$1 AND tmdb_media_type=$2",[tmdb,mediaType])
+  : await pool.query("SELECT id FROM titles WHERE heiwa_catalog_key=$1",[catalogKey]);
  if(existing.rowCount){
-  await pool.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_quality=$2,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$3) WHERE tmdb_id=$4",[languages,safeText(item.quality,20)||null,mediaType,tmdb]);
-  return {inserted:false,skipped:true};
+  await pool.query("UPDATE titles SET heiwa_available=TRUE,heiwa_languages=$1,heiwa_quality=$2,heiwa_last_seen_at=NOW(),tmdb_media_type=COALESCE(tmdb_media_type,$3),heiwa_catalog_key=COALESCE(heiwa_catalog_key,$4) WHERE id=$5",[languages,safeText(item.quality,20)||null,mediaType,catalogKey,existing.rows[0].id]);
+  return {inserted:false,skipped:true,reason:"deja_present"};
  }
  let details=null;
- try{details=await tmdbImportDetails(mediaType,tmdb);}catch(err){console.warn("TMDB "+tmdb+" indisponible, données Heiwa utilisées :",err.message);}
- const name=details?.title||details?.name||item.title;if(!name)return {inserted:false,skipped:true};
- const date=String(details?.release_date||details?.first_air_date||item.release_date||""),year=Number(date.slice(0,4))||Number(item.year)||null;
+ if(tmdb){try{details=await tmdbImportDetails(mediaType,tmdb);}catch(err){console.warn("TMDB "+tmdb+" indisponible, données Heiwa utilisées :",err.message);}}
+ const name=details?.title||details?.name||sourceName;
+ const date=String(details?.release_date||details?.first_air_date||item.release_date||"");
+ const year=Number(date.slice(0,4))||Number(item.year)||null;
  const genres=Array.isArray(details?.genres)&&details.genres.length?details.genres.map(g=>g.name).filter(Boolean).slice(0,5):(Array.isArray(item.genres)?item.genres.slice(0,5):[]);
  const pp=details?.poster_path||item.poster||null,bp=details?.backdrop_path||item.backdrop||null;
- const poster=pp?(/^https:\/\//i.test(pp)?pp:"https://image.tmdb.org/t/p/w500"+pp):null,backdrop=bp?(/^https:\/\//i.test(bp)?bp:"https://image.tmdb.org/t/p/w1280"+bp):null;
+ const poster=pp?(/^https:\/\//i.test(pp)?pp:"https://image.tmdb.org/t/p/w500"+pp):null;
+ const backdrop=bp?(/^https:\/\//i.test(bp)?bp:"https://image.tmdb.org/t/p/w1280"+bp):null;
  const kind=String(item.kind||"").toLowerCase(),gl=genres.map(g=>String(g).toLowerCase());
- const type=mediaType==="movie"?"film":(kind==="anime"||(details?.original_language==="ja"&&gl.includes("animation"))?"anime":(["cartoon","animation","dessin"].includes(kind)||gl.includes("animation"))?"dessin":gl.includes("documentary")?"documentaire":details?.original_language==="ko"?"kdrama":"serie");
+ const type=mediaType==="movie"?(kind==="anime"?"anime":"film"):(kind==="anime"||(details?.original_language==="ja"&&gl.includes("animation"))?"anime":(["cartoon","animation","dessin"].includes(kind)||gl.includes("animation"))?"dessin":gl.includes("documentary")?"documentaire":details?.original_language==="ko"?"kdrama":"serie");
  const rating=details?.vote_average?Number(details.vote_average).toFixed(1)+"/10":(item.rating?Number(item.rating).toFixed(1)+"/10":null);
- const result=await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,TRUE,$11,$12,NOW()) ON CONFLICT(tmdb_id) DO NOTHING RETURNING id",[safeText(name,180),type,mediaType,tmdb,year,rating,safeText(details?.overview,5000),safeText(genres.join(", "),100),poster,backdrop,languages,safeText(item.quality,20)||null]);
- return {inserted:result.rowCount>0,skipped:result.rowCount===0};
+ const result=await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,heiwa_catalog_key,year,rating,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,TRUE,$12,$13,NOW()) ON CONFLICT DO NOTHING RETURNING id",[safeText(name,180),type,mediaType,tmdb,catalogKey,year,rating,safeText(details?.overview||item?.description||item?.overview,5000),safeText(genres.join(", "),100),poster,backdrop,languages,safeText(item.quality,20)||null]);
+ return {inserted:result.rowCount>0,skipped:result.rowCount===0,reason:result.rowCount===0?"conflit_identite":null};
 }
 async function ensureCourageTitle(){
  try{
@@ -2038,7 +2052,7 @@ async function ensureCourageTitle(){
   const posterPath=courage?.poster_path||null,backdropPath=courage?.backdrop_path||null;
   const poster=posterPath?(/^https:\/\//i.test(posterPath)?posterPath:"https://image.tmdb.org/t/p/w500"+posterPath):null;
   const backdrop=backdropPath?(/^https:\/\//i.test(backdropPath)?backdropPath:"https://image.tmdb.org/t/p/w1280"+backdropPath):null;
-  await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available) VALUES($1,'dessin','tv',2085,$2,$3,$4,$5,$6,$7,FALSE) ON CONFLICT(tmdb_id) DO UPDATE SET name='Courage, le chien froussard',tmdb_media_type='tv',type=CASE WHEN titles.type_override THEN titles.type ELSE 'dessin' END,year=COALESCE(titles.year,EXCLUDED.year),description=COALESCE(NULLIF(titles.description,''),EXCLUDED.description),genre=COALESCE(NULLIF(titles.genre,''),EXCLUDED.genre),poster=CASE WHEN COALESCE(titles.poster_override,FALSE) THEN titles.poster ELSE COALESCE(EXCLUDED.poster,titles.poster) END,backdrop=CASE WHEN COALESCE(titles.backdrop_override,FALSE) THEN titles.backdrop ELSE COALESCE(EXCLUDED.backdrop,titles.backdrop) END",["Courage, le chien froussard",Number(release.slice(0,4))||1999,courage?.vote_average?Number(courage.vote_average).toFixed(1)+"/10":null,safeText(courage?.overview,5000),safeText(genres.join(", "),100),poster,backdrop]);
+  await pool.query("INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,rating,description,genre,poster,backdrop,heiwa_available) VALUES($1,'dessin','tv',2085,$2,$3,$4,$5,$6,$7,FALSE) ON CONFLICT(tmdb_media_type,tmdb_id) WHERE tmdb_id IS NOT NULL DO UPDATE SET name='Courage, le chien froussard',tmdb_media_type='tv',type=CASE WHEN titles.type_override THEN titles.type ELSE 'dessin' END,year=COALESCE(titles.year,EXCLUDED.year),description=COALESCE(NULLIF(titles.description,''),EXCLUDED.description),genre=COALESCE(NULLIF(titles.genre,''),EXCLUDED.genre),poster=CASE WHEN COALESCE(titles.poster_override,FALSE) THEN titles.poster ELSE COALESCE(EXCLUDED.poster,titles.poster) END,backdrop=CASE WHEN COALESCE(titles.backdrop_override,FALSE) THEN titles.backdrop ELSE COALESCE(EXCLUDED.backdrop,titles.backdrop) END",["Courage, le chien froussard",Number(release.slice(0,4))||1999,courage?.vote_average?Number(courage.vote_average).toFixed(1)+"/10":null,safeText(courage?.overview,5000),safeText(genres.join(", "),100),poster,backdrop]);
   console.log("Fiche Courage, le chien froussard vérifiée/insérée (TMDB TV 2085).");
  }catch(err){console.warn("Fiche Courage ajout/mise à jour impossible :",err.message);}
 }
@@ -2173,7 +2187,7 @@ async function processHeiwaNews(items) {
       await pool.query(
         `INSERT INTO titles(name,type,tmdb_media_type,tmdb_id,year,description,genre,poster,backdrop,heiwa_available,heiwa_languages,heiwa_quality,heiwa_last_seen_at)
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,TRUE,$10,$11,NOW())
-         ON CONFLICT(tmdb_id) DO UPDATE SET heiwa_available=TRUE,heiwa_languages=EXCLUDED.heiwa_languages,heiwa_quality=EXCLUDED.heiwa_quality,heiwa_last_seen_at=NOW()`,
+         ON CONFLICT(tmdb_media_type,tmdb_id) WHERE tmdb_id IS NOT NULL DO UPDATE SET heiwa_available=TRUE,heiwa_languages=EXCLUDED.heiwa_languages,heiwa_quality=EXCLUDED.heiwa_quality,heiwa_last_seen_at=NOW()`,
         [safeText(details.title || item.title || "Sans titre",180),type,mediaType,tmdb,year,safeText(details.overview,5000),safeText(genre,100),poster,backdrop,languages,safeText(item.quality,20) || null]
       );
     } catch (err) { console.warn("Import de la nouveauté Heiwa " + tmdb + " impossible :", err.message); }
