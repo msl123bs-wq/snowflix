@@ -986,7 +986,7 @@ async function loadTrending() {
     ];
     state.animeOfMoment = [
       findCatalogTitle(availableTitles, ["My Hero Academia", "Boku no Hero Academia"], { year: 2016 }),
-      ...requestedAnimeOfMoment.map(aliases => findCatalogTitle(availableTitles, aliases))
+      ...requestedAnimeOfMoment.map((aliases, index) => findCatalogTitle(availableTitles, aliases, index === 3 ? { year: 1999 } : {}))
     ].filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderAnimeOfMoment();
     const requestedCartoonsOfMoment = [
