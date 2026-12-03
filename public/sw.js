@@ -7,7 +7,8 @@ const STATIC_ASSETS = [
   "/style.css?v=christmas-picks-20261203",
   "/advent-private.css?v=restore-before-camera-20261202",
   "/app.js?v=sellauth-v3-open-api-20261202",
-  "/advent-private.js?v=pov-only-camera-20261202"
+  "/advent-private.js?v=pov-only-camera-20261202",
+  "/pwa-register.js"
 ];
 
 self.addEventListener("install", event => {
