@@ -3837,6 +3837,15 @@ function updateCatalogueSearch(value, source) {
 }
 
 $("#searchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "header"));
+$("#catalogueSearchShortcut")?.addEventListener("click", event => {
+  event.preventDefault();
+  goToView("catalogue");
+  const desktopInput = $("#desktopCatalogueSearchInput");
+  const mobileInput = $("#catalogueSearchInput");
+  const target = desktopInput && desktopInput.getClientRects().length ? desktopInput : mobileInput;
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 $("#catalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "mobile"));
 $("#desktopCatalogueSearchInput").addEventListener("input", e => updateCatalogueSearch(e.target.value, "desktop"));
 
