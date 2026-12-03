@@ -12,6 +12,7 @@ const state = {
   trendingTitles: [],
   trendingLoaded: false,
   filmsOfMoment: [],
+  christmasPicks: [],
   seriesOfMoment: [],
   animeOfMoment: [],
   cartoonsOfMoment: [],
@@ -794,7 +795,7 @@ function saveCatalogCache(titles) {
   }
 }
 
-const HOME_CACHE_KEY = "popcine.homeSections.v5";
+const HOME_CACHE_KEY = "popcine.homeSections.v6";
 
 function saveHomeSectionsCache() {
   try {
@@ -809,6 +810,7 @@ function saveHomeSectionsCache() {
       savedAt: Date.now(),
       trendingTitles: keepArray(state.trendingTitles, "trendingTitles"),
       filmsOfMoment: keepArray(state.filmsOfMoment, "filmsOfMoment"),
+      christmasPicks: keepArray(state.christmasPicks, "christmasPicks"),
       seriesOfMoment: keepArray(state.seriesOfMoment, "seriesOfMoment"),
       animeOfMoment: keepArray(state.animeOfMoment, "animeOfMoment"),
       cartoonsOfMoment: keepArray(state.cartoonsOfMoment, "cartoonsOfMoment"),
@@ -826,12 +828,14 @@ function restoreHomeSectionsCache() {
     if (!cached || !cached.savedAt || Date.now() - cached.savedAt > 30 * 24 * 60 * 60 * 1000) return false;
     state.trendingTitles = Array.isArray(cached.trendingTitles) ? cached.trendingTitles : [];
     state.filmsOfMoment = Array.isArray(cached.filmsOfMoment) ? cached.filmsOfMoment : [];
+    state.christmasPicks = Array.isArray(cached.christmasPicks) ? cached.christmasPicks : [];
     state.seriesOfMoment = Array.isArray(cached.seriesOfMoment) ? cached.seriesOfMoment : [];
     state.animeOfMoment = Array.isArray(cached.animeOfMoment) ? cached.animeOfMoment : [];
     state.cartoonsOfMoment = Array.isArray(cached.cartoonsOfMoment) ? cached.cartoonsOfMoment : [];
     state.topRatedTitles = Array.isArray(cached.topRatedTitles) ? cached.topRatedTitles : [];
     renderTrending();
     renderFilmsOfMoment();
+    renderChristmasPicks();
     renderSeriesOfMoment();
     renderAnimeOfMoment();
     renderCartoonsOfMoment();
@@ -850,6 +854,17 @@ function renderTrending() {
   section.hidden = !visible;
   if (visible) grid.innerHTML = state.trendingTitles.slice(0, 10).map(card).join("");
   // Le hero est rendu uniquement après le chargement de la sélection ordonnée.
+}
+
+function renderChristmasPicks() {
+  const section = $("#christmasPicksSection");
+  const grid = $("#christmasPicksGrid");
+  if (!section || !grid) return;
+  const visible = state.view === "home" && !state.search && state.christmasPicks.length > 0;
+  section.hidden = !visible;
+  if (visible) grid.innerHTML = state.christmasPicks.map((item, index) =>
+    card(item).replace('class="content-card', 'class="content-card christmas-pick-card').replace('class="poster', 'class="poster')
+  ).join("");
 }
 
 function renderFilmsOfMoment() {
@@ -957,6 +972,23 @@ async function loadTrending() {
       findCatalogTitle(availableTitles, aliases, { type: "film" })
     ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
     renderFilmsOfMoment();
+    const requestedChristmasPicks = [
+      { aliases: ["Maman, j'ai raté l'avion", "Home Alone"], year: 1990 },
+      { aliases: ["Le Grinch", "How the Grinch Stole Christmas"], year: 2000 },
+      { aliases: ["Noëlle", "Noelle"], year: 2019 },
+      { aliases: ["Le Pôle express", "The Polar Express"], year: 2004 },
+      { aliases: ["Silent Night, Deadly Night"], year: 2025 },
+      { aliases: ["Super Noël", "The Santa Clause"], year: 1994 },
+      { aliases: ["Scrooge"], year: 2026 },
+      { aliases: ["Les Chroniques de Noël", "The Christmas Chronicles"], year: 2018 },
+      { aliases: ["Klaus"], year: 2019 },
+      { aliases: ["Santa & Cie", "Santa et Cie", "Santa & Co"], year: 2017 }
+    ];
+    state.christmasPicks = requestedChristmasPicks.map(({ aliases, year }) =>
+      findCatalogTitle(availableTitles, aliases, { type: "film", year })
+    ).filter((item, index, list) => item && list.findIndex(other => other && String(other.id) === String(item.id)) === index);
+    renderChristmasPicks();
+    saveHomeSectionsCache();
     const requestedSeriesOfMoment = [
       ["VisionQuest", "Vision Quest"],
       ["Le Seigneur des anneaux", "Le Seigneur des anneaux", "The Lord of the Rings", "Lord of the Rings"],
