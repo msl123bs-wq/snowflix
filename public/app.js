@@ -2245,7 +2245,7 @@ async function openAdminTools() {
     const showHeiwaImportProgress=current=>{
       const processed=Number(current.processed||0),inserted=Number(current.inserted||0),skipped=Number(current.skipped||0);
       if(current.running){
-        heiwaImportStatus.textContent="Import Heiwa → TMDB en cours · "+processed.toLocaleString("fr-FR")+" / "+Number(current.total||0).toLocaleString("fr-FR")+" contenus parcourus · "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes.";
+        heiwaImportStatus.textContent="Import Heiwa → TMDB en cours · "+processed.toLocaleString("fr-FR")+" / "+Number(current.total||0).toLocaleString("fr-FR")+" contenus parcourus · "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes ou écartées.";
         heiwaImportButton.disabled=true;heiwaImportButton.textContent="Import en cours…";return true;
       }
       if(current.error){
@@ -2253,7 +2253,7 @@ async function openAdminTools() {
         heiwaImportButton.disabled=false;heiwaImportButton.textContent="Reprendre l’import";return false;
       }
       if(current.done){
-        heiwaImportStatus.textContent="Import terminé : "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes.";
+        heiwaImportStatus.textContent="Import terminé : "+inserted.toLocaleString("fr-FR")+" nouvelles fiches ajoutées · "+skipped.toLocaleString("fr-FR")+" déjà présentes ou écartées.";
         heiwaImportButton.disabled=false;heiwaImportButton.textContent="Relancer l’import";return false;
       }
       heiwaImportStatus.textContent="Prêt à importer le catalogue complet.";heiwaImportButton.disabled=false;heiwaImportButton.textContent="Importer les contenus manquants";return false;
