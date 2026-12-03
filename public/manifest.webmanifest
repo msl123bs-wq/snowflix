@@ -1,0 +1,30 @@
+{
+  "name": "PopCiné",
+  "short_name": "PopCiné",
+  "description": "Tes films, séries, animés et dessins animés au même endroit.",
+  "lang": "fr-FR",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    {
+      "src": "https://images.weserv.nl/?url=cdn.phototourl.com%2Fmember%2F2026-11-15-51cb4220-a345-4ef9-9701-dda2b4538e5a.png&w=192&h=192&fit=contain&bg=070b12&output=png&v=20261203",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://images.weserv.nl/?url=cdn.phototourl.com%2Fmember%2F2026-11-15-51cb4220-a345-4ef9-9701-dda2b4538e5a.png&w=512&h=512&fit=contain&bg=070b12&output=png&v=20261203",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
