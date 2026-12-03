@@ -7315,7 +7315,7 @@ body.view-pass .neo-pass-keybox #neoPassKeyStatus {
   padding: 0;
   justify-content: center;
   border: 1px solid rgba(255,255,255,.10);
-  border-radius: 10px;
+  border-radius: 30px;
   background: rgba(255,255,255,.055);
   color: #d8d0bf;
   text-decoration: none;
