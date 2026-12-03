@@ -30,6 +30,7 @@
 
   <link rel="icon" type="image/png" href="https://cdn.phototourl.com/member/2026-11-15-51cb4220-a345-4ef9-9701-dda2b4538e5a.png">
   <link rel="apple-touch-icon" href="https://cdn.phototourl.com/member/2026-11-15-51cb4220-a345-4ef9-9701-dda2b4538e5a.png">
+  <link rel="manifest" href="/manifest.webmanifest">
 
   <link rel="canonical" href="https://popcine.fr/">
 
@@ -673,5 +674,14 @@
 
 
 
+  <script>
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(error => {
+          console.warn("PopCiné : service worker indisponible.", error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
