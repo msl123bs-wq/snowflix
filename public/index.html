@@ -674,14 +674,6 @@
 
 
 
-  <script>
-    if ("serviceWorker" in navigator && window.isSecureContext) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(error => {
-          console.warn("PopCiné : service worker indisponible.", error);
-        });
-      });
-    }
-  </script>
+  <script src="/pwa-register.js" defer></script>
 </body>
 </html>
