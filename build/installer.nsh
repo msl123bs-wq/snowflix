@@ -1,7 +1,7 @@
 !pragma warning disable 6010
 
 !include "nsDialogs.nsh"
-!include "LogicLib.nsh"
+!include "LogicLib.ns"
 
 ; Force a per-user installation and skip the install-mode selection page.
 !macro customInstallMode
