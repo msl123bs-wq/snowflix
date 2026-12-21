@@ -207,7 +207,7 @@ async function restoreEncryptedBackup() {
   // Par défaut, on restaure les comptes et données personnelles sans le gros catalogue.
   // Définir RESTORE_CATALOG_ON_START=true uniquement pour restaurer aussi l'ancien catalogue.
   const restoreCatalog = process.env.RESTORE_CATALOG_ON_START === "true";
-  const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick", "heiwa_import_catalog"]);
+  const skippedCatalogTables = new Set(["titles", "title_episodes", "favorites", "profile_favorites", "weekly_pick", "title_reactions", "heiwa_import_catalog"]);
   const tablesToCheck = restoreCatalog ? BACKUP_TABLES : BACKUP_TABLES.filter(table => !skippedCatalogTables.has(table));
   const countsBeforeRestore = await Promise.all(tablesToCheck.map(async table => {
     const result = await pool.query('SELECT COUNT(*)::int AS count FROM "' + table + '"');
@@ -429,7 +429,7 @@ async function restoreEncryptedBackup() {
               ).then(async () => {
                 if (isHomepageBackupTitle(row)) await insertArchivedTitle(row);
               });
-            } else if (!restoreCatalog && ["favorites","profile_favorites","weekly_pick"].includes(currentTable)) {
+            } else if (!restoreCatalog && ["favorites","profile_favorites","weekly_pick","title_reactions"].includes(currentTable)) {
               insertPromise = (async () => {
                 if (currentTable === "weekly_pick" && row.title_id) {
                   const picked = await client.query(
@@ -620,6 +620,11 @@ async function restorePendingCatalogRelations() {
           await client.query(
             "INSERT INTO weekly_pick(id,title_id,updated_at) VALUES($1,$2,COALESCE($3,NOW())) ON CONFLICT(id) DO UPDATE SET title_id=EXCLUDED.title_id,updated_at=EXCLUDED.updated_at",
             [payload.id || 1, currentTitle.id, payload.updated_at || null]
+          );
+        } else if (relation.relation_table === "title_reactions") {
+          await client.query(
+            "INSERT INTO title_reactions(title_id,voter_key,reaction,updated_at) VALUES($1,$2,$3,COALESCE($4,NOW())) ON CONFLICT(title_id,voter_key) DO NOTHING",
+            [currentTitle.id, payload.voter_key, payload.reaction, payload.updated_at || null]
           );
         }
         await client.query("DELETE FROM popcine_catalog_restore_relations WHERE id=$1", [relation.id]);
@@ -1094,9 +1099,12 @@ async function initDb() {
     ALTER TABLE popcine_catalog_restore_title_map ADD COLUMN IF NOT EXISTS payload JSONB;
     CREATE TABLE IF NOT EXISTS popcine_catalog_restore_relations (
       id BIGSERIAL PRIMARY KEY,
-      relation_table TEXT NOT NULL CHECK (relation_table IN ('favorites','profile_favorites','weekly_pick')),
+      relation_table TEXT NOT NULL CHECK (relation_table IN ('favorites','profile_favorites','weekly_pick','title_reactions')),
       payload JSONB NOT NULL
     );
+    ALTER TABLE popcine_catalog_restore_relations
+      DROP CONSTRAINT IF EXISTS popcine_catalog_restore_relations_relation_table_check,
+      ADD CONSTRAINT popcine_catalog_restore_relations_relation_table_check CHECK (relation_table IN ('favorites','profile_favorites','weekly_pick','title_reactions'));
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       name VARCHAR(60) NOT NULL,
