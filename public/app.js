@@ -3619,186 +3619,56 @@ document.addEventListener("click", event => {
   goToView(button.dataset.view);
   $(".main-nav")?.classList.remove("open");
 });
-/* TV en direct : catalogue Fluxora complet, pagination réseau et affichage paginé */
+/* TV en direct : accès aux directs officiels des chaînes françaises */
 {
- const TV_API="https://fluxora.sbs/api/tv/channels";
- const TV_CACHE_KEY="popcine.fluxora.tv.channels.v2";
- const TV_CACHE_TTL=60*1000;
- const PAGE_SIZE=100;
- let tvChannels=[];
- let tvCategory="france";
- let tvCurrentPage=1;
- let tvLoadPromise=null;
+ const channels=[
+  ["TF1","https://www.tf1.fr/tf1/direct","Généraliste"],
+  ["France 2","https://www.france.tv/france-2/direct.html","Généraliste"],
+  ["France 3","https://www.france.tv/france-3/direct.html","Régions"],
+  ["France 4","https://www.france.tv/france-4/direct.html","Culture et jeunesse"],
+  ["France 5","https://www.france.tv/france-5/direct.html","Découverte"],
+  ["franceinfo","https://www.france.tv/franceinfo/direct.html","Information"],
+  ["ARTE","https://www.arte.tv/fr/direct/","Culture"],
+  ["BFMTV","https://www.bfmtv.com/en-direct/","Information"],
+  ["CNEWS","https://www.cnews.fr/direct","Information"],
+  ["LCI","https://www.tf1info.fr/direct/","Information"],
+  ["France 24","https://www.france24.com/fr/direct","Information"],
+  ["LCP","https://www.lcp.fr/direct","Politique"]
+ ];
+
  const page=document.getElementById("tvPage");
  const grid=document.getElementById("tvChannelGrid");
  const search=document.getElementById("tvSearchInput");
  const status=document.getElementById("tvCatalogStatus");
  const empty=document.getElementById("tvCatalogEmpty");
  const pager=document.getElementById("tvCatalogPagination");
- const frenchChannelNames=["tf1","tf1 séries films","france 2","france 3","france 4","france 5","franceinfo","france 24","m6","arte","canal+","cnews","bfmtv","lci","c8","w9","tmc","tfx","nrj 12","gulli","6ter","cstar","lcp","rmc story","rmc découverte","l'équipe","tv5monde"];
- const frenchPopular=["tf1","france 2","france 3","m6","france 5","arte","canal+","bfmtv","cnews","lci","france 24","w9","tmc","c8","tfx","gulli","nrj 12","6ter","rmc story","rmc découverte","france 4","l'équipe","tv5monde","cstar","lcp"];
- const internationalPopular=["bbc one","bbc news","cnn","sky news","al jazeera","fox news","euronews","dw","cnbc","bloomberg","discovery channel","national geographic","nat geo","disney channel","nickelodeon","cartoon network","espn","mtv","cnn international","tv5 monde"];
- function normalizeChannelName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9+ ]/g," ").replace(/\s+/g," ").trim();}
- function isFrenchChannel(channel){
-  const country=normalizeChannelName(channel.country);
-  const name=normalizeChannelName(channel.name).replace(/^fr\s+/,"").trim();
-  return country==="fr"||country==="fra"||country==="france"||country.startsWith("france ")||frenchChannelNames.some(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
- }
- function popularityRank(channel){
-  const name=normalizeChannelName(channel.name);
-  const ranking=isFrenchChannel(channel)?frenchPopular:internationalPopular;
-  const index=ranking.findIndex(item=>name===normalizeChannelName(item)||name.startsWith(normalizeChannelName(item)+" "));
-  return index<0?ranking.length+1:index;
- }
- function safeHttpsUrl(value){
-  try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}
- }
- function cleanChannelName(value){return String(value||"").replace(/^\s*FR\s*-\s*/i,"").trim();}
- function escapeHtml(value){
-  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
- }
- function getVisibleChannels(){
-  const q=(search?.value||"").trim().toLocaleLowerCase("fr");
-  return tvChannels.filter(channel=>{
-   const categoryMatch=tvCategory==="france"?isFrenchChannel(channel):!isFrenchChannel(channel);
-   const text=[channel.name,channel.category,channel.country].filter(Boolean).join(" ").toLocaleLowerCase("fr");
-   return categoryMatch&&text.includes(q);
-  }).sort((a,b)=>popularityRank(a)-popularityRank(b));
- }
- function renderChannels(){
+ const filters=document.getElementById("tvFilterRow");
+
+ function render(){
   if(!grid)return;
-  const visible=getVisibleChannels();
-  const totalPages=Math.max(1,Math.ceil(visible.length/PAGE_SIZE));
-  tvCurrentPage=Math.min(tvCurrentPage,totalPages);
-  const first=(tvCurrentPage-1)*PAGE_SIZE;
-  grid.innerHTML=visible.slice(first,first+PAGE_SIZE).map(channel=>{
-   const slug=String(channel.slug||"");
-   const name=cleanChannelName(channel.name||slug||"Chaîne TV");
-   return '<button type="button" class="tv-channel-card" data-tv-channel="'+escapeHtml(slug)+'" aria-label="Regarder '+escapeHtml(name)+'">'+
-    '<span class="tv-card-art tv-card-art-title"><strong>'+escapeHtml(name)+'</strong><small>TV EN DIRECT</small></span>'+
-    '<span class="tv-card-meta"><small>'+escapeHtml(channel.category||channel.country||"Chaîne TV")+'</small><span class="tv-card-live"><i></i> REGARDER</span></span></button>';
-  }).join("");
+  const q=(search?.value||"").trim().toLocaleLowerCase("fr");
+  const visible=channels.filter(([name,,category])=>
+   (name+" "+category).toLocaleLowerCase("fr").includes(q)
+  );
+  grid.innerHTML=visible.map(([name,url,category])=>
+   '<a class="tv-channel-card" style="text-decoration:none;color:inherit" href="'+url+
+   '" target="_blank" rel="noopener noreferrer" aria-label="Regarder '+
+   name+' sur le site officiel">'+
+   '<span class="tv-card-art tv-card-art-title"><strong>'+
+   name+'</strong><small>TV EN DIRECT</small></span>'+
+   '<span class="tv-card-meta"><small>'+category+
+   '</small><span class="tv-card-live"><i></i> REGARDER</span></span></a>'
+  ).join("");
   if(empty)empty.hidden=visible.length!==0;
-  if(pager){
-   pager.hidden=visible.length===0;
-   pager.innerHTML='<button type="button" data-tv-page="prev" '+(tvCurrentPage<=1?'disabled':'')+'>Précédent</button><span>Page '+tvCurrentPage+' sur '+totalPages+' · '+visible.length.toLocaleString("fr-FR")+' chaînes</span><button type="button" data-tv-page="next" '+(tvCurrentPage>=totalPages?'disabled':'')+'>Suivant</button>';
-  }
  }
- async function fetchPage(pageNumber){
-  const url=TV_API+"?source=welcome&page="+pageNumber+"&per_page="+PAGE_SIZE;
-  const response=await fetch(url,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error(response.status===429?"Fluxora limite temporairement les requêtes (429). Réessaie dans un instant.":"Le catalogue Fluxora répond avec l’erreur "+response.status+".");
-  const payload=await response.json();
-  if(!Array.isArray(payload.data))throw new Error("Format du catalogue Fluxora inattendu (liste data absente).");
-  return {channels:payload.data.filter(item=>item&&item.slug&&item.name),totalPages:Math.max(1,Number(payload.pagination?.total_pages)||1),total:Number(payload.pagination?.total)||0};
- }
- async function fetchAllChannels(){
-  const first=await fetchPage(1);
-  const rest=[];
-  let cursor=2;
-  let completed=1;
-  const totalPages=first.totalPages;
-  function showProgress(){
-   const percent=Math.min(100,Math.floor(completed/totalPages*100));
-   if(status){status.classList.add("tv-loading-progress");status.innerHTML='<span class="tv-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span> Chargement de la TV à '+percent+'%…';}
-  }
-  showProgress();
-  async function worker(){
-   while(cursor<=totalPages){
-    const pageNumber=cursor++;
-    const result=await fetchPage(pageNumber);
-    rest[pageNumber-2]=result.channels;
-    completed++;
-    showProgress();
-   }
-  }
-  await Promise.all(Array.from({length:Math.min(6,Math.max(0,totalPages-1))},()=>worker()));
-  const allChannels=first.channels.concat(...rest);
-  return {channels:allChannels,total:first.total||allChannels.length,pages:totalPages};
- }
-async function loadTvChannels(force=false){
-  if(!page||!grid)return;
-  if(tvChannels.length&&!force){renderChannels();return;}
-  if(tvLoadPromise)return tvLoadPromise;
-  tvLoadPromise=(async()=>{
-   if(status)status.textContent="Connexion au catalogue Fluxora…";
-   try{
-    if(!force){
-     try{
-      const cached=JSON.parse(localStorage.getItem(TV_CACHE_KEY)||"null");
-      if(cached&&Array.isArray(cached.channels)&&cached.channels.length&&Date.now()-cached.savedAt<TV_CACHE_TTL){
-       tvChannels=cached.channels;renderChannels();
-       if(status)status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées depuis le cache.";
-       return;
-      }
-     }catch{}
-    }
-    const result=await fetchAllChannels();
-    tvChannels=result.channels;
-    if(!tvChannels.length)throw new Error("Fluxora a répondu, mais aucune chaîne n’a été renvoyée.");
-    try{localStorage.setItem(TV_CACHE_KEY,JSON.stringify({savedAt:Date.now(),channels:tvChannels}));}catch{}
-    tvCurrentPage=1;renderChannels();
-    if(status){status.classList.remove("tv-loading-progress");status.textContent=tvChannels.length.toLocaleString("fr-FR")+" chaînes chargées · catalogue complet ("+result.pages+" pages).";}
-   }catch(error){
-    if(status){status.classList.remove("tv-loading-progress");status.textContent="La TV n’a pas pu se charger. "+(error.message||"Une erreur réseau est survenue.")+" Vérifie ta connexion puis actualise la page.";}
-    grid.innerHTML="";
-    if(pager)pager.hidden=true;
-   }finally{tvLoadPromise=null;}
-  })();
-  return tvLoadPromise;
- }
- page?.querySelector("#tvFilterRow")?.addEventListener("click",event=>{
-  const button=event.target.closest("[data-tv-filter]");
-  if(!button)return;
-  tvCategory=button.dataset.tvFilter||"all";tvCurrentPage=1;
-  page.querySelectorAll("[data-tv-filter]").forEach(item=>item.classList.toggle("active",item===button));
-  renderChannels();
- });
- search?.addEventListener("input",()=>{tvCurrentPage=1;renderChannels();});
- pager?.addEventListener("click",event=>{
-  const button=event.target.closest("[data-tv-page]");
-  if(!button)return;
-  if(button.dataset.tvPage==="prev")tvCurrentPage=Math.max(1,tvCurrentPage-1);
-  else tvCurrentPage++;
-  renderChannels();
-  grid.scrollIntoView({behavior:"smooth",block:"start"});
- });
- function closeTvPlayer(){
-  const modal=document.getElementById("tvPlayerModal");
-  if(!modal)return;
-  modal.hidden=true;
-  const frame=modal.querySelector("iframe");
-  if(frame)frame.src="about:blank";
-  document.body.classList.remove("tv-player-open");
- }
- function openTvPlayer(channel){
-  const slug=String(channel.slug||"").trim();
-  if(!slug)return;
-  const embed=safeHttpsUrl(channel.embed_url)||"https://fluxora.sbs/embed/tv/"+encodeURIComponent(slug);
-  let modal=document.getElementById("tvPlayerModal");
-  if(!modal){
-   modal=document.createElement("div");
-   modal.id="tvPlayerModal";
-   modal.className="tv-player-modal";
-   modal.hidden=true;
-   modal.innerHTML='<div class="tv-player-backdrop" data-tv-player-close></div><section class="tv-player-dialog" role="dialog" aria-modal="true" aria-label="Lecteur TV"><header class="tv-player-header"><strong id="tvPlayerTitle"></strong><button type="button" class="tv-player-close" data-tv-player-close aria-label="Fermer">×</button></header><div class="tv-player-screen"><iframe title="Lecteur TV officiel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
-   document.body.appendChild(modal);
-   modal.addEventListener("click",event=>{if(event.target.closest("[data-tv-player-close]"))closeTvPlayer();});
-  }
-  modal.querySelector("#tvPlayerTitle").textContent=cleanChannelName(channel.name||"TV en direct");
-  modal.querySelector("iframe").src=embed;
-  modal.hidden=false;
-  document.body.classList.add("tv-player-open");
- }
- grid?.addEventListener("click",event=>{
-  const card=event.target.closest("[data-tv-channel]");
-  if(card){
-   const channel=tvChannels.find(item=>String(item.slug)===card.dataset.tvChannel);
-   if(channel)openTvPlayer(channel);
-  }
- });
- document.addEventListener("keydown",event=>{if(event.key==="Escape")closeTvPlayer();});
- window.loadTvChannels=loadTvChannels;
+
+ if(filters)filters.hidden=true;
+ if(pager)pager.hidden=true;
+ if(status)status.textContent="Accès aux directs officiels des chaînes françaises.";
+ search?.addEventListener("input",render);
+ render();
+
+ window.loadTvChannels=()=>{if(page)render();};
 }
 
 
